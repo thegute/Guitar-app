@@ -8,6 +8,7 @@ import { INSTRUMENTS } from '../src/instrument'
 import { noteToMidi } from '../src/theory/notes'
 import { SONGBOOK } from '../src/tabs/songbook'
 import type { Task } from '../src/course/types'
+import { WATCH_TECH } from '../src/course/watchTechnique'
 
 let checks = 0, failed = 0
 const ok = (c: boolean, m: string) => { checks++; if (!c) { failed++; console.log('FAIL', m) } }
@@ -50,6 +51,17 @@ for (const l of TECHNIQUE) {
   ok(!!pr && pr.kind === 'practice' && pr.goals.length >= 3 && !!pr.challenge, `${l.id}: practice has 3+ goals and a challenge`)
   const ch = l.steps.find(s => s.kind === 'check')
   ok(!!ch && ch.kind === 'check' && ch.tasks.some(t => t.skill === 'Play') && ch.explain.points.length >= 3 && ch.explain.prompt.includes(l.title), `${l.id}: check plays, explains`)
+  // videos: 2-3 per lesson (from the reviews), every part on a real step, inside the video, at least 15 s long
+  const vids = WATCH_TECH[l.id] ?? []
+  ok(vids.length >= 2 && vids.length <= 3, `${l.id}: ${vids.length} videos`)
+  for (const v of vids) {
+    ok(/^[\w-]{11}$/.test(v.id) && !!v.teacher && !!v.title, `${l.id}: video ${v.id} complete`)
+    for (const p of v.parts) {
+      ok(p.step === '' || titles.includes(p.step), `${l.id}: ${v.id} part on a real step (${p.step})`)
+      ok(p.to - p.from >= 15 && p.from >= 0, `${l.id}: ${v.id} part ${p.from}-${p.to}`)
+      ok(p.what.length > 15 && !/^(This|It) (section|clearly|shows)/.test(p.what), `${l.id}: ${v.id} part text`)
+    }
+  }
   const text = JSON.stringify(l)
   ok(!/no wait|TODO|TBD|lorem/i.test(text), `${l.id}: no draft text`)
   ok(!/[\u{1F300}-\u{1FAFF}]/u.test(text), `${l.id}: no colour emoji`)

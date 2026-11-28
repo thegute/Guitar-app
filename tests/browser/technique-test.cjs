@@ -41,6 +41,12 @@ let bad = 0; const fail = m => { bad++; console.log('  PROBLEM', m) }
         await p.locator('.deep-rail-step').nth(i).click(); await p.waitForTimeout(120)
         if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) fail(`${n} ${id}: step ${i + 1} scrolls sideways`)
       }
+      const watchCards = await p.evaluate(async () => {
+        let n = 0
+        for (const b of document.querySelectorAll('.deep-rail-step')) { b.click(); await new Promise(r => setTimeout(r, 60)); n += document.querySelectorAll('[data-testid=watch-card]').length }
+        return n
+      })
+      if (watchCards < 2) fail(`${n} ${id}: only ${watchCards} teacher videos across the steps`)
       if (id === 't1-grip') {
         // practice: an exercise task opens that exercise
         const pi = await p.locator('.deep-rail-step').evaluateAll(es => es.findIndex(e => /Practice/.test(e.textContent || '')))

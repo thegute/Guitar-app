@@ -213,13 +213,13 @@ export const T1_CROSS: CourseLesson = {
     },
     {
       kind: 'learn', title: '1 · Inside and outside', blocks: [
-        { p: 'Take two strings, say the B and the high E. You play a note on the B, then a note on the E.' },
+        { p: 'Take two neighbouring strings, say the B and the high E, and alternate pick across them. Every string change is one of two kinds:' },
         { list: [
-          '**Outside picking**: the pick changes string by going **around the outside** of the two strings, never sitting between them.',
-          '**Inside picking**: the pick changes string while **between** the two strings, so it has to hop the next string from the inside.',
+          '**Outside picking**: the pick strikes both strings **from the outside** of the pair. Going from the B to the high E, the last stroke on the B is a **downstroke** (it comes from above, outside the pair) and the first stroke on the E is an **upstroke** (it comes from below, outside the pair). The pick travels around the outside of the two strings.',
+          '**Inside picking**: the pick strikes both strings **from between them**. Going from the B to the high E, the last stroke on the B is an **upstroke** and the first on the E a **downstroke**: the pick is trapped between the two strings when it changes.',
         ] },
-        { p: 'Here is the simple test. Play the last note on the lower string and the first note on the higher string. If the stroke on the **lower string is an upstroke** and the first stroke on the **higher string is a downstroke**, the pick has to hop over both strings from the outside: that is **outside** picking. If the lower string ends on a **downstroke** and the higher one starts with an **upstroke**, the pick works between the strings: **inside** picking.' },
-        { p: 'Most players find one of the two much easier. That\'s normal and it tells you something about your motion.' },
+        { p: 'Quick test: when you move to a thinner string, *down then up* is outside, *up then down* is inside. Moving to a thicker string it\'s the reverse.' },
+        { p: 'A loop with **three notes on each string** (down-up-down on the B, up-down-up on the E) makes every change outside; start the same loop on the E and every change is inside. Most players find one of the two much easier. That\'s normal, and it tells you something about your motion.' },
       ],
     },
     {
@@ -256,7 +256,7 @@ export const T1_CROSS: CourseLesson = {
       goals: [
         { focus: 'Outside picking', tasks: [x('Outside picking: two-string loop', 'PK-5', 5, 'one minute clean at 70 BPM')] },
         { focus: 'Inside picking', tasks: [x('Inside picking: two-string loop', 'PK-6', 5, 'one minute clean at 70 BPM')] },
-        { focus: 'Switching', tasks: [x('Inside/outside switch', 'PK-13', 6, 'clean at 70 BPM')] },
+        { focus: 'Find your easy one', tasks: [x('Outside loop, then…', 'PK-5', 3, 'one minute'), x('…the inside loop straight after', 'PK-6', 3, 'one minute: which felt easier?')] },
         { focus: 'Six notes over two strings', tasks: [x('Six-note loop across two strings', 'PK-7', 6, 'bursts at 90 BPM')] },
         { focus: 'One note per string', tasks: [x('One-note-per-string alternate pedal', 'PK-14', 6, 'clean at 60 BPM')] },
       ],
@@ -275,7 +275,7 @@ export const T1_CROSS: CourseLesson = {
       ],
       explain: {
         prompt: 'I just finished the KGuitar lesson "String changes: inside and outside picking". Quiz me as my teacher, one question at a time: (1) the difference between inside and outside picking, (2) what downstroke and upstroke escape mean, (3) why odd and even notes per string feel different, (4) how to practise string changes. Keep it short.',
-        points: ['outside = around both strings (upstroke on the lower string, downstroke on the higher); inside = between them', 'the pick clears the strings at the end of one stroke: after the downstroke or after the upstroke', 'even counts per string repeat the same change; odd counts alternate easy and hard', 'two-string loops, one note per string, film it, choose fingerings that suit your escape'],
+        points: ['outside = the pick strikes both strings from outside the pair (to a thinner string: down then up); inside = from between them (up then down)', 'the pick clears the strings at the end of one stroke: after the downstroke or after the upstroke', 'even counts per string repeat the same change; odd counts alternate easy and hard', 'two-string loops, one note per string, film it, choose fingerings that suit your escape'],
       },
     },
   ],
