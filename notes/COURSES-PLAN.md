@@ -113,6 +113,12 @@ U10 Speed and time: t10-speed bursts and ramps · t10-odd odd meters · t10-etud
   via Task `go`, never changed) / use it (songbook fiddle tunes, licks; Songs for this lesson) / check + Explain it back.
 - Listed under the theory course in the Theory page (PathCourse in LessonReader.tsx) only when PATH_READY.technique is true or
   `kg:previewPaths` = '1' (tests). Flip PATH_READY when every lesson has its reviewed videos (owner rule).
+- 11-28 afternoon: Units 1-4 have their videos (src/course/watchTechnique.ts, 39 videos, generated: Mac
+  `.tmpcheck/pick-review-videos.py` (fit/teaching >= 4, max 2 per channel, oEmbed) -> `tools/video-notes/review-to-ts.py` with
+  Claude's wording + step per main part in `tools/video-notes/watch-tech-edits.json`). Inside/outside picking was backwards in
+  t1-cross and in Claude's PK-5/PK-6 loops: fixed (outside = pick strikes both strings from outside the pair; to a thinner string
+  down then up). Gemini's PK-13 "switch" has the same mix-up: NOT changed (owner rule), just not used in the lesson.
+- The Mac went to the paid level on 11-28 (owner + Gemini set it up; spend cap in AI Studio); reviews run ~2 a minute.
 - Still to do: Units 5-10 (17 lessons); then, from the Mac's review-1-technique + paid Speed Builder / Mancuso notes: Watch
   videos per step (watch.ts via make-watch.py extended to review-*.json), each video's drills (tabs checked by Claude) as
   practice goals, and the named paid-course lessons. Tests: tests/technique-logic.test.ts, tests/browser/technique-test.cjs.
