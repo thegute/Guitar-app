@@ -56,6 +56,8 @@ export interface SongbookSong {
   minor?: boolean
   /** beats per bar (3 for waltzes) */
   meter: number
+  /** the highest fret the melody may use on guitar (fiddle tunes with a high B part); the songbook keeps the others in the first 5 frets */
+  reach?: number
   /** chords over words: [Chord] = one bar, [Chord 2] = two beats; {Section} lines; ignored if absent */
   sheet?: string
   /** strum pattern shown over the chord sheet (play/strumCoach.ts) */
@@ -361,6 +363,169 @@ FG |: "D"AFDF AFDF | A2 d2 "G"d2 cB | "D"AFDF AFDF | "E7"G2E2 "A7"E2 FG |
     parts: [
       melody(3, 88, 'Arpeggios across the D chord and a fast B part.'),
       rhythm('boom', 2, 100, 'carter', 'Boom-chicka backing', 'D, G, A7 and E7 backing.'),
+    ],
+  },
+  {
+    id: 'saltcreek', reach: 9, title: 'Salt Creek', genre: 'bluegrass', credit: 'Traditional fiddle tune (recorded as "Salt River", 1929)', key: 'A', meter: 4,
+    abc: `M:4/4
+L:1/8
+K:A mixolydian
+|: "A"A2 AA A2 AB | cABc "D"d2 A2 | "G"BAGA BAGA | BAGF "E"E2 E2 |
+"A"A2 AA A2 AB | cABc "D"d2 ed | "G"ce fg af ed | "E"cABc "A"A4 :|
+|: "A"a2 aa a2 ab | c'e be ab ae | "G"ga gf ef ga | gf ed cB A2 |
+"A"a2 aa a2 ab | c'e be ab ae | "G"ga gf ef ed | "E"cABc "A"A4 :|`,
+    parts: [
+      melody(3, 92, 'The A part lives on the A, D and G strings in open position; the B part climbs an octave. A mixolydian (G natural over the G chord).'),
+      rhythm('boom', 2, 110, 'carter', 'Boom-chicka backing', 'A, D, G and E: the bluegrass rhythm part.'),
+    ],
+  },
+  {
+    id: 'lowground', reach: 7, title: 'Billy in the Lowground', genre: 'bluegrass', credit: 'Traditional fiddle tune (printed 1928, recorded 1925)', key: 'C', meter: 4,
+    abc: `M:4/4
+L:1/8
+K:C
+|: "C"G,A,CD EGAB | cBcd cGAG | "Am"EA2c AGEG | "G"Adcd "C"edc2 |
+"C"G,A,CD EGAB | cBcd cGAG | "Am"EA2B AGEG |1 "G"cGAG "C"EDCA, :|2 "G"cGAG "C"EDC2 ||
+|: "C"g3a gecd | egag edcd | "Am"ea2a abag | "G"egag edcd |
+"C"eg2a gedg | egag edcd | "Am"e2ed cAGA | "G"cGAG "C"EDC2 :|`,
+    parts: [
+      melody(4, 96, 'In C, low on the neck: the A part runs up from the G on the low E string, the B part sits up around the 5th fret.'),
+      rhythm('boom', 2, 110, 'carter', 'Boom-chicka backing', 'C, Am and G: bass notes on 1 and 3, strums on 2 and 4.'),
+    ],
+  },
+  {
+    id: 'redhaired', reach: 7, title: 'Red Haired Boy', genre: 'bluegrass', credit: 'Traditional (O\'Neill\'s Music of Ireland, 1903)', key: 'A', meter: 4,
+    abc: `M:4/4
+L:1/8
+K:A mixolydian
+|: "A"EA2B ABcd | efec "D"d2cd | "A"e2A2 ABcA | "G"BGEF G2GF |
+"A"EA2B ABcd | efec "D"d2cd | "A"ea2b afed |1 "E7"cABc "A"A2G2 :|2 "E7"cABc "A"A2ef ||
+|: "G"gfga gfef | gfeB "D"d2cd | "A"e2A2 ABcA | "G"BGEF G2GF |
+"A"EA2B ABcd | efec "D"d2cd | "A"ea2b afed |1 "E7"cABc "A"A2ef :|2 "E7"cABc "A"A4 |]`,
+    parts: [
+      melody(3, 88, 'A jam favourite: the A part in A, the B part swings to a G chord with the G natural on top (A mixolydian).'),
+      rhythm('boom', 2, 105, 'carter', 'Boom-chicka backing', 'A, D, G and E7.'),
+    ],
+  },
+  {
+    id: 'cheatham', reach: 7, title: 'Bill Cheatham', genre: 'bluegrass', credit: 'Traditional old-time fiddle tune', key: 'A', meter: 4,
+    abc: `M:4/4
+L:1/8
+K:A
+|: "A"A2A2 c3B | cBAc BAFE | "D"DFAc d2de | "A"fgaf "E"ecBc |
+"A"A2A2 c3B | cBAc BAcA | "D"dcde fgaf |1 "E"ecBc "A"A4 :|2 "E"ecBc "A"A2af ||
+|: "A"ecea "D"fdfa | "A"gefg a2af | "A"ecea "D"fdfa | "A"ecAc "E"B2af |
+"A"ecea "D"fdfa | "A"gefg a2ef | "D"agae "A"faed |1 "E"cABc "A"A2af :|2 "E"cABc "A"A4 |]`,
+    parts: [
+      melody(4, 96, 'Long A-major runs: down the scale in bar 2, up the D arpeggio in bar 3; the B part bounces between A and D.'),
+      rhythm('boom', 2, 110, 'carter', 'Boom-chicka backing', 'A, D and E.'),
+    ],
+  },
+  {
+    id: 'sallygoodin', title: 'Sally Goodin', genre: 'bluegrass', credit: 'Traditional fiddle tune (recorded by Eck Robertson, 1922; printed 1928)', key: 'A', meter: 4,
+    abc: `M:4/4
+L:1/8
+K:A
+|: "A"AcBA A2AB | cABA AAA2 | AcBA A2AF | "E"ECEE "A"AAA2 :|
+|: "A"ee2e e2ce | "D"fgae fecd | "A"e2fe cBAB | "E"cABA "A"AAA2 :|`,
+    parts: [
+      melody(2, 96, 'Short and catchy: the low part rocks around the open A, the high part repeats the E on top. Play the repeated A notes as a down-up pair.'),
+      rhythm('boom', 1, 110, 'carter', 'Boom-chicka backing', 'Almost all A, with D and E for a bar each.'),
+    ],
+  },
+  {
+    id: 'ninepound', title: 'Nine Pound Hammer', genre: 'bluegrass', credit: 'Traditional (recorded by Al Hopkins and the Buckle Busters, 1927)', key: 'G', meter: 4,
+    chart: 'G | G | C | G | G | G | D | D | G | G | C | G | G | D | G | G',
+    parts: [
+      rhythm('boom', 1, 100, 'carter', 'Boom-chicka backing', 'G, C and D: the song to practise G runs on (end each line with one).'),
+    ],
+  },
+  {
+    id: 'littlemaggie', title: 'Little Maggie', genre: 'bluegrass', credit: 'Traditional (recorded 1929)', key: 'G', meter: 4,
+    chart: 'G | G | F | F | G | G | D | G',
+    parts: [
+      rhythm('boom', 2, 120, 'carter', 'Boom-chicka backing', 'G to F: the flat-seven chord that gives old-time songs their mountain sound.'),
+    ],
+  },
+  {
+    id: 'eighthjan', reach: 7, title: 'Eighth of January', genre: 'bluegrass', credit: 'Traditional fiddle tune (19th century; setting after The Session)', key: 'D', meter: 4,
+    abc: `M:4/4
+L:1/8
+K:D
+DE |: "D"F2A2 A3F | "A"ABAG FEDE | "D"FDAD "G"BDAB | "A"AFE2 "D"D2 DE :|
+|: "D"f2a2 a3f | "A"abaf edde | "D"fa2f "G"a2ab | "A"afec "D"d2 de :|`,
+    parts: [
+      melody(2, 88, 'The low part sits on the D and G strings; the high part plays the same tune an octave up. A first fiddle tune with long notes to land on.'),
+      rhythm('boom', 1, 110, 'carter', 'Boom-chicka backing', 'D, G and A: bass note, strum, bass note, strum.'),
+    ],
+  },
+  {
+    id: 'devilsdream', reach: 7, title: "Devil's Dream", genre: 'bluegrass', credit: 'Traditional fiddle tune (19th century; setting after The Session)', key: 'A', meter: 4,
+    abc: `M:4/4
+L:1/8
+K:A
+e2 |: "A"eaga eaga | eaga fedc | "Bm"dfBf dfBf | dfBf gfed |
+"A"eaga eaga | eaga fedc | "D"dfed "A"cA"E"BG | "E"E2 "A"A2 A2 e2 :|
+|: "A"ceAe ceAe | ceAe fedc | "Bm"dfBf dfBf | dfBf afed |
+"A"ceAe ceAe | ceAe fedc | "D"dfed "A"cA"E"BG | "E"E2 "A"A2 A2 e2 :|`,
+    parts: [
+      melody(4, 100, 'Steady eighth notes that cross strings on every beat: a down-up picking workout (keep the pick moving down on the beat, up off it).'),
+      rhythm('boom', 2, 115, 'carter', 'Boom-chicka backing', 'A, Bm, D and E.'),
+    ],
+  },
+  {
+    id: 'sailaway', reach: 5, title: 'Sail Away Ladies', genre: 'bluegrass', credit: 'Traditional (recorded by Uncle Bunt Stephens, 1926; setting after The Session)', key: 'G', meter: 4,
+    abc: `M:4/4
+L:1/8
+K:G
+|: "G"B2BG AGBG | "G"B3A GB3- | "C"BAGE "D"D2E2 | "G"G3A G2G2 :|
+|: "G"g2g2 ged2 | "C"e3f e3g | "G"g2g2 edB2 | "D"d3e d2e2 |
+"C"e2ed BAGA | "D"A3G "G"G3B | "C"BAGE "D"D2E2 | "G"G3A G2G2 :|`,
+    parts: [
+      melody(2, 84, 'An old-time tune in G with held notes: room to hear each note ring and let the tune sing.'),
+      rhythm('boom', 1, 100, 'carter', 'Boom-chicka backing', 'G, C and D.'),
+    ],
+  },
+  {
+    id: 'wildwood', title: 'Wildwood Flower', genre: 'bluegrass', credit: 'J. P. Webster, 1860 ("I\'ll Twine \'Mid the Ringlets"); the Carter Family tune', key: 'C', meter: 4,
+    chart: 'C | C | G7 | C | C | C | G7 | C | C | F | C | C | C | G7 | C | C',
+    parts: [
+      rhythm('boom', 1, 96, 'carter', 'Carter-style backing', 'C, F and G7: the chords under the most famous Carter-style tune (melody on the bass strings, strums in between).'),
+    ],
+  },
+  {
+    id: 'cumberland', title: 'Cumberland Gap', genre: 'bluegrass', credit: 'Traditional (recorded 1924)', key: 'D', meter: 4,
+    chart: 'D | D | D | A | D | D | A | D',
+    parts: [
+      rhythm('boom', 1, 120, 'carter', 'Boom-chicka backing', 'Nearly all D, with an A at the end of each line: a song to work the right-hand drive on.'),
+    ],
+  },
+  {
+    id: 'inthepines', title: 'In the Pines', genre: 'bluegrass', credit: 'Traditional (collected 1917)', key: 'G', meter: 4,
+    chart: 'G | G | C | G | G | D | G | G',
+    parts: [
+      rhythm('boom', 1, 92, 'carter', 'Boom-chicka backing', 'G, C and D at a slow, lonesome tempo: practise bass runs into each change.'),
+    ],
+  },
+  {
+    id: 'banksohio', title: 'Banks of the Ohio', genre: 'bluegrass', credit: 'Traditional ballad (19th century; recorded 1927)', key: 'G', meter: 4,
+    chart: 'G | G | D7 | D7 | D7 | D7 | G | G7 | C | C | G | G | G | D7 | G | G',
+    parts: [
+      rhythm('boom', 1, 100, 'carter', 'Boom-chicka backing', 'G, D7, G7 and C: the G7 leads you into the C.'),
+    ],
+  },
+  {
+    id: 'handsomemolly', title: 'Handsome Molly', genre: 'bluegrass', credit: 'Traditional (recorded 1927)', key: 'G', meter: 4,
+    chart: 'G | G | C | G | G | G | D | D | G | G | C | G | G | D | G | G',
+    parts: [
+      rhythm('boom', 1, 110, 'carter', 'Boom-chicka backing', 'G, C and D: end each line with a G run.'),
+    ],
+  },
+  {
+    id: 'johnhenry', title: 'John Henry', genre: 'bluegrass', credit: 'Traditional (printed 1909)', key: 'G', meter: 4,
+    chart: 'G | G | G | G | C | C | G | G | G | D | G | G',
+    parts: [
+      rhythm('boom', 1, 120, 'carter', 'Boom-chicka backing', 'Long stretches of G: keep the bass notes moving (root, fifth) so it doesn’t stand still.'),
     ],
   },
   {
