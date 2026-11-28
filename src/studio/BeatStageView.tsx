@@ -71,6 +71,7 @@ export function BeatStageView({
   play,
   stop,
   onOpenStudio,
+  onOpenVoice,
   compact = false,
 }: {
   t: StudioTransport
@@ -80,6 +81,7 @@ export function BeatStageView({
   play: (countIn?: number) => void
   stop: () => void
   onOpenStudio?: () => void
+  onOpenVoice?: () => void
   compact?: boolean
 }) {
   const st = useStation()
@@ -178,7 +180,7 @@ export function BeatStageView({
             <h2 style={{ margin: 0, fontSize: compact ? '0.98rem' : '1.1rem' }}>AI Beat &amp; Groove Stage</h2>
             {!compact && (
               <p className="small muted" style={{ margin: '2px 0 0' }}>
-                47 styles · Full Intro/Verse/Chorus/Solo songs or simple Drums + Bass + Keys loops.
+                53 styles · Full Intro/Verse/Chorus/Solo songs, simple loops, or beatbox &amp; hum tracks with your voice.
               </p>
             )}
           </div>
@@ -191,6 +193,16 @@ export function BeatStageView({
                 data-testid="beat-popout-btn"
               >
                 ⧉ Pop Out
+              </button>
+            )}
+            {onOpenVoice && (
+              <button
+                className="btn sm"
+                onClick={onOpenVoice}
+                data-testid="beat-open-voice-btn"
+                title="Turn your voice into beats, basslines, synths & chords (works without headphones!)"
+              >
+                🎤 Voice Studio
               </button>
             )}
             {onOpenStudio && (

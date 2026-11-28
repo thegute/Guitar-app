@@ -66,17 +66,18 @@ export type CardId =
   | 'hand' | 'chord' | 'neck' | 'feedback' | 'bar' | 'tempo' | 'tuner' | 'video' | 'timer' | 'mixer'
   | 'drummer' | 'band' | 'licks' | 'circle' | 'note' | 'book'
   | 'strum' | 'beats' | 'looper' | 'flow' | 'scanner' | 'playtab'
-  | 'improv-gym' | 'course-video'
+  | 'improv-gym' | 'course-video' | 'voice-studio'
 
 export type CardIcon =
   | 'hand' | 'music' | 'layers' | 'ear' | 'target' | 'zap' | 'guitar' | 'film' | 'timer' | 'sliders'
   | 'drum' | 'sparkles' | 'book' | 'file' | 'disc' | 'loop'
 
 export const CARDS: { id: CardId; title: string; icon: CardIcon; hint: string; group?: 'core' | 'band' | 'ref' }[] = [
+  { id: 'voice-studio', title: 'Voice Studio (Beats & Synths)', icon: 'ear', group: 'band', hint: 'Turn your voice into drum beats, basslines, synths, chords & guitar tabs — works without headphones!' },
   { id: 'improv-gym', title: 'Melodic Improv Gym', icon: 'sparkles', group: 'band', hint: 'Floating Melodic Improv Gym: 6 live-listening games, Hexatonic/Modes fretboard, Stage & Brandy Arcade views' },
   { id: 'course-video', title: 'Course Video Clip', icon: 'film', group: 'ref', hint: 'Floating opacity-adjustable player for your connected local guitar course videos & synced tabs' },
-  { id: 'strum', title: 'AI Strum Machine', icon: 'guitar', group: 'band', hint: 'Floating AI Strum Machine: 51 styles, Intro/Verse/Chorus/Solo, Backing Vol, Keys/Synth & Capo' },
-  { id: 'beats', title: 'AI Beat Maker', icon: 'drum', group: 'band', hint: 'Floating AI Beat Maker: 51 styles, Simple Loop or Full Song, Backing Vol, Band Sliders & Record Guitar' },
+  { id: 'strum', title: 'AI Strum Machine', icon: 'guitar', group: 'band', hint: 'Floating AI Strum Machine: 53 styles, Intro/Verse/Chorus/Solo, Backing Vol, Keys/Synth & Capo' },
+  { id: 'beats', title: 'AI Beat Maker', icon: 'drum', group: 'band', hint: 'Floating AI Beat Maker: 53 styles, Simple Loop or Full Song, Backing Vol, Band Sliders & Record Guitar' },
   { id: 'looper', title: '4-Track Looper', icon: 'loop', group: 'band', hint: 'Synced 4-track guitar looper floating right over any tab, scale, or jam chart' },
   { id: 'flow', title: 'Harmonic Flow', icon: 'sparkles', group: 'band', hint: 'Live chord-flow explorer and progression builder floating over your current screen' },
   { id: 'scanner', title: 'Riff Scanner', icon: 'ear', group: 'ref', hint: 'Scan YouTube or audio riffs right over your current screen' },

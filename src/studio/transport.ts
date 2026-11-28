@@ -279,7 +279,18 @@ export class StudioTransport {
           const from = this.lastNote.get(tr.id)
           const dur = note.l * this.stepDur * 0.98
           if (tr.inst.startsWith('pad:')) { const h = this.padNote(tr.inst.slice(4), note.m, t, note.v, this.bus(tr.id).g, note.l); if (h) this.held.push(h) }
-          else this.held.push(playInstr(tr.inst, note.m, t, note.v, { dest: this.bus(tr.id).g, dur, from }))
+          else {
+            let dest: AudioNode = this.bus(tr.id).g
+            if (typeof note.f === 'number' && note.f >= 200 && note.f <= 8000) {
+              const flt = audio().createBiquadFilter()
+              flt.type = 'lowpass'
+              flt.frequency.setValueAtTime(note.f, t)
+              flt.Q.setValueAtTime(2.5, t)
+              flt.connect(dest)
+              dest = flt
+            }
+            this.held.push(playInstr(tr.inst, note.m, t, note.v, { dest, dur, from }))
+          }
           this.lastNote.set(tr.id, note.m)
         }
       }

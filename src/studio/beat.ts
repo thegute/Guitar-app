@@ -15,7 +15,7 @@ export interface DrumRow {
   /** the row's own length in steps (a polyrhythm: 3 against 4 …); missing = the whole beat */
   len?: number
 }
-export interface PNote { s: number; l: number; m: number; v: number }
+export interface PNote { s: number; l: number; m: number; v: number; /** optional vowel wah filter cutoff Hz */ f?: number }
 export interface Track {
   id: string; inst: string; notes: PNote[]; vol: number; mute?: boolean; space: number
   /** the track's own loop length in steps (e.g. 12 * bars for 3/4 waltz); missing = the whole beat */

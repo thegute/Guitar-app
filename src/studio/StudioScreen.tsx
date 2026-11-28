@@ -10,6 +10,7 @@ import { strumMachine } from '../audio/strumMachine'
 import { parseChordQual } from '../theory/harmonicFlow'
 import { FxPad } from './FxPad'
 import { BeatLight } from './BeatLight'
+import { VoiceSynthStudio } from './VoiceSynthStudio'
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { haptic, quietForMic } from '../audio/tapFeel'
@@ -244,17 +245,18 @@ export function StudioScreen({ active, compact = false }: { active: boolean; com
 
   // Guitarist-first default: opens on clean 🎸 Jam Stage; 1 tap flips to 🎛 Beat Studio (Pads, Step Grid, Sampling, Layers).
   // If studioCockpit was explicitly set to false (e.g. Windows Studio layout / browser tests), respect that and open Studio!
-  const [stageMode, setStageMode] = useState<'stage' | 'studio'>(() => {
+  const [stageMode, setStageMode] = useState<'stage' | 'studio' | 'voice'>(() => {
     if (compact) return 'stage'
     try {
       const saved = localStorage.getItem('kg:studioStage')
       if (saved === '"studio"') return 'studio'
+      if (saved === '"voice"') return 'voice'
       if (saved === '"stage"') return 'stage'
       if (localStorage.getItem('kg:studioCockpit') === 'false') return 'studio'
     } catch { /* private */ }
     return 'stage'
   })
-  const setStage = (next: 'stage' | 'studio') => {
+  const setStage = (next: 'stage' | 'studio' | 'voice') => {
     setStageMode(next)
     try { localStorage.setItem('kg:studioStage', JSON.stringify(next)) } catch { /* private */ }
   }
@@ -289,6 +291,7 @@ export function StudioScreen({ active, compact = false }: { active: boolean; com
         <Tempo bpm={beat.bpm} onChange={bpm => setBeat(b => ({ ...b, bpm }))} />
         <span className="st-spacer" />
         <button className="btn sm primary" onClick={() => setStage('stage')} data-testid="st-back-stage">🎸 Jam Stage</button>
+        <button className="btn sm" onClick={() => setStage('voice')} data-testid="st-open-voice" title="Turn your voice into beats, basslines, synths & chords">🎤 Voice Studio</button>
         <RigChip />
         <button className="btn sm" onClick={undo} disabled={!history.current.length} aria-label="Undo" title="Undo">↶</button>
         <button className="btn sm" onClick={redo} disabled={!future.current.length} aria-label="Redo" title="Redo">↷</button>
@@ -406,6 +409,28 @@ export function StudioScreen({ active, compact = false }: { active: boolean; com
     />
   ) : null
 
+  if (stageMode === 'voice') {
+    return (
+      <div className="stack studio" style={{ gap: compact ? 8 : 10 }} ref={box}>
+        <VoiceSynthStudio
+          compact={compact}
+          beat={beat}
+          playing={playing}
+          onTogglePlay={() => (playing ? stop() : play(0))}
+          onUpdateBeat={(next, autoPlay) => {
+            setBeat(next)
+            if (autoPlay) {
+              tr().setBeat(next)
+              if (!playing) play(0)
+            }
+          }}
+          onOpenStage={() => setStage('stage')}
+          onOpenBeatStudio={() => { setStage('studio'); setCockpit(false) }}
+        />
+      </div>
+    )
+  }
+
   if (stageMode === 'stage') {
     return (
       <div className="stack studio" style={{ gap: compact ? 8 : 10 }} ref={box}>
@@ -417,6 +442,7 @@ export function StudioScreen({ active, compact = false }: { active: boolean; com
           play={play}
           stop={stop}
           compact={compact}
+          onOpenVoice={() => setStage('voice')}
           onOpenStudio={() => { setStage('studio'); setCockpit(false) }}
         />
         {floatingPlay}

@@ -3,6 +3,7 @@
 // Brandy Vocal Game Mode, Floating Singing Bubbles, and My Voice Profile!
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { ChromeBar } from '../components/ChromeBar'
+import { openFloatingCard } from '../float/bus'
 import { brandySingSprite } from '../art/samurai'
 import { youtubeId } from '../tabs/library'
 import { isolate } from '../ml/voice'
@@ -698,6 +699,15 @@ export function SingScreen() {
                 title="Ear-First Blind Mode hides the live pitch line while you sing and reveals it right after!"
               >
                 {profile.earFirstBlind ? '🙈 Blind: ON' : '👁️ Live Line'}
+              </button>
+              <button
+                type="button"
+                className="btn sm"
+                onClick={() => openFloatingCard('voice-studio')}
+                title="Open Voice Studio popup: turn your voice into drum beats, basslines, synths & chords"
+                data-testid="sing-voice-studio-btn"
+              >
+                🎹 Voice → Beats
               </button>
             </div>
           </div>

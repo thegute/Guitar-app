@@ -17,8 +17,19 @@ const LazyLooperPanel = lazy(() => import('../looper/LooperPanel').then(m => ({ 
 const LazyFlowCoach = lazy(() => import('../components/HarmonicFlowCoach').then(m => ({ default: m.HarmonicFlowCoach })))
 const LazyRiffScanner = lazy(() => import('../scan/RiffScanner').then(m => ({ default: m.RiffScanner })))
 const LazyImprovGym = lazy(() => import('../improv/MelodicImprovGym').then(m => ({ default: m.MelodicImprovGym })))
+const LazyVoiceStudio = lazy(() => import('../studio/VoiceSynthStudio').then(m => ({ default: m.VoiceSynthStudio })))
 
 const loading = (name: string) => <p className="small muted" style={{ padding: 12 }}>Loading {name}…</p>
+
+export function VoiceStudioFloatBody() {
+  return (
+    <div className="fc-page-wrap" data-testid="fc-voice-studio">
+      <Suspense fallback={loading('Voice Studio')}>
+        <LazyVoiceStudio compact />
+      </Suspense>
+    </div>
+  )
+}
 
 export function ImprovGymFloatBody() {
   return (

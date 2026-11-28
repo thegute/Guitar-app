@@ -312,6 +312,31 @@ export function mergeBackups(local: Backup, remote: Backup): { merged: Backup; s
       }
       storage[k] = JSON.stringify(out)
     }
+    else if (k === 'kg:voiceStudioProfile') {
+      type Trig = { updatedAt?: number }
+      type VP = { version?: number; triggers?: Record<string, Trig>; sensitivity?: number; updatedAt?: number }
+      const a = parseJson<VP>(lv, {})
+      const b = parseJson<VP>(rv, {})
+      const triggers: Record<string, Trig> = { ...(a.triggers ?? {}) }
+      for (const [vk, tr] of Object.entries(b.triggers ?? {})) {
+        if (!triggers[vk] || (tr?.updatedAt ?? 0) > (triggers[vk]?.updatedAt ?? 0)) triggers[vk] = tr
+      }
+      const newer = (b.updatedAt ?? 0) > (a.updatedAt ?? 0) ? b : a
+      storage[k] = JSON.stringify({ ...newer, version: 1, triggers, updatedAt: Math.max(a.updatedAt ?? 0, b.updatedAt ?? 0) })
+    }
+    else if (k === 'kg:voiceStudioProfiles') {
+      type NP = { id?: string; updatedAt?: number } & Record<string, unknown>
+      const a = parseJson<NP[]>(lv, [])
+      const b = parseJson<NP[]>(rv, [])
+      const byId = new Map<string, NP>()
+      for (const p of a) if (p?.id) byId.set(p.id, p)
+      for (const p of b) {
+        if (!p?.id) continue
+        const cur = byId.get(p.id)
+        if (!cur || (p.updatedAt ?? 0) > (cur.updatedAt ?? 0)) byId.set(p.id, p)
+      }
+      storage[k] = JSON.stringify([...byId.values()].slice(0, 12))
+    }
     else if (k === 'kg:coursePins' || k === 'kg:courseNotes' || k === 'kg:exKeys' || k === 'kg:songFingers') storage[k] = mergeObjectMap(lv, rv, preferRemote)
     else if (k === 'kg:bookMarks') storage[k] = mergeByKeyList(lv, rv, x => `${String(x.bookId ?? '')}:${String(x.page ?? '')}`)
     else if (k === 'kg:floatPresets') storage[k] = mergeByKeyList(lv, rv, x => String(x.id ?? x.name ?? ''))

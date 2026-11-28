@@ -160,17 +160,20 @@ function watch(stream: MediaStream): MediaStream {
   return stream
 }
 
-/** Open the chosen input, with all voice processing off (it would damage the guitar sound). */
-export async function openInput(): Promise<OpenedInput> {
-  const opened = await openRaw()
+/** Open the chosen input. Guitar calls leave all voice processing off; Voice Studio Speaker Mode may opt into hardware echoCancellation. */
+export async function openInput(opts?: { echoCancel?: boolean }): Promise<OpenedInput> {
+  const opened = await openRaw(!!opts?.echoCancel)
   watch(opened.stream)
-  checkFilters(opened.stream)
+  if (!opts?.echoCancel) checkFilters(opened.stream)
   noteInput(opened)
   void listInputs().catch(() => {})
   syncMonitor()
   return opened
 }
-async function openRaw(): Promise<OpenedInput> {
+async function openRaw(echoCancel = false): Promise<OpenedInput> {
+  const constraints: MediaTrackConstraints = echoCancel
+    ? { echoCancellation: true, noiseSuppression: true, autoGainControl: false }
+    : RAW
   const choice = getChoice()
   const devs = await listInputs()
   let target: InputDevice | undefined
@@ -180,13 +183,13 @@ async function openRaw(): Promise<OpenedInput> {
 
   if (target) {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: { ...RAW, deviceId: { exact: target.id } } })
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { ...constraints, deviceId: { exact: target.id } } })
       return { stream, label: target.label, external: target.external }
     } catch {
       /* unplugged or busy: fall back to the default input */
     }
   }
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: RAW })
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: constraints })
   const track = stream.getAudioTracks()[0]
   const label = track?.label || micName()
   // Android often routes the default input to a USB device as soon as it is plugged in
