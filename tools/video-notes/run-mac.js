@@ -178,9 +178,13 @@ Rules: every time must be a real time in this video. Never guess a tab: when you
     try { const f = sh(`find ${q(job.dir)} -type f -name ${q(name)} 2>/dev/null | head -1`).trim(); if (f) return f } catch (e) { /* none */ }
     // a second copy of the course elsewhere in his Drive (e.g. "Guitar Courses / Roy Ziv Guitar Speed Builder "): any folder up to
     // two levels below My Drive whose name has the course's key, checked once per course
-    for (const d of otherDirs(job)) {
-      if (exists(`${d}/${job.video}`)) return `${d}/${job.video}`
-      try { const f = sh(`find ${q(d)} -type f -name ${q(name)} 2>/dev/null | head -1`).trim(); if (f) return f } catch (e) { /* none */ }
+    // file names can differ a little in a copy (e.g. "Lesson.mp4.mp4" after a download): also try the name with anything after it
+    const stem = name.replace(/\.[^.]+$/, '')
+    for (const d of [job.dir, ...otherDirs(job)]) {
+      if (d !== job.dir && exists(`${d}/${job.video}`)) return `${d}/${job.video}`
+      for (const pat of [name, `${stem}*.mp4`, `${stem}*.mov`, `${stem}*.m4v`]) {
+        try { const f = sh(`find ${q(d)} -type f -name ${q(pat)} 2>/dev/null | head -1`).trim(); if (f) return f } catch (e) { /* none */ }
+      }
     }
     return ''
   }
