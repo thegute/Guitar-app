@@ -119,7 +119,11 @@ U10 Speed and time: t10-speed bursts and ramps · t10-odd odd meters · t10-etud
   t1-cross and in Claude's PK-5/PK-6 loops: fixed (outside = pick strikes both strings from outside the pair; to a thinner string
   down then up). Gemini's PK-13 "switch" has the same mix-up: NOT changed (owner rule), just not used in the lesson.
 - The Mac went to the paid level on 11-28 (owner + Gemini set it up; spend cap in AI Studio); reviews run ~2 a minute.
-- Still to do: Units 5-10 (17 lessons); then, from the Mac's review-1-technique + paid Speed Builder / Mancuso notes: Watch
+- 11-28 evening: Units 5-10 written; ALL 30 lessons now have 2-3 videos (89 videos, 226 parts; picked list in
+  tools/video-notes/picked/watch-tech.json, wording in watch-tech-edits.json). t10-etude's 2nd video (BERNTH 25-min workout) was
+  added by hand from the reviews. Next for technique: the paid Speed Builder / Mancuso notes (as CourseCards they already match by
+  topic; once their notes are in, name the exact course lessons per step), then flip PATH_READY.technique.
+- (older) Still to do: Units 5-10 (17 lessons); then, from the Mac's review-1-technique + paid Speed Builder / Mancuso notes: Watch
   videos per step (watch.ts via make-watch.py extended to review-*.json), each video's drills (tabs checked by Claude) as
   practice goals, and the named paid-course lessons. Tests: tests/technique-logic.test.ts, tests/browser/technique-test.cjs.
 

@@ -841,5 +841,1205 @@ export const WATCH_TECH: Record<string, WatchVideo[]> = {
     }
    ]
   }
+ ],
+ "t5-hyb1": [
+  {
+   "id": "Ma6yYttz7lE",
+   "title": "The 7 Best Hybrid Picking Exercises for Guitar",
+   "teacher": "Sound Guitar Lessons With Jared",
+   "parts": [
+    {
+     "step": "1 · Hand set-up",
+     "from": 118,
+     "to": 333,
+     "what": "Planting: resting the fingers on their strings before they pluck, the classical trick that makes hybrid picking accurate."
+    },
+    {
+     "step": "Practice goals",
+     "from": 416,
+     "to": 453,
+     "what": "The Sequential Plant: Pluck the 4th string with the pick, then sequentially pluck strings 3, 2, and 1 with the middle, ring, and pinky fingers."
+    },
+    {
+     "step": "Practice goals",
+     "from": 678,
+     "to": 760,
+     "what": "The Full Plant (Ascending/Descending): Pluck the pick, then immediately plant all three fingers on strings 3, 2, and 1."
+    },
+    {
+     "step": "Practice goals",
+     "from": 1151,
+     "to": 1229,
+     "what": "Lead Guitar String Crossing: Play a melodic thirds pattern in C major."
+    }
+   ]
+  },
+  {
+   "id": "RQoLvh11oAs",
+   "title": "LoG Power Ups #6 - Using Pick and Fingers Part 1",
+   "teacher": "LoGsounds",
+   "parts": [
+    {
+     "step": "2 · Pinches and alternating",
+     "from": 742,
+     "to": 790,
+     "what": "Prepping each finger on its string before the note, for tone and speed."
+    },
+    {
+     "step": "Practice goals",
+     "from": 465,
+     "to": 571,
+     "what": "Open-Voiced G Triad Sequence: Play a sequence of G major and D major open-voiced triads using hybrid picking (pick, middle, ring)."
+    }
+   ]
+  },
+  {
+   "id": "GeIEIBuwqzs",
+   "title": "LoG Quickies #14 | Hybrid Picking Mechanics",
+   "teacher": "LoGsounds",
+   "parts": [
+    {
+     "step": "1 · Hand set-up",
+     "from": 111,
+     "to": 203,
+     "what": "Pivoting from the wrist versus rotating the arm: how the picking hand moves when the fingers join in."
+    },
+    {
+     "step": "Practice goals",
+     "from": 210,
+     "to": 249,
+     "what": "Planting Practice: Pick a single note (e.g., on the A string) with a downstroke while keeping your middle and ring fingers resting on the D and G strings."
+    },
+    {
+     "step": "Practice goals",
+     "from": 486,
+     "to": 522,
+     "what": "Hybrid String Skipping: Pick a string twice (down-up), then immediately plant your fingers on the next two strings."
+    },
+    {
+     "step": "Practice goals",
+     "from": 544,
+     "to": 570,
+     "what": "Basic 3-Note Hybrid Pattern: Play a 3-note pattern: Pick (downstroke), Middle finger, Ring finger."
+    }
+   ]
+  }
+ ],
+ "t5-hyb2": [
+  {
+   "id": "AqKmoOFfC9A",
+   "title": "Chicken Pickin' 101: Getting Started",
+   "teacher": "Sweetwater",
+   "parts": [
+    {
+     "step": "2 · Snaps",
+     "from": 243,
+     "to": 294,
+     "what": "Close-up of the 'claw' hand and how the snapped and muted notes are made."
+    },
+    {
+     "step": "Practice goals",
+     "from": 126,
+     "to": 217,
+     "what": "Suzie Q Lick: A classic James Burton style lick in E. Focus on using the middle finger to pluck the G and B strings while the pick handles the D, A, and E strings."
+    },
+    {
+     "step": "Practice goals",
+     "from": 332,
+     "to": 428,
+     "what": "The Bottle Let Me Down Lick: A lick featuring double-stop bends and 'rakes'. Practice the rake into the pick-finger-finger sequence for the percussive effect."
+    },
+    {
+     "step": "Practice goals",
+     "from": 439,
+     "to": 507,
+     "what": "A Minor Pentatonic Independence Drill: Strictly alternate between pick and finger across the A minor pentatonic scale."
+    }
+   ]
+  },
+  {
+   "id": "D1J59egeBpE",
+   "title": "Country Soul Guitar Lesson: Hybrid Picking 6ths Workout",
+   "teacher": "Eric Haugen Guitar",
+   "parts": [
+    {
+     "step": "Practice goals",
+     "from": 199,
+     "to": 299,
+     "what": "The G7 Pop Lick: Slide into the 4th fret of the G string with the pick, then pop the 3rd fret of the B string with the middle finger."
+    },
+    {
+     "step": "Practice goals",
+     "from": 396,
+     "to": 474,
+     "what": "The G Blues Run: A fast descending run using the flat 5th. Practice the first half (hammering 5 to 6 on the A string) repeatedly before adding the second half."
+    },
+    {
+     "step": "Practice goals",
+     "from": 600,
+     "to": 672,
+     "what": "Low Octave 6ths Lick: Play the G chord rhythm using 6th intervals on the D and B strings. Use the pick for the D string and middle finger for the B string."
+    }
+   ]
+  },
+  {
+   "id": "zY7Ir7ZVTdI",
+   "title": "Johnny Hiland's Favorite Picking Exercises (Free PDF Included)",
+   "teacher": "Guitar Gathering",
+   "parts": [
+    {
+     "step": "3 · The cluck",
+     "from": 374,
+     "to": 400,
+     "what": "Johnny Hiland puts it together: hybrid picking, double stops and bends at full speed."
+    },
+    {
+     "step": "Practice goals",
+     "from": 26,
+     "to": 77,
+     "what": "Hybrid Picking Warm-up: A hammer-on exercise alternating between the pick on one string and a finger on the next."
+    },
+    {
+     "step": "Practice goals",
+     "from": 138,
+     "to": 181,
+     "what": "Double Stops in A (Horizontal): Play the A major scale in thirds horizontally down the G and B strings using a specific pattern of shapes (Bar, 2nd pos, 2nd pos, Bar,…"
+    },
+    {
+     "step": "Practice goals",
+     "from": 192,
+     "to": 235,
+     "what": "Single/Double/Triple Picking with Ghost Notes: Apply rhythmic variations to the double stop scale."
+    }
+   ]
+  }
+ ],
+ "t5-hyb3": [
+  {
+   "id": "__9CYna9Hg4",
+   "title": "LoG Power Ups #5 - Mixed Technique Arpeggios - Part 1",
+   "teacher": "LoGsounds",
+   "parts": [
+    {
+     "step": "Practice goals",
+     "from": 231,
+     "to": 451,
+     "what": "Play along: mixed-technique arpeggios with a metronome that climbs from 70 to 140 BPM."
+    }
+   ]
+  },
+  {
+   "id": "ZP_wnBx4ylw",
+   "title": "Hybrid Picking Workout - Wide Interval Arpeggios",
+   "teacher": "Rick Graham",
+   "parts": [
+    {
+     "step": "2 · Arpeggios that leap",
+     "from": 7,
+     "to": 42,
+     "what": "The whole wide-interval arpeggio workout at speed: hear where you're heading first."
+    },
+    {
+     "step": "Practice goals",
+     "from": 104,
+     "to": 242,
+     "what": "B Add9 Arpeggio Sequence: Play the B add9 arpeggio starting on the 7th fret of the low E string."
+    }
+   ]
+  },
+  {
+   "id": "XL9TYmwkHWs",
+   "title": "5 LEVELS OF IMPROVISATION (ft. Matteo Mancuso)",
+   "teacher": "Paul Davids",
+   "parts": [
+    {
+     "step": "Why this matters",
+     "from": 950,
+     "to": 1130,
+     "what": "Matteo Mancuso with Paul Davids: wide intervals (3rds, 6ths) and spread triads in his own playing."
+    },
+    {
+     "step": "Practice goals",
+     "from": 387,
+     "to": 445,
+     "what": "3-Octave Pentatonic Visualization: Play a pentatonic pattern on two strings, then repeat the exact same shape an octave higher, and then another octave higher."
+    }
+   ]
+  }
+ ],
+ "t6-econ": [
+  {
+   "id": "QUkQ6ujYAEQ",
+   "title": "THIS Is the Economy Picking Workout You NEED!",
+   "teacher": "Ben Eller",
+   "parts": [
+    {
+     "step": "Practice goals",
+     "from": 117,
+     "to": 151,
+     "what": "The Big Economy Workout: A 3-note-per-string A minor scale pattern played in sextuplets. Play through each section twice, pausing on the final note of the sequence."
+    }
+   ]
+  },
+  {
+   "id": "K3ZXE1sZbOM",
+   "title": "First Class Economy Picking | Learn THIS Lick! | Weekend Wankshop 242 |",
+   "teacher": "Ben Eller",
+   "parts": [
+    {
+     "step": "2 · One motion, not two",
+     "from": 212,
+     "to": 271,
+     "what": "The paintbrush picture: one stroke that carries through to the next string."
+    },
+    {
+     "step": "Practice goals",
+     "from": 287,
+     "to": 411,
+     "what": "The 12-Note Economy Sequence: A 12-note phrase in A minor. Start with an upstroke."
+    }
+   ]
+  },
+  {
+   "id": "W6qLueNgJMY",
+   "title": "Economy Picking - A Simple Pattern That Transformed My Technique",
+   "teacher": "Rick Graham",
+   "parts": [
+    {
+     "step": "1 · The rule",
+     "from": 68,
+     "to": 115,
+     "what": "Every pick stroke of an economy pattern, slowly."
+    },
+    {
+     "step": "Practice goals",
+     "from": 54,
+     "to": 161,
+     "what": "The 12-Note Warm-up Sequence: A repeating pattern on the 12th, 13th, and 15th frets. Focus on the specific pick directions: D U D D U D D U U D U D."
+    }
+   ]
+  }
+ ],
+ "t6-sweep3": [
+  {
+   "id": "oH6pZBheyXE",
+   "title": "The ULTIMATE Sweep Picking Guide For Beginners!",
+   "teacher": "Bradley Hall's Guitar School",
+   "parts": [
+    {
+     "step": "1 · One push, separate notes",
+     "from": 576,
+     "to": 615,
+     "what": "Lift each finger as the next note sounds, so the notes never ring together."
+    },
+    {
+     "step": "Practice goals",
+     "from": 336,
+     "to": 405,
+     "what": "Picking Hand Sweep: Practice dragging the pick across open strings in one continuous motion, both ascending and descending, without lifting the pick between strings."
+    },
+    {
+     "step": "Practice goals",
+     "from": 428,
+     "to": 518,
+     "what": "Fretting Hand Synchronization: Practice the arpeggio shape using only the fretting hand (hammer-ons and pull-offs) to build muscle memory and finger strength without…"
+    },
+    {
+     "step": "Practice goals",
+     "from": 544,
+     "to": 698,
+     "what": "Combined C Major Sweep: Combine both hands to play the C Major arpeggio. Focus on the pull-off at the top and ensuring every note is crisp and individual."
+    }
+   ]
+  },
+  {
+   "id": "RM3YBV8ouIo",
+   "title": "The Only Sweep Picking Video You'll Ever Need (Start From 0)",
+   "teacher": "BERNTH Guitar Academy",
+   "parts": [
+    {
+     "step": "Common mistakes",
+     "from": 221,
+     "to": 266,
+     "what": "The wrong way (notes ringing like a strum) next to the right way (each note on its own)."
+    },
+    {
+     "step": "Practice goals",
+     "from": 101,
+     "to": 152,
+     "what": "Muted Sweep Motion: Mute the strings with your fretting hand. Practice sweeping the pick across 3-4 strings in a single downward motion, then a single upward motion."
+    },
+    {
+     "step": "Practice goals",
+     "from": 278,
+     "to": 384,
+     "what": "3-String D Minor Arpeggio: Play a D minor arpeggio on the G, B, and E strings."
+    }
+   ]
+  },
+  {
+   "id": "M29-VU5WliM",
+   "title": "Mini Sweep Picking Arpeggios (Guitar Lesson RO-004) How to play",
+   "teacher": "JustinGuitar",
+   "parts": [
+    {
+     "step": "1 · One push, separate notes",
+     "from": 150,
+     "to": 232,
+     "what": "Close-up of the picking hand pushing through the strings."
+    },
+    {
+     "step": "Practice goals",
+     "from": 395,
+     "to": 435,
+     "what": "Diminished 7th Sweep: A symmetrical diminished shape that can be moved in minor thirds (3 frets). Practice the shape and then shift it down 3 frets repeatedly."
+    }
+   ]
+  }
+ ],
+ "t6-sweep5": [
+  {
+   "id": "CtGjrniyhJI",
+   "title": "Sweep Picking - Let's Do It!",
+   "teacher": "Rick Graham",
+   "parts": [
+    {
+     "step": "1 · The shapes",
+     "from": 341,
+     "to": 368,
+     "what": "Slow motion of the rest stroke: the pick falls onto the next string after each note."
+    },
+    {
+     "step": "Practice goals",
+     "from": 192,
+     "to": 264,
+     "what": "E Major 5-string sweep: Play the E major arpeggio shape starting from the A string. Focus on the downstroke sweep and the pull-off at the top to reset for the upstrokes."
+    },
+    {
+     "step": "Practice goals",
+     "from": 598,
+     "to": 635,
+     "what": "Full Arpeggio Sequence: Play through the entire sequence: E major, E augmented, C# minor (1st inversion), D/E, E major, B major (1st inversion), B minor (1st inversion),…"
+    }
+   ]
+  },
+  {
+   "id": "wqNFvXhB5U0",
+   "title": "LoG Power Ups #15 - Six String Sweeps - Part 1",
+   "teacher": "LoGsounds",
+   "parts": [
+    {
+     "step": "1 · The shapes",
+     "from": 255,
+     "to": 390,
+     "what": "The 'falling' pick motion, and how a sweep differs from picking every note."
+    },
+    {
+     "step": "Practice goals",
+     "from": 82,
+     "to": 223,
+     "what": "Major and Minor 6-String Shapes: Learn the basic 6-string major and minor arpeggio shapes starting on the 5th fret. Practice moving them up and down the neck."
+    },
+    {
+     "step": "Practice goals",
+     "from": 705,
+     "to": 740,
+     "what": "Dead Note Timing Drill: Mute the strings with the left hand and practice the sweep motion across all 6 strings to a metronome to focus purely on right-hand timing."
+    },
+    {
+     "step": "Practice goals",
+     "from": 885,
+     "to": 1125,
+     "what": "Gradual Tempo Power Up: Play the major and minor shapes along with the backing track, which increases by 0.5 BPM every few seconds."
+    }
+   ]
+  },
+  {
+   "id": "e_S6zmLeg0s",
+   "title": "LoG Power Ups #4 - Chord Arpeggios - Part 1",
+   "teacher": "LoGsounds",
+   "parts": [
+    {
+     "step": "3 · Muting",
+     "from": 379,
+     "to": 493,
+     "what": "Extreme close-up, slowed down: the picking hand through a chord arpeggio."
+    },
+    {
+     "step": "Practice goals",
+     "from": 111,
+     "to": 159,
+     "what": "The 7-Note Picking Pattern: Play the sequence: A string, G string, D string, B string, then walk back G, D, A. Focus on the 'jumping' motion between strings."
+    },
+    {
+     "step": "Practice goals",
+     "from": 678,
+     "to": 710,
+     "what": "Dead Note Picking Practice: Mute all strings with the left hand and practice the picking pattern (Pick, Middle, Pick, Ring, Downstroke, Upstroke sweep)."
+    },
+    {
+     "step": "Practice goals",
+     "from": 408,
+     "to": 591,
+     "what": "Two-Chord Arpeggio Loop: Loop the pattern over a G#m7 (no 5th) for three repetitions, then one repetition of an E/G# shape."
+    }
+   ]
+  }
+ ],
+ "t7-skip": [
+  {
+   "id": "1aFGRX7gJt0",
+   "title": "Use THIS exercise to master string-skipping!",
+   "teacher": "Ben Eller",
+   "parts": [
+    {
+     "step": "1 · The jump",
+     "from": 549,
+     "to": 711,
+     "what": "A marker on the pick shows the 'elevator' motion that clears the string."
+    },
+    {
+     "step": "Practice goals",
+     "from": 159,
+     "to": 235,
+     "what": "The String Skipper Ripper (Ascending): Play 1-2-3-4 chromatically but skip a string for notes 2 and 4."
+    },
+    {
+     "step": "Practice goals",
+     "from": 375,
+     "to": 438,
+     "what": "The String Skipper Ripper (Descending): The reverse of the ascending drill."
+    }
+   ]
+  },
+  {
+   "id": "DWoSw5r3MDM",
+   "title": "LoG Power Ups #19 - String Skipping - Part 1 (70-100 bpm)",
+   "teacher": "LoGsounds",
+   "parts": [
+    {
+     "step": "3 · Shapes that skip",
+     "from": 132,
+     "to": 405,
+     "what": "Four ways to play the same skipping line, so you can choose the one that suits your hand."
+    },
+    {
+     "step": "Practice goals",
+     "from": 512,
+     "to": 602,
+     "what": "The 7-Note String Skip Phrase: Practise the full melodic sequence across the G, B, D, and high E strings."
+    }
+   ]
+  },
+  {
+   "id": "fHbbTVE_UMA",
+   "title": "The SECRETS of String Skipping!",
+   "teacher": "Ben Eller",
+   "parts": [
+    {
+     "step": "1 · The jump",
+     "from": 422,
+     "to": 493,
+     "what": "Inside and outside changes when you skip, and a drill that covers both."
+    },
+    {
+     "step": "Practice goals",
+     "from": 161,
+     "to": 341,
+     "what": "The Ultimate String Skipping Workout: Play the sequence of three-note bursts across non-adjacent strings."
+    },
+    {
+     "step": "Practice goals",
+     "from": 600,
+     "to": 627,
+     "what": "Adjacent String Variation: If the skipping is too difficult, practice the exact same fingerings and picking patterns on adjacent strings (e.g., E and A strings) to…"
+    }
+   ]
+  }
+ ],
+ "t7-wide": [
+  {
+   "id": "zAOrawVYIlA",
+   "title": "Wide Interval Licks To Get You Paid And Laid!",
+   "teacher": "Rick Graham",
+   "parts": [
+    {
+     "step": "1 · Intervals up the scale",
+     "from": 154,
+     "to": 191,
+     "what": "Leave notes out of a scale and the line turns wide and fresh."
+    },
+    {
+     "step": "Practice goals",
+     "from": 172,
+     "to": 191,
+     "what": "Position 1 Wide Pentatonic: Play the A minor pentatonic shape in 5th position, skipping the 7th fret on the G string and the 8th fret on the high E string."
+    },
+    {
+     "step": "Practice goals",
+     "from": 357,
+     "to": 374,
+     "what": "Position 4 Wide Pentatonic: Play the A minor pentatonic shape in 12th position, skipping the 14th fret on the G string and the 15th fret on the high E string."
+    }
+   ]
+  },
+  {
+   "id": "Xx3YjGXY10o",
+   "title": "Tim Miller - Wide Interval Improvisation Lesson",
+   "teacher": "Tim Miller Guitar",
+   "parts": [
+    {
+     "step": "1 · Intervals up the scale",
+     "from": 82,
+     "to": 166,
+     "what": "A wide-interval pattern taken through every mode of the major scale."
+    },
+    {
+     "step": "Practice goals",
+     "from": 22,
+     "to": 50,
+     "what": "C Major 3x3 Shape: Play 3 notes on the A string, skip D, 3 notes on G, skip B, 3 notes on high E. Practice ascending and descending."
+    },
+    {
+     "step": "Practice goals",
+     "from": 102,
+     "to": 166,
+     "what": "Major Scale Modes 3x3 Cycle: Cycle through the 3x3 shapes for all 7 modes of the C Major scale (Ionian through Locrian) starting from the 5th string."
+    },
+    {
+     "step": "Practice goals",
+     "from": 422,
+     "to": 465,
+     "what": "3x3 Shape over Metronome: Practice the C Major 3x3 shape over a metronome, focusing on clean string skips and consistent timing."
+    }
+   ]
+  },
+  {
+   "id": "5JVs6I-0JX8",
+   "title": "8 Exotic WIDE INTERVAL Licks and Arpeggios to Master on Guitar!",
+   "teacher": "QJamTracks Guitar Tutorials",
+   "parts": [
+    {
+     "step": "Why this matters",
+     "from": 56,
+     "to": 132,
+     "what": "Stacked 3rds against wider intervals: hear the difference."
+    },
+    {
+     "step": "Practice goals",
+     "from": 221,
+     "to": 252,
+     "what": "C6/9 Wide Interval Arpeggio: Play a C6/9 arpeggio by stacking fifths and skipping strings."
+    }
+   ]
+  }
+ ],
+ "t8-tap1": [
+  {
+   "id": "KQK5enW8vEc",
+   "title": "Understanding Eddie van Halen's mind-blowing TAPPING TECHNIQUE!",
+   "teacher": "Paul Davids",
+   "parts": [
+    {
+     "step": "2 · Tap, pull, pull",
+     "from": 253,
+     "to": 370,
+     "what": "Paul Davids on Eddie Van Halen's tap-pull-hammer figure, the mechanic behind his tapping."
+    },
+    {
+     "step": "Practice goals",
+     "from": 350,
+     "to": 377,
+     "what": "C# Minor Arpeggio: Play the three-note sequence: Tap 9, pull off to 2, hammer on to 5. Repeat 8 times."
+    },
+    {
+     "step": "Practice goals",
+     "from": 394,
+     "to": 443,
+     "what": "The Eruption Sequence: Practice the shifts between the main shapes: C#m (9-2-5), A Major (10-2-5), and B7 (10-4-7)."
+    }
+   ]
+  },
+  {
+   "id": "Uw4Mtn5_jTw",
+   "title": "Guitar Tapping Guide: Improve In Just 5 Minutes!",
+   "teacher": "Steve Stine Guitar Lessons",
+   "parts": [
+    {
+     "step": "2 · Tap, pull, pull",
+     "from": 89,
+     "to": 135,
+     "what": "The flick-off from the tapped note, where most beginners get stuck."
+    },
+    {
+     "step": "Practice goals",
+     "from": 177,
+     "to": 197,
+     "what": "Forward Tapping Sequence: Tap the 12th fret, pull off to the 5th fret, then hammer on to the 7th fret."
+    }
+   ]
+  },
+  {
+   "id": "y9LevTuFOGs",
+   "title": "How To Tap On Guitar - Beginners Guide To Guitar Tapping Technique - 3 Easy Lessons | PMT College",
+   "teacher": "PMTVUK",
+   "parts": [
+    {
+     "step": "1 · The tap",
+     "from": 108,
+     "to": 154,
+     "what": "The tap-pull-hammer triplet broken down slowly."
+    },
+    {
+     "step": "Practice goals",
+     "from": 69,
+     "to": 168,
+     "what": "Tapping with Hammer-on: Tap the 12th fret, pull off to the 5th fret (already held), then hammer on to the 8th fret. Repeat in triplets."
+    },
+    {
+     "step": "Practice goals",
+     "from": 214,
+     "to": 258,
+     "what": "Tapping with Pull-off: Hold both 5th and 8th frets. Tap the 12th fret, pull off to the 8th, then pull off the 8th to the 5th. Repeat in triplets."
+    },
+    {
+     "step": "Practice goals",
+     "from": 275,
+     "to": 355,
+     "what": "Tapped Bends: Bend the 7th fret on the G string up a full tone. While held, tap various pentatonic notes (12, 14, 17, 19) to create a 'screaming' lead effect."
+    }
+   ]
+  }
+ ],
+ "t8-tap2": [
+  {
+   "id": "6UjtGYhTKt0",
+   "title": "Learn AND Apply Two Hand Tapping: Technique + Theory [GUITAR LESSON]",
+   "teacher": "Signals Music Studio",
+   "parts": [
+    {
+     "step": "2 · Scale runs with two hands",
+     "from": 301,
+     "to": 440,
+     "what": "Timing the fretting hand's release with the tap: the part most people get wrong."
+    },
+    {
+     "step": "Practice goals",
+     "from": 80,
+     "to": 140,
+     "what": "Left-Hand Legato: Anchor index finger on 5th fret, hammer-on pinky to 8th fret, and pull-off. Focus on the 'snap' motion of the pull-off."
+    },
+    {
+     "step": "Practice goals",
+     "from": 206,
+     "to": 272,
+     "what": "Right-Hand Tap Isolation: Keep left hand anchored. Practice tapping the 12th fret with the right-hand middle finger and snapping it off to let the 5th fret ring."
+    },
+    {
+     "step": "Practice goals",
+     "from": 552,
+     "to": 613,
+     "what": "Descending Threes: 1) Tap 12th fret then immediately add pinky to 8th fret. 2) Pull off 12 to 8. 3) Pull off 8 to 5."
+    }
+   ]
+  },
+  {
+   "id": "jlpduB9FmA0",
+   "title": "Two Handed Tapping Sounds WILD! Here's How to Do It!",
+   "teacher": "Ben Eller",
+   "parts": [
+    {
+     "step": "Common mistakes",
+     "from": 604,
+     "to": 641,
+     "what": "The fretting hand's index finger as a 'soft capo': the trick that keeps two-hand tapping clean."
+    },
+    {
+     "step": "Practice goals",
+     "from": 213,
+     "to": 255,
+     "what": "Chord Shape Visualization: Play through the chord progression (Am, Dm, E7, Am, A, Dm, Am, E7, Am) using standard barre chords to internalize the harmony before tapping."
+    },
+    {
+     "step": "Practice goals",
+     "from": 378,
+     "to": 469,
+     "what": "The Harpsichord Tapping Pattern: Practice the core rhythmic cell: 1 note from the left hand followed by 3 notes from the right hand (Middle, Index, Middle)."
+    },
+    {
+     "step": "Practice goals",
+     "from": 552,
+     "to": 572,
+     "what": "Full Harpsichord Etude: Play the full neoclassical etude following the provided tab, moving through the chord shapes while maintaining the L-R-R-R pattern."
+    }
+   ]
+  },
+  {
+   "id": "lDi9VC6FGfk",
+   "title": "What? An actual lesson video?!",
+   "teacher": "Sarah Longfield",
+   "parts": [
+    {
+     "step": "3 · Chords and melody",
+     "from": 348,
+     "to": 388,
+     "what": "A whole tapped piece at a moderate tempo with both hands in view."
+    },
+    {
+     "step": "Practice goals",
+     "from": 57,
+     "to": 73,
+     "what": "The Hard Part (Initial Run): A complex ascending tapped run. Focus on the hand rotation when moving from the middle to the ring finger."
+    },
+    {
+     "step": "Practice goals",
+     "from": 257,
+     "to": 311,
+     "what": "Glitch Tapping Sequence: Using the ring, middle, and index fingers of the right hand to tap a rapid sequence of notes across the D and G strings."
+    }
+   ]
+  }
+ ],
+ "t8-tap3": [
+  {
+   "id": "YBk9Z_U4rpk",
+   "title": "Math Rock Tapping Technique: The Basics",
+   "teacher": "Trevor Wong",
+   "parts": [
+    {
+     "step": "Why this matters",
+     "from": 11,
+     "to": 373,
+     "what": "Math-rock tapping from the start: anchoring the hand and curving the fingers."
+    },
+    {
+     "step": "Practice goals",
+     "from": 432,
+     "to": 475,
+     "what": "Basic Tapping Strength: Tap the 12th fret on the G, B, and e strings using the index, middle, and ring fingers respectively, pulling off to the open string each time."
+    },
+    {
+     "step": "Practice goals",
+     "from": 492,
+     "to": 532,
+     "what": "Tapped Chord Harmony: Hold a chord shape with the left hand (e.g., G major) and tap notes along the 12th fret to hear how the left-hand fretting provides the tonality…"
+    },
+    {
+     "step": "Practice goals",
+     "from": 548,
+     "to": 602,
+     "what": "Van Halen Triplet: A three-note sequence: Tap (12th fret), Pull-off (to open or fretted note), Hammer-on (7th fret). This develops speed and coordination between hands."
+    }
+   ]
+  },
+  {
+   "id": "gC8qtzZYpRw",
+   "title": "How to CREATE an ICHIKA Style Guitar Riff - LESSON & BREAKDOWN",
+   "teacher": "Dylan Torrance",
+   "parts": [
+    {
+     "step": "3 · Letting it ring",
+     "from": 30,
+     "to": 128,
+     "what": "How an Ichika-style tapped riff is built from three chords (bVI – V – i)."
+    },
+    {
+     "step": "Practice goals",
+     "from": 129,
+     "to": 150,
+     "what": "Tapped Arpeggio Sequence: Play an Am7 barre chord at the 12th fret. Use the right hand to tap the 15th and 19th frets on the high E string while holding the chord shape."
+    },
+    {
+     "step": "Practice goals",
+     "from": 252,
+     "to": 282,
+     "what": "Slap and Hammer-on Riff: Hammer on the 12th and 14th frets from an open string, then immediately slap the end of the fretboard with the side of the thumb to create a…"
+    }
+   ]
+  },
+  {
+   "id": "L0YC2g4Av84",
+   "title": "How to Tap on Acoustic Guitar (It's SIMPLER than it looks!)",
+   "teacher": "Neil Chan Guitar",
+   "parts": [
+    {
+     "step": "3 · Letting it ring",
+     "from": 210,
+     "to": 270,
+     "what": "Tapping on an acoustic: the thumb anchor that gives power and protects the hand."
+    },
+    {
+     "step": "Practice goals",
+     "from": 463,
+     "to": 482,
+     "what": "Two-handed tapping with pull-offs: Tap a note with the right hand middle finger and pull off upwards to a note already fretted by the left hand."
+    }
+   ]
+  }
+ ],
+ "t9-mute": [
+  {
+   "id": "4SPgTAAiPw4",
+   "title": "How to Mute Unwanted Notes When Playing Guitar",
+   "teacher": "JustinGuitar",
+   "parts": [
+    {
+     "step": "2 · Two-hand noise control",
+     "from": 202,
+     "to": 380,
+     "what": "Extreme close-ups of both hands: which fingers mute which strings."
+    }
+   ]
+  },
+  {
+   "id": "xJIRmnpTFRc",
+   "title": "The secrets you need to clean up your playing! Your Muting SUCKS! This Is Why You Suck At Guitar 13",
+   "teacher": "Ben Eller",
+   "parts": [
+    {
+     "step": "1 · Palm muting",
+     "from": 549,
+     "to": 584,
+     "what": "A camera looking up the neck from the bridge: where the palm sits for a palm mute."
+    },
+    {
+     "step": "Practice goals",
+     "from": 445,
+     "to": 584,
+     "what": "Progressive 4-note Chromatic Muting: Play a 1-2-3-4 chromatic pattern across all six strings."
+    }
+   ]
+  },
+  {
+   "id": "76ZOPqcjK8c",
+   "title": "Guitar Palm Muting and Strumming 101",
+   "teacher": "Sean Daniel",
+   "parts": [
+    {
+     "step": "1 · Palm muting",
+     "from": 140,
+     "to": 195,
+     "what": "How a palm mute anchors the strumming hand and tightens the sound."
+    },
+    {
+     "step": "Practice goals",
+     "from": 20,
+     "to": 68,
+     "what": "The Karate Chop: Place the side of your picking hand on the bridge."
+    },
+    {
+     "step": "Practice goals",
+     "from": 354,
+     "to": 411,
+     "what": "Percussive Palm Muting: On a C major chord, play a pattern where the downstrokes are palm-muted (focusing on the root note) and the upstrokes are unmuted/sustained."
+    },
+    {
+     "step": "Practice goals",
+     "from": 435,
+     "to": 469,
+     "what": "Muted Major Scale: Play a G major scale (starting on 3rd fret E string). Palm mute every single note."
+    }
+   ]
+  }
+ ],
+ "t9-funk": [
+  {
+   "id": "b_AIuA28W_E",
+   "title": "Must know【Basic Funk Guitar Strumming 】3 Levels",
+   "teacher": "TomoFujitaMusic",
+   "parts": [
+    {
+     "step": "1 · The hand never stops",
+     "from": 262,
+     "to": 307,
+     "what": "Body percussion first: feel the sixteenths before you play them."
+    },
+    {
+     "step": "Practice goals",
+     "from": 202,
+     "to": 244,
+     "what": "Level 1: 16th Note Accents: Strum continuous 16th notes (D-U-D-U) while muting with the left hand."
+    },
+    {
+     "step": "Practice goals",
+     "from": 441,
+     "to": 459,
+     "what": "The 'Pigeons' Funk Groove: A syncopated B minor funk pattern. Focus on the 'pop' of the accents against the dead scratches."
+    }
+   ]
+  },
+  {
+   "id": "jTo1B7ceIWo",
+   "title": "Cory Wong Lesson: Funk Rhythm Guitar",
+   "teacher": "Guitarist",
+   "parts": [
+    {
+     "step": "1 · The hand never stops",
+     "from": 42,
+     "to": 102,
+     "what": "Cory Wong's 'motor': the strumming hand that never stops."
+    },
+    {
+     "step": "Practice goals",
+     "from": 103,
+     "to": 140,
+     "what": "The 16th-Note Motor: Keep the right hand moving in constant 16th notes."
+    },
+    {
+     "step": "Practice goals",
+     "from": 482,
+     "to": 498,
+     "what": "Metronome Accountability - Quarter Notes: Play a funk rhythm with the metronome clicking on every quarter note (1, 2, 3, 4)."
+    },
+    {
+     "step": "Practice goals",
+     "from": 548,
+     "to": 568,
+     "what": "Metronome Accountability - Half Notes: Set the metronome to half the speed (60 BPM) so it clicks only on beats 2 and 4 (like a snare drum)."
+    }
+   ]
+  },
+  {
+   "id": "QGLY-bWAG-c",
+   "title": "Cory Wong of Vulfpeck on His Funky Right Hand Picking Technique | Reverb Interview",
+   "teacher": "Reverb",
+   "parts": [
+    {
+     "step": "2 · Scratches",
+     "from": 134,
+     "to": 163,
+     "what": "Cory Wong on hitting the strings the funk way, versus careful single-string picking."
+    },
+    {
+     "step": "Practice goals",
+     "from": 182,
+     "to": 202,
+     "what": "The Cartilage Wrist: Keep a constant 16th-note motion while keeping the wrist completely loose."
+    },
+    {
+     "step": "Practice goals",
+     "from": 220,
+     "to": 237,
+     "what": "16th-note Accent Grid: Practice shifting accents between the '1', the 'e', the '&', and the 'a' of the 16th-note beat while maintaining a constant strumming motion."
+    }
+   ]
+  }
+ ],
+ "t9-rud": [
+  {
+   "id": "iD8e4MEmBx0",
+   "title": "Tosin Abasi | Ben Eller | ULTIMATE Selective Picking Primer",
+   "teacher": "Ben Eller",
+   "parts": [
+    {
+     "step": "1 · Three rudiments",
+     "from": 368,
+     "to": 543,
+     "what": "Selective picking (Tosin Abasi style) broken into rudiments, with both hands in sync."
+    },
+    {
+     "step": "Practice goals",
+     "from": 441,
+     "to": 472,
+     "what": "8th Note Hand Sync: Mute the strings. Play 8th notes by alternating a left-hand 'slap' on the downbeat and a right-hand pick on the upbeat."
+    }
+   ]
+  },
+  {
+   "id": "QJApA3qodjQ",
+   "title": "Incorporating PARADIDDLES into your Guitar Playing",
+   "teacher": "Del Puckett - Guitar",
+   "parts": [
+    {
+     "step": "Practice goals",
+     "from": 64,
+     "to": 87,
+     "what": "Pentatonic Paradiddle Scale: Apply the paradiddle pattern to every pair of notes in the E minor pentatonic scale, ascending and descending."
+    }
+   ]
+  },
+  {
+   "id": "lMRiNYuhu24",
+   "title": "Guitar Paradiddle Lesson By Steve Cunningham",
+   "teacher": "emusicworkshop.com",
+   "parts": [
+    {
+     "step": "Practice goals",
+     "from": 45,
+     "to": 61,
+     "what": "Basic G Octave Paradiddle: Play the paradiddle pattern using G octaves on the 4th and 2nd strings. The picking/string order is 4-2-4-4-2-4-2-2."
+    },
+    {
+     "step": "Practice goals",
+     "from": 86,
+     "to": 102,
+     "what": "Chromatic Contrary Motion Paradiddle: Apply the paradiddle rhythm while moving through four shapes: G octaves, then raise the low note/lower the high note by a half step…"
+    }
+   ]
+  }
+ ],
+ "t10-speed": [
+  {
+   "id": "f_xW-T-49Ww",
+   "title": "How to build your speed FAST! (Just DO THIS)",
+   "teacher": "Daniel Seriff",
+   "parts": [
+    {
+     "step": "1 · Bursts and chunking",
+     "from": 442,
+     "to": 686,
+     "what": "A steady-rhythm exercise that builds speed and musicality together."
+    },
+    {
+     "step": "Practice goals",
+     "from": 211,
+     "to": 397,
+     "what": "Speed Bursts: Take a 4-note pentatonic fragment. Play the first 2 notes as fast as possible with alternate picking. Pause and relax. Repeat 3-5 times."
+    }
+   ]
+  },
+  {
+   "id": "31BJ2R8BhV8",
+   "title": "How to Practice Guitar for Speed (Neuroscience based)",
+   "teacher": "Matt Wright Music",
+   "parts": [
+    {
+     "step": "2 · Ramps and the clean-speed log",
+     "from": 1163,
+     "to": 1298,
+     "what": "Speed-trainer settings: small tempo steps on each repetition."
+    },
+    {
+     "step": "Practice goals",
+     "from": 662,
+     "to": 747,
+     "what": "Stage 1: Performance Continuity: Practice the riff without a metronome. Focus on memorization and the mental flow of sections."
+    },
+    {
+     "step": "Practice goals",
+     "from": 1403,
+     "to": 1513,
+     "what": "Stage 3: Speed Ramping: Set the speed trainer to increase by 1% every 2 repetitions."
+    }
+   ]
+  },
+  {
+   "id": "5iswt4io9VI",
+   "title": "How To Raise Your Speed To Play ANYTHING YOU WANT",
+   "teacher": "BERNTH Guitar Academy",
+   "parts": [
+    {
+     "step": "2 · Ramps and the clean-speed log",
+     "from": 132,
+     "to": 206,
+     "what": "The speed wall, and why adding 1 BPM a day stops working."
+    },
+    {
+     "step": "Practice goals",
+     "from": 283,
+     "to": 303,
+     "what": "Release + Reset: Immediately after the fast burst, play the same pattern at exactly half the tempo."
+    }
+   ]
+  }
+ ],
+ "t10-odd": [
+  {
+   "id": "T8AaalPfxYk",
+   "title": "Understanding and Using Odd Time Signatures - 6 Examples [MUSIC THEORY / RHYTHM]",
+   "teacher": "Signals Music Studio",
+   "parts": [
+    {
+     "step": "1 · Groups of 2 and 3",
+     "from": 120,
+     "to": 210,
+     "what": "Turning a plain 5/4 count into a groove by grouping it (the Mission: Impossible riff)."
+    },
+    {
+     "step": "Practice goals",
+     "from": 135,
+     "to": 150,
+     "what": "Mission Impossible Riff (5/4): Play the iconic riff using a subdivision of 3+3+2+2 eighth notes (dotted quarter, dotted quarter, quarter, quarter)."
+    }
+   ]
+  },
+  {
+   "id": "_K6_kPKtix4",
+   "title": "How to \"speak\" in odd time signatures",
+   "teacher": "Adam Neely",
+   "parts": [
+    {
+     "step": "1 · Groups of 2 and 3",
+     "from": 70,
+     "to": 110,
+     "what": "Short and long beats: hearing odd meters as groups of 2 and 3."
+    },
+    {
+     "step": "Practice goals",
+     "from": 205,
+     "to": 220,
+     "what": "5/8 Vocabulary Building: Play through the 5/8 rhythm sheet provided on screen. Start with 1 attack per measure, then 2, etc."
+    }
+   ]
+  },
+  {
+   "id": "kffnwaHtfzg",
+   "title": "Prog Rock: How To Count Odd Meters (Odd Time Signatures)",
+   "teacher": "Rick Beato",
+   "parts": [
+    {
+     "step": "Practice goals",
+     "from": 188,
+     "to": 206,
+     "what": "Plini 13/8 Riff: Play the main riff from 'Electric Sunrise' slowly, focusing on the hammer-ons and the grouping of notes that create the 13/8 feel."
+    }
+   ]
+  }
+ ],
+ "t10-etude": [
+  {
+   "id": "RRqdwKCaud0",
+   "title": "How to Become Disgustingly Good at Guitar",
+   "teacher": "BERNTH Guitar Academy",
+   "parts": [
+    {
+     "step": "2 · Your daily technique routine",
+     "from": 80,
+     "to": 180,
+     "what": "A finger-independence drill that shows your weak spots straight away."
+    },
+    {
+     "step": "Practice goals",
+     "from": 198,
+     "to": 266,
+     "what": "Chord-Shape Control: Hold a diagonal chord shape and move fingers one by one to a new position while keeping the others stationary."
+    },
+    {
+     "step": "Practice goals",
+     "from": 374,
+     "to": 431,
+     "what": "Picking Accuracy (String Skipping): Play a one-note-per-string arpeggio using alternate picking while skipping a string between every stroke."
+    }
+   ]
+  },
+  {
+   "id": "r1f769qgSuc",
+   "title": "BEST 25 MIN GUITAR TECHNIQUE WORKOUT (Alternate Picking, Sweep Picking, Legato, Tapping)",
+   "teacher": "BERNTH",
+   "parts": [
+    {
+     "step": "Use it in music",
+     "from": 34,
+     "to": 1632,
+     "what": "The whole 25-minute play-along workout: alternate picking, sweeps, legato and tapping in one session."
+    },
+    {
+     "step": "Practice goals",
+     "from": 62,
+     "to": 101,
+     "what": "2NPS Alternate Picking: two notes per string up and down the neck with strict alternate picking; clean string changes, steady time."
+    }
+   ]
+  }
  ]
 }

@@ -1002,4 +1002,1078 @@ export const T4_EXPR: CourseLesson = {
   ],
 }
 
-export const TECHNIQUE: CourseLesson[] = [T1_GRIP, T1_ALT, T1_CROSS, T1_SEQ, T2_INDEP, T2_STRETCH, T2_SYNC, T3_HOPO, T3_RUNS, T3_FLOW, T4_BEND, T4_VIB, T4_EXPR]
+// ---- Unit 5 · Hybrid picking -----------------------------------------------------------------------------------
+
+export const T5_HYB1: CourseLesson = {
+  id: 't5-hyb1', course: 'technique', level: 5, n: 1, title: 'Hybrid picking basics', minutes: 40,
+  goal: 'Hold the pick and pluck with the middle and ring fingers at the same time, so you can play notes on strings far apart and pinch two notes together.',
+  builds: ['t2-sync'],
+  topics: ['hybrid-picking', 'technique', 'country', 'flatpicking'],
+  steps: [
+    {
+      kind: 'why', title: 'Why this matters', blocks: [
+        { p: '**Hybrid picking** means using the pick *and* your free fingers. The pick takes the low strings, the middle and ring fingers pluck the high ones. It lets you play notes that are far apart without jumping the pick across strings, pluck two or three notes at once, and get the snappy sound of country, blues-rock and modern players like Brent Mason, Guthrie Govan and John Mayer.' },
+      ],
+    },
+    {
+      kind: 'learn', title: '1 · Hand set-up', blocks: [
+        { list: [
+          'Hold the pick as usual between thumb and index finger.',
+          'Let the **middle finger** (m) hover over the G or B string and the **ring finger** (a) over the high E. The little finger can rest lightly on the guitar for support, or float.',
+          'The fingers pluck **upward and slightly in**, using the fleshy tip (or tip and nail). Pluck from close to the string, not from far away.',
+        ] },
+      ],
+    },
+    {
+      kind: 'learn', title: '2 · Pinches and alternating', blocks: [
+        { list: [
+          '**Pinch**: a pick note on a low string and a finger note on a high string at exactly the same time. A bass note with a melody note on top.',
+          '**Pick-finger alternation**: pick on one string, middle finger on the next, pick, middle… It crosses strings without the pick ever having to jump.',
+          '**Double stops**: middle and ring fingers pluck two strings together (3rds, 6ths) while the pick plays a bass note.',
+        ] },
+      ],
+    },
+    {
+      kind: 'learn', title: '3 · Balance', blocks: [
+        { p: 'At first the finger notes come out much louder or much quieter than the pick notes. Practise slowly and listen for one even sound, as if one hand played everything.' },
+      ],
+    },
+    {
+      kind: 'mistakes', title: 'Common mistakes', items: [
+        { wrong: 'Fingers far from the strings, swinging in for every note.', right: 'Fingers hover right by their strings, ready.' },
+        { wrong: 'Finger notes much louder (snapping) when you didn\'t mean it.', right: 'Pluck gently and listen for balance; snapping is a sound to choose, not an accident.' },
+        { wrong: 'Changing the pick grip to make room for the fingers.', right: 'Keep the normal grip; only the free fingers move.' },
+      ],
+    },
+    {
+      kind: 'practice', title: 'Practice goals', intro: 'Slow and even: the pick and the fingers should sound like one hand.',
+      challenge: { ...x('Hybrid banjo roll', 'PK-35', 6, 'even at 80 BPM'), why: 'A rolling pick-middle-ring pattern across three strings: the sound of country and bluegrass guitar.' },
+      goals: [
+        { focus: 'Bass and double stops', tasks: [x('Hybrid picking: bass and double stops', 'PK-34', 6, 'even at 70 BPM')] },
+        { focus: '6ths with a string between', tasks: [x('Double stops: 6ths with a string between', 'IV-8', 5, 'pick on the low note, middle finger on the high one')] },
+        { focus: 'Boom-chick with fingers', tasks: [x('Boom-chick (bass and strum)', 'ST-1', 5, 'pick the bass, pluck the chord with m and a')] },
+      ],
+    },
+    {
+      kind: 'use', title: 'Use it in music', blocks: [
+        { p: 'Country licks are built on hybrid picking: a pick note and a finger snap. Pick two you like and play them hybrid.' },
+      ],
+      tasks: [licks('Country licks', 'country', 8, 'two licks with hybrid picking')],
+    },
+    {
+      kind: 'check', title: 'Check', intro: 'Play these with the mic.',
+      tasks: [
+        { skill: 'Play', ...x('Hybrid picking: bass and double stops', 'PK-34', 3) },
+        { skill: 'Play', ...x('Hybrid banjo roll', 'PK-35', 3) },
+      ],
+      explain: {
+        prompt: 'I just finished the KGuitar lesson "Hybrid picking basics". Quiz me as my teacher, one question at a time: (1) what hybrid picking is and which fingers do what, (2) what a pinch is, (3) why hybrid picking helps with string changes, (4) how to keep it balanced. Keep it short.',
+        points: ['pick + middle and ring fingers; pick on low strings, fingers on high ones', 'a pick note and a finger note at exactly the same time', 'the fingers take the far strings so the pick doesn\'t jump', 'slow practice listening for one even sound'],
+      },
+    },
+  ],
+}
+
+export const T5_HYB2: CourseLesson = {
+  id: 't5-hyb2', course: 'technique', level: 5, n: 2, title: 'Hybrid picking for rhythm and chicken pickin\'', minutes: 40,
+  goal: 'Play hybrid-picked rhythm parts and the snapped, muted "chicken pickin\'" sound of country guitar.',
+  builds: ['t5-hyb1'],
+  topics: ['hybrid-picking', 'country', 'rhythm', 'muting', 'technique'],
+  steps: [
+    {
+      kind: 'why', title: 'Why this matters', blocks: [
+        { p: 'Played with pick and fingers, a chord part sounds like two players: a bass line and a chord on top, or a piano-like comp. And **chicken pickin\'** (Albert Lee, Brad Paisley, Brent Mason) is that clucking country sound: muted pick notes and snapped finger notes.' },
+      ],
+    },
+    {
+      kind: 'learn', title: '1 · Hybrid rhythm', blocks: [
+        { p: 'Play a bass note with the pick on the beat, then pluck the top two or three strings of the chord with the middle and ring fingers on the off-beat. It\'s the boom-chick pattern, cleaner and punchier than a strum.' },
+      ],
+    },
+    {
+      kind: 'learn', title: '2 · Snaps', blocks: [
+        { p: 'A **snap** is a finger note pulled up away from the fretboard so the string slaps back against the frets: a sharp, percussive pop. Hook the string slightly under the fingertip and pull up; don\'t overdo it on thin strings.' },
+      ],
+    },
+    {
+      kind: 'learn', title: '3 · The cluck', blocks: [
+        { p: 'Chicken pickin\' mixes **muted pick notes** (the fretting hand lightly touches the string so it goes "tck") with **snapped finger notes**. The contrast between the dead pick note and the bright finger note is the whole sound. Short notes, lots of space.' },
+      ],
+    },
+    {
+      kind: 'mistakes', title: 'Common mistakes', items: [
+        { wrong: 'Every note snapped, so it sounds harsh.', right: 'Snap a few notes for accent; let the others be gentle.' },
+        { wrong: 'Muted notes that still ring a pitch.', right: 'Fretting finger just touching the string, not pressing.' },
+        { wrong: 'Rushing because the notes are short.', right: 'Short notes, steady time: count the rests.' },
+      ],
+    },
+    {
+      kind: 'practice', title: 'Practice goals', intro: 'Start without distortion; a clean or slightly crunchy tone shows every snap.',
+      challenge: { ...x('Hybrid banjo roll', 'PK-35', 6, 'even at 100 BPM'), why: 'Rolls under a melody are the heart of country rhythm.' },
+      goals: [
+        { focus: 'Bass and chord', tasks: [x('Boom-chicka (bass, down-up)', 'ST-2', 5, 'pick the bass, fingers on the chord')] },
+        { focus: 'Double stops', tasks: [x('Hybrid picking: bass and double stops', 'PK-34', 5, 'clean at 90 BPM')] },
+        { focus: 'Muted notes', tasks: [x('Gallop', 'RH-11', 5, 'palm-muted, even')] },
+      ],
+    },
+    {
+      kind: 'use', title: 'Use it in music', blocks: [
+        { p: 'Modern country and bluegrass flatpicking licks use snaps and muted notes. Play two with the cluck.' },
+      ],
+      tasks: [licks('Country licks', 'country', 8, 'two licks with snaps'), licks('Modern bluegrass flatpicking', 'billy', 6)],
+    },
+    {
+      kind: 'check', title: 'Check', intro: 'Play these with the mic.',
+      tasks: [
+        { skill: 'Play', ...x('Boom-chicka with fingers', 'ST-2', 3) },
+        { skill: 'Play', ...x('Bass and double stops', 'PK-34', 3) },
+      ],
+      explain: {
+        prompt: 'I just finished the KGuitar lesson "Hybrid picking for rhythm and chicken pickin\'". Quiz me as my teacher, one question at a time: (1) how hybrid rhythm parts work, (2) what a snap is, (3) what makes the chicken pickin\' sound. Keep it short.',
+        points: ['pick the bass on the beat, fingers pluck the chord on the off-beat', 'pull the string up so it slaps the frets', 'muted pick notes against snapped finger notes, short with space'],
+      },
+    },
+  ],
+}
+
+export const T5_HYB3: CourseLesson = {
+  id: 't5-hyb3', course: 'technique', level: 5, n: 3, title: 'Hybrid picking in lead: wide intervals', minutes: 45,
+  goal: 'Use pick and fingers for wide-interval lines and arpeggios that would be awkward with the pick alone, the sound of Mayer, Govan and (with bare fingers) Mancuso.',
+  builds: ['t5-hyb2'],
+  topics: ['hybrid-picking', 'wide-intervals', 'arpeggios', 'skipping-shapes', 'technique'],
+  steps: [
+    {
+      kind: 'why', title: 'Why this matters', blocks: [
+        { p: 'Lines that leap (a 6th, an octave, a 10th) sound fresh and vocal, but picking them means jumping across strings. With hybrid picking the pick stays on one string while a finger plucks the far one. Matteo Mancuso takes this all the way and plays with bare fingers; the same ideas work with pick and fingers.' },
+      ],
+    },
+    {
+      kind: 'learn', title: '1 · Intervals with a string between', blocks: [
+        { p: '6ths and octaves with one string between them are the classic hybrid shapes: pick on the lower string, middle finger on the higher. Mute the string in between with the fretting finger lying across it.' },
+      ],
+    },
+    {
+      kind: 'learn', title: '2 · Arpeggios that leap', blocks: [
+        { p: 'Spread a chord across the strings so its notes are far apart, then roll through them: pick, middle, ring. The result sounds like a piano or a harp rather than a guitar strum.' },
+      ],
+    },
+    {
+      kind: 'learn', title: '3 · Phrasing', blocks: [
+        { p: 'Mix it: a few picked notes in a row, then a finger note to jump to a high note, then back. Players like Mayer use the fingers mostly for the "pop" at the end of a phrase.' },
+      ],
+    },
+    {
+      kind: 'mistakes', title: 'Common mistakes', items: [
+        { wrong: 'The string between the two notes ringing.', right: 'Lay the fretting finger across it so it stays silent.' },
+        { wrong: 'Finger notes louder than everything else.', right: 'Balance first, accents second.' },
+      ],
+    },
+    {
+      kind: 'practice', title: 'Practice goals', intro: 'Pick the low note, pluck the high one; listen for the string in between.',
+      challenge: { ...x('Intervals: octaves up the major scale', 'IV-5', 6, 'clean at 70 BPM, hybrid'), why: 'Octave lines are the Wes Montgomery sound, and the cleanest test of muting the string between.' },
+      goals: [
+        { focus: '6ths', tasks: [x('Intervals: 6ths up the major scale', 'IV-4', 6, 'hybrid, clean at 70 BPM')] },
+        { focus: 'Lower 6ths', tasks: [x('Double stops: 6ths lower down', 'IV-9', 5)] },
+        { focus: 'Octaves', tasks: [x('Double stops: octaves on the middle strings', 'IV-11', 5)] },
+      ],
+    },
+    {
+      kind: 'use', title: 'Use it in music', blocks: [
+        { p: 'Blues-pop and melodic prog licks use wide intervals all the time. Play them hybrid.' },
+      ],
+      tasks: [licks('Blues-pop licks', 'mayer', 8, 'one lick with a hybrid-picked leap'), licks('Melodic prog licks', 'progclean', 8)],
+    },
+    {
+      kind: 'check', title: 'Check', intro: 'Play these with the mic.',
+      tasks: [
+        { skill: 'Play', ...x('6ths up the major scale', 'IV-4', 3) },
+        { skill: 'Play', ...x('Octaves up the major scale', 'IV-5', 3) },
+      ],
+      explain: {
+        prompt: 'I just finished the KGuitar lesson "Hybrid picking in lead: wide intervals". Quiz me as my teacher, one question at a time: (1) why hybrid picking helps with wide intervals, (2) how to mute the string between, (3) how to use it in phrasing. Keep it short.',
+        points: ['the pick stays on one string while a finger plucks the far one', 'the fretting finger lies across the string in between', 'mostly picked lines with a finger note for a leap or the end of a phrase'],
+      },
+    },
+  ],
+}
+
+// ---- Unit 6 · Economy picking and sweeps -----------------------------------------------------------------------
+
+export const T6_ECON: CourseLesson = {
+  id: 't6-econ', course: 'technique', level: 6, n: 1, title: 'Economy picking', minutes: 40,
+  goal: 'Change strings by continuing the stroke in the direction the pick is already going, and know when that beats strict alternate picking.',
+  builds: ['t1-cross', 't3-runs'],
+  topics: ['economy-picking', 'speed', '3nps', 'sequences', 'technique'],
+  steps: [
+    {
+      kind: 'why', title: 'Why this matters', blocks: [
+        { p: 'In Unit 1 you saw that odd numbers of notes per string make strict alternate picking awkward. **Economy picking** solves it: when the next note is on the next string in the direction the pick is already moving, keep going instead of turning round. Frank Gambale built a style on it, and many players use it without knowing.' },
+      ],
+    },
+    {
+      kind: 'learn', title: '1 · The rule', blocks: [
+        { list: [
+          'Alternate pick as usual on each string.',
+          'When you change to a **thinner** string and your last stroke was a **downstroke**, play the first note on the new string with **another downstroke**: one push through both strings.',
+          'Going to a **thicker** string after an **upstroke**: another upstroke.',
+          'With three notes per string going up: down-up-down, *down*-up-down, *down*-up-down.',
+        ] },
+      ],
+    },
+    {
+      kind: 'learn', title: '2 · One motion, not two', blocks: [
+        { p: 'The two strokes in the same direction should feel like **one slow push** through both strings (like a tiny sweep), not two separate strokes. Let the pick rest on the next string after the first note.' },
+      ],
+    },
+    {
+      kind: 'learn', title: '3 · Keeping time', blocks: [
+        { p: 'The danger: the swept notes come out early, so the run rushes. Use the metronome and land each note on its subdivision, and accent the beat so you hear if it drifts.' },
+      ],
+    },
+    {
+      kind: 'mistakes', title: 'Common mistakes', items: [
+        { wrong: 'The swept note rushing.', right: 'Metronome, accent the beat, push through slowly.' },
+        { wrong: 'Two separate strokes in the same direction.', right: 'One continuous push, resting on the next string.' },
+        { wrong: 'Using it everywhere.', right: 'Use it where it saves a motion; strict alternate is still more even on one string.' },
+      ],
+    },
+    {
+      kind: 'practice', title: 'Practice goals', intro: 'Say "down-up-down, down-up-down" as you play.',
+      challenge: { ...x('Economy cascade: 3NPS sweeps ascending', 'PK-18', 6, 'clean at 70 BPM'), why: 'A long 3nps run with an economy push at every string change.' },
+      goals: [
+        { focus: 'Three notes per string', tasks: [x('Three notes per string, up and down', 'PK-9', 6, 'economy on the way up, clean at 70 BPM')] },
+        { focus: 'Odd crossings', tasks: [x('Three-note crossing trigger', 'PK-16', 6, 'economy, clean at 70 BPM')] },
+        { focus: 'In 3s', tasks: [x('Major scale in 3s, position 1', 'SQ-13', 5)] },
+      ],
+    },
+    {
+      kind: 'use', title: 'Use it in music', blocks: [
+        { p: 'Prog and fusion lines are often economy picked. Try one with economy and once with strict alternate, and keep whichever sounds more even.' },
+      ],
+      tasks: [licks('Melodic prog licks', 'progclean', 8, 'one run economy picked')],
+    },
+    {
+      kind: 'check', title: 'Check', intro: 'Play these with the mic.',
+      tasks: [
+        { skill: 'Play', ...x('Three notes per string', 'PK-9', 3) },
+        { skill: 'Play', ...x('Economy cascade', 'PK-18', 3) },
+      ],
+      explain: {
+        prompt: 'I just finished the KGuitar lesson "Economy picking". Quiz me as my teacher, one question at a time: (1) the economy picking rule, (2) how the two same-direction strokes should feel, (3) how to keep it in time, (4) when to use it. Keep it short.',
+        points: ['to a thinner string after a down: down again; to a thicker string after an up: up again', 'one continuous push resting on the next string', 'metronome and accents, don\'t rush the swept note', 'where it saves a motion, e.g. odd notes per string'],
+      },
+    },
+  ],
+}
+
+export const T6_SWEEP3: CourseLesson = {
+  id: 't6-sweep3', course: 'technique', level: 6, n: 2, title: 'Sweep picking on three strings', minutes: 45,
+  goal: 'Sweep a triad across three strings with one motion each way, every note separate (not a strum), with the top turnaround hammered or pulled.',
+  builds: ['t6-econ'],
+  topics: ['sweep-picking', 'arpeggios', 'triads', 'speed', 'technique'],
+  steps: [
+    {
+      kind: 'why', title: 'Why this matters', blocks: [
+        { p: '**Sweep picking** is economy picking taken all the way: one note per string, one long stroke through all of them. It plays arpeggios faster than any other way. Three-string sweeps on the top strings are the friendly way in, and they sound great on their own.' },
+      ],
+    },
+    {
+      kind: 'learn', title: '1 · One push, separate notes', blocks: [
+        { p: 'The pick pushes through the G, B and E strings in one slow motion, pausing on each string just long enough for one note. The fretting hand plays **one note at a time**: each finger presses as its string is picked and lifts (just enough to mute) as the next one sounds. That "rolling" is what stops it from sounding like a strum.' },
+      ],
+    },
+    {
+      kind: 'learn', title: '2 · Turning round', blocks: [
+        { p: 'At the top, add a hammer-on or pull-off on the high E (or a second note picked with an upstroke), then sweep back up through the strings with one upstroke. A triad shape on the top three strings with a top note added is the classic first sweep.' },
+      ],
+    },
+    {
+      kind: 'learn', title: '3 · Slow is the secret', blocks: [
+        { p: 'Sweeps only sound clean if you practise them **very slowly**, with each note separate. Fast and messy is just a strum. Go one note per click.' },
+      ],
+    },
+    {
+      kind: 'mistakes', title: 'Common mistakes', items: [
+        { wrong: 'All the notes ringing together like a chord.', right: 'Roll the fingers: press, then lift as the next note sounds.' },
+        { wrong: 'A row of separate strokes instead of one push.', right: 'Let the pick fall through the strings in one motion.' },
+        { wrong: 'Practising sweeps fast from day one.', right: 'One note per click, then speed up.' },
+      ],
+    },
+    {
+      kind: 'practice', title: 'Practice goals', intro: 'Each note on its own: stop after every note at first if you need to.',
+      challenge: { ...x('Three-string sweeps: Am – F – C – G', 'PK-27', 8, 'clean at 60 BPM'), why: 'Moving the sweep shape through a chord progression, as a real solo does.' },
+      goals: [
+        { focus: 'Major', tasks: [x('Three-string sweep: A major', 'PK-24', 5, 'every note separate at 60 BPM')] },
+        { focus: 'Minor', tasks: [x('Three-string sweep: A minor', 'PK-25', 5, 'every note separate at 60 BPM')] },
+        { focus: 'Diminished', tasks: [x('Three-string sweep: A diminished', 'PK-26', 5)] },
+      ],
+    },
+    {
+      kind: 'use', title: 'Use it in music', blocks: [
+        { p: 'Metal and prog licks use small sweeps as flourishes. Find one and play it slowly.' },
+      ],
+      tasks: [licks('Prog metal licks', 'progmetal', 8, 'one lick with a sweep')],
+    },
+    {
+      kind: 'check', title: 'Check', intro: 'Play these with the mic: it hears whether the notes are separate.',
+      tasks: [
+        { skill: 'Play', ...x('Three-string sweep: A minor', 'PK-25', 3) },
+        { skill: 'Play', ...x('Am – F – C – G sweeps', 'PK-27', 4) },
+      ],
+      explain: {
+        prompt: 'I just finished the KGuitar lesson "Sweep picking on three strings". Quiz me as my teacher, one question at a time: (1) what sweep picking is, (2) how the fretting hand keeps notes separate, (3) how to turn round at the top, (4) how to practise it. Keep it short.',
+        points: ['one stroke through several strings, one note per string', 'roll: press as the string is picked, lift as the next sounds', 'hammer or pull on the top string, then sweep back the other way', 'very slowly, one note per click'],
+      },
+    },
+  ],
+}
+
+export const T6_SWEEP5: CourseLesson = {
+  id: 't6-sweep5', course: 'technique', level: 6, n: 3, title: 'Five-string sweeps and arpeggio shapes', minutes: 45,
+  goal: 'Sweep major, minor and 7th arpeggios across four and five strings cleanly, and move them with the chords.',
+  builds: ['t6-sweep3'],
+  topics: ['sweep-picking', 'arpeggios', 'speed', 'technique'],
+  steps: [
+    {
+      kind: 'why', title: 'Why this matters', blocks: [
+        { p: 'Five-string sweeps are the big neoclassical and metal sound (Yngwie, Jason Becker, Petrucci), and in a gentler way the fusion arpeggio sound. They are three-string sweeps with more strings and one new problem: **rolling** a finger across two strings at the same fret.' },
+      ],
+    },
+    {
+      kind: 'learn', title: '1 · The shapes', blocks: [
+        { p: 'Five-string shapes usually start on the A string: root, 5th, root, 3rd, 5th, with a hammer-on or two at the top. Learn the minor and major shapes from the A string first; then 7th chords on four strings.' },
+      ],
+    },
+    {
+      kind: 'learn', title: '2 · Rolling', blocks: [
+        { p: 'When two neighbouring strings use the same fret, one finger plays both: rock the fingertip from one string to the next so only one note sounds at a time. The first string mutes as the finger rolls off it.' },
+      ],
+    },
+    {
+      kind: 'learn', title: '3 · Muting', blocks: [
+        { p: 'More strings means more ringing. The picking-hand palm follows the sweep and mutes the strings behind it; the fretting hand lifts each note as the next sounds. With distortion, both matter twice as much.' },
+      ],
+    },
+    {
+      kind: 'mistakes', title: 'Common mistakes', items: [
+        { wrong: 'Two notes at the same fret ringing together.', right: 'Roll the finger so one note stops as the next starts.' },
+        { wrong: 'Rushing through the middle of the sweep.', right: 'Even note lengths: one per click.' },
+        { wrong: 'Low strings ringing behind the sweep.', right: 'The picking palm follows and mutes.' },
+      ],
+    },
+    {
+      kind: 'practice', title: 'Practice goals', intro: 'Slow and separate, as with three strings. Add a clean tone first, distortion later.',
+      challenge: { ...x('Neoclassical sweep cadence', 'PK-33', 8, 'clean at 60 BPM'), why: 'Sweeps through a whole cadence: the shapes moving with the chords.' },
+      goals: [
+        { focus: 'Minor', tasks: [x('Five-string sweep: A minor', 'PK-28', 6, 'clean at 60 BPM')] },
+        { focus: 'Major', tasks: [x('Five-string sweep: A major', 'PK-29', 6, 'clean at 60 BPM')] },
+        { focus: '7th chords', tasks: [x('Four-string sweep: Am7 & Cmaj7', 'PK-31', 6)] },
+        { focus: 'Diminished', tasks: [x('Four-string sweep: diminished 7th climb', 'PK-32', 5)] },
+      ],
+    },
+    {
+      kind: 'use', title: 'Use it in music', blocks: [
+        { p: 'Heavy metal and prog licks use big sweeps. Pick one and play it slowly with the backing.' },
+      ],
+      tasks: [licks('Heavy metal licks', 'metal', 8, 'one lick with a sweep, clean'), x('Six-string sweep: C major', 'PK-30', 6)],
+    },
+    {
+      kind: 'check', title: 'Check', intro: 'Play these with the mic.',
+      tasks: [
+        { skill: 'Play', ...x('Five-string sweep: A minor', 'PK-28', 3) },
+        { skill: 'Play', ...x('Four-string sweep: Am7 & Cmaj7', 'PK-31', 3) },
+      ],
+      explain: {
+        prompt: 'I just finished the KGuitar lesson "Five-string sweeps and arpeggio shapes". Quiz me as my teacher, one question at a time: (1) the five-string shapes, (2) rolling, (3) muting in sweeps. Keep it short.',
+        points: ['from the A string: root, 5th, root, 3rd, 5th with hammer-ons at the top', 'one finger rocks across two strings at the same fret, one note at a time', 'picking palm follows and mutes; fretting fingers lift as the next note sounds'],
+      },
+    },
+  ],
+}
+
+// ---- Unit 7 · String skipping ----------------------------------------------------------------------------------
+
+export const T7_SKIP: CourseLesson = {
+  id: 't7-skip', course: 'technique', level: 7, n: 1, title: 'String skipping', minutes: 40,
+  goal: 'Jump the pick over a string (or two) cleanly with alternate picking, while the strings in between stay silent.',
+  builds: ['t1-cross'],
+  topics: ['skipping-shapes', 'alternate-picking', 'muting', 'arpeggios', 'technique'],
+  steps: [
+    {
+      kind: 'why', title: 'Why this matters', blocks: [
+        { p: 'Skipping a string turns a plain scale or arpeggio into wide, open-sounding lines: Paul Gilbert\'s arpeggios, Eric Johnson\'s pentatonics, the classical string-crossing of Bach and Vivaldi. It\'s also the hardest picking-hand accuracy test there is.' },
+      ],
+    },
+    {
+      kind: 'learn', title: '1 · The jump', blocks: [
+        { p: 'The pick has to travel over a whole string without touching it. Keep the motion small and let the **escape** (Unit 1) do the work: skip after the stroke that naturally leaves the strings. Watch the target string, not the pick.' },
+      ],
+    },
+    {
+      kind: 'learn', title: '2 · Muting the string between', blocks: [
+        { p: 'The skipped string will ring if anything brushes it. The fretting hand\'s finger lies lightly across it; the picking palm covers the low strings. Listen for a clean gap.' },
+      ],
+    },
+    {
+      kind: 'learn', title: '3 · Shapes that skip', blocks: [
+        { p: 'Octaves (low string and the string two over) are the first shape. Then arpeggios laid out so each chord tone sits on every other string, which makes them sound wide like a piano.' },
+      ],
+    },
+    {
+      kind: 'mistakes', title: 'Common mistakes', items: [
+        { wrong: 'Hitting the string in between.', right: 'Small motion, eyes on the target, mute it with the fretting hand.' },
+        { wrong: 'A big arm motion to clear the string.', right: 'Wrist motion; the pick only needs to clear one string.' },
+      ],
+    },
+    {
+      kind: 'practice', title: 'Practice goals', intro: 'Slow, and listen for the silent string.',
+      challenge: { ...x('Vivaldi Presto string-crossing motif', 'PK-22', 8, 'clean at 70 BPM'), why: 'Classical string crossing at speed: the picking hand has to be exact.' },
+      goals: [
+        { focus: 'Octaves', tasks: [x('String skipping: octaves', 'PK-8', 5, 'clean at 70 BPM')] },
+        { focus: 'Arpeggios', tasks: [x('String-skipping arpeggios: Am – C – G', 'PK-23', 6, 'clean at 70 BPM')] },
+        { focus: 'Every note changes string', tasks: [x('One-note-per-string alternate pedal', 'PK-14', 6)] },
+      ],
+    },
+    {
+      kind: 'use', title: 'Use it in music', blocks: [
+        { p: 'Math rock and melodic prog lean on skipped-string lines. Find one and play it slowly.' },
+      ],
+      tasks: [licks('Math rock licks', 'mathrock', 8), licks('Melodic prog licks', 'progclean', 6)],
+    },
+    {
+      kind: 'check', title: 'Check', intro: 'Play these with the mic.',
+      tasks: [
+        { skill: 'Play', ...x('String skipping: octaves', 'PK-8', 3) },
+        { skill: 'Play', ...x('String-skipping arpeggios', 'PK-23', 3) },
+      ],
+      explain: {
+        prompt: 'I just finished the KGuitar lesson "String skipping". Quiz me as my teacher, one question at a time: (1) how to jump a string with the pick, (2) how to keep the skipped string silent, (3) shapes that use skipping. Keep it short.',
+        points: ['small motion using the escape, eyes on the target string', 'fretting finger across it, picking palm on the low strings', 'octaves and arpeggios with a chord tone on every other string'],
+      },
+    },
+  ],
+}
+
+export const T7_WIDE: CourseLesson = {
+  id: 't7-wide', course: 'technique', level: 7, n: 2, title: 'Wide-interval arpeggios and lines', minutes: 40,
+  goal: 'Play lines built on wide intervals (4ths, 5ths, 6ths, octaves) and wide arpeggios, cleanly and in time.',
+  builds: ['t7-skip', 't5-hyb3'],
+  topics: ['wide-intervals', 'skipping-shapes', 'arpeggios', 'technique'],
+  steps: [
+    {
+      kind: 'why', title: 'Why this matters', blocks: [
+        { p: 'Most guitar lines move in steps because that\'s what falls under the fingers. Lines that leap sound fresh and modern (Paganini\'s caprices, Plini, Tim Henson). They need string skipping, stretches and hybrid picking together.' },
+      ],
+    },
+    {
+      kind: 'learn', title: '1 · Intervals up the scale', blocks: [
+        { p: 'Take the major scale and play it in pairs a 4th, 5th or 6th apart (1-4, 2-5, 3-6…). The ear hears a new kind of melody, and the hands get string skipping and stretches in one exercise.' },
+      ],
+    },
+    {
+      kind: 'learn', title: '2 · Pick, hybrid or legato', blocks: [
+        { p: 'Wide leaps can be picked (string skipping), hybrid (pick + finger) or legato (a hammer from nowhere on the far string). Try all three on the same line; keep the one that sounds most even.' },
+      ],
+    },
+    {
+      kind: 'mistakes', title: 'Common mistakes', items: [
+        { wrong: 'Leaps sounding louder or later than steps.', right: 'Keep the time and volume even: metronome.' },
+        { wrong: 'Forcing a stretch that hurts.', right: 'Shift or use another string instead.' },
+      ],
+    },
+    {
+      kind: 'practice', title: 'Practice goals', intro: 'Slowly with the metronome; even notes.',
+      challenge: { ...x('Paganini Caprice 24 motif', 'PK-21', 8, 'clean at 70 BPM'), why: 'The most famous wide-interval string-crossing line there is.' },
+      goals: [
+        { focus: '4ths', tasks: [x('Intervals: 4ths up the major scale', 'IV-2', 5)] },
+        { focus: '5ths', tasks: [x('Intervals: 5ths up the major scale', 'IV-3', 5)] },
+        { focus: '6ths and octaves', tasks: [x('Intervals: 6ths up the major scale', 'IV-4', 5), x('Intervals: octaves up the major scale', 'IV-5', 5)] },
+      ],
+    },
+    {
+      kind: 'use', title: 'Use it in music', blocks: [
+        { p: 'Prog licks are full of wide intervals. Find one and try it picked, hybrid and legato.' },
+      ],
+      tasks: [licks('Prog metal licks', 'progmetal', 8), licks('Melodic prog licks', 'progclean', 6)],
+    },
+    {
+      kind: 'check', title: 'Check', intro: 'Play these with the mic.',
+      tasks: [
+        { skill: 'Play', ...x('6ths up the major scale', 'IV-4', 3) },
+        { skill: 'Play', ...x('Paganini motif', 'PK-21', 4) },
+      ],
+      explain: {
+        prompt: 'I just finished the KGuitar lesson "Wide-interval arpeggios and lines". Quiz me as my teacher, one question at a time: (1) how to practise intervals up the scale, (2) three ways to play a wide leap, (3) how to keep leaps even. Keep it short.',
+        points: ['pairs a 4th, 5th, 6th or octave apart up the scale', 'string skipping, hybrid picking, or a legato hammer from nowhere', 'metronome; same time and volume as the steps'],
+      },
+    },
+  ],
+}
+
+// ---- Unit 8 · Tapping ------------------------------------------------------------------------------------------
+
+export const T8_TAP1: CourseLesson = {
+  id: 't8-tap1', course: 'technique', level: 8, n: 1, title: 'Tapping basics: one tapping finger', minutes: 40,
+  goal: 'Tap a note with the picking hand and pull off from it cleanly, in even triplets and sixteenths, with the other strings quiet.',
+  builds: ['t3-hopo'],
+  topics: ['tapping', 'legato', 'technique'],
+  steps: [
+    {
+      kind: 'why', title: 'Why this matters', blocks: [
+        { p: 'Tapping (Eddie Van Halen made it famous) lets you reach notes far up the neck from a fretted position and play fast, wide arpeggios with very little picking. It\'s just a hammer-on and pull-off with the other hand.' },
+      ],
+    },
+    {
+      kind: 'learn', title: '1 · The tap', blocks: [
+        { list: [
+          'Use the **middle finger** of the picking hand so you can keep holding the pick (or the index, tucking the pick away).',
+          'Tap **fast** on the fingertip, right behind the fret, like a hammer-on.',
+          'Steady the hand by resting the thumb on the top of the neck or the palm on the strings.',
+        ] },
+      ],
+    },
+    {
+      kind: 'learn', title: '2 · Tap, pull, pull', blocks: [
+        { p: 'The classic figure: **tap** a high note, **pull off** from it to a note the fretting hand is holding (a little sideways flick, down towards the floor), then the fretting hand **pulls off** to a lower note. Three notes: tap-pull-pull, repeat. Played as triplets it\'s the Van Halen sound.' },
+      ],
+    },
+    {
+      kind: 'learn', title: '3 · Quiet strings', blocks: [
+        { p: 'Tapping makes the other strings ring. Lay the fretting hand\'s spare fingers across the strings above, and the picking-hand palm across the strings below. Some players put a hair tie or a fret wrap near the nut.' },
+      ],
+    },
+    {
+      kind: 'mistakes', title: 'Common mistakes', items: [
+        { wrong: 'A slow press instead of a tap.', right: 'Fast, like a hammer-on, on the fingertip.' },
+        { wrong: 'Lifting the tapping finger straight off.', right: 'Pull it off down and sideways so the lower note sounds.' },
+        { wrong: 'Open strings humming.', right: 'Mute with both hands, or a fret wrap.' },
+      ],
+    },
+    {
+      kind: 'practice', title: 'Practice goals', intro: 'Even triplets first: tap-pull-pull, all three notes the same volume.',
+      challenge: { ...x('Moving pedal tap climb', 'TH-7', 6, 'clean at 70 BPM'), why: 'Van Halen style: the tapped figure moves while the pedal stays.' },
+      goals: [
+        { focus: 'Triplets', tasks: [x('Tapping: triplets on one string', 'TH-4', 6, 'even at 70 BPM')] },
+        { focus: 'Beyond the box', tasks: [x('Tapped pentatonic box extension', 'TH-10', 6)] },
+        { focus: 'The fretting hand\'s half', tasks: [x('Hammer-ons from nowhere', 'LG-24', 5, 'every note as loud as a picked one')] },
+      ],
+    },
+    {
+      kind: 'use', title: 'Use it in music', blocks: [
+        { p: 'Heavy metal and rock licks use tapping as a flourish. Find one and play it with even triplets.' },
+      ],
+      tasks: [licks('Heavy metal licks', 'metal', 8, 'one tapped lick')],
+    },
+    {
+      kind: 'check', title: 'Check', intro: 'Play these with the mic.',
+      tasks: [
+        { skill: 'Play', ...x('Tapping: triplets on one string', 'TH-4', 3) },
+        { skill: 'Play', ...x('Tapped pentatonic extension', 'TH-10', 3) },
+      ],
+      explain: {
+        prompt: 'I just finished the KGuitar lesson "Tapping basics: one tapping finger". Quiz me as my teacher, one question at a time: (1) which finger taps and how, (2) the tap-pull-pull figure, (3) how to mute while tapping. Keep it short.',
+        points: ['middle finger of the picking hand, fast, on the fingertip behind the fret', 'tap, pull off to the fretted note, fretting hand pulls off lower', 'spare fingers across higher strings, palm on lower ones, or a fret wrap'],
+      },
+    },
+  ],
+}
+
+export const T8_TAP2: CourseLesson = {
+  id: 't8-tap2', course: 'technique', level: 8, n: 2, title: 'Two-hand tapping: Ichika and Plini style', minutes: 45,
+  goal: 'Use both hands on the fretboard as two independent hands, tapping scale runs and chord tones with several fingers.',
+  builds: ['t8-tap1'],
+  topics: ['tapping', 'legato', 'arpeggios', 'technique'],
+  steps: [
+    {
+      kind: 'why', title: 'Why this matters', blocks: [
+        { p: 'Modern players like Ichika Nito, Plini and Tim Henson use both hands on the neck almost like a pianist: one hand holds a chord shape, the other taps melody notes and chord tones above it. The sound is lush and flowing, more harp than shred.' },
+      ],
+    },
+    {
+      kind: 'learn', title: '1 · Several tapping fingers', blocks: [
+        { p: 'Use the index, middle and ring fingers of the picking hand. Put the pick away (in your mouth, behind a finger, or play without one). Each tapping finger gets its own fret, like the fretting hand.' },
+      ],
+    },
+    {
+      kind: 'learn', title: '2 · Scale runs with two hands', blocks: [
+        { p: 'Four notes per string: the fretting hand plays two, the tapping hand two more higher up. Each string becomes a small two-hand legato run.' },
+      ],
+    },
+    {
+      kind: 'learn', title: '3 · Chords and melody', blocks: [
+        { p: 'Hold a chord shape with the fretting hand (hammering its notes on from nowhere), and tap chord tones and melody notes above it with the other hand. Ichika also taps harmonics, a soft bell sound (next lesson).' },
+      ],
+    },
+    {
+      kind: 'mistakes', title: 'Common mistakes', items: [
+        { wrong: 'Tapped notes much quieter than fretted ones.', right: 'Tap firmly and fast; boost the volume of quiet fingers.' },
+        { wrong: 'Strings ringing everywhere.', right: 'Fret wrap near the nut, palm muting where you can.' },
+      ],
+    },
+    {
+      kind: 'practice', title: 'Practice goals', intro: 'Slow and even; listen for the quiet fingers.',
+      challenge: { ...x('Double-tap eight-finger loop', 'TH-8', 8, 'even at 60 BPM'), why: 'Eight fingers on the fretboard: both hands fully independent.' },
+      goals: [
+        { focus: 'Two-hand scales', tasks: [x('Two-hand scalar tapping (four notes per string)', 'TH-6', 6, 'even at 60 BPM')] },
+        { focus: 'Across strings', tasks: [x('String-crossing tapped arpeggios', 'TH-9', 6)] },
+        { focus: 'A moving tap', tasks: [x('Moving pedal tap climb', 'TH-7', 5)] },
+      ],
+    },
+    {
+      kind: 'use', title: 'Use it in music', blocks: [
+        { p: 'Math rock licks are full of two-hand tapping. Play one slowly and loop it.' },
+      ],
+      tasks: [licks('Math rock licks', 'mathrock', 8, 'one tapped lick, even')],
+    },
+    {
+      kind: 'check', title: 'Check', intro: 'Play these with the mic.',
+      tasks: [
+        { skill: 'Play', ...x('Two-hand scalar tapping', 'TH-6', 3) },
+        { skill: 'Play', ...x('String-crossing tapped arpeggios', 'TH-9', 3) },
+      ],
+      explain: {
+        prompt: 'I just finished the KGuitar lesson "Two-hand tapping: Ichika and Plini style". Quiz me as my teacher, one question at a time: (1) how to use several tapping fingers, (2) two-hand scale runs, (3) tapping chords and melody together. Keep it short.',
+        points: ['index, middle and ring fingers each on their own fret, pick put away', 'four notes per string: two fretted, two tapped', 'one hand holds a chord shape, the other taps chord tones and melody'],
+      },
+    },
+  ],
+}
+
+export const T8_TAP3: CourseLesson = {
+  id: 't8-tap3', course: 'technique', level: 8, n: 3, title: 'Tapped chords, harmonics and ambient tapping', minutes: 40,
+  goal: 'Play natural and tapped harmonics, tap chord shapes, and build an ambient tapped part that rings.',
+  builds: ['t8-tap2'],
+  topics: ['tapping', 'harmonics', 'technique'],
+  steps: [
+    {
+      kind: 'why', title: 'Why this matters', blocks: [
+        { p: 'Tapping isn\'t only speed. Tapped chords and harmonics make soft, ringing textures for intros, ballads and ambient parts, and they work on acoustic guitar too.' },
+      ],
+    },
+    {
+      kind: 'learn', title: '1 · Natural harmonics', blocks: [
+        { p: 'Touch the string lightly **right over** the 12th, 7th or 5th fret wire (don\'t press) and pick: a bell-like note. Lift the finger just after you pick.' },
+      ],
+    },
+    {
+      kind: 'learn', title: '2 · Tapped harmonics', blocks: [
+        { p: 'Fret a note, then tap the string sharply **exactly 12 frets higher**, right on the fret wire, and bounce off. You hear the harmonic an octave up. Tap on chord shapes for shimmering chords.' },
+      ],
+    },
+    {
+      kind: 'learn', title: '3 · Letting it ring', blocks: [
+        { p: 'Ambient tapping is the opposite of shred: tap chord tones on different strings and **let them ring** into each other. A little reverb or delay helps.' },
+      ],
+    },
+    {
+      kind: 'mistakes', title: 'Common mistakes', items: [
+        { wrong: 'Pressing the string for a harmonic.', right: 'Just touch, right over the fret wire.' },
+        { wrong: 'Tapping a harmonic between the frets.', right: 'Exactly on the fret wire, 12 frets above the fretted note.' },
+      ],
+    },
+    {
+      kind: 'practice', title: 'Practice goals', intro: 'Clean tone with a little reverb.',
+      challenge: { ...x('Tapped arpeggios: Am – F – C – G', 'TH-5', 6, 'even, every note ringing'), why: 'Tapped chord tones through a progression: the ambient tapping sound.' },
+      goals: [
+        { focus: 'Natural harmonics', tasks: [x('Natural harmonics at the 12th fret', 'TH-1', 4), x('Harmonics at the 7th and 5th frets', 'TH-2', 4)] },
+        { focus: 'A harmonic melody', tasks: [x('Harmonic chime melody', 'TH-3', 5)] },
+        { focus: 'Tapped chord tones', tasks: [x('String-crossing tapped arpeggios', 'TH-9', 6, 'slow, every note ringing')] },
+      ],
+    },
+    {
+      kind: 'use', title: 'Use it in music', blocks: [
+        { p: 'Melodic fingerstyle and math rock use harmonics and tapped chords. Find one lick and let it ring.' },
+      ],
+      tasks: [licks('Melodic fingerstyle licks', 'fingerstyle', 8), licks('Math rock licks', 'mathrock', 6)],
+    },
+    {
+      kind: 'check', title: 'Check', intro: 'Play these with the mic.',
+      tasks: [
+        { skill: 'Play', ...x('Harmonics at the 12th fret', 'TH-1', 3) },
+        { skill: 'Play', ...x('Tapped arpeggios', 'TH-5', 3) },
+      ],
+      explain: {
+        prompt: 'I just finished the KGuitar lesson "Tapped chords, harmonics and ambient tapping". Quiz me as my teacher, one question at a time: (1) how to play natural harmonics, (2) how to tap a harmonic, (3) what ambient tapping is. Keep it short.',
+        points: ['touch right over the 12th/7th/5th fret wire, pick, lift', 'fret a note, tap sharply on the fret wire 12 frets higher and bounce off', 'tapped chord tones left ringing into each other'],
+      },
+    },
+  ],
+}
+
+// ---- Unit 9 · The rhythm hand ----------------------------------------------------------------------------------
+
+export const T9_MUTE: CourseLesson = {
+  id: 't9-mute', course: 'technique', level: 9, n: 1, title: 'Muting: palm muting and clean noise control', minutes: 40,
+  goal: 'Palm mute with control over how tight it sounds, use both hands to keep unplayed strings silent, and play dead notes on purpose.',
+  builds: ['t2-sync'],
+  topics: ['muting', 'palm-muting', 'rhythm', 'technique'],
+  steps: [
+    {
+      kind: 'why', title: 'Why this matters', blocks: [
+        { p: 'What you **don\'t** let ring is half of a clean sound. With distortion every untouched string hums; in rhythm parts the chug of a palm mute is the groove. Good muting is invisible: nobody notices it, they just hear a tight, clean player.' },
+      ],
+    },
+    {
+      kind: 'learn', title: '1 · Palm muting', blocks: [
+        { list: [
+          'Rest the edge of the picking hand (below the little finger) on the strings **right where they leave the bridge saddles**.',
+          'Closer to the bridge = more note, less mute. Further in = tighter "chug". Move it to choose the sound.',
+          'Keep the pressure light and the same on every note; the picking motion stays the same.',
+        ] },
+      ],
+    },
+    {
+      kind: 'learn', title: '2 · Two-hand noise control', blocks: [
+        { p: 'Picking palm covers the strings **thicker** than the one you play; fretting hand covers the **thinner** ones (the underside of the fretting finger and spare fingers lying across). Together, every string you aren\'t playing is touched.' },
+      ],
+    },
+    {
+      kind: 'learn', title: '3 · Dead notes', blocks: [
+        { p: 'A **dead note** (written x) is a string muted by the fretting hand and picked: a percussive "tck" with no pitch. Funk, chicken pickin\' and metal rhythm all use them for groove.' },
+      ],
+    },
+    {
+      kind: 'mistakes', title: 'Common mistakes', items: [
+        { wrong: 'Palm mute too far in, so the notes have no pitch.', right: 'Slide it back towards the bridge until the note speaks.' },
+        { wrong: 'Muting with the picking hand only.', right: 'Both hands share the work.' },
+        { wrong: 'Pressing hard for dead notes, so they sound a pitch.', right: 'Just touch the strings.' },
+      ],
+    },
+    {
+      kind: 'practice', title: 'Practice goals', intro: 'Use some distortion for this one: it shows every string that rings.',
+      challenge: { ...x('Prog palm-mute & accent grid', 'RH-29', 6, 'clean at 90 BPM'), why: 'Palm mutes and open accents in a tight grid: control, not just volume.' },
+      goals: [
+        { focus: 'The gallop', tasks: [x('Gallop', 'RH-11', 5, 'palm-muted, even at 100 BPM')] },
+        { focus: 'Reverse gallop', tasks: [x('Reverse gallop', 'RH-12', 5)] },
+        { focus: 'Chops', tasks: [x('One drop chops (2 and 4)', 'ST-5', 4, 'short, dead between')] },
+      ],
+    },
+    {
+      kind: 'use', title: 'Use it in music', blocks: [
+        { p: 'Metal riffs live on palm mutes. Play one with a clean, tight chug.' },
+      ],
+      tasks: [licks('Heavy metal licks', 'metal', 8, 'one chugging riff, no stray noise')],
+    },
+    {
+      kind: 'check', title: 'Check', intro: 'Play these with the mic.',
+      tasks: [
+        { skill: 'Play', ...x('Gallop', 'RH-11', 3) },
+        { skill: 'Play', ...x('Palm-mute & accent grid', 'RH-29', 3) },
+      ],
+      explain: {
+        prompt: 'I just finished the KGuitar lesson "Muting: palm muting and clean noise control". Quiz me as my teacher, one question at a time: (1) where to place a palm mute and how to change its sound, (2) how the two hands share muting, (3) what a dead note is. Keep it short.',
+        points: ['edge of the palm where the strings leave the saddles; further in = tighter', 'picking palm on thicker strings, fretting hand on thinner ones', 'a string muted by the fretting hand and picked: a pitchless "tck"'],
+      },
+    },
+  ],
+}
+
+export const T9_FUNK: CourseLesson = {
+  id: 't9-funk', course: 'technique', level: 9, n: 2, title: '16th-note strumming and funk scratches', minutes: 40,
+  goal: 'Strum sixteenth notes with a hand that never stops, choosing which strums hit, which miss and which are muted scratches.',
+  builds: ['t9-mute'],
+  topics: ['funk', 'rhythm', 'strumming', 'muting', 'technique'],
+  steps: [
+    {
+      kind: 'why', title: 'Why this matters', blocks: [
+        { p: 'Funk guitar (Nile Rodgers, Cory Wong, Prince) is pure right-hand time: a hand moving in constant sixteenths, with chord stabs and muted scratches picked out of the stream. The same skill tightens every strumming style.' },
+      ],
+    },
+    {
+      kind: 'learn', title: '1 · The hand never stops', blocks: [
+        { p: 'Down on every "1 e & a" count\'s 1 and &, up on e and a: the hand swings down-up in sixteenths all the time. A note you don\'t want is a **miss**: the hand still moves, just above the strings.' },
+      ],
+    },
+    {
+      kind: 'learn', title: '2 · Scratches', blocks: [
+        { p: 'Relax the fretting hand so the chord stops sounding but the fingers still touch the strings: strums now give a muted "chk". Squeeze for the chord, relax for the scratch, all while the strumming hand keeps going.' },
+      ],
+    },
+    {
+      kind: 'learn', title: '3 · Small chords', blocks: [
+        { p: 'Funk uses small chord shapes on the top three or four strings (9ths, 7ths, triads) so the stabs are bright and short. Big open chords sound muddy here.' },
+      ],
+    },
+    {
+      kind: 'mistakes', title: 'Common mistakes', items: [
+        { wrong: 'Stopping the strumming hand for rests.', right: 'Keep it moving; miss the strings instead.' },
+        { wrong: 'Big full chords.', right: 'Small shapes on the top strings.' },
+        { wrong: 'Squeezing all the time so scratches ring.', right: 'Relax the fretting hand between stabs.' },
+      ],
+    },
+    {
+      kind: 'practice', title: 'Practice goals', intro: 'Slowly with the click; count "1 e & a" out loud.',
+      challenge: { ...x('Sixteenth-note funk: ii – V – I', 'ST-39', 6, 'clean at 90 BPM'), why: 'Funk strumming through jazz chord changes.' },
+      goals: [
+        { focus: 'Sixteenth rhythm', tasks: [x('Sixteenth syncopation', 'RH-15', 5), x('Sixteenth rests', 'RH-21', 5)] },
+        { focus: 'Funk strumming', tasks: [x('Sixteenth-note funk: I – IV – V', 'ST-37', 6, 'the hand never stops')] },
+        { focus: '12-bar', tasks: [x('Sixteenth-note funk: 12-bar blues', 'ST-38', 6)] },
+      ],
+    },
+    {
+      kind: 'use', title: 'Use it in music', blocks: [
+        { p: 'Play two funk rhythm licks with the hand going all the time.' },
+      ],
+      tasks: [licks('Funk licks', 'funk', 8, 'two licks, steady sixteenths')],
+    },
+    {
+      kind: 'check', title: 'Check', intro: 'Play these with the mic.',
+      tasks: [
+        { skill: 'Play', ...x('Sixteenth-note funk', 'ST-37', 3) },
+        { skill: 'Play', ...x('Sixteenth syncopation', 'RH-15', 3) },
+      ],
+      explain: {
+        prompt: 'I just finished the KGuitar lesson "16th-note strumming and funk scratches". Quiz me as my teacher, one question at a time: (1) how the strumming hand moves in sixteenths, (2) what a scratch is and how to make it, (3) which chord shapes funk uses. Keep it short.',
+        points: ['down-up in constant sixteenths, missing the strings for rests', 'relax the fretting hand so strums give a muted chk', 'small shapes on the top strings: 9ths, 7ths, triads'],
+      },
+    },
+  ],
+}
+
+export const T9_RUD: CourseLesson = {
+  id: 't9-rud', course: 'technique', level: 9, n: 3, title: 'Rudiment picking: drummers\' patterns for the pick', minutes: 35,
+  goal: 'Play drum rudiments (single strokes, doubles, paradiddles) with the pick on muted strings and then on notes, to gain control of accents and stroke order.',
+  builds: ['t9-mute', 't1-alt1'],
+  topics: ['alternate-picking', 'rhythm', 'accents', 'technique'],
+  steps: [
+    {
+      kind: 'why', title: 'Why this matters', blocks: [
+        { p: 'Drummers build control with **rudiments**: short sticking patterns practised for years. The picking hand is a drummer too: down is one stick, up the other. Rudiments break the "always alternate" habit and give you control of accents and grooves.' },
+      ],
+    },
+    {
+      kind: 'learn', title: '1 · Three rudiments', blocks: [
+        { list: [
+          '**Single strokes**: D U D U, your normal alternate picking.',
+          '**Double strokes**: D D U U D D U U: two of each.',
+          '**Paradiddle**: D U D D, U D U U. Single, single, double, and the next group starts on an upstroke.',
+        ] },
+      ],
+    },
+    {
+      kind: 'learn', title: '2 · Muted first', blocks: [
+        { p: 'Mute all the strings with the fretting hand and play the rudiments as dead notes in sixteenths, with the metronome. Accent the first note of each group. Then add a single fretted note, then a chord.' },
+      ],
+    },
+    {
+      kind: 'mistakes', title: 'Common mistakes', items: [
+        { wrong: 'Doubles uneven (the second stroke weaker).', right: 'Both strokes of a double the same volume: slow, then faster.' },
+        { wrong: 'Losing the stroke order in the paradiddle.', right: 'Say the sticking out loud: down-up-down-down, up-down-up-up.' },
+      ],
+    },
+    {
+      kind: 'practice', title: 'Practice goals', intro: 'All muted first, accents on the first of each group.',
+      challenge: { ...x('Six-over-four polyrhythm accents', 'RH-27', 6, 'steady accents at 80 BPM'), why: 'Accents that move across the beat: total control of the picking hand.' },
+      goals: [
+        { focus: 'Even sixteenths', tasks: [x('Sixteenth notes', 'RH-10', 4, 'muted, accents on the beat')] },
+        { focus: 'Accents across the beat', tasks: [x('Three over four', 'RH-22', 5), x('Five-over-four accent displacement', 'RH-26', 5)] },
+        { focus: 'Drill Lab', tasks: [go('Drill Lab: picking patterns', { learn: 'exercises' }, 5, 'on the Exercises page', 'one rudiment-style drill at a steady tempo')] },
+      ],
+    },
+    {
+      kind: 'use', title: 'Use it in music', blocks: [
+        { p: 'Funk and metal rhythm lines often hide doubles and paradiddles. Play a funk lick and notice the stroke pattern.' },
+      ],
+      tasks: [licks('Funk licks', 'funk', 6)],
+    },
+    {
+      kind: 'check', title: 'Check', intro: 'Play these with the mic.',
+      tasks: [
+        { skill: 'Play', ...x('Three over four', 'RH-22', 3) },
+        { skill: 'Play', ...x('Five-over-four accents', 'RH-26', 3) },
+      ],
+      explain: {
+        prompt: 'I just finished the KGuitar lesson "Rudiment picking: drummers\' patterns for the pick". Quiz me as my teacher, one question at a time: (1) single strokes, doubles and the paradiddle as pick strokes, (2) how to practise them, (3) why rudiments help. Keep it short.',
+        points: ['D U D U; D D U U; D U D D U D U U', 'muted dead notes with accents first, then notes and chords', 'control of accents and stroke order beyond plain alternate picking'],
+      },
+    },
+  ],
+}
+
+// ---- Unit 10 · Speed and time ----------------------------------------------------------------------------------
+
+export const T10_SPEED: CourseLesson = {
+  id: 't10-speed', course: 'technique', level: 10, n: 1, title: 'Building speed: bursts, ramps and the clean-speed log', minutes: 40,
+  goal: 'Use bursts, chunking and tempo ramps to raise your clean speed week by week, and track it so you know it\'s working.',
+  builds: ['t1-alt1', 't2-sync'],
+  topics: ['speed', 'burst-speed', 'endurance', 'alternate-picking', 'technique'],
+  steps: [
+    {
+      kind: 'why', title: 'Why this matters', blocks: [
+        { p: 'Speed isn\'t the goal, but it\'s the freedom to play what you hear. Most players get stuck because they practise at one tempo forever, or push until it\'s messy. A few proven methods work much better.' },
+      ],
+    },
+    {
+      kind: 'learn', title: '1 · Bursts and chunking', blocks: [
+        { p: 'Play a short **burst** (4, 6 or 8 notes) as fast as you can play it cleanly, then stop dead on the next beat. Then two bursts in a row, then three. Fast motion is learned in short pieces, then joined (**chunking**).' },
+      ],
+    },
+    {
+      kind: 'learn', title: '2 · Ramps and the clean-speed log', blocks: [
+        { list: [
+          '**Clean tempo**: the fastest tempo you can play something three times perfectly.',
+          '**Ramp**: start 10 BPM below it, go up 2–4 BPM at a time until it breaks, then go back down to clean.',
+          '**Log it**: the Speed Builder Lab keeps the number. A plateau is normal; rest days help.',
+        ] },
+      ],
+    },
+    {
+      kind: 'learn', title: '3 · Relax at speed', blocks: [
+        { p: 'At speed, tension is the enemy: shoulder, jaw, grip. Every few minutes, play the burst again and consciously relax the hand while doing it.' },
+      ],
+    },
+    {
+      kind: 'mistakes', title: 'Common mistakes', items: [
+        { wrong: 'Practising long passages at full speed.', right: 'Bursts and chunks; join them later.' },
+        { wrong: 'Pushing tempo every day until it\'s messy.', right: 'Ramp up and back down; log the clean tempo.' },
+        { wrong: 'Never resting.', right: 'Short sessions, rest days: speed grows between sessions.' },
+      ],
+    },
+    {
+      kind: 'practice', title: 'Practice goals', intro: 'Log your clean tempo before and after the week.',
+      challenge: { ...x('Sextuplet bursts', 'PK-12', 6, 'two bursts in a row, clean'), why: 'Six notes per beat: the burst that shows your real top speed.' },
+      goals: [
+        { focus: 'Bursts', tasks: [x('Sixteenth-note bursts', 'PK-11', 6, 'clean bursts 10 BPM above your clean tempo')] },
+        { focus: 'Ramp', tasks: [x('Speed ladder: 8ths, triplets, 16ths', 'PK-2', 6, 'ramp up 4 BPM at a time')] },
+        { focus: 'The log', tasks: [SPEED_LAB('a new clean tempo this week')] },
+      ],
+    },
+    {
+      kind: 'use', title: 'Use it in music', blocks: [
+        { p: 'Take a fast fiddle tune and ramp it: 70 %, 80 %, 90 % of tempo over the week.' },
+      ],
+      tasks: [tune('Devil\'s Dream (melody)', 'devilsdream', 'melody', 10, 'up to 100 BPM, clean')],
+    },
+    {
+      kind: 'check', title: 'Check', intro: 'Play these with the mic.',
+      tasks: [
+        { skill: 'Play', ...x('Sixteenth-note bursts', 'PK-11', 3) },
+        { skill: 'Play', ...x('Speed ladder', 'PK-2', 3) },
+      ],
+      explain: {
+        prompt: 'I just finished the KGuitar lesson "Building speed: bursts, ramps and the clean-speed log". Quiz me as my teacher, one question at a time: (1) what bursts and chunking are, (2) how to ramp the tempo, (3) why to log the clean tempo, (4) how tension affects speed. Keep it short.',
+        points: ['short fast groups that stop dead, then joined', 'from below the clean tempo up in small steps until it breaks, then back down', 'to see progress over weeks and catch plateaus', 'tension caps speed: relax shoulder, jaw and grip while playing fast'],
+      },
+    },
+  ],
+}
+
+export const T10_ODD: CourseLesson = {
+  id: 't10-odd', course: 'technique', level: 10, n: 2, title: 'Odd meters: 5/4 and 7/8 with the hands', minutes: 40,
+  goal: 'Feel and play in 5 and 7 by grouping beats in 2s and 3s, with your picking and strumming locked to the groups.',
+  builds: ['t9-rud'],
+  topics: ['odd-meters', 'rhythm', 'progressive', 'technique'],
+  steps: [
+    {
+      kind: 'why', title: 'Why this matters', blocks: [
+        { p: 'Odd meters are everywhere in prog and math rock (Tool, Plini, Dream Theater, Polyphia) and in folk music from the Balkans to Brazil. They feel strange only until you hear them as groups of 2 and 3.' },
+      ],
+    },
+    {
+      kind: 'learn', title: '1 · Groups of 2 and 3', blocks: [
+        { p: '**5/4** is usually felt as 3 + 2 (ONE two three FOUR five) or 2 + 3. **7/8** as 2 + 2 + 3 (ONE two THREE four FIVE six seven) or 3 + 2 + 2. Count the groups out loud and accent the first of each.' },
+      ],
+    },
+    {
+      kind: 'learn', title: '2 · Picking and strumming in groups', blocks: [
+        { p: 'The groups decide the strokes: with eighths, each group starts on a downstroke. In 7/8 as 2+2+3, the hand goes D U, D U, D U D, and then the next bar starts on a down again. Palm-muted chugs make the groups easy to hear.' },
+      ],
+    },
+    {
+      kind: 'mistakes', title: 'Common mistakes', items: [
+        { wrong: 'Counting 1 to 7 with no groups.', right: 'Count the groups: 1-2, 1-2, 1-2-3.' },
+        { wrong: 'Adding or dropping a beat at the end of the bar.', right: 'Accent the first beat of every bar and loop slowly.' },
+      ],
+    },
+    {
+      kind: 'practice', title: 'Practice goals', intro: 'Count out loud. The click helps; the accents help more.',
+      challenge: { ...x('Seven beats a bar (7/4: 3+2+2)', 'RH-24', 6, 'four bars without losing the one'), why: 'The other grouping of 7: switching between 2+2+3 and 3+2+2 is the real test.' },
+      goals: [
+        { focus: '5', tasks: [x('Five beats a bar (5/4)', 'RH-18', 5), x('Five beats a bar (5/4 palm-mute groove)', 'RH-25', 5)] },
+        { focus: '7', tasks: [x('Seven beats a bar (7/4: 2+2+3)', 'RH-23', 6)] },
+        { focus: 'Accents across the bar', tasks: [x('Five-over-four accent displacement', 'RH-26', 5)] },
+      ],
+    },
+    {
+      kind: 'use', title: 'Use it in music', blocks: [
+        { p: 'Prog metal and math rock licks often sit in odd meters. Find one and count its groups.' },
+      ],
+      tasks: [licks('Prog metal licks', 'progmetal', 8, 'count the groups of one lick'), licks('Math rock licks', 'mathrock', 6)],
+    },
+    {
+      kind: 'check', title: 'Check', intro: 'Play these with the mic.',
+      tasks: [
+        { skill: 'Play', ...x('5/4 groove', 'RH-25', 3) },
+        { skill: 'Play', ...x('7/4: 2+2+3', 'RH-23', 3) },
+      ],
+      explain: {
+        prompt: 'I just finished the KGuitar lesson "Odd meters: 5/4 and 7/8 with the hands". Quiz me as my teacher, one question at a time: (1) how to feel 5 and 7 as groups, (2) how the groups decide the pick strokes, (3) how to keep from losing the bar. Keep it short.',
+        points: ['5 = 3+2 or 2+3; 7 = 2+2+3 or 3+2+2', 'each group starts on a downstroke', 'count the groups out loud, accent beat one, loop slowly'],
+      },
+    },
+  ],
+}
+
+export const T10_ETUDE: CourseLesson = {
+  id: 't10-etude', course: 'technique', level: 10, n: 3, title: 'Putting it together: a technique étude', minutes: 50,
+  goal: 'Play longer pieces that combine alternate picking, sweeps, string skipping and legato, and build a daily technique routine from the course.',
+  builds: ['t10-speed', 't6-sweep5', 't7-wide'],
+  topics: ['speed', 'arpeggios', 'sweep-picking', 'alternate-picking', 'technique'],
+  steps: [
+    {
+      kind: 'why', title: 'Why this matters', blocks: [
+        { p: 'Techniques practised alone don\'t automatically join up. Études (study pieces) make you switch between them inside real music: the way classical players have built technique for centuries.' },
+      ],
+    },
+    {
+      kind: 'learn', title: '1 · Joining techniques', blocks: [
+        { p: 'Mark where each technique starts and ends in the piece, and practise the **joins** on their own: the last two notes of a picked run into the first note of a sweep, for example. The joins are where pieces fall apart.' },
+      ],
+    },
+    {
+      kind: 'learn', title: '2 · Your daily technique routine', blocks: [
+        { list: [
+          '5 minutes: a fretting-hand warm-up (Unit 2).',
+          '5 minutes: picking bursts on your current speed goal (Units 1 and 10).',
+          '5 minutes: this week\'s technique (legato, bends, sweeps, tapping…).',
+          '10 minutes: an étude or a song, slowly, joins first.',
+        ] },
+      ],
+    },
+    {
+      kind: 'mistakes', title: 'Common mistakes', items: [
+        { wrong: 'Always starting the étude from the top.', right: 'Practise the hard joins on their own, then the whole piece.' },
+        { wrong: 'Only drilling, never playing music.', right: 'End every session with a piece or a song.' },
+      ],
+    },
+    {
+      kind: 'practice', title: 'Practice goals', intro: 'One étude at a time, slow, joins first.',
+      challenge: { ...x('Neoclassical sweep cadence', 'PK-33', 8, 'whole piece clean at 60 BPM'), why: 'Sweeps, shifts and picked runs in one cadence.' },
+      goals: [
+        { focus: 'Bach', tasks: [x('Bach-style arpeggio study', 'PK-20', 8, 'the whole study clean at 70 BPM')] },
+        { focus: 'Harmonic minor', tasks: [x('Harmonic minor neoclassical pedal', 'PK-19', 6)] },
+        { focus: 'Paganini', tasks: [x('Paganini Caprice 24 motif', 'PK-21', 6)] },
+      ],
+    },
+    {
+      kind: 'use', title: 'Use it in music', blocks: [
+        { p: 'Make your daily routine a session so it runs by itself, and pick a song to end on.' },
+      ],
+      tasks: [SPEED_LAB('a clean tempo for your étude'), tune('Devil\'s Dream (melody)', 'devilsdream', 'melody', 8)],
+    },
+    {
+      kind: 'check', title: 'Check', intro: 'Play these with the mic.',
+      tasks: [
+        { skill: 'Play', ...x('Bach-style arpeggio study', 'PK-20', 4) },
+        { skill: 'Play', ...x('Neoclassical sweep cadence', 'PK-33', 4) },
+      ],
+      explain: {
+        prompt: 'I just finished the KGuitar lesson "Putting it together: a technique étude". Quiz me as my teacher, one question at a time: (1) why études help, (2) how to practise the joins, (3) what a daily technique routine looks like. Keep it short.',
+        points: ['they make you switch techniques inside real music', 'mark where techniques meet and practise those few notes alone', 'warm-up, picking bursts, the week\'s technique, then an étude or song'],
+      },
+    },
+  ],
+}
+
+export const TECHNIQUE: CourseLesson[] = [T1_GRIP, T1_ALT, T1_CROSS, T1_SEQ, T2_INDEP, T2_STRETCH, T2_SYNC, T3_HOPO, T3_RUNS, T3_FLOW, T4_BEND, T4_VIB, T4_EXPR,
+  T5_HYB1, T5_HYB2, T5_HYB3, T6_ECON, T6_SWEEP3, T6_SWEEP5, T7_SKIP, T7_WIDE, T8_TAP1, T8_TAP2, T8_TAP3, T9_MUTE, T9_FUNK, T9_RUD, T10_SPEED, T10_ODD, T10_ETUDE]
