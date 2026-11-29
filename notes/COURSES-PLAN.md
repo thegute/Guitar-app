@@ -181,3 +181,13 @@ reviews and checks every tab before it goes in.
   `review-to-ts.py picked/watch-paths.json src/course/watchPaths.ts WATCH_PATHS tools/video-notes/watch-paths-edits.json`
   (edit keys `vid:from`, or `vid:from#a10` for one lesson). Dropped: Nirvana bridge (i2, off topic), Active Melody scale drill (i9).
   technique-logic now checks every switched-on course has 2+ videos per lesson on real steps. Next: review-4-paths, review-5-styles.
+- 11-29: ALL pathway courses switched on (prog, fingerstyle, slack key, funk, neo-soul, reggae too): WATCH_PATHS = 237 videos,
+  681 parts. Thin lessons topped up with teaching ≥3 (`.tmpcheck/mkwatch3.py`, writes over watch-<name>.json: copy first!):
+  s10-style (Mark Nelson Hi'ilawe, Keola Beamer), n4-triads (Asato lessons); p8-djent borrows Sean Daniel's palm-muting video.
+  Dropped: lap/steel-guitar videos (s4, s6), a bass lesson (r4), a jazz-tune lesson (k6). Edit keys are now lesson-scoped
+  (`vid:from#p8`) whenever a video is used in more than one lesson.
+- Paid courses: Speed Builder 99, Mancuso 74, Electric Elevation 24, Modes Navigator 120, Hexatonic 171 watched. Acoustic
+  Adventure: 72 "video file not found" (folder/file names in Drive differ from the map) → fix paths, then `--retry-failed`.
+- 11-29: linked course map re-made (490 paid lessons, 1387 clips tagged with KGuitar lesson ids) and uploaded to Drive
+  KGuitar-Courses as kguitar-all-courses-linked.json (id 1FDTA70wF_8CSLcfl7qwZIIecUWjwGdZb; the 11-28 one was renamed "(old 11-28)").
+  Acoustic Adventure's Drive folders are EMPTY (folders only, no videos): owner must upload them for the Mac to watch them.
