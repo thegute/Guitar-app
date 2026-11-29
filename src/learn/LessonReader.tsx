@@ -340,7 +340,7 @@ const UNIT_NAMES: Record<string, string[]> = {
 }
 /** a pathway course is listed once its lessons have their teachers' videos (owner: every lesson has verified videos);
  *  `kg:previewPaths` shows it earlier, for checking */
-export const PATH_READY: Record<string, boolean> = { technique: false, bluegrass: false, acoustic: false }
+export const PATH_READY: Record<string, boolean> = { technique: true, bluegrass: false, acoustic: false }
 const previewPaths = () => { try { return localStorage.getItem('kg:previewPaths') === '1' } catch { return false } }
 
 /** A pathway course (technique, bluegrass, acoustic): Continue + its units with progress. */
