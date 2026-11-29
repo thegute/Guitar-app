@@ -16,7 +16,6 @@ import { Ico } from './Icon'
 import { useChordGrips } from '../chordGrips'
 import { useInstrument } from '../instrument'
 import { clearFloat, publishFloat } from '../float/bus'
-import { voicingToLiveHand } from '../hand/voicingHand'
 import { openInPlay, openLicksInKey, openStrumGrid, onOpenFlow, takePendingFlow } from '../nav'
 import { newId, saveSong, type SongDoc } from '../tabs/library'
 import type { Song } from '../tabs/model'
@@ -377,20 +376,16 @@ export function HarmonicFlowCoach() {
     const nextSym = flowOn
       ? (strumState.nextChord && strumState.nextChord !== sym ? strumState.nextChord : undefined)
       : (previewNode && previewNode.symbol !== sym ? previewNode.symbol : undefined)
-    const activeVoicing = !flowOn && centerVoicing
-      ? voicingToLiveHand(sym, centerVoicing.voicing, { inversion: centerVoicing.inversion, nStr: inst.strings })
-      : undefined
     publishFloat('flow', {
       title: `Flow · ${sym}`,
       chordNow: sym,
       chordNext: nextSym,
       voicingStyle,
-      liveHand: activeVoicing,
       keyName: `${tonic} ${minor ? 'minor' : 'major'}`,
       bpm: strumState.bpm,
       tuning: inst.midis,
     })
-  }, [strumState.playing, strumState.flowMode, strumState.currentChord, strumState.nextChord, strumState.bpm, centerNode.symbol, previewNode, centerVoicing, voicingStyle, tonic, minor, inst.strings, inst.midis])
+  }, [strumState.playing, strumState.flowMode, strumState.currentChord, strumState.nextChord, strumState.bpm, centerNode.symbol, previewNode, voicingStyle, tonic, minor, inst.midis])
   useEffect(() => () => clearFloat('flow'), [])
 
   const playVoicingOrSymbol = useCallback((symbol: string, res?: FlowVoicingResult | null) => {

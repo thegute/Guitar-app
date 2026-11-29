@@ -326,7 +326,7 @@ export function FingerNeck({
             )}
           </div>
         ) : fullHand ? (
-          <span className="small muted" style={{ fontSize: 10 }}>Drag to rotate · pinch/scroll zoom</span>
+          <span className="small muted" style={{ fontSize: 10, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>Drag · pinch zoom</span>
         ) : null}
       </div>
       )}

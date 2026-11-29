@@ -72,14 +72,10 @@ function assignFingers(frets: number[], barres: number[]): number[] {
   return out
 }
 
-/** Build a movable E-shape or A-shape guitar barre voicing for any chord quality at frets 1–9. */
-function buildFallbackBarre(rootPc: number, qual: string, inst: Instrument): Voicing | null {
+/** Build a movable E-shape (`useE = true`) or A-shape (`useE = false`) guitar barre voicing at root fret 1..12. */
+export function buildBarreByRoot(rootPc: number, qual: string, inst: Instrument, useE: boolean): Voicing | null {
   if (inst.strings < 6) return null
-  const eRoot = ((rootPc - (inst.midis[0] % 12)) + 12) % 12 || 12 // 1..12
-  const aRoot = ((rootPc - (inst.midis[1] % 12)) + 12) % 12 || 12 // 1..12
-  // Pick whichever movable root (E-string or A-string) sits lower & more comfortable (prefer frets 1..8)
-  const useE = eRoot <= aRoot && eRoot <= 9
-  const r = useE ? eRoot : aRoot
+  const r = (((rootPc - (inst.midis[useE ? 0 : 1] % 12)) + 12) % 12) || 12 // 1..12
 
   let frets: number[]
   let fingers: number[]
@@ -99,6 +95,9 @@ function buildFallbackBarre(rootPc: number, qual: string, inst: Instrument): Voi
     } else if (qual === 'dim') {
       frets = [r, r + 1, r + 2, r + 1, -1, -1]
       fingers = [1, 2, 4, 3, 0, 0]
+    } else if (qual === 'sus4') {
+      frets = [r, r + 2, r + 2, r + 2, r, r]
+      fingers = [1, 2, 3, 4, 1, 1]
     } else {
       frets = [r, r + 2, r + 2, r + 1, r, r]
       fingers = [1, 3, 4, 2, 1, 1]
@@ -119,6 +118,12 @@ function buildFallbackBarre(rootPc: number, qual: string, inst: Instrument): Voi
     } else if (qual === 'dim') {
       frets = [-1, r, r + 1, r + 2, r + 1, -1]
       fingers = [0, 1, 2, 4, 3, 0]
+    } else if (qual === 'sus4') {
+      frets = [-1, r, r + 2, r + 2, r + 3, r]
+      fingers = [0, 1, 2, 3, 4, 1]
+    } else if (qual === 'sus2') {
+      frets = [-1, r, r + 2, r + 2, r, r]
+      fingers = [0, 1, 3, 4, 1, 1]
     } else {
       frets = [-1, r, r + 2, r + 2, r + 2, r]
       fingers = [0, 1, 3, 3, 3, 1]
@@ -131,13 +136,23 @@ function buildFallbackBarre(rootPc: number, qual: string, inst: Instrument): Voi
   return { frets, fingers, barres, baseFret: Math.max(1, Math.min(...played)), midi }
 }
 
+/** Build a movable E-shape or A-shape guitar barre voicing for any chord quality at frets 1–9. */
+function buildFallbackBarre(rootPc: number, qual: string, inst: Instrument): Voicing | null {
+  if (inst.strings < 6) return null
+  const eRoot = ((rootPc - (inst.midis[0] % 12)) + 12) % 12 || 12 // 1..12
+  const aRoot = ((rootPc - (inst.midis[1] % 12)) + 12) % 12 || 12 // 1..12
+  const useE = eRoot <= aRoot && eRoot <= 9
+  return buildBarreByRoot(rootPc, qual, inst, useE)
+}
+
 /** Build a tight, ergonomic 3-string triad on strings [s0, s1, s2] near `anchorFret` with 1–2–3–4 fingers & inversion! */
-function buildTriadVoicing(
+export function buildTriadVoicing(
   rootPc: number,
   qual: string,
   inst: Instrument,
   style: 'triad-top' | 'triad-mid' | 'triad-low',
   anchorFret = 5,
+  allowOpen = true,
 ): FlowVoicingResult | null {
   const nStr = inst.strings
   const strs = nStr >= 6
@@ -155,7 +170,7 @@ function buildTriadVoicing(
 
   const candidates = strs.map(s => {
     const fs: number[] = []
-    for (let f = 0; f <= 13; f++) {
+    for (let f = allowOpen ? 0 : 1; f <= 13; f++) {
       if (triadPcs.includes((inst.midis[s] + f) % 12)) fs.push(f)
     }
     return fs

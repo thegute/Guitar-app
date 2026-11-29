@@ -1,13 +1,12 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Chord } from 'tonal'
 import { CHORD_GROUPS, SUFFIX_FORMULA, chordSymbol } from '../theory/chords'
-import { chordShapes, useInstrument } from '../instrument'
+import { useInstrument } from '../instrument'
 import { ChordDiagram } from '../components/ChordDiagram'
 import { Fretboard } from '../components/Fretboard'
 import { Chips, KeyPicker, usePersist } from '../components/Controls'
 import { strum } from '../audio/pluck'
 import { pc, pcName, friendly, INTERVAL_LABELS } from '../theory/notes'
-import { Zoomable } from '../components/Zoomable'
 import { ChordExtras } from '../components/ChordExtras'
 import { useScreenInfo } from '../assistant/screen'
 import { Win, WinArea } from '../components/Win'
@@ -21,6 +20,7 @@ import { Hand3DView } from '../components/Hand3DView'
 import { FingerNeck, useFullHandPrefs } from '../components/FingerBox'
 import { voicingToLiveHand } from '../hand/voicingHand'
 import { clearFloat, publishFloat } from '../float/bus'
+import { allChordVersions, filterChordVersions, type ChordVersionFilter } from '../theory/chordVersions'
 
 const TONAL_SUFFIX: Record<string, string> = {
   major: '', minor: 'm', '5': '5', aug7: '7#5', mmaj7: 'mMaj7', alt: '7alt', '69': '6/9', m69: 'm6/9', '9#11': '9#11',
@@ -40,21 +40,32 @@ export function ChordsScreen() {
   const [root, setRoot] = usePersist('chordRoot', 'C')
   const [suffix, setSuffix] = usePersist('chordSuffix', 'major')
   const [group, setGroup] = useState(() => CHORD_GROUPS.find(g => g.types.some(t => t.suffix === suffix))?.name ?? 'Basic')
+  const [versionFilter, setVersionFilter] = useState<ChordVersionFilter>('all')
   const [sel, setSel] = useState(0)
   const [labels, setLabels] = usePersist<'notes' | 'intervals'>('chordLabels', 'intervals')
+  const stripRef = useRef<HTMLDivElement>(null)
   const inst = useInstrument()
-  const vs = useMemo(() => chordShapes(root, suffix, inst), [root, suffix, inst])
-  const v = vs[Math.min(sel, vs.length - 1)]
   const name = chordSymbol(root, suffix)
+  const allVersions = useMemo(() => allChordVersions(name, inst, suffix), [name, inst, suffix])
+  const versions = useMemo(() => filterChordVersions(allVersions, versionFilter), [allVersions, versionFilter])
+  const safeSel = Math.max(0, Math.min(sel, Math.max(0, versions.length - 1)))
+  const activeVer = versions[safeSel]
+  const v = activeVer?.voicing
   const tonal = Chord.get(root + (TONAL_SUFFIX[suffix] ?? suffix))
   const notes = tonal.empty ? [] : tonal.notes.map(friendly)
   const r = pc(root)
   const pcs = new Set(notes.map(pc))
   const tuning = inst.midis
   const liveHand = useMemo(
-    () => (v ? voicingToLiveHand(name, v, { nStr: inst.strings }) : undefined),
-    [name, v, inst.strings],
+    () => (activeVer ? voicingToLiveHand(name, activeVer.voicing, { inversion: activeVer.inversion, nStr: inst.strings }) : undefined),
+    [name, activeVer, inst.strings],
   )
+  useEffect(() => {
+    const card = stripRef.current?.querySelector<HTMLElement>('[data-active="true"]')
+    if (card && stripRef.current) {
+      card.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' })
+    }
+  }, [safeSel, versionFilter, name])
   useEffect(() => {
     if (subTab !== 'library') return
     publishFloat('chords', {
@@ -68,15 +79,20 @@ export function ChordsScreen() {
   }, [subTab, name, liveHand, root, suffix, tuning])
   useEffect(() => () => clearFloat('chords'), [])
   useScreenInfo('chords', {
-    label: `Tools → Chords: ${name}${vs.length ? ` (shape ${Math.min(sel, vs.length - 1) + 1} of ${vs.length})` : ''}`,
-    summary: `In Tools → Chords looking at ${name} on ${inst.label.toLowerCase()} (${inst.tuning.name}). Notes: ${notes.join(' ') || '?'}. ${v ? `Shape ${Math.min(sel, vs.length - 1) + 1} of ${vs.length}: frets low to high string ${v.frets.map(f => (f < 0 ? 'x' : f)).join(' ')}${v.barres.length ? `, barre at fret ${v.barres.join(', ')}` : ''}.` : 'No shape for this chord on this instrument.'} Labels show ${labels}.`,
+    label: `Tools → Chords: ${name}${activeVer ? ` (${activeVer.label})` : ''}`,
+    summary: `In Tools → Chords looking at ${name} on ${inst.label.toLowerCase()} (${inst.tuning.name}). Notes: ${notes.join(' ') || '?'}. ${v ? `${activeVer!.label} (${safeSel + 1} of ${versions.length}): frets low to high string ${v.frets.map(f => (f < 0 ? 'x' : f)).join(' ')}${v.barres.length ? `, barre at fret ${v.barres.join(', ')}` : ''}.` : 'No shape for this chord on this instrument.'} Labels show ${labels}.`,
   })
 
   function play(i: number) {
-    setSel(i)
-    const vv = vs[i]
+    const idx = Math.max(0, Math.min(i, versions.length - 1))
+    setSel(idx)
+    const vv = versions[idx]?.voicing
     if (vv) strum(vv.frets.map((f, s) => (f < 0 ? -1 : tuning[s] + f)).filter(m => m > 0))
   }
+
+  const openCount = allVersions.filter(x => x.category === 'open').length
+  const barreCount = allVersions.filter(x => x.category === 'barre').length
+  const triadCount = allVersions.filter(x => x.category.startsWith('triad-')).length
 
   return (
     <div className="stack">
@@ -154,27 +170,112 @@ export function ChordsScreen() {
       </div>
       </Win>
 
-        <Win id="shapes" title="Shapes" className="panel">
-          <div className="row" style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
-            <div className="readout" style={{ fontSize: 56 }}>{name}</div>
+        <Win id="shapes" title="All versions up the neck" className="panel">
+          <div className="row" style={{ justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
+            <div className="row" style={{ alignItems: 'baseline', gap: 10 }}>
+              <div className="readout" style={{ fontSize: 50 }}>{name}</div>
+              {activeVer && (
+                <span className="badge" data-testid="chords-active-version" style={{ fontSize: 12 }}>
+                  {activeVer.label}
+                </span>
+              )}
+            </div>
             <div className="small muted" style={{ textAlign: 'right' }}>
               <div>{SUFFIX_FORMULA[suffix] ?? ''}</div>
               <div>{notes.join(' ')}</div>
             </div>
           </div>
+
           <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
-            <p className="small muted" style={{ margin: 0 }}>{vs.length} shapes. Tap a shape to hear it.</p>
-            <ChordFullHandControls />
-          </div>
-          {v && <ChordFullHandPreview name={name} voicing={v} inst={inst} />}
-          <Zoomable id="chordShapes" max={2.5}>
-            <div className="row" style={{ flexWrap: 'wrap', paddingBottom: 6 }}>
-              {vs.map((vv, i) => (
-                <ChordDiagram key={i} voicing={vv} active={i === sel} onClick={() => play(i)} />
+            <div className="row" style={{ gap: 4, flexWrap: 'wrap' }} role="group" aria-label="Filter chord versions" data-testid="chords-version-filter">
+              {([
+                { id: 'all', label: `All (${allVersions.length})` },
+                ...(openCount > 0 ? [{ id: 'open' as const, label: `Open (${openCount})` }] : []),
+                ...(barreCount > 0 ? [{ id: 'barre' as const, label: `Barres (${barreCount})` }] : []),
+                ...(triadCount > 0 ? [{ id: 'triads' as const, label: `Triads (${triadCount})` }] : []),
+              ] as { id: ChordVersionFilter; label: string }[]).map(f => (
+                <button
+                  key={f.id}
+                  type="button"
+                  className={`chip${versionFilter === f.id ? ' on' : ''}`}
+                  aria-pressed={versionFilter === f.id}
+                  onClick={() => { setVersionFilter(f.id); setSel(0) }}
+                  data-testid={`chords-filter-${f.id}`}
+                >
+                  {f.label}
+                </button>
               ))}
-              {vs.length === 0 && <p className="muted">No shapes for this chord yet.</p>}
             </div>
-          </Zoomable>
+            <div className="row" style={{ gap: 5, alignItems: 'center' }}>
+              {versions.length > 1 && (
+                <div className="row" style={{ gap: 3, alignItems: 'center' }}>
+                  <button type="button" className="btn sm ghost" onClick={() => play((safeSel - 1 + versions.length) % versions.length)} aria-label="Previous chord version" data-testid="chords-prev-ver">◀</button>
+                  <span className="small muted tabular" style={{ fontSize: 11 }}>{safeSel + 1}/{versions.length}</span>
+                  <button type="button" className="btn sm ghost" onClick={() => play((safeSel + 1) % versions.length)} aria-label="Next chord version" data-testid="chords-next-ver">▶</button>
+                </div>
+              )}
+              <button type="button" className="btn sm" onClick={() => play(safeSel)} title="Hear this shape" data-testid="chords-strum-btn">▶ Strum</button>
+              <ChordFullHandControls />
+            </div>
+          </div>
+
+          {v && <ChordFullHandPreview name={name} voicing={v} inst={inst} inversion={activeVer?.inversion} />}
+
+          <div
+            ref={stripRef}
+            data-testid="chords-version-strip"
+            style={{
+              display: 'flex',
+              gap: 8,
+              overflowX: 'auto',
+              padding: '4px 2px 8px',
+              WebkitOverflowScrolling: 'touch',
+            }}
+          >
+            {versions.map((ver, i) => {
+              const isAct = i === safeSel
+              return (
+                <div
+                  key={ver.id}
+                  data-active={isAct ? 'true' : 'false'}
+                  data-testid={`chord-ver-card-${i}`}
+                  onClick={() => play(i)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play(i) } }}
+                  style={{
+                    flex: '0 0 auto',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: 4,
+                    padding: '6px 6px 4px',
+                    borderRadius: 10,
+                    cursor: 'pointer',
+                    border: `1.5px solid ${isAct ? 'var(--accent, #22d3ee)' : 'rgba(255,255,255,0.12)'}`,
+                    background: isAct ? 'rgba(34,211,238,0.12)' : 'rgba(15,18,24,0.45)',
+                    transition: 'border-color 140ms, background 140ms',
+                  }}
+                >
+                  <span
+                    className="small"
+                    style={{
+                      fontSize: 10.5,
+                      fontWeight: 800,
+                      color: isAct ? '#7dd3fc' : 'var(--fg)',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {ver.shortLabel}
+                  </span>
+                  <div style={{ pointerEvents: 'none' }}>
+                    <ChordDiagram voicing={ver.voicing} active={false} size={0.78} />
+                  </div>
+                </div>
+              )
+            })}
+            {versions.length === 0 && <p className="muted">No shapes for this chord yet.</p>}
+          </div>
         </Win>
         <Win id="neck" title={`Every ${name} note on the neck`} className="panel">
           <div className="row" style={{ justifyContent: 'flex-end' }}>
@@ -257,13 +358,15 @@ function ChordFullHandPreview({
   name,
   voicing,
   inst,
+  inversion,
 }: {
   name: string
   voicing: { frets: number[]; fingers: number[]; barres: number[]; baseFret?: number }
   inst: ReturnType<typeof useInstrument>
+  inversion?: string
 }) {
   const { fullHand } = useFullHandPrefs()
-  const data = useMemo(() => voicingToLiveHand(name, voicing, { nStr: inst.strings }), [name, voicing, inst.strings])
+  const data = useMemo(() => voicingToLiveHand(name, voicing, { inversion, nStr: inst.strings }), [name, voicing, inversion, inst.strings])
   const strNames = useMemo(
     () =>
       inst.tuning.notes.map((n, s) => {
@@ -282,7 +385,7 @@ function ChordFullHandPreview({
           chordLabel={name}
           mutedStrings={data.mutedStrings}
           cue={data.cue}
-          height={290}
+          height={300}
         />
       ) : (
         <FingerNeck

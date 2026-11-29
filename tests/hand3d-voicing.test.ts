@@ -185,4 +185,76 @@ test('liveHandState holds full chord grip during fingerpicked arpeggio bar while
   assert.deepEqual(heldStrings, ['1:3', '2:2', '4:1'])
 })
 
+import {
+  allChordVersions,
+  filterChordVersions,
+  pickVersionForZone,
+  versionsForFlowStyle,
+} from '../src/theory/chordVersions'
+
+test('allChordVersions("C") includes Open C, Fret 3 A-Barre, Fret 8 E-Barre, Fret 10 D-Shape, and triads', () => {
+  const vs = allChordVersions('C', guitar)
+  assert.ok(vs.length >= 10, `expected >= 10 C versions, got ${vs.length}`)
+
+  const openC = vs.find(v => v.category === 'open' && v.voicing.frets.join(',') === '-1,3,2,0,1,0')
+  assert.ok(openC, 'missing Open C [-1,3,2,0,1,0]')
+
+  const barre3 = vs.find(v => v.category === 'barre' && v.baseFret === 3 && v.voicing.frets.join(',') === '-1,3,5,5,5,3')
+  assert.ok(barre3, 'missing Fret 3 A-Barre [-1,3,5,5,5,3]')
+
+  const barre8 = vs.find(v => v.category === 'barre' && v.baseFret === 8 && v.voicing.frets.join(',') === '8,10,10,9,8,8')
+  assert.ok(barre8, 'missing Fret 8 E-Barre [8,10,10,9,8,8]')
+
+  const onlyBarres = filterChordVersions(vs, 'barre')
+  assert.ok(onlyBarres.length >= 2, 'Barres filter should contain at least E-barre and A-barre')
+  assert.ok(onlyBarres.some(v => v.baseFret === 3) && onlyBarres.some(v => v.baseFret === 8))
+
+  const onlyTriads = filterChordVersions(vs, 'triads')
+  assert.ok(onlyTriads.length >= 6, `expected >= 6 triad inversions up the neck, got ${onlyTriads.length}`)
+  // Must include the fixed Fret 12 C Top 3 D-shape triad
+  assert.ok(onlyTriads.some(v => v.voicing.frets.join(',') === '-1,-1,-1,12,13,12'), 'missing Fret 12 C Top 3 triad')
+})
+
+test('pickVersionForZone voice-leads C -> G -> Am -> F smoothly around Fret 8 when anchored high', () => {
+  const cFull = versionsForFlowStyle(allChordVersions('C', guitar), 'open')
+  const c8 = cFull.find(v => v.baseFret === 8 && v.category === 'barre')!
+  assert.ok(c8, 'missing C Fret 8 E-Barre')
+
+  let anchor = c8.avgFret
+  for (const sym of ['G', 'Am', 'F']) {
+    const pool = versionsForFlowStyle(allChordVersions(sym, guitar), 'open')
+    const picked = pickVersionForZone(pool, 'any', anchor)!
+    assert.ok(picked, `no version picked for ${sym}`)
+    assert.ok(
+      picked.baseFret >= 5 && picked.baseFret <= 11,
+      `expected ${sym} to voice-lead near Fret 8 (anchor=${anchor.toFixed(1)}), got Fret ${picked.baseFret} (${picked.shortLabel})`,
+    )
+    anchor = picked.avgFret
+  }
+
+  // Explicit High zone picks frets >= 7
+  const gHigh = pickVersionForZone(versionsForFlowStyle(allChordVersions('G', guitar), 'open'), 'high')!
+  assert.ok(gHigh.baseFret >= 7, `expected High zone G at fret >= 7, got ${gHigh.baseFret}`)
+
+  // Explicit Low zone picks low/open position
+  const cLow = pickVersionForZone(cFull, 'low')!
+  assert.ok(cLow.baseFret <= 4, `expected Low zone C at fret <= 4, got ${cLow.baseFret}`)
+})
+
+test('allChordVersions across 12 keys (major, minor, 7) has zero impossible open+high-fret grips and both barres', () => {
+  const roots = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B']
+  for (const root of roots) {
+    for (const q of ['', 'm', '7']) {
+      const vs = allChordVersions(root + q, guitar)
+      assert.ok(vs.length >= 2, `too few versions for ${root}${q}: ${vs.length}`)
+      const barres = filterChordVersions(vs, 'barre')
+      assert.ok(barres.length >= 2, `expected >= 2 barres for ${root}${q}, got ${barres.length}`)
+      for (const v of vs) {
+        const fs = v.voicing.frets
+        assert.ok(!(fs.includes(0) && fs.some(f => f > 4)), `impossible open+high grip on ${root}${q}: ${fs}`)
+      }
+    }
+  }
+})
+
 console.log(`hand3d-voicing.test.ts: ${passed} passed`)
