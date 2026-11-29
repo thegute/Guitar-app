@@ -301,7 +301,7 @@ export function intents(query: string, inst: InstrumentDef): Result[] {
     const GENERIC_CH = new Set(['song', 'songs', 'sound', 'sounds', 'music', 'guitar', 'lesson', 'lessons', 'notes', 'studio', 'with', 'play', 'academy', 'channel'])
     for (const m of vHits) {
       const teacherMatched = m.teacher.toLowerCase().split(/[^a-z0-9]+/).some(tw => tw.length >= 4 && !GENERIC_CH.has(tw) && ws.includes(tw))
-      const score = teacherMatched ? 88 : videoCtx ? 76 : Math.min(54, Math.round(32 + m.score * 2.4))
+      const score = teacherMatched ? (ws.length >= 3 ? 88 : 52) : videoCtx ? 76 : Math.min(54, Math.round(32 + m.score * 2.4))
       add({
         id: `v:${m.id}`,
         kind: 'video',
