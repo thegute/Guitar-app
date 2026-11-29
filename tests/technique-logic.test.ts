@@ -73,7 +73,7 @@ for (let i = 1; i < TECHNIQUE.length; i++) {
 }
 
 // the other pathway courses (bluegrass, acoustic, prog, fingerstyle, slack key): the same lesson checks; their videos come later
-const PREFIX: Record<string, string> = { bluegrass: 'b', acoustic: 'a', prog: 'p', fingerstyle: 'f', slackkey: 's' }
+const PREFIX: Record<string, string> = { bluegrass: 'b', acoustic: 'a', prog: 'p', fingerstyle: 'f', slackkey: 's', funk: 'k', neosoul: 'n', reggae: 'r' }
 let others = 0
 for (const [course, list] of Object.entries(PATHS)) {
   if (course === 'technique') continue
@@ -82,7 +82,7 @@ for (const [course, list] of Object.entries(PATHS)) {
     ok(!ids.has(l.id), `${l.id} twice`); ids.add(l.id)
     ok(l.course === course && new RegExp(`^${PREFIX[course]}\\d+-`).test(l.id), `${l.id} id fits ${course}`)
     ok(courseLesson(l.id) === l && lessonsOf(l) === list, `${l.id} found`)
-    ok(/^[A-Z][\w ]+ · Unit \d+ · Lesson \d+$/.test(lessonPlace(l)), `${l.id} place`)
+    ok(/^[A-Z][\w -]+ · Unit \d+ · Lesson \d+$/.test(lessonPlace(l)), `${l.id} place`)
     const kinds = l.steps.map(s => s.kind)
     for (const k of ['why', 'learn', 'mistakes', 'practice', 'use', 'check'] as const) ok(kinds.includes(k), `${l.id} has a ${k} step`)
     const titles = l.steps.map(s => s.title)
