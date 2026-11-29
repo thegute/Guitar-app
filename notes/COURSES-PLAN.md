@@ -190,4 +190,7 @@ reviews and checks every tab before it goes in.
   Adventure: 72 "video file not found" (folder/file names in Drive differ from the map) → fix paths, then `--retry-failed`.
 - 11-29: linked course map re-made (490 paid lessons, 1387 clips tagged with KGuitar lesson ids) and uploaded to Drive
   KGuitar-Courses as kguitar-all-courses-linked.json (id 1FDTA70wF_8CSLcfl7qwZIIecUWjwGdZb; the 11-28 one was renamed "(old 11-28)").
-  Acoustic Adventure's Drive folders are EMPTY (folders only, no videos): owner must upload them for the Mac to watch them.
+  Acoustic Adventure (corrected): the videos ARE in Drive, in "Guitar Courses /Paul Davids Acoustic Adventure /" (trailing spaces),
+  named "….mp4.mp4". KGuitar-Courses/Paul Davids - Acoustic Adventure has only empty folders. run-mac.js findVideo now tries
+  `<stem>*.mp4/.mov/.m4v` in every copy; copy it to the Mac (Documents/KGuitar/tools/video-notes) and run paid:aa- --retry-failed.
+  Lesson: search the WHOLE Drive (by a file name from the map) before saying something is missing.
