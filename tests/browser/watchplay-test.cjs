@@ -43,6 +43,7 @@ let bad = 0; const fail = m => { bad++; console.log('  PROBLEM', m) }
       await row.locator('[data-testid=watch-then-play]').click(); await p.waitForTimeout(300)
       if (!await p.locator('[data-testid=wtp-player]').count()) fail(`${n} ${id}: no looping player`)
       if (!/watching 1 of 3/.test(await p.locator('[data-testid=wtp-count]').innerText())) fail(`${n} ${id}: no play count`)
+      if (!await p.locator('[data-testid=wtp-record]').count()) fail(`${n} ${id}: no You vs the teacher record button`)
       const tempo = await p.locator('[data-testid=wtp-tempo]').innerText().catch(() => '')
       if (!/aim for \d+ BPM/.test(tempo)) fail(`${n} ${id}: no teacher tempo in the panel`)
       if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) fail(`${n} ${id}: panel scrolls sideways`)

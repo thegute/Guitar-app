@@ -1,7 +1,9 @@
 // Watch, then play (owner 2026-11-29): a drill part of a teacher's video loops right in the lesson (up to three times),
 // with what the teacher warns about and the teacher's tempo, then one tap opens the matching practice from the lesson
 // (an exercise starts at the teacher's starting tempo) so you play it straight away with the mic listening.
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { TakeRecorder } from '../audio/takeRecorder'
+import { keepRecording } from '../audio/recordings'
 import { Ico } from '../components/Icon'
 import type { CourseLesson, Task } from './types'
 import type { WatchPart, WatchVideo } from './watch'
@@ -72,6 +74,7 @@ export function WatchThenPlay({ v, part, lesson, task, tasks, tempo, mistakes, r
         <span data-testid="wtp-count">{mmss(part.from)}–{mmss(part.to)} · watching {Math.min(play, PLAYS)} of {PLAYS}</span>
         <button className="btn sm ghost" onClick={() => setPlay(1)}>Watch again</button>
       </div>
+      <YouVsTeacher title={`${v.teacher}: ${part.what.split(':')[0].slice(0, 60)}`} seconds={len} onTeacher={() => setPlay(1)} />
       {mistakes.length > 0 && (
         <div className="wtp-watch" data-testid="wtp-checklist">
           <b className="small">Check before you play</b>
@@ -98,6 +101,49 @@ export function WatchThenPlay({ v, part, lesson, task, tasks, tempo, mistakes, r
         </label>
       )}
       <span className="small muted">From {lesson.title}.</span>
+    </div>
+  )
+}
+
+/** You vs the teacher: record your try at the drill, hear it right after the teacher's clip, keep it in My recordings. */
+function YouVsTeacher({ title, seconds, onTeacher }: { title: string; seconds: number; onTeacher: () => void }) {
+  const rec = useRef<TakeRecorder | null>(null)
+  const [state, setState] = useState<'idle' | 'rec' | 'done'>('idle')
+  const [take, setTake] = useState<{ blob: Blob; url: string; seconds: number } | null>(null)
+  const [kept, setKept] = useState(false)
+  const [err, setErr] = useState('')
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); void rec.current?.stop(); if (take) URL.revokeObjectURL(take.url) }, [take])
+  const stop = async () => {
+    if (timer.current) clearTimeout(timer.current)
+    const r = await rec.current?.stop()
+    rec.current = null
+    if (r) { setTake({ ...r, url: URL.createObjectURL(r.blob) }); setState('done') } else setState('idle')
+  }
+  const start = async () => {
+    setErr(''); setKept(false)
+    try {
+      rec.current = new TakeRecorder()
+      await rec.current.start()
+      setState('rec')
+      timer.current = setTimeout(() => void stop(), Math.min(120, seconds + 10) * 1000)
+    } catch { setErr('The mic could not open.'); setState('idle') }
+  }
+  return (
+    <div className="wtp-you" data-testid="wtp-you">
+      <b className="small">You vs the teacher</b>
+      <div className="row" style={{ gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+        {state === 'rec'
+          ? <button className="btn sm on" onClick={() => void stop()}><Ico n="stop" /> Stop</button>
+          : <button className="btn sm" onClick={() => void start()} data-testid="wtp-record"><Ico n="record" /> {take ? 'Try again' : 'Record my try'}</button>}
+        {take && <>
+          <button className="btn sm ghost" onClick={onTeacher}><Ico n="film" /> Teacher</button>
+          <audio src={take.url} controls style={{ height: 32, maxWidth: '100%' }} />
+          <button className="btn sm ghost" disabled={kept} onClick={() => { void keepRecording(take.blob, `My try: ${title}`, take.seconds).then(() => setKept(true)) }}>{kept ? 'Kept' : 'Keep it'}</button>
+        </>}
+        {state === 'rec' && <span className="small muted">Recording… play it now</span>}
+      </div>
+      {err && <span className="small" style={{ color: 'var(--coral)' }}>{err}</span>}
     </div>
   )
 }
