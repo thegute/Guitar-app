@@ -95,4 +95,80 @@ test('midiToGuitarHand maps single notes & arpeggio steps to valid guitar string
   assert.ok(low && low.fret >= 0 && low.fret <= 17)
 })
 
+import {
+  buildSongBlueprintPrompt,
+  lyriaScaleEnum,
+  pcm16ToStereoFloats,
+} from '../src/studio/lyriaClient'
+import {
+  buildOfflinePromptSong,
+  buildSongAroundRiff,
+  estimateBpmFromMono,
+  styleSwapCurrentBeat,
+} from '../src/studio/songCreator'
+
+test('Lyria client helpers decode 16-bit stereo PCM, map keys to Lyria scales, and build song blueprints', () => {
+  // 2 stereo frames: L=16384 (+0.5), R=-16384 (-0.5)
+  const buf = new ArrayBuffer(8)
+  const dv = new DataView(buf)
+  dv.setInt16(0, 16384, true)
+  dv.setInt16(2, -16384, true)
+  dv.setInt16(4, 32767, true)
+  dv.setInt16(6, 0, true)
+  const { left, right } = pcm16ToStereoFloats(new Uint8Array(buf))
+  assert.equal(left.length, 2)
+  assert.ok(Math.abs(left[0] - 0.5) < 0.001)
+  assert.ok(Math.abs(right[0] + 0.5) < 0.001)
+  assert.ok(left[1] > 0.99)
+  assert.equal(right[1], 0)
+
+  assert.equal(lyriaScaleEnum('C', false), 'C_MAJOR_A_MINOR')
+  assert.equal(lyriaScaleEnum('A', true), 'C_MAJOR_A_MINOR')
+  assert.equal(lyriaScaleEnum('E', true), 'G_MAJOR_E_MINOR')
+
+  const bp = buildSongBlueprintPrompt({
+    idea: 'Warm late-night groove',
+    genre: 'Neo-Soul',
+    key: 'D',
+    minor: true,
+    bpm: 86,
+    chords: ['Dm7', 'Gm7', 'C7', 'Fmaj7'],
+    instrumental: false,
+  })
+  assert.ok(bp.includes('Neo-Soul') && bp.includes('D minor') && bp.includes('86 BPM') && bp.includes('Dm7 - Gm7'))
+})
+
+test('Offline AI Song Creator builds Riff-to-Song, Prompt-to-Song, and 1-Tap Style-Swap Covers cleanly', () => {
+  // Synthetic 120 BPM quarter-note pulse train at 8000 Hz -> should estimate ~120 BPM
+  const sr = 8000
+  const mono = new Float32Array(sr * 4)
+  for (let beatIdx = 0; beatIdx < 8; beatIdx++) {
+    const start = Math.floor(beatIdx * 0.5 * sr)
+    for (let j = 0; j < 200 && start + j < mono.length; j++) {
+      mono[start + j] = Math.sin(j * 0.25) * Math.exp(-j / 60)
+    }
+  }
+  const est = estimateBpmFromMono(mono, sr, 95)
+  assert.ok(est >= 114 && est <= 126, `expected ~120 BPM, got ${est}`)
+
+  // Riff-to-Song
+  const riffSong = buildSongAroundRiff(
+    { key: 'E', minor: true, bpm: 92, chords: ['Em', 'C', 'G', 'D'], durationSec: 8 },
+    { styleId: 'neo-soul', energy: 'groove', role: 'lead' },
+  )
+  assert.equal(riffSong.beat.key, 'E')
+  assert.equal(riffSong.beat.minor, true)
+  assert.ok(riffSong.beat.rows.length > 0 && riffSong.beat.tracks.length >= 2)
+
+  // Offline Prompt-to-Song
+  const promptSong = buildOfflinePromptSong('chill reggae groove in G major at 88 bpm')
+  assert.ok(promptSong.beat.rows.length > 0)
+  assert.ok(promptSong.beat.tracks.length >= 2)
+
+  // 1-Tap Style-Swap Cover preserves key while changing genre arrangement
+  const covered = styleSwapCurrentBeat(riffSong.beat, 'reggae-roots')
+  assert.equal(covered.beat.key, 'E')
+  assert.ok(covered.beat.rows.length > 0 && covered.beat.tracks.length >= 2)
+})
+
 console.log(`beat-groovebox.test.ts: ${passed} passed`)

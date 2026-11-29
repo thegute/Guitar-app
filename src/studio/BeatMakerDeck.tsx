@@ -64,6 +64,7 @@ export type BeatToolPopupId =
   | 'voice'
   | 'looper'
   | 'helper'
+  | 'aisong'
   | 'stage'
   | 'vibe'
   | 'practice'
@@ -106,6 +107,7 @@ const TOOL_TITLES: Record<Exclude<BeatToolPopupId, null>, string> = {
   voice: 'Voice Synth Studio (Hum-to-Synth)',
   looper: '4-Track Guitar Looper',
   helper: 'Beat Helper & Coach',
+  aisong: '✨ AI Song Creator (Riff-to-Song · Covers · Lyria)',
   stage: 'AI Jam Stage (53 Styles)',
   vibe: "Match a Song's Vibe",
   practice: 'Practice Chords & Scales',
@@ -765,6 +767,9 @@ export function BeatMakerDeck({
             </button>
             {openMenu === 'ai' && (
               <div className="gb-menu-pop" role="menu">
+                <button type="button" className="gb-menu-item" onClick={() => openPopup('aisong')} data-testid="gb-open-aisong">
+                  <span>✨ AI Song Creator</span><span className="gb-menu-sub">Riff · Cover · Lyria</span>
+                </button>
                 <button type="button" className="gb-menu-item" onClick={() => openPopup('stage')}>
                   <span>AI Jam Stage (53 Styles)</span><span className="gb-menu-sub">Prompt · Roles</span>
                 </button>

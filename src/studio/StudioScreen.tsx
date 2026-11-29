@@ -61,6 +61,7 @@ import type { Handle } from '../audio/pluck'
 import { BeatGuideCoach, BeatHelperBar, FloatingBeatTransport, TrackStrip } from './BeatStudioUI'
 import { BeatStageView } from './BeatStageView'
 import { BeatMakerDeck, type BeatToolPopupId } from './BeatMakerDeck'
+import { AiSongCreatorModal } from './AiSongCreatorModal'
 import { midiToGuitarHand } from './groovebox'
 import { BackingVolumeBar } from '../jam/BackingVolumeBar'
 import { clearAllDrums, clearDrumRow, copyBar1ToRest, fillDrumRow, stepRulerLabel } from './beatHelper'
@@ -453,6 +454,20 @@ export function StudioScreen({ active, compact = false }: { active: boolean; com
             <BeatHelperBar beat={beat} setBeat={setBeat} tip={helperTip} onTip={setHelperTip} canUndo={history.current.length > 0} onUndo={undo} />
             <BeatGuideCoach beat={beat} setBeat={setBeat} onTip={setHelperTip} onClose={onClose} />
           </div>
+        )
+      case 'aisong':
+        return (
+          <AiSongCreatorModal
+            beat={beat}
+            onApplyBeat={(next, autoPlay) => {
+              setBeat(next)
+              if (autoPlay) {
+                tr().setBeat(next)
+                if (!playing) play(0)
+              }
+            }}
+            onClose={onClose}
+          />
         )
       case 'stage':
         return (
