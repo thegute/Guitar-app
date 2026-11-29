@@ -164,3 +164,15 @@ reviews and checks every tab before it goes in.
   (Speed Builder + part of Mancuso; re-run and replace the Drive file as more notes come). He imports it on the phone: Video
   lessons → Sync maps from Drive → pick the -linked file. WatchHere asks useCourseMatches([lesson.id, ...topics]) so linked
   clips come first, with their minutes.
+
+## Soloing & improvising course (2026-11-28)
+- src/course/improv.ts: i1-pent, i2-phrase, i3-expr, i4-neck, i5-blues, i6-changes, i7-modal, i8-motif, i9-ear, i10-jam
+  (5 units of 2, built with grooves.ts `mk`), hidden (PATH_READY improv false). Tests: technique-logic (prefix i), browser improv-test.
+- Video research: creators/review-6-improv.tsv on the Mac now 115 candidates (owner asked for deep research: 31 targeted
+  searches added Jens Larsen, Active Melody, Brian Kelly, JustinGuitar, Steve Stine, Signals, Pow Music …). Copy in
+  notes/research/improv-video-candidates.tsv. Weak spots in the first list (play-along songs for i9, songwriting for i6) are
+  outscored by the new ones; the review decides.
+- Paid courses: creators/paid-jobs.json regenerated with all 6 review lists (114 pathway lessons incl. improv; old copy
+  .tmpcheck/paid-jobs-before-improv.json). Mancuso/Speed Builder notes done before this don't know i*/k*/n*/r*/p*/f*/s* ids;
+  re-running Mancuso (~$1.20) would link it to improv: owner's call.
+- Owner asked Gemini to lead "link the features together": handoff notes/GEMINI-BRAINSTORM-LINKING.md (brainstorm first).
