@@ -1,0 +1,122 @@
+// Unit tests for 3D Ghost Hand & Hand Coach voicing/triad/arpeggio/tab conversion across all chord types.
+import assert from 'node:assert/strict'
+import { voicingToLiveHand, singleStepToLiveHand } from '../src/hand/voicingHand'
+import { CHORD_GROUPS } from '../src/theory/chords'
+import { chordShapes, current, setInstrument } from '../src/instrument'
+import { cagedShapes } from '../src/learn/caged'
+
+setInstrument('guitar')
+const guitar = current()
+
+let passed = 0
+function test(name: string, fn: () => void) {
+  fn()
+  passed++
+}
+
+test('Open Em has active fingers 2 & 3, open position, zero muted strings', () => {
+  const res = voicingToLiveHand('Em', { frets: [0, 2, 2, 0, 0, 0], fingers: [0, 2, 3, 0, 0, 0], barres: [] })
+  assert.equal(res.group.open, true)
+  assert.equal(res.group.base, 1)
+  assert.equal(res.group.barre, undefined)
+  assert.deepEqual(res.mutedStrings, [])
+  const fretted = res.activeNow.filter(n => n.fret > 0)
+  assert.deepEqual(fretted, [
+    { string: 1, fret: 2, finger: 2 },
+    { string: 2, fret: 2, finger: 3 },
+  ])
+})
+
+test('Open C has Low E muted, fingers 3-2-1, open position', () => {
+  const res = voicingToLiveHand('C', { frets: [-1, 3, 2, 0, 1, 0], fingers: [0, 3, 2, 0, 1, 0], barres: [] })
+  assert.equal(res.group.open, true)
+  assert.deepEqual(res.mutedStrings, [0])
+  assert.equal(res.activeNow.find(n => n.string === 4)?.finger, 1)
+  assert.equal(res.activeNow.find(n => n.string === 2)?.finger, 2)
+  assert.equal(res.activeNow.find(n => n.string === 1)?.finger, 3)
+})
+
+test('F Major Barre detects full-finger Index barre on fret 1', () => {
+  const res = voicingToLiveHand('F', { frets: [1, 3, 3, 2, 1, 1], fingers: [1, 3, 4, 2, 1, 1], barres: [1], baseFret: 1 })
+  assert.equal(res.group.barre?.fret, 1)
+  assert.equal(res.group.barre?.finger, 1)
+  assert.deepEqual(res.group.barre?.strings, [0, 4, 5])
+})
+
+test('A Major Barre at Fret 5 sets base=5, open=false, and infers barre even when fingers are omitted', () => {
+  const res = voicingToLiveHand('A', { frets: [5, 7, 7, 6, 5, 5], fingers: [0, 0, 0, 0, 0, 0], barres: [], baseFret: 5 })
+  assert.equal(res.group.open, false)
+  assert.equal(res.group.base, 5)
+  assert.equal(res.group.barre?.fret, 5)
+  assert.equal(res.group.barre?.finger, 1)
+  assert.equal(res.activeNow.find(n => n.string === 3)?.finger, 2)
+  assert.equal(res.activeNow.find(n => n.string === 1)?.finger, 3)
+  assert.equal(res.activeNow.find(n => n.string === 2)?.finger, 4)
+})
+
+test('High-fret 3-note triad (Fret 7) infers clean 1-4 fingers and mutes unused strings', () => {
+  const res = voicingToLiveHand('D triad', { frets: [-1, -1, -1, 7, 7, 5], baseFret: 5 })
+  assert.equal(res.group.open, false)
+  assert.equal(res.group.base, 5)
+  assert.deepEqual(res.mutedStrings, [0, 1, 2])
+  assert.equal(res.activeNow.length, 3)
+  for (const n of res.activeNow) {
+    assert.ok(n.finger >= 1 && n.finger <= 4, `expected finger 1..4, got ${n.finger}`)
+  }
+})
+
+test('Single-note tab/arpeggio step at Fret 12 activates only active finger & keeps 4-fret box', () => {
+  const res = singleStepToLiveHand({
+    label: 'Lead Fr 12',
+    boxNotes: [
+      { string: 3, fret: 10 },
+      { string: 3, fret: 12 },
+      { string: 4, fret: 10 },
+      { string: 4, fret: 13 },
+    ],
+    active: [{ string: 3, fret: 12 }],
+    base: 10,
+    nStr: 6,
+  })
+  assert.equal(res.group.open, false)
+  assert.equal(res.group.base, 10)
+  assert.deepEqual(res.activeNow, [{ string: 3, fret: 12, finger: 3 }])
+  assert.deepEqual(res.mutedStrings, [0, 1, 2, 4, 5])
+})
+
+test('Every chord type across CHORD_GROUPS converts cleanly for 6-string guitar', () => {
+  // uses module-level guitar instance
+  let shapesChecked = 0
+  for (const grp of CHORD_GROUPS) {
+    for (const t of grp.types) {
+      const vs = chordShapes('C', t.suffix, guitar)
+      for (const v of vs) {
+        const res = voicingToLiveHand(`C${t.suffix}`, v, { nStr: guitar.strings })
+        assert.ok(res.group.base >= 1 && res.group.base <= 19)
+        for (const n of res.activeNow) {
+          assert.ok(n.string >= 0 && n.string < 6)
+          assert.ok(n.finger >= 0 && n.finger <= 4)
+        }
+        shapesChecked++
+      }
+    }
+  }
+  assert.ok(shapesChecked > 100, `expected >100 chord shapes checked, got ${shapesChecked}`)
+})
+
+test('All 5 CAGED shapes (Major & Minor) convert cleanly up the neck', () => {
+  // uses module-level guitar instance
+  for (const minor of [false, true]) {
+    const shapes = cagedShapes(0, minor, guitar)
+    assert.equal(shapes.length, 5)
+    for (const sh of shapes) {
+      const res = voicingToLiveHand(`C${minor ? 'm' : ''} · ${sh.letter}`, { frets: sh.frets, baseFret: Math.max(1, sh.lo) }, { nStr: 6 })
+      assert.ok(res.activeNow.length >= 3)
+      for (const n of res.activeNow) {
+        assert.ok(n.finger >= 0 && n.finger <= 4)
+      }
+    }
+  }
+})
+
+console.log(`hand3d-voicing.test.ts: ${passed} passed`)
