@@ -17,6 +17,9 @@ import { HarmonicFlowCoach } from '../components/HarmonicFlowCoach'
 import { useStrumState } from '../audio/strumMachine'
 import { openFlowCoach, openStrumGrid } from '../nav'
 import { InYourCourses } from '../lessons/InYourCourses'
+import { FullHandNeck } from '../components/FullHandNeck'
+import { useFullHandPrefs } from '../components/FingerBox'
+import type { HandGroup } from '../play/handShape'
 
 const TONAL_SUFFIX: Record<string, string> = {
   major: '', minor: 'm', '5': '5', aug7: '7#5', mmaj7: 'mMaj7', alt: '7alt', '69': '6/9', m69: 'm6/9', '9#11': '9#11',
@@ -142,7 +145,11 @@ export function ChordsScreen() {
               <div>{notes.join(' ')}</div>
             </div>
           </div>
-          <p className="small muted" style={{ marginTop: 8 }}>{vs.length} shapes. Tap a shape to hear it.</p>
+          <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+            <p className="small muted" style={{ margin: 0 }}>{vs.length} shapes. Tap a shape to hear it.</p>
+            <ChordFullHandControls />
+          </div>
+          {v && <ChordFullHandPreview name={name} voicing={v} inst={inst} />}
           <Zoomable id="chordShapes" max={2.5}>
             <div className="row" style={{ flexWrap: 'wrap', paddingBottom: 6 }}>
               {vs.map((vv, i) => (
@@ -199,6 +206,84 @@ function VoiceFrom({ name, root, minor, tuning, flats }: { name: string; root: s
         {nexts.map(n => <button key={n} className="chip" aria-pressed={n === target} onClick={() => setTo(n)}>{name} → {n}</button>)}
       </div>
       <VoiceLeadNeck chords={[name, target]} tuning={tuning} where="chords" steppable={false} flats={flats} />
+    </div>
+  )
+}
+
+function ChordFullHandControls() {
+  const { fullHand, setFullHand, glass, setGlass } = useFullHandPrefs()
+  return (
+    <div className="row" style={{ gap: 6, alignItems: 'center' }}>
+      <button
+        type="button"
+        className={`btn sm${fullHand ? ' primary' : ' ghost'}`}
+        aria-pressed={fullHand}
+        onClick={() => setFullHand(!fullHand)}
+        data-testid="chords-toggle-full-hand"
+      >
+        {fullHand ? 'Full hand: ON' : 'Show full hand'}
+      </button>
+      {fullHand && (
+        <button
+          type="button"
+          className={`btn sm${glass ? ' primary' : ' ghost'}`}
+          aria-pressed={glass}
+          onClick={() => setGlass(!glass)}
+          data-testid="chords-toggle-full-hand-glass"
+        >
+          {glass ? 'Glass: ON' : 'Glass'}
+        </button>
+      )}
+    </div>
+  )
+}
+
+function ChordFullHandPreview({
+  name,
+  voicing,
+  inst,
+}: {
+  name: string
+  voicing: { frets: number[]; fingers: number[]; barres: number[] }
+  inst: ReturnType<typeof useInstrument>
+}) {
+  const { fullHand, glass } = useFullHandPrefs()
+  if (!fullHand) return null
+  const posFrets = voicing.frets.filter(f => f > 0)
+  const base = posFrets.length ? Math.min(...posFrets) : 1
+  const notes = voicing.frets
+    .map((fret, string) => ({
+      string,
+      fret,
+      finger: fret === 0 ? 0 : (voicing.fingers[string] || Math.max(1, Math.min(4, fret - base + 1))),
+    }))
+    .filter(n => n.fret >= 0)
+  const barreFret = voicing.barres[0]
+  const barreStrings = barreFret ? voicing.frets.map((f, s) => (f === barreFret ? s : -1)).filter(s => s >= 0) : []
+  const group: HandGroup = {
+    from: 0,
+    to: 1,
+    base,
+    open: base === 1 && posFrets.every(f => f <= 4),
+    notes,
+    ...(barreFret && barreStrings.length >= 2 ? { barre: { finger: 1, fret: barreFret, strings: barreStrings } } : {}),
+  }
+  const strNames = inst.tuning.notes.map((n, s) => {
+    const p = n.replace(/\d+$/, '')
+    return s === inst.strings - 1 && inst.tuning.notes.filter(x => x.replace(/\d+$/, '') === p).length > 1 ? p.toLowerCase() : p
+  })
+  return (
+    <div style={{ margin: '10px 0 8px' }} data-testid="chords-full-hand-box">
+      <FullHandNeck
+        group={group}
+        activeNow={notes}
+        nStr={inst.strings}
+        stringNames={strNames}
+        label={`${name} chord grip`}
+        glass={glass}
+        width={330}
+        showMutedStrings
+      />
     </div>
   )
 }

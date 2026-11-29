@@ -4,10 +4,42 @@
 // NEXT UP ghost preview + guide arrow, upcoming shift warning, and one plain-English cue.
 // Floats in a FloatCard (draggable, resizable, edge-bubble, hide; available in Play, Video Lesson tabs,
 // Riff Scanner, and via the floating card dropdown menu on Jam, Strum Machine, Chord Path, Scales & Circle).
+import { useEffect, useState } from 'react'
 import type { HandGroup, LiveHandNote } from '../play/handShape'
 import type { SongNote } from '../tabs/model'
 import { FloatCard } from './FloatCard'
+import { FullHandNeck } from './FullHandNeck'
 import { Ico } from './Icon'
+
+const FULL_HAND_KEY = 'kg:fullHandView'
+const FULL_HAND_GLASS_KEY = 'kg:fullHandGlass'
+
+export function useFullHandPrefs() {
+  const read = (k: string) => { try { return localStorage.getItem(k) === '1' } catch { return false } }
+  const [fullHand, setFullHandState] = useState(() => read(FULL_HAND_KEY))
+  const [glass, setGlassState] = useState(() => read(FULL_HAND_GLASS_KEY))
+
+  useEffect(() => {
+    const sync = () => {
+      setFullHandState(read(FULL_HAND_KEY))
+      setGlassState(read(FULL_HAND_GLASS_KEY))
+    }
+    window.addEventListener('kg-full-hand-view', sync)
+    return () => window.removeEventListener('kg-full-hand-view', sync)
+  }, [])
+
+  const setFullHand = (next: boolean) => {
+    try { localStorage.setItem(FULL_HAND_KEY, next ? '1' : '0') } catch { /* private */ }
+    setFullHandState(next)
+    window.dispatchEvent(new Event('kg-full-hand-view'))
+  }
+  const setGlass = (next: boolean) => {
+    try { localStorage.setItem(FULL_HAND_GLASS_KEY, next ? '1' : '0') } catch { /* private */ }
+    setGlassState(next)
+    window.dispatchEvent(new Event('kg-full-hand-view'))
+  }
+  return { fullHand, setFullHand, glass, setGlass }
+}
 
 interface Props {
   group: HandGroup
@@ -135,6 +167,7 @@ export function FingerNeck({
   onLoopShift?: () => void
   label: string
 }) {
+  const { fullHand, setFullHand, glass, setGlass } = useFullHandPrefs()
   const W = 252
   const lo = Math.max(1, Math.min(group.base, next && shiftSoon ? next.base : group.base) - (group.open ? 0 : 1))
   const hi = Math.max(group.base + 3, next && shiftSoon ? next.base + 3 : 0) + 1
@@ -181,6 +214,44 @@ export function FingerNeck({
 
   return (
     <>
+      <div className="fbx-mode-row">
+        <button
+          type="button"
+          className={`btn sm${fullHand ? ' primary' : ' ghost'}`}
+          aria-pressed={fullHand}
+          onClick={() => setFullHand(!fullHand)}
+          data-testid="toggle-full-hand"
+          style={{ padding: '2px 8px', fontSize: 11.5 }}
+        >
+          {fullHand ? 'Full hand: ON' : 'Show full hand'}
+        </button>
+        {fullHand && (
+          <button
+            type="button"
+            className={`btn sm${glass ? ' primary' : ' ghost'}`}
+            aria-pressed={glass}
+            onClick={() => setGlass(!glass)}
+            data-testid="toggle-full-hand-glass"
+            style={{ padding: '2px 8px', fontSize: 11.5 }}
+            title="Make hand semi-transparent to see frets and strings underneath"
+          >
+            {glass ? 'Glass: ON' : 'Glass'}
+          </button>
+        )}
+      </div>
+      {fullHand ? (
+        <FullHandNeck
+          group={group}
+          activeNow={activeNow}
+          holdNotes={holdNotes}
+          nextNotes={nextNotes}
+          nStr={nStr}
+          stringNames={stringNames}
+          label={label}
+          glass={glass}
+          width={272}
+        />
+      ) : (
       <svg
         width={SW}
         height={SH}
@@ -352,6 +423,7 @@ export function FingerNeck({
           />
         )}
       </svg>
+      )}
 
       {/* Streamlined 1-line coaching cue OR upcoming shift banner */}
       {shiftSoon && next ? (

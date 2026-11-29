@@ -6621,4 +6621,31 @@ html:not([data-arrange]) .win-zoom { display: none; }
   border: 1px solid var(--hairline);
 }
 
+/* ===== Animated Full Hand + Wrist Visualizer (Show full hand toggle) ===== */
+.fbx-mode-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.full-hand-wrap {
+  width: 100%;
+  align-items: center;
+}
+.full-hand-svg {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  overflow: visible;
+  user-select: none;
+}
+.full-hand-cue {
+  width: 100%;
+  line-height: 1.3;
+}
+
+
 

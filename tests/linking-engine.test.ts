@@ -259,4 +259,67 @@ await test('Cloud Sync smart-merges activeCourses & practiceQueue while keeping 
   assert.equal(merged.storage['kg:courseReturn'], undefined)
 })
 
+await test('Biomechanical Full Hand + Wrist pose solver handles open chords, barre drop, stretches, and smooth interpolation', async () => {
+  const { computeHandPose, lerpHandPose } = await import('../src/hand/handPose')
+
+  // Open C major: relaxed wrist, fingers 1-3 pressed, pinky resting
+  const openC = computeHandPose({
+    group: {
+      from: 0, to: 1, base: 1, open: true,
+      notes: [
+        { string: 1, fret: 3, finger: 3 },
+        { string: 2, fret: 2, finger: 2 },
+        { string: 3, fret: 0, finger: 0 },
+        { string: 4, fret: 1, finger: 1 },
+        { string: 5, fret: 0, finger: 0 },
+      ],
+    },
+    activeNow: [
+      { string: 1, fret: 3, finger: 3 },
+      { string: 2, fret: 2, finger: 2 },
+      { string: 3, fret: 0, finger: 0 },
+      { string: 4, fret: 1, finger: 1 },
+      { string: 5, fret: 0, finger: 0 },
+    ],
+    nStr: 6,
+  })
+  assert.equal(openC.wristPosture, 'relaxed')
+  assert.equal(openC.fingers[0].state, 'pressed')
+  assert.equal(openC.fingers[3].state, 'rest')
+
+  // F major barre on fret 1: barre posture drops wrist lower than open C, index lays flat across strings 0..5, thumb centered behind neck
+  const barreF = computeHandPose({
+    group: {
+      from: 0, to: 1, base: 1, open: true,
+      barre: { finger: 1, fret: 1, strings: [0, 1, 2, 3, 4, 5] },
+      notes: [
+        { string: 0, fret: 1, finger: 1 },
+        { string: 1, fret: 3, finger: 3 },
+        { string: 2, fret: 3, finger: 4 },
+        { string: 3, fret: 2, finger: 2 },
+        { string: 4, fret: 1, finger: 1 },
+        { string: 5, fret: 1, finger: 1 },
+      ],
+    },
+    activeNow: [
+      { string: 0, fret: 1, finger: 1 },
+      { string: 1, fret: 3, finger: 3 },
+      { string: 2, fret: 3, finger: 4 },
+      { string: 3, fret: 2, finger: 2 },
+      { string: 4, fret: 1, finger: 1 },
+      { string: 5, fret: 1, finger: 1 },
+    ],
+    nStr: 6,
+  })
+  assert.equal(barreF.wristPosture, 'barre')
+  assert.equal(barreF.fingers[0].state, 'barre')
+  assert.ok(barreF.fingers[0].barreStart && barreF.fingers[0].barreEnd)
+  assert.ok(barreF.wristCenter.y > openC.wristCenter.y, 'barre chord must drop wrist lower than relaxed open chord')
+  assert.equal(barreF.thumb.mode, 'behind-center')
+
+  // Mid-transition interpolation lifts moving fingers cleanly without NaN
+  const mid = lerpHandPose(openC, barreF, 0.5)
+  assert.ok(Number.isFinite(mid.wristCenter.y) && mid.wristCenter.y > openC.wristCenter.y && mid.wristCenter.y < barreF.wristCenter.y)
+})
+
 console.log(`linking-engine: ${passed}/${passed} passed`)
