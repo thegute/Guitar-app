@@ -194,3 +194,16 @@ reviews and checks every tab before it goes in.
   named "….mp4.mp4". KGuitar-Courses/Paul Davids - Acoustic Adventure has only empty folders. run-mac.js findVideo now tries
   `<stem>*.mp4/.mov/.m4v` in every copy; copy it to the Mac (Documents/KGuitar/tools/video-notes) and run paid:aa- --retry-failed.
   Lesson: search the WHOLE Drive (by a file name from the map) before saying something is missing.
+- 11-29 owner "do it, I like it" (ideas list): BUILT, each its own commit on gemini-week:
+  * Your video courses, start to finish (course/paidMap.ts + PaidCourseMap.tsx, kg:paidPracticed): every paid video in order,
+    watched (Gemini's kg:lessonProgress) + practised (its GP tab played in Play / a linked lesson done / ticked), Next video, Practise.
+  * Watch, then play (course/WatchThenPlay.tsx in WatchHere): drill clip loops 3×, Check before you play (review mistakes),
+    teacher's tempo → exercise opens at the start tempo, goal shown in Exercises (course/tempoGoals.ts, kg:tempoGoals);
+    You vs the teacher (TakeRecorder → My recordings). Easier / going-further labels + "Too hard?" line.
+  * Study tools (course/study.ts + StudyTools.tsx): review cards (key points + clip on review days), Your week (Gemini's active
+    courses, one lesson a day in turn, reviews first), skill map, teacher playlists per course. units.ts holds UNIT_NAMES.
+  * src/course/watchExtras.ts from tools/video-notes/drill-extras.py (level, key points, mistakes, drill tempos) — so far from
+    review-1/2/3/6 only: re-run with review-review-4-paths.json + -5-styles.json when the Mac is linked (rt1.json = review-1 gunzipped).
+  * Not built (no data yet): tone tips (needs a new question in the review prompt), songs-that-use-this beyond Gemini's
+    "Where this shows up". Paid PDF/picture tabs → Play stay Gemini's lesson tab card ("Play this page"); GP tabs via Practise.
+  Tests: paid-map, watch-play, study-logic (npm test); browser watchplay-test, study-test.
