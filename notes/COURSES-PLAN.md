@@ -176,3 +176,8 @@ reviews and checks every tab before it goes in.
   .tmpcheck/paid-jobs-before-improv.json). Mancuso/Speed Builder notes done before this don't know i*/k*/n*/r*/p*/f*/s* ids;
   re-running Mancuso (~$1.20) would link it to improv: owner's call.
 - Owner asked Gemini to lead "link the features together": handoff notes/GEMINI-BRAINSTORM-LINKING.md (brainstorm first).
+- 11-28 night: bluegrass, acoustic, improv SWITCHED ON (PATH_READY true). Picks: Mac `.tmpcheck/mkwatch.py <ids> ../video-notes/review-review-N-x.json`
+  → watch-N-x.json (copy with `cat > …-c.json` if staging says hardlinked) → merged into tools/video-notes/picked/watch-paths.json →
+  `review-to-ts.py picked/watch-paths.json src/course/watchPaths.ts WATCH_PATHS tools/video-notes/watch-paths-edits.json`
+  (edit keys `vid:from`, or `vid:from#a10` for one lesson). Dropped: Nirvana bridge (i2, off topic), Active Melody scale drill (i9).
+  technique-logic now checks every switched-on course has 2+ videos per lesson on real steps. Next: review-4-paths, review-5-styles.
