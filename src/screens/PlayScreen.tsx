@@ -18,6 +18,8 @@ import { NoteListener, matchNote, type FollowStep } from '../tabs/follow'
 import { accepted, bendAlso } from '../tabs/bends'
 import { useCoach } from '../coach/useCoach'
 import { CoachCard, type CoachAct } from '../coach/CoachCard'
+import { skillsInSong } from '../link/courseLinks'
+import { UseThisInMenu } from '../link/UseThisInMenu'
 import { coachPrefs, saveCoachPrefs, stringName, barsText as coachBars } from '../coach/advice'
 import { COACH_RAMP, DRILL_ID, easierSpot, makeDrill } from '../coach/drill'
 import { loadMemory, noteClean, saveMemory } from '../coach/memory'
@@ -1803,6 +1805,42 @@ export function PlayScreen() {
         )}
         {tabTools}
         {gameView !== 'game' && <PlayMix click={click} onClick={setClick} mix={mode === 'time' && (guide || withBand)} band={withBand} bandAvail={bandAvail} bandOn={bandOn} onBand={setBandOn} />}
+        {gameView !== 'game' && !focus && inst.id === 'guitar' && (() => {
+          const chips = skillsInSong(doc)
+          return (
+            <div className="song-skills-bar small" data-testid="play-song-skills">
+              {chips.length > 0 && (
+                <>
+                  <span className="muted">Skills in this song:</span>
+                  {chips.map(ch => (
+                    <button
+                      key={ch.id}
+                      type="button"
+                      className="btn sm ghost"
+                      onClick={() => learnGo(ch.go)}
+                      data-testid={`song-skill-${ch.id}`}
+                      title={`Open course lesson for ${ch.label}`}
+                    >
+                      {ch.label}
+                    </button>
+                  ))}
+                </>
+              )}
+              <span style={{ marginLeft: 'auto' }}>
+                <UseThisInMenu
+                  source={doc.title}
+                  label="Jam / Solo in key…"
+                  keyRoot={key.root}
+                  minor={key.minor}
+                  scale={key.minor ? 'minor pentatonic' : 'major'}
+                  bpm={doc.song.tempo ?? 100}
+                  queueId={`song:${doc.id}`}
+                  queueGo={{ song: doc.id }}
+                />
+              </span>
+            </div>
+          )
+        })()}
         {nudge && mode === 'wait' && (
           <div className="notice nudge" role="status">
             <span><b>Clean run!</b> Next step: play it <b>In time</b>, with the beat. Start at ¾ speed{bandAvail ? ' with the band' : ''}.</span>

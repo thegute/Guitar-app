@@ -1,6 +1,9 @@
 // The coach's card on Play: one kind word, ONE fix, ONE drill, and what happens next is your choice.
 import { useEffect, useState } from 'react'
 import { Ico } from '../components/Icon'
+import { openFloatingCard } from '../float/bus'
+import { coachLinksForTrouble } from '../link/courseLinks'
+import { learnGo } from '../nav'
 import type { CoachState } from './useCoach'
 
 export interface CoachAct { id: 'drill' | 'shift' | 'easier' | 'loop' | 'compare' | 'keep'; label: string; icon?: Parameters<typeof Ico>[0]['n']; run: () => void }
@@ -8,6 +11,7 @@ export interface CoachAct { id: 'drill' | 'shift' | 'easier' | 'loop' | 'compare
 /** `acts`: the buttons, the first one being what the pedal or "try it" starts in the first few seconds. */
 export function CoachCard({ c, acts, handsFreeMs, onClose }: { c: CoachState; acts: CoachAct[]; /** how long the pedal / "try it" starts the first button (0 = not offered) */ handsFreeMs: number; onClose: () => void }) {
   const a = c.advice
+  const skillLink = coachLinksForTrouble(a.kind)
   const [armed, setArmed] = useState(handsFreeMs > 0)
   useEffect(() => { setArmed(handsFreeMs > 0); if (handsFreeMs <= 0) return; const t = setTimeout(() => setArmed(false), handsFreeMs); return () => clearTimeout(t) }, [c.trouble, handsFreeMs])
   return (
@@ -26,6 +30,26 @@ export function CoachCard({ c, acts, handsFreeMs, onClose }: { c: CoachState; ac
           <button key={x.id} className={`btn${i === 0 ? ' primary' : ''}${i === 0 && armed ? ' armed' : ''}`} onClick={x.run} data-testid={`coach-act-${x.id}`}>{x.icon && <Ico n={x.icon} />} {x.label}</button>
         ))}
       </span>
+      <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginTop: 4 }} data-testid="coach-lesson-links">
+        <button
+          type="button"
+          className="btn sm ghost"
+          onClick={() => learnGo({ lesson: skillLink.lessonId })}
+          data-testid="coach-to-lesson"
+          title={`Open course lesson: ${skillLink.lessonPlace}`}
+        >
+          Learn the fix: {skillLink.lessonTitle}
+        </button>
+        <button
+          type="button"
+          className="btn sm ghost"
+          onClick={() => (skillLink.trainerCardId ? openFloatingCard(skillLink.trainerCardId) : learnGo(skillLink.trainerGo))}
+          data-testid="coach-to-trainer"
+          title={skillLink.trainerCardId ? 'Opens as floating popup' : 'Opens trainer'}
+        >
+          Train it: {skillLink.trainerLabel}
+        </button>
+      </div>
       {armed && acts.length > 0 && <span className="small muted coach-armed" data-testid="coach-armed">Pedal or "try it" starts the first one.</span>}
       <button className="btn sm ghost report-x" onClick={onClose} aria-label="Close the coach">✕</button>
     </div>
