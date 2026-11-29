@@ -3,6 +3,7 @@
 import './test-env'
 import { TECHNIQUE } from '../src/course/technique'
 import { BLUEGRASS } from '../src/course/bluegrass'
+import { ACOUSTIC } from '../src/course/acoustic'
 import { courseLesson, lessonPlace, lessonsOf } from '../src/course'
 import { exerciseCatalog } from '../src/exercises/catalog'
 import { INSTRUMENTS } from '../src/instrument'
@@ -74,12 +75,13 @@ for (let i = 1; i < TECHNIQUE.length; i++) {
 }
 
 // the bluegrass course: the same lesson checks (its videos come later, from review-2-bluegrass)
-const BG_PLANNED = ['b1-rhythm', 'b2-runs', 'b3-carter', 'b4-fiddle1', 'b5-cross', 'b6-licks', 'b7-fiddle2', 'b8-break', 'b9-doc', 'b10-speed']
-for (const l of BLUEGRASS) {
+const BG_PLANNED = ['b1-rhythm', 'b2-runs', 'b3-carter', 'b4-fiddle1', 'b5-cross', 'b6-licks', 'b7-fiddle2', 'b8-break', 'b9-doc', 'b10-speed',
+  'a1-anchor', 'a2-capo', 'a3-strum', 'a4-country', 'a5-emb', 'a6-walk', 'a7-pick', 'a8-drone', 'a9-sing', 'a10-song']
+for (const l of [...BLUEGRASS, ...ACOUSTIC]) {
   ok(!ids.has(l.id), `${l.id} twice`); ids.add(l.id)
-  ok(BG_PLANNED.includes(l.id) && l.course === 'bluegrass', `${l.id} planned bluegrass`)
-  ok(courseLesson(l.id) === l && lessonsOf(l) === BLUEGRASS, `${l.id} found`)
-  ok(/^Bluegrass · Unit \d+ · Lesson \d+$/.test(lessonPlace(l)), `${l.id} place`)
+  ok(BG_PLANNED.includes(l.id) && (l.course === 'bluegrass' || l.course === 'acoustic'), `${l.id} planned`)
+  ok(courseLesson(l.id) === l && lessonsOf(l) === (l.course === 'acoustic' ? ACOUSTIC : BLUEGRASS), `${l.id} found`)
+  ok(/^(Bluegrass|Acoustic) · Unit \d+ · Lesson \d+$/.test(lessonPlace(l)), `${l.id} place`)
   const kinds = l.steps.map(s => s.kind)
   for (const k of ['why', 'learn', 'mistakes', 'practice', 'use', 'check'] as const) ok(kinds.includes(k), `${l.id} has a ${k} step`)
   const titles = l.steps.map(s => s.title)
@@ -97,9 +99,9 @@ for (const l of BLUEGRASS) {
   ok(!!ch && ch.kind === 'check' && ch.tasks.some(t => t.skill === 'Play') && ch.explain.prompt.includes(l.title), `${l.id}: check`)
   ok(!/TODO|TBD|lorem/i.test(JSON.stringify(l)), `${l.id}: no draft text`)
 }
-for (let i = 1; i < BLUEGRASS.length; i++) {
-  const a = BLUEGRASS[i - 1], b = BLUEGRASS[i]
+for (const list of [BLUEGRASS, ACOUSTIC]) for (let i = 1; i < list.length; i++) {
+  const a = list[i - 1], b = list[i]
   ok(b.level > a.level ? b.n === 1 : b.level === a.level && b.n === a.n + 1, `${b.id} follows ${a.id}`)
 }
-console.log(`technique course: ${TECHNIQUE.length} lessons, bluegrass: ${BLUEGRASS.length} lessons, ${checks} checks, ${failed} failed`)
+console.log(`technique course: ${TECHNIQUE.length} lessons, bluegrass: ${BLUEGRASS.length}, acoustic: ${ACOUSTIC.length} lessons, ${checks} checks, ${failed} failed`)
 if (failed) process.exit(1)

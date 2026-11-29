@@ -138,3 +138,12 @@ review-2-bluegrass → review-3-acoustic. The start file was swapped by rename, 
 (tabSure), best part, verdict. "Start video notes.command" runs every creators/review-*.tsv after the course videos.
 Candidates found with yt-dlp search on the Mac (titles/links only), checked to load; Claude picks 2-3 per lesson from the
 reviews and checks every tab before it goes in.
+
+## Bluegrass + acoustic courses (2026-11-28 evening)
+- src/course/bluegrass.ts (10 lessons, units of 2: b1-rhythm … b10-speed) and src/course/acoustic.ts (a1-anchor … a10-song) are
+  written and tested (tests/technique-logic.test.ts covers all three; browser bluegrass-test.cjs / acoustic-test.cjs). Both are
+  hidden (PATH_READY false) until their videos are in: Mac queue now runs review-2-bluegrass and review-3-acoustic BEFORE the
+  paid courses (start file swapped 11-28; takes effect when the owner restarts the window). Then: pick-review-videos.py on the
+  Mac for b*/a* ids -> picked JSON -> review-to-ts.py (generalise WatchHere to WATCH_BLUEGRASS / WATCH_ACOUSTIC), own wording per
+  main part, flip PATH_READY. Non-PD standards (Blackberry Blossom, Whiskey Before Breakfast, Beaumont Rag) only via videos +
+  Songsterr pins, never the songbook.

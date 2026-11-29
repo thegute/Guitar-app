@@ -338,6 +338,7 @@ function CourseLevels({ onOpen }: { onOpen: (id: string) => void }) {
 const UNIT_NAMES: Record<string, string[]> = {
   technique: ['Picking', 'The fretting hand', 'Legato', 'Bends and vibrato', 'Hybrid picking', 'Economy and sweeps', 'String skipping', 'Tapping', 'The rhythm hand', 'Speed and time'],
   bluegrass: ['Rhythm', 'Melody', 'Crosspicking and licks', 'Tunes and breaks', 'The masters and speed'],
+  acoustic: ['Chords and the capo', 'Strumming', 'Inside the chords', 'Fingers and colours', 'The song'],
 }
 /** a pathway course is listed once its lessons have their teachers' videos (owner: every lesson has verified videos);
  *  `kg:previewPaths` shows it earlier, for checking */
@@ -406,6 +407,7 @@ export function LessonList({ onOpen, onExit, instId }: { onOpen: (id: string) =>
       {COURSE.length > 0 && <CourseLevels onOpen={onOpen} />}
       {(!instId || instId === 'guitar') && <PathCourse course="technique" onOpen={onOpen} />}
       {(!instId || instId === 'guitar') && <PathCourse course="bluegrass" onOpen={onOpen} />}
+      {(!instId || instId === 'guitar') && <PathCourse course="acoustic" onOpen={onOpen} />}
       <h2 className="course-earlier">Earlier lessons <span className="small muted">(topics the course hasn\'t reached yet)</span></h2>
       <button className="continue-card" onClick={() => onOpen(nxt.id)}>
         <span className="small muted">{read.size ? 'Continue with' : 'Start with'}</span>
