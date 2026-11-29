@@ -19,6 +19,9 @@ import { useHint } from '../components/Fold'
 import { Win, WinArea } from '../components/Win'
 import { chordInfo as readChord } from '../tabs/harmony'
 import { ImprovCoach } from '../coach/ImprovCoach'
+import { SyncPromptChip } from '../link/CourseReturnBar'
+import { UseThisInMenu } from '../link/UseThisInMenu'
+import { publishNowContext } from '../link/sessionContext'
 import { VoiceLeadNeck } from '../components/VoiceLeadNeck'
 import { bassPacks, bassPackFor, BASS_LABEL, BASS_PACK, STYLE_BASS, type BassKind } from '../audio/packSounds'
 import { loadPrivatePack } from '../engine/packs'
@@ -678,6 +681,16 @@ export function JamScreen(_props: { onOpenScale?: (root: string, scale: string) 
                 </span>
               </div>
             )}
+            <SyncPromptChip
+              screenSource="Jam"
+              currentKey={tonic}
+              currentBpm={bpm}
+              onApply={ctx => {
+                setTonic(ctx.key)
+                setMode(ctx.minor ? 'minor' : 'major')
+                setBpm(ctx.bpm)
+              }}
+            />
             {cards}
             {chordInfo}
             {transportRow}
@@ -728,6 +741,32 @@ export function JamScreen(_props: { onOpenScale?: (root: string, scale: string) 
                   data-testid="jam-to-flow"
                 >
                   🌀 Chord Path
+                </button>
+                <UseThisInMenu
+                  source="Jam"
+                  keyRoot={tonic}
+                  minor={minorKey}
+                  scale={minorKey ? 'minor pentatonic' : 'major'}
+                  chords={prog.map(c => c.symbol)}
+                  style={style}
+                  bpm={bpm}
+                />
+                <button
+                  type="button"
+                  className="btn sm ghost"
+                  onClick={() => publishNowContext({
+                    key: tonic,
+                    minor: minorKey,
+                    scale: minorKey ? 'minor pentatonic' : 'major',
+                    chords: prog.map(c => c.symbol),
+                    style,
+                    bpm,
+                    source: 'Jam',
+                  })}
+                  data-testid="jam-share-now"
+                  title="Offer this key, progression and tempo to other screens (they will ask before syncing)"
+                >
+                  Share key &amp; BPM
                 </button>
               </div>
             )}

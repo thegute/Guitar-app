@@ -23,6 +23,8 @@ import { LayerNeck } from '../components/LayerNeck'
 import { BooksWin } from '../books/BooksWin'
 import { InYourCourses } from '../lessons/InYourCourses'
 import { topicsForScale } from '../lessons/courseIndex'
+import { SyncPromptChip } from '../link/CourseReturnBar'
+import { UseThisInMenu } from '../link/UseThisInMenu'
 import { useStrumState } from '../audio/strumMachine'
 import { openFlowCoach, openImprovGym, openStrumGrid } from '../nav'
 import { chartForScale, type StrumStyleId } from '../theory/harmonicFlow'
@@ -143,6 +145,12 @@ export function ScalesScreen({ initial }: { initial?: { root: string; scale: str
           >
             🎯 Melodic Improv Gym
           </button>
+          <UseThisInMenu
+            source="Scales"
+            keyRoot={root}
+            minor={/minor|dorian|phrygian|aeolian|blues|hexatonic/i.test(scale)}
+            scale={scale}
+          />
           {strumState.playing && (
             <button className="strum-live-badge" onClick={() => openStrumGrid()} title="Jump to live Strum Grid">
               🎸 Backing: {strumState.currentChord} → {strumState.nextChord}
@@ -150,6 +158,14 @@ export function ScalesScreen({ initial }: { initial?: { root: string; scale: str
           )}
         </div>
       </div>
+      <SyncPromptChip
+        screenSource="Scales"
+        currentKey={root}
+        onApply={ctx => {
+          setRoot(ctx.key)
+          if (ctx.scale && SCALES.some(s => s.id === ctx.scale)) setScale(ctx.scale)
+        }}
+      />
       <LooperStrip />
       <WinArea area="scales">
       <Win id="pick" title="Pick a scale & Modal Drone" className="panel" bodyClass="stack">

@@ -1,5 +1,5 @@
 // Global Exact "← Back to [Lesson]" Return Bar + Reusable Gentle "Ask First" Key/BPM Sync Chip.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { learnGo } from '../nav'
 import {
   clearCourseReturn,
@@ -73,11 +73,19 @@ export function SyncPromptChip({
   const { ctx, autoSync, setAuto } = useNowContext()
   const [dismissedAt, setDismissedAt] = useState(0)
 
+  const sameKey = !!(ctx && currentKey && currentKey.toUpperCase() === ctx.key.toUpperCase())
+  const sameBpm = !!(ctx && (currentBpm === undefined || Math.abs(currentBpm - ctx.bpm) <= 1))
+
+  useEffect(() => {
+    if (!ctx || !autoSync || ctx.source === screenSource || ctx.updatedAt <= dismissedAt) return
+    if (sameKey && sameBpm) return
+    onApply(ctx)
+    setDismissedAt(ctx.updatedAt)
+  }, [autoSync, ctx, dismissedAt, onApply, sameBpm, sameKey, screenSource])
+
   if (!ctx) return null
   if (ctx.source === screenSource) return null
   if (ctx.updatedAt <= dismissedAt) return null
-  const sameKey = currentKey && currentKey.toUpperCase() === ctx.key.toUpperCase()
-  const sameBpm = currentBpm !== undefined && Math.abs(currentBpm - ctx.bpm) <= 1
   if (sameKey && sameBpm) return null
 
   return (

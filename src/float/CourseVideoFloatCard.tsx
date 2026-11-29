@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useInstrument } from '../instrument'
 import { learnGo, openImprovGym, openInPlay } from '../nav'
+import { addToPracticeQueue } from '../link/sessionContext'
 import { newId, saveSong, type SongDoc } from '../tabs/library'
 import { localVideoLink, mediaUrl, niceName, readLessonBytes } from '../lessons/folders'
 import {
@@ -228,6 +229,21 @@ export function CourseVideoFloatBody() {
             🎵 Jam Over Track
           </button>
         )}
+        <button
+          className="btn sm ghost"
+          onClick={() => {
+            addToPracticeQueue({
+              id: `clip:${active.courseTitle}:${ls.id}`,
+              title: `${ls.title} (${active.instructor || active.courseTitle})`,
+              kind: 'clip',
+              go: { tool: 'videos' },
+            })
+            setMsg("Added clip to Today's Practice queue.")
+          }}
+          data-testid="course-clip-queue-btn"
+        >
+          + Practice queue
+        </button>
       </div>
 
       {showTab && firstImg && (

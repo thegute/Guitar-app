@@ -16,7 +16,9 @@ import { openFloatingCard } from '../float/bus'
 import { openInPlay } from '../nav'
 import { saveSong } from '../tabs/library'
 import { VocalTracker } from '../sing/vocalEngine'
-import { SHARPS, midiName, noteToMidi } from '../theory/notes'
+import { SHARPS, midiName, noteToMidi, pc } from '../theory/notes'
+import { SyncPromptChip } from '../link/CourseReturnBar'
+import { UseThisInMenu } from '../link/UseThisInMenu'
 import { loadBeat, onBeatChange, pushBeat, setBars, type Beat } from './beat'
 import { allInstrs, loadInstr, playInstr, type Voicing } from './sounds'
 import { StudioTransport } from './transport'
@@ -1176,8 +1178,27 @@ export function VoiceSynthStudio({
                 ⧉ Pop Out
               </button>
             )}
+            <UseThisInMenu
+              source="Voice Studio"
+              keyRoot={SHARPS[rootPc]}
+              minor={scaleObj.minor}
+              scale={scaleId}
+              chords={lastChords}
+              bpm={beat.bpm}
+            />
           </div>
         </div>
+
+        <SyncPromptChip
+          screenSource="Voice Studio"
+          currentKey={SHARPS[rootPc]}
+          currentBpm={beat.bpm}
+          onApply={ctx => {
+            setRootPc(pc(ctx.key))
+            if (VOICE_SCALES.some(s => s.id === ctx.scale)) setScaleId(ctx.scale)
+            commitBeat({ ...beat, bpm: ctx.bpm }, false)
+          }}
+        />
 
         {/* Input Source (Voice <-> Guitar) + Speaker-First Monitor + Room Noise Gate + Register */}
         <div className="row vs-speaker-bar" style={{ gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
