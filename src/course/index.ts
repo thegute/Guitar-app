@@ -14,12 +14,14 @@ import { LEVEL8_B } from './level8b'
 import { ACOUSTIC } from './acoustic'
 import { BLUEGRASS } from './bluegrass'
 import { PROG } from './prog'
+import { FINGERSTYLE } from './fingerstyle'
+import { SLACKKEY } from './slackkey'
 import { TECHNIQUE } from './technique'
 import type { CourseLesson } from './types'
 
 export const COURSE: CourseLesson[] = [...LEVEL1, ...LEVEL2, ...LEVEL3, ...LEVEL4, ...LEVEL5_A, ...LEVEL5_B, ...LEVEL6_A, ...LEVEL6_B, ...LEVEL7_A, ...LEVEL7_B, ...LEVEL8_A, ...LEVEL8_B]
 /** the pathway courses (technique; bluegrass and acoustic next), each built around its teachers' videos */
-export const PATHS: Record<NonNullable<CourseLesson['course']>, CourseLesson[]> = { technique: TECHNIQUE, bluegrass: BLUEGRASS, acoustic: ACOUSTIC, prog: PROG, fingerstyle: [], slackkey: [] }
+export const PATHS: Record<NonNullable<CourseLesson['course']>, CourseLesson[]> = { technique: TECHNIQUE, bluegrass: BLUEGRASS, acoustic: ACOUSTIC, prog: PROG, fingerstyle: FINGERSTYLE, slackkey: SLACKKEY }
 export const PATH_NAMES: Record<NonNullable<CourseLesson['course']>, string> = { technique: 'The technique course', bluegrass: 'Bluegrass flatpicking', acoustic: 'Acoustic singer-songwriter', prog: 'Melodic prog', fingerstyle: 'Fingerstyle', slackkey: 'Hawaiian slack key' }
 const ALL = (): CourseLesson[] => [...COURSE, ...Object.values(PATHS).flat()]
 export const courseLesson = (id: string) => ALL().find(l => l.id === id)
