@@ -16,7 +16,7 @@ const LOOP = go('Loop your part and play over it', { jam: 'loop' }, 10, 'the loo
 const REC = (goal: string) => go('Record yourself and listen', { tool: 'recordings' }, 5, 'My recordings', goal)
 
 type L = CourseLesson
-const mk = (course: 'funk' | 'neosoul' | 'reggae', id: string, level: number, n: number, title: string, minutes: number, goal: string, topics: string[],
+export const mk = (course: NonNullable<CourseLesson['course']>, id: string, level: number, n: number, title: string, minutes: number, goal: string, topics: string[],
   why: string, learn: [string, string | string[]][], mistakes: [string, string][], practice: { intro: string; challenge: Task & { why: string }; goals: [string, Task[]][] },
   use: [string, Task[]], check: Task[], explain: { points: string[]; asks: string }, builds?: string[]): L => ({
   id, course, level, n, title, minutes, goal, topics, builds,

@@ -73,7 +73,7 @@ for (let i = 1; i < TECHNIQUE.length; i++) {
 }
 
 // the other pathway courses (bluegrass, acoustic, prog, fingerstyle, slack key): the same lesson checks; their videos come later
-const PREFIX: Record<string, string> = { bluegrass: 'b', acoustic: 'a', prog: 'p', fingerstyle: 'f', slackkey: 's', funk: 'k', neosoul: 'n', reggae: 'r' }
+const PREFIX: Record<string, string> = { bluegrass: 'b', acoustic: 'a', prog: 'p', fingerstyle: 'f', slackkey: 's', funk: 'k', neosoul: 'n', reggae: 'r', improv: 'i' }
 let others = 0
 for (const [course, list] of Object.entries(PATHS)) {
   if (course === 'technique') continue

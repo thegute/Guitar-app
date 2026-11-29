@@ -345,10 +345,11 @@ const UNIT_NAMES: Record<string, string[]> = {
   funk: ['Motor and chords', 'Scratches and lines', 'Double stops and the pocket', 'Lead and your part'],
   neosoul: ['Chords and embellishments', 'Slides and triad fills', 'Licks and feel', 'Voices and your part'],
   reggae: ['Skank and one drop', 'Chops and lines', 'Dub and reggae rock', 'Lead and your part'],
+  improv: ['First solos', 'Expression and the neck', 'Blues and the changes', 'Modes and building a solo', 'Ear and the band'],
 }
 /** a pathway course is listed once its lessons have their teachers' videos (owner: every lesson has verified videos);
  *  `kg:previewPaths` shows it earlier, for checking */
-export const PATH_READY: Record<string, boolean> = { technique: true, bluegrass: false, acoustic: false, prog: false, fingerstyle: false, slackkey: false, funk: false, neosoul: false, reggae: false }
+export const PATH_READY: Record<string, boolean> = { technique: true, bluegrass: false, acoustic: false, prog: false, fingerstyle: false, slackkey: false, funk: false, neosoul: false, reggae: false, improv: false }
 const previewPaths = () => { try { return localStorage.getItem('kg:previewPaths') === '1' } catch { return false } }
 
 /** A pathway course (technique, bluegrass, acoustic): Continue + its units with progress. */
