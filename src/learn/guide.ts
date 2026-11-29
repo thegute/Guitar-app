@@ -236,6 +236,7 @@ export const GUIDE: GuideSection[] = [
       { title: 'Speed Builder Burst & Endurance Lab', text: 'Burst cycles, Endurance timers, 14 sequences & BPM log.', go: { learn: 'exercises' } },
       { title: 'From Your Video Courses (Floating Clips Everywhere)', text: 'Auto-links floating course clips, GP tabs & backing tracks.', go: { tool: 'videos' } },
       { title: 'Voice Studio (Beatbox & Hum to Synths)', text: 'Beatbox, Drumify, hum synths/chords/arps, Vocoder/Choir & vocal chops.', go: { jam: 'beats' } },
+      { title: 'Linked Courses, Combos & Practice Tools', text: 'Pick a Journey Combo, popup tools over lessons, Back to lesson & key sync.', go: { tool: 'lessons' } },
     ],
   },
   {

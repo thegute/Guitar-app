@@ -6,6 +6,7 @@ import { getSong, refreshBuiltIn } from '../tabs/library'
 import { loadSongbookDoc } from '../tabs/songbookDocs'
 import { exampleDoc } from '../tabs/examples'
 import { STYLE_DEFAULTS } from '../theory/progressions'
+import { publishNowContext } from '../link/sessionContext'
 import type { Target } from './types'
 
 const put = (k: string, v: unknown) => {
@@ -43,6 +44,10 @@ export function launch(t: Target) {
   if ('scale' in t) {
     if (t.scale.root) put('scaleRoot', t.scale.root)
     put('scaleId', t.scale.scale)
+    if (t.scale.root) {
+      const isMinor = /minor|aeolian|dorian|phrygian|locrian/i.test(t.scale.scale)
+      publishNowContext({ key: t.scale.root, minor: isMinor, scale: t.scale.scale, source: 'Search' })
+    }
     remount(); go('scales'); return
   }
   if ('tuning' in t) {
@@ -56,14 +61,26 @@ export function launch(t: Target) {
   }
   if ('jam' in t) {
     const j = t.jam
-    if (j.key || j.style) {
+    if (j.key || j.style || j.mode || j.bpm) {
       if (j.key) put('progKey', j.key)
       if (j.style) put('progStyle', j.style)
       const mode = j.mode ?? (j.style ? STYLE_DEFAULTS[j.style].mode : undefined) ?? (j.key ? 'major' : undefined)
       if (mode) put('progMode', mode)
-      put('progBpm', j.bpm ?? (j.style ? STYLE_DEFAULTS[j.style].bpm : 90))
+      const bpm = j.bpm ?? (j.style ? STYLE_DEFAULTS[j.style].bpm : 90)
+      put('progBpm', bpm)
       // an empty progression makes Jam write a new one in the new key and style
       put('jamProg', [])
+      if (j.key || mode) {
+        const isMinor = mode === 'minor' || mode === 'dorian' || mode === 'phrygian' || mode === 'harmonic'
+        publishNowContext({
+          key: j.key ?? 'A',
+          minor: isMinor,
+          scale: mode === 'minor' ? 'minor pentatonic' : (mode ?? (isMinor ? 'minor pentatonic' : 'major')),
+          bpm,
+          style: j.style,
+          source: 'Search',
+        })
+      }
       // Make a tab lives in Learn → Exercises now: set its tab maker to the same style and key (style's own chords)
       if (j.page === 'tab') {
         put('tm:part', 'lead'); put('tm:useJam', false)

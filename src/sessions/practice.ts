@@ -15,14 +15,16 @@ import { kindWords, loadMemory, openSpots } from '../coach/memory'
 import { nextFills } from '../fills/current'
 import { bestBpmFor, savedLabDrills } from '../exercises/drillLab'
 import { rig } from '../audio/rig'
+import { loadPracticeQueue } from '../link/sessionContext'
+import { hasChosenActiveCourses, nextCourseLessonForActive } from '../link/courseLinks'
 
 export type PracticeLen = 10 | 20 | 30
 /** One line of the plan, for the card: what and why. */
-export interface PracticePart { kind: 'warm' | 'plan' | 'fix' | 'fills' | 'drill' | 'song'; title: string; why: string; minutes: number }
+export interface PracticePart { kind: 'warm' | 'plan' | 'course' | 'queue' | 'fix' | 'fills' | 'drill' | 'song'; title: string; why: string; minutes: number }
 export interface PracticePlan { session: Session; parts: PracticePart[] }
 
 const DAY = 864e5
-const SHARE: Record<PracticePart['kind'], number> = { warm: 3, plan: 5, fix: 5, fills: 5, drill: 4, song: 7 }
+const SHARE: Record<PracticePart['kind'], number> = { warm: 3, plan: 5, course: 5, queue: 4, fix: 5, fills: 5, drill: 4, song: 7 }
 const readJSON = <T,>(k: string, d: T): T => { try { const v = localStorage.getItem(k); return v ? (JSON.parse(v) as T) : d } catch { return d } }
 const barsText = (l: { from: number; to: number }) => (l.from === l.to ? `bar ${l.from + 1}` : `bars ${l.from + 1}–${l.to + 1}`)
 
@@ -40,10 +42,17 @@ export async function practicePlan(inst: Instrument, total: PracticeLen = 20, no
   const guitar = inst.id === 'guitar'
   const inputKind = rig() === 'pedal' ? 'pedal' : 'mic'
   const picks: { part: Omit<PracticePart, 'minutes'>; step: Omit<Step, 'minutes'> }[] = []
+  const seenKeys = new Set<string>()
+  const markSeen = (key: string) => {
+    if (seenKeys.has(key)) return false
+    seenKeys.add(key)
+    return true
+  }
 
   // 1. warm-up (use Burst personal best if recorded)
   const warm = suggestExercises(exerciseCatalog(inst), guitar).find(s => s.why.startsWith('Warm'))?.ex
   const warmBest = warm ? bestBpmFor(warm.code, inputKind) : null
+  if (warm) markSeen(`ex:${warm.code}`)
   picks.push({
     part: {
       kind: 'warm',
@@ -59,6 +68,33 @@ export async function practicePlan(inst: Instrument, total: PracticeLen = 20, no
     },
   })
 
+  // 1b. pinned Practice Queue item (added explicitly from a course lesson, video clip, or "Use this in...")
+  const queued = loadPracticeQueue()[0]
+  if (queued) {
+    const qGo = (queued.go && Object.keys(queued.go).length ? queued.go : { learn: 'today' }) as unknown as import('../learn/path').Go
+    const qLessonId = typeof queued.go?.lesson === 'string'
+      ? queued.go.lesson
+      : queued.id.startsWith('lesson:')
+        ? queued.id.slice('lesson:'.length)
+        : undefined
+    const qSig = `q:${qLessonId ?? queued.id}`
+    if (markSeen(qSig)) {
+      if (qLessonId) markSeen(`lesson:${qLessonId}`)
+      picks.push({
+        part: {
+          kind: 'queue',
+          title: queued.title,
+          why: `Pinned in your practice queue (${queued.kind})`,
+        },
+        step: {
+          title: queued.title,
+          target: { go: qGo },
+          tip: 'You pinned this to your practice queue. Focus on clean tone and steady timing.',
+        },
+      })
+    }
+  }
+
   // 2. your plan (not in a 10-minute practice)
   const v = z2h()
   if (guitar && v.placed && total > 10) {
@@ -66,10 +102,32 @@ export async function practicePlan(inst: Instrument, total: PracticeLen = 20, no
     if (f?.target) picks.push({ part: { kind: 'plan', title: f.label, why: 'What your Zero to Hero plan is on now' }, step: { title: f.label, target: f.target, tip: 'Your plan\'s current skill. Slow is fine: clean beats fast.' } })
   }
 
+  // 2b. next unfinished lesson from your chosen Guitar Journey Combo (when explicitly selected, >10 min)
+  if (guitar && total > 10 && hasChosenActiveCourses()) {
+    const nextCourse = nextCourseLessonForActive()
+    if (nextCourse && markSeen(`lesson:${nextCourse.lesson.id}`)) {
+      picks.push({
+        part: {
+          kind: 'course',
+          title: nextCourse.lesson.title,
+          why: nextCourse.inProgress
+            ? `Continue ${nextCourse.courseName}`
+            : `Next up in ${nextCourse.courseName}`,
+        },
+        step: {
+          title: nextCourse.lesson.title,
+          target: { go: { lesson: nextCourse.lesson.id } },
+          tip: `Open the lesson's practice tools right from the bar below the video.`,
+        },
+      })
+    }
+  }
+
   // 3a. what the coach flagged in the last couple of days and isn't fixed yet comes first (yesterday's trouble)
   const spot = openSpots(loadMemory(), inst.id, now, 3)[0]
   if (spot) {
     const where = barsText(spot.loop)
+    markSeen(`fix:${spot.song}`)
     picks.push({
       part: { kind: 'fix', title: `Fix ${where} of ${spot.title}`, why: `Your coach flagged it ${ago(spot.at, now)}: ${kindWords(spot.kind)}` },
       step: { title: `Fix ${where} of ${spot.title}`, target: { go: { song: spot.song, loop: spot.loop, speed: 0.7 } }, tip: `Loop ${where} at 70%. Two clean passes, then speed it up a little.` },
@@ -83,6 +141,7 @@ export async function practicePlan(inst: Instrument, total: PracticeLen = 20, no
     const t = troubleBars(s)
     if (!t) continue
     fixId = id
+    markSeen(`fix:${id}`)
     const where = barsText(t)
     picks.push({
       part: { kind: 'fix', title: `Fix ${where} of ${s.title}`, why: 'Where most of your mistakes are, looped at 70% speed' },

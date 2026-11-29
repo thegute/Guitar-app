@@ -20,11 +20,23 @@ export function JumpBackIn({ compact = false }: { compact?: boolean }) {
   const [len, setLen] = usePersist<PracticeLen>('practiceLen', 20)
   const [plan, setPlan] = useState<PracticePlan | null>(null)
   const [doc, setDoc] = useState<SongDoc | null>(null)
+  const [planTick, setPlanTick] = useState(0)
+  useEffect(() => {
+    const bump = () => setPlanTick(t => t + 1)
+    window.addEventListener('kg-active-courses', bump)
+    window.addEventListener('kg-practice-queue', bump)
+    window.addEventListener('kg-course', bump)
+    return () => {
+      window.removeEventListener('kg-active-courses', bump)
+      window.removeEventListener('kg-practice-queue', bump)
+      window.removeEventListener('kg-course', bump)
+    }
+  }, [])
   useEffect(() => {
     let alive = true
     void practicePlan(inst, len).then(p => { if (alive) setPlan(p) })
     return () => { alive = false }
-  }, [inst, len])
+  }, [inst, len, planTick])
   useEffect(() => {
     const id = readJSON<string>(`kg:playSong:${inst.id}`, '')
     if (!id) { setDoc(null); return }

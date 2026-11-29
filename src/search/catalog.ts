@@ -590,4 +590,7 @@ export const FEATURES: Entry[] = [
   f({ id: 'voicestudio', title: 'Voice Studio (Beatbox & Hum to Synths)', where: 'Beat Maker → Voice Studio', guide: 'Voice Studio (Beatbox & Hum to Synths)', target: { go: { jam: 'beats' } },
     text: 'Speaker-first beatbox drums, hummed bass/synths/chords with Vowel Wah, or hum to guitar tab.',
     keys: 'vochlea dubler dubbox voice studio beatbox drums hum synth bass chords vowel wah speaker mode no headphones voice to tab' }),
+  f({ id: 'linkedcourses', title: 'Linked Courses, Combos & Practice Tools', where: 'Learn → Theory lessons · Every tool', guide: 'Linked Courses, Combos & Practice Tools', target: { go: { tool: 'lessons' } },
+    text: 'Pick a Guitar Journey Combo, open popup tools over any lesson with Back to lesson return, Ask-First key & BPM sync, and Use this in menus.',
+    keys: 'linked courses combos journey combo popup tools back to lesson return button ask first key bpm sync use this in practice queue shared skill credit skills in this song' }),
 ]

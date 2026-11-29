@@ -52,7 +52,9 @@ export function isDeviceLocalKey(key: string): boolean {
     key === 'kg:lessonTabPicZoom' ||
     key === 'kg:scanPicZoom' ||
     key === 'kg:floatVideo' ||
-    key === 'kg:arrange'
+    key === 'kg:arrange' ||
+    key === 'kg:courseReturn' ||
+    key === 'kg:nowContext'
   ) return true
   // Device-specific Android folder URIs, audio gear/mic calibration, and private API keys
   if (
@@ -108,7 +110,7 @@ function parseJson<T>(s: string | undefined, fallback: T): T {
 
 const STRING_SET_KEYS = new Set([
   'kg:lessonsRead', 'kg:techDone', 'kg:circleDone', 'kg:favorites', 'kg:songFavs',
-  'kg:exFavs', 'kg:lickFavs', 'kg:bookFavs',
+  'kg:exFavs', 'kg:lickFavs', 'kg:bookFavs', 'kg:activeCourses',
 ])
 const MAX_NUMBER_MAP_KEYS = new Set([
   'kg:circleMastery', 'kg:cagedWarmupDone', 'kg:changesBest', 'kg:targetBest', 'kg:fillsBest', 'kg:exBest', 'kg:stars',
@@ -336,6 +338,19 @@ export function mergeBackups(local: Backup, remote: Backup): { merged: Backup; s
         if (!cur || (p.updatedAt ?? 0) > (cur.updatedAt ?? 0)) byId.set(p.id, p)
       }
       storage[k] = JSON.stringify([...byId.values()].slice(0, 12))
+    }
+    else if (k === 'kg:practiceQueue') {
+      type PQ = { id?: string; addedAt?: number } & Record<string, unknown>
+      const a = parseJson<PQ[]>(lv, [])
+      const b = parseJson<PQ[]>(rv, [])
+      const byId = new Map<string, PQ>()
+      for (const item of [...a, ...b]) {
+        if (!item?.id) continue
+        const cur = byId.get(item.id)
+        if (!cur || (item.addedAt ?? 0) > (cur.addedAt ?? 0)) byId.set(item.id, item)
+      }
+      const sorted = [...byId.values()].sort((x, y) => (y.addedAt ?? 0) - (x.addedAt ?? 0)).slice(0, 24)
+      storage[k] = JSON.stringify(sorted)
     }
     else if (k === 'kg:coursePins' || k === 'kg:courseNotes' || k === 'kg:exKeys' || k === 'kg:songFingers') storage[k] = mergeObjectMap(lv, rv, preferRemote)
     else if (k === 'kg:bookMarks') storage[k] = mergeByKeyList(lv, rv, x => `${String(x.bookId ?? '')}:${String(x.page ?? '')}`)

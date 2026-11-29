@@ -4,14 +4,21 @@
 // - Coach trouble kind -> exact Course Lesson & fixing trainer
 // - Skills in This Song detector (bends, legato, slides, muting, double stops, chords, speed)
 // - Shared "Now" Session Context (Ask-First default), Exact Course Return Stack, Practice Queue & 6 Guitar Journey Combos
+// - Unified Today's Practice (Practice Queue + Active Course Combo + zero duplicates)
+// - Smart Pre-Set Search (slow/fast tempo cues, mode-only backing, bluegrass/slackkey styles, Improv Gym)
+// - Cloud Sync merge for activeCourses, practiceQueue, and device-local session return state
+import './test-env'
 import assert from 'node:assert/strict'
 import { COURSE, PATHS, courseLesson } from '../src/course'
+import { current as currentInst } from '../src/instrument'
 import {
   COURSE_COMBOS,
   allCourseLessons,
   coachLinksForTrouble,
   lessonGrooveDefaults,
+  nextCourseLessonForActive,
   relatedLessonsFor,
+  selectCourseCombo,
   skillsInSong,
   toolsForLesson,
   whereThisShowsUp,
@@ -29,26 +36,18 @@ import {
   removeFromPracticeQueue,
   clearCourseReturn,
 } from '../src/link/sessionContext'
+import { practicePlan } from '../src/sessions/practice'
+import { intents } from '../src/search/intents'
+import { isDeviceLocalKey, mergeBackups } from '../src/sync/cloudSync'
 import type { SongDoc } from '../src/tabs/library'
 
-// Simple in-memory localStorage mock for Node test environment
-const store = new Map<string, string>()
-;(globalThis as unknown as { localStorage: Storage }).localStorage = {
-  get length() { return store.size },
-  clear() { store.clear() },
-  getItem(k: string) { return store.get(k) ?? null },
-  key(i: number) { return [...store.keys()][i] ?? null },
-  removeItem(k: string) { store.delete(k) },
-  setItem(k: string, v: string) { store.set(k, String(v)) },
-}
-
 let passed = 0
-function test(name: string, fn: () => void) {
-  fn()
+async function test(name: string, fn: () => void | Promise<void>) {
+  await fn()
   passed++
 }
 
-test('Every single lesson across all 11 courses gets pre-tuned hands-on tools & valid groove defaults', () => {
+await test('Every single lesson across all 11 courses gets pre-tuned hands-on tools & valid groove defaults', () => {
   const all = allCourseLessons()
   assert.ok(all.length >= 140, `expected >=140 lessons across all 11 courses, got ${all.length}`)
   assert.equal(COURSE_COMBOS.length, 6)
@@ -73,7 +72,7 @@ test('Every single lesson across all 11 courses gets pre-tuned hands-on tools & 
   assert.ok(toolsForLesson(s1).some(t => t.id === 'tuner'))
 })
 
-test('Cross-course skill web links related lessons across different courses', () => {
+await test('Cross-course skill web links related lessons across different courses', () => {
   const i7 = courseLesson('i7-modal')!
   const rel = relatedLessonsFor(i7, 5)
   assert.ok(rel.length >= 1, 'expected modal soloing to link to other courses (Theory L8 / Prog)')
@@ -84,7 +83,7 @@ test('Cross-course skill web links related lessons across different courses', ()
   assert.ok(relBends.some(r => r.lesson.id === 'i3-expr'), 'Technique bends should link to Soloing expression')
 })
 
-test('Coach trouble kinds map to real Claude course lessons & fixing trainers', () => {
+await test('Coach trouble kinds map to real Claude course lessons & fixing trainers', () => {
   for (const kind of ['bend', 'legato', 'shift', 'stretch', 'jump', 'rush', 'drag', 'chord', 'notes'] as const) {
     const link = coachLinksForTrouble(kind)
     assert.ok(courseLesson(link.lessonId), `Coach kind ${kind} mapped to missing lesson ${link.lessonId}`)
@@ -92,7 +91,7 @@ test('Coach trouble kinds map to real Claude course lessons & fixing trainers', 
   }
 })
 
-test('Skills in This Song detects techniques & maps them to real course lessons + Where This Shows Up matches', () => {
+await test('Skills in This Song detects techniques & maps them to real course lessons + Where This Shows Up matches', () => {
   const doc: SongDoc = {
     id: 'test-blues-rock',
     title: 'A Minor Blues Rock Jam',
@@ -132,7 +131,8 @@ test('Skills in This Song detects techniques & maps them to real course lessons 
   assert.ok(where.songs.some(s => s.id === 'test-blues-rock'))
 })
 
-test('Shared Session Context defaults to Ask-First, Exact Course Return preserves step+scroll, and Practice Queue works', () => {
+await test('Shared Session Context defaults to Ask-First, Exact Course Return preserves step+scroll, and Practice Queue works', () => {
+  localStorage.clear()
   assert.equal(getAutoSync(), false)
   setAutoSync(true)
   assert.equal(getAutoSync(), true)
@@ -155,6 +155,108 @@ test('Shared Session Context defaults to Ask-First, Exact Course Return preserve
   removeFromPracticeQueue('lesson:i6-changes')
   assert.equal(loadPracticeQueue().length, 0)
   assert.ok(COURSE.length > 0)
+})
+
+await test('Unified Today\'s Practice integrates Active Course Combo + Practice Queue with zero duplicates', async () => {
+  localStorage.clear()
+  const inst = currentInst()
+
+  // Untouched state stays clean: warm + song only
+  const basePlan = await practicePlan(inst, 20)
+  assert.deepEqual(basePlan.parts.map(p => p.kind), ['warm', 'song'])
+
+  // Picking a Guitar Journey Combo surfaces its next ready unfinished lesson
+  selectCourseCombo('melodic-lead')
+  const next = nextCourseLessonForActive()
+  assert.ok(next && next.course === 'technique', 'melodic-lead picks ready technique lesson when previewPaths is off')
+  const comboPlan = await practicePlan(inst, 20)
+  assert.ok(comboPlan.parts.some(p => p.kind === 'course' && p.title === next.lesson.title))
+  assert.equal(comboPlan.session.steps.reduce((a, s) => a + s.minutes, 0), 20)
+
+  // Pinning that exact same lesson to Practice Queue deduplicates cleanly (only appears once as queue, not duplicated in course)
+  addToPracticeQueue({
+    id: `lesson:${next.lesson.id}`,
+    title: next.lesson.title,
+    kind: 'lesson',
+    go: { lesson: next.lesson.id },
+  })
+  const dedupPlan = await practicePlan(inst, 20)
+  const matching = dedupPlan.parts.filter(p => p.title === next.lesson.title)
+  assert.equal(matching.length, 1, 'same lesson must never appear twice in Today\'s Practice')
+  assert.equal(matching[0].kind, 'queue')
+})
+
+await test('Smart Pre-Set Search parses guitarist tempo cues, mode-only jams, course styles, and Improv Gym', () => {
+  const inst = currentInst()
+
+  const slowBlues = intents('slow a minor blues jam', inst).find(r => r.kind === 'jam')
+  assert.ok(slowBlues && 'jam' in slowBlues.target)
+  assert.equal(slowBlues.target.jam.key, 'A')
+  assert.equal(slowBlues.target.jam.mode, 'minor')
+  assert.equal(slowBlues.target.jam.style, 'blues')
+  assert.ok((slowBlues.target.jam.bpm ?? 999) < 85, `expected slow blues BPM < 85, got ${slowBlues.target.jam.bpm}`)
+
+  const dorian95 = intents('dorian backing at 95', inst).find(r => r.kind === 'jam')
+  assert.ok(dorian95 && 'jam' in dorian95.target)
+  assert.equal(dorian95.target.jam.mode, 'dorian')
+  assert.equal(dorian95.target.jam.key, 'D')
+  assert.equal(dorian95.target.jam.bpm, 95)
+
+  const bluegrass = intents('g bluegrass jam', inst).find(r => r.kind === 'jam')
+  assert.ok(bluegrass && 'jam' in bluegrass.target)
+  assert.equal(bluegrass.target.jam.key, 'G')
+  assert.equal(bluegrass.target.jam.style, 'bluegrass')
+
+  const gym = intents('improv gym in d dorian', inst).find(r => r.kind === 'jam')
+  assert.ok(gym && 'jam' in gym.target)
+  assert.equal(gym.target.jam.page, 'improv')
+  assert.equal(gym.target.jam.key, 'D')
+  assert.equal(gym.target.jam.mode, 'dorian')
+})
+
+await test('Cloud Sync smart-merges activeCourses & practiceQueue while keeping live return/now context device-local', () => {
+  assert.equal(isDeviceLocalKey('kg:courseReturn'), true)
+  assert.equal(isDeviceLocalKey('kg:nowContext'), true)
+  assert.equal(isDeviceLocalKey('kg:activeCourses'), false)
+  assert.equal(isDeviceLocalKey('kg:practiceQueue'), false)
+
+  const local = {
+    app: 'KGuitar' as const,
+    version: 1 as const,
+    createdAt: 1000,
+    storage: {
+      'kg:activeCourses': JSON.stringify(['theory', 'technique']),
+      'kg:practiceQueue': JSON.stringify([
+        { id: 'lesson:t4-bend', title: 'Bends', addedAt: 100 },
+        { id: 'clip:1', title: 'Old Clip', addedAt: 50 },
+      ]),
+      'kg:courseReturn': JSON.stringify({ lessonId: 't4-bend' }),
+    },
+    songs: [],
+  }
+  const remote = {
+    app: 'KGuitar' as const,
+    version: 1 as const,
+    createdAt: 2000,
+    storage: {
+      'kg:activeCourses': JSON.stringify(['improv', 'technique']),
+      'kg:practiceQueue': JSON.stringify([
+        { id: 'clip:1', title: 'Updated Clip', addedAt: 200 },
+        { id: 'lesson:i6-changes', title: 'Changes', addedAt: 150 },
+      ]),
+    },
+    songs: [],
+  }
+
+  const { merged } = mergeBackups(local, remote)
+  const mergedCourses = JSON.parse(merged.storage['kg:activeCourses']) as string[]
+  assert.deepEqual(mergedCourses.sort(), ['improv', 'technique', 'theory'])
+
+  const mergedQueue = JSON.parse(merged.storage['kg:practiceQueue']) as { id: string; title: string; addedAt: number }[]
+  assert.equal(mergedQueue.length, 3)
+  assert.equal(mergedQueue[0].id, 'clip:1')
+  assert.equal(mergedQueue[0].title, 'Updated Clip')
+  assert.equal(merged.storage['kg:courseReturn'], undefined)
 })
 
 console.log(`linking-engine: ${passed}/${passed} passed`)

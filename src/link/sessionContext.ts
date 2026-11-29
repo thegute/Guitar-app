@@ -42,7 +42,12 @@ const queueListeners = new Set<() => void>()
 
 function emitNow() { nowListeners.forEach(f => f()) }
 function emitReturn() { returnListeners.forEach(f => f()) }
-function emitQueue() { queueListeners.forEach(f => f()) }
+function emitQueue() {
+  queueListeners.forEach(f => f())
+  if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+    window.dispatchEvent(new Event('kg-practice-queue'))
+  }
+}
 
 export function loadNowContext(): NowContext | null {
   try {

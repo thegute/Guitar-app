@@ -58,11 +58,17 @@ const SURE_SCALE = new Set(['minor pentatonic', 'major pentatonic', 'dorian', 'p
   'melodic minor', 'phrygian dominant', 'lydian dominant', 'altered', 'bebop', 'half-whole diminished', 'whole tone', 'hungarian minor',
   'double harmonic major', 'hirajoshi'])
 /** Scales that are also Jam modes. */
-const SCALE_MODE: Record<string, ModeId> = { major: 'major', aeolian: 'minor', dorian: 'dorian', mixolydian: 'mixolydian', phrygian: 'phrygian', lydian: 'lydian', 'harmonic minor': 'harmonic' }
+const SCALE_MODE: Record<string, ModeId> = {
+  major: 'major', aeolian: 'minor', dorian: 'dorian', mixolydian: 'mixolydian', phrygian: 'phrygian', lydian: 'lydian', 'harmonic minor': 'harmonic',
+  'minor blues': 'minor', 'minor pentatonic': 'minor', 'major blues': 'major', 'major pentatonic': 'major',
+}
 
 const STYLE_ALIAS: [string, Style][] = ([
   ['classic rock', 'classic'], ['pop punk', 'punk'], ['heavy metal', 'metal'], ['dream pop', 'indie'], ['bossa nova', 'bossa'],
   ['neo soul', 'neosoul'], ['r and b', 'neosoul'], ['lo fi', 'lofi'], ['twelve bar', 'blues'], ['12 bar', 'blues'],
+  ['blues rock', 'bluesrock'], ['reggae rock', 'reggaerock'], ['melodic prog', 'progclean'], ['prog metal', 'progmetal'],
+  ['math rock', 'mathrock'], ['slack key', 'slackkey'], ['hawaiian slack key', 'slackkey'], ['flatpicking', 'bluegrass'],
+  ['bluegrass', 'bluegrass'], ['acoustic', 'acoustic'], ['classical', 'classical'], ['prog', 'progclean'],
   ['pop', 'pop'], ['rock', 'rock'], ['punk', 'punk'], ['metal', 'metal'], ['grunge', 'grunge'], ['alternative', 'grunge'], ['alt', 'grunge'],
   ['indie', 'indie'], ['blues', 'blues'], ['bluesy', 'blues'], ['jazz', 'jazz'], ['jazzy', 'jazz'], ['bossa', 'bossa'], ['samba', 'bossa'],
   ['soul', 'neosoul'], ['rnb', 'neosoul'], ['funk', 'funk'], ['funky', 'funk'], ['gospel', 'gospel'], ['church', 'gospel'], ['folk', 'folk'],
@@ -225,14 +231,15 @@ export function intents(query: string, inst: InstrumentDef): Result[] {
     add({ kind: 'scale', title: scaleTitle(plainKey.root, id), where: 'Tools → Scales', text: `${scaleById(id).feel}. The whole neck, or one position at a time.`, target: { scale: { root: plainKey.root, scale: id } }, score: scaleCtx ? 96 : 78 })
   }
 
-  // ---- jam ("blues in a", "reggae backing track", "jam in e minor", "sad chord progression")
+  // ---- jam ("blues in a", "slow a minor blues jam", "dorian backing at 95", "reggae backing track", "improv gym in d dorian")
   const st = phraseAt(ws, STYLE_ALIAS)
+  const improvGymCtx = ws.includes('gym') || (ws.includes('improv') && !ws.includes('course'))
   // genre words next to "song(s)" mean the songbook, not a jam
-  if (jamCtx || (st && !songCtx && !(st.value === 'blues' && sc && scaleCtx))) {
+  if (jamCtx || improvGymCtx || (st && !songCtx && !(st.value === 'blues' && sc && scaleCtx))) {
     let key: string | undefined, mode: ModeId | undefined
     const kIdx = ws.findIndex((w, i) => (w === 'in' || w === 'of') && rootAt(ws, i + 1))
     const kr = kIdx >= 0 ? rootAt(ws, kIdx + 1) : null
-    const symKey = ws.map((_, i) => symbolAt(ws, i)).find(s => s && (s.suffix === 'minor' || s.suffix === 'major') && (jamCtx || st))
+    const symKey = ws.map((_, i) => symbolAt(ws, i)).find(s => s && (s.suffix === 'minor' || s.suffix === 'major') && (jamCtx || improvGymCtx || st))
     if (kr) {
       key = kr.root
       const q = qualAt(ws, kr.end)
@@ -240,18 +247,49 @@ export function intents(query: string, inst: InstrumentDef): Result[] {
       else if (q?.suffix === 'major') mode = 'major'
     } else if (symKey) { key = symKey.root; mode = symKey.suffix === 'minor' ? 'minor' : 'major' }
     else if (plainKey) { key = plainKey.root; mode = plainKey.suffix === 'minor' ? 'minor' : 'major' }
+    if (!key && st && st.at > 0) {
+      const before = rootAt(ws, st.at - 1) ?? (st.at >= 2 ? rootAt(ws, st.at - 2) : null)
+      if (before && before.end === st.at && (ws[before.at] !== 'a' || before.strong)) key = before.root
+    }
     if (sc && SCALE_MODE[sc.value] && sc.phrase !== 'blues') mode = SCALE_MODE[sc.value]
     if (!key && scaleRoot) key = scaleRoot.root
     const style = st?.value
-    // a bare "solo" or "jam" is a feature, not a new progression: it needs a style or a key
+    // Mode-only backing query like "dorian backing at 95": pick a natural guitar home key for that mode
+    const MODE_HOME_KEY: Record<ModeId, string> = { major: 'C', minor: 'A', dorian: 'D', mixolydian: 'G', phrygian: 'E', lydian: 'F', harmonic: 'A' }
+    if (!key && !style && mode && (jamCtx || improvGymCtx)) key = MODE_HOME_KEY[mode]
+    // a bare "solo" or "jam" is a feature, not a new progression: it needs a style, a key, or a mode
     if (!style && !key) return out
-    const page: JamPage = ws.some(w => w === 'solo' || w === 'soloing' || w === 'improvise') ? 'solo' : 'jam'
-    const bpm = num && (tempoCtx || jamCtx) ? num : undefined
+    const page: JamPage = improvGymCtx
+      ? 'improv'
+      : ws.some(w => w === 'solo' || w === 'soloing' || w === 'improvise')
+        ? 'solo'
+        : 'jam'
+    const baseBpm = style ? STYLE_DEFAULTS[style].bpm : 92
+    const slowCue = ws.some(w => w === 'slow' || w === 'ballad' || w === 'chill' || w === 'easy')
+    const fastCue = ws.some(w => w === 'fast' || w === 'uptempo' || w === 'quick')
+    const bpm = num && (tempoCtx || jamCtx || improvGymCtx || ws.includes('at'))
+      ? num
+      : slowCue
+        ? Math.max(58, Math.round(baseBpm * 0.78))
+        : fastCue
+          ? Math.min(180, Math.round(baseBpm * 1.2))
+          : undefined
+    const shownBpm = bpm ?? baseBpm
     const styleLabel = style ? STYLES.find(s => s.id === style)!.label.toLowerCase() : ''
     const keyLabel = key ? ` in ${key}${mode && mode !== 'major' ? ' ' + modeLabel(mode) : ''}` : ''
-    const title = `Jam: ${style ? styleLabel : mode && !key ? modeLabel(mode) : 'a new'} progression${keyLabel}`.replace('Jam: a new progression in', 'Jam: a progression in')
-    const extra = style ? `${STYLE_DEFAULTS[style].bpm} bpm, ${STYLES.find(s => s.id === style)!.label} drums, bass and guitar` : 'drums and bass'
-    add({ kind: 'jam', title, where: 'Jam → Play with a band', text: `Makes a new chord progression to play over, with ${extra}. Tap Play loop to start.`, target: { jam: { key, mode, style, bpm, page } }, score: jamCtx ? 94 : style ? 72 : 60 })
+    const prefix = page === 'improv' ? 'Improv Gym' : 'Jam'
+    const title = `${prefix}: ${style ? styleLabel : mode && !key ? modeLabel(mode) : 'a new'} progression${keyLabel}`.replace(`${prefix}: a new progression in`, `${prefix}: a progression in`)
+    const extra = style
+      ? `${shownBpm} bpm, ${STYLES.find(s => s.id === style)!.label} drums, bass and guitar`
+      : `${shownBpm} bpm, drums and bass`
+    add({
+      kind: 'jam',
+      title,
+      where: page === 'improv' ? 'Jam → Improv Gym' : 'Jam → Play with a band',
+      text: `Makes a new chord progression to play over, with ${extra}. Tap Play loop to start.`,
+      target: { jam: { key, mode, style, bpm, page } },
+      score: jamCtx || improvGymCtx ? 94 : style ? 72 : 60,
+    })
   }
   return out
 }

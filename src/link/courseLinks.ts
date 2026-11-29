@@ -110,12 +110,54 @@ export function selectCourseCombo(comboId: string): CourseCombo | null {
   return found
 }
 
+export function hasChosenActiveCourses(): boolean {
+  try { return !!localStorage.getItem(ACTIVE_COURSES_KEY) } catch { return false }
+}
+
 export function courseDisplayName(k: CourseKey): string {
   return k === 'theory' ? 'Theory (Levels 1–8)' : PATH_NAMES[k]
 }
 
 export function allCourseLessons(): CourseLesson[] {
   return [...COURSE, ...Object.values(PATHS).flat()]
+}
+
+const LIVE_COURSES = new Set<CourseKey>(['theory', 'technique'])
+
+function lessonsInCourse(k: CourseKey): CourseLesson[] {
+  return k === 'theory' ? COURSE : (PATHS[k] ?? [])
+}
+
+function isCourseAvailableForPlan(k: CourseKey): boolean {
+  if (LIVE_COURSES.has(k)) return true
+  try { if (localStorage.getItem('kg:previewPaths') === '1') return true } catch { /* ignore */ }
+  // Also include if the guitarist has already started any lesson inside this course
+  return lessonsInCourse(k).some(l => {
+    const p = lessonProgress(l.id)
+    return Boolean(p.done || p.steps.length > 0)
+  })
+}
+
+/** Picks the next unfinished lesson from the user's active Guitar Journey Combo (in-progress first, then next unstarted). */
+export function nextCourseLessonForActive(): { course: CourseKey; courseName: string; lesson: CourseLesson; inProgress: boolean } | null {
+  const active = loadActiveCourses().filter(isCourseAvailableForPlan)
+  if (!active.length) return null
+  // First pass: prefer a lesson already started so Today's Practice finishes what you began
+  for (const k of active) {
+    const list = lessonsInCourse(k)
+    const started = list.find(l => {
+      const p = lessonProgress(l.id)
+      return !p.done && p.steps.length > 0
+    })
+    if (started) return { course: k, courseName: courseDisplayName(k), lesson: started, inProgress: true }
+  }
+  // Second pass: next unstarted lesson in the first active course with remaining lessons
+  for (const k of active) {
+    const list = lessonsInCourse(k)
+    const next = list.find(l => !lessonProgress(l.id).done)
+    if (next) return { course: k, courseName: courseDisplayName(k), lesson: next, inProgress: false }
+  }
+  return null
 }
 
 // =====================================================================================

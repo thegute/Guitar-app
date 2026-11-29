@@ -2045,6 +2045,8 @@ html:not([data-arrange]) .win-grip, html:not([data-arrange]) .win-btn, html:not(
 .practice-what { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
 .practice-what b { font-weight: 600; overflow-wrap: anywhere; }
 .practice-step.k-fix .practice-min { color: var(--coral); }
+.practice-step.k-course .practice-min { color: var(--accent); }
+.practice-step.k-queue .practice-min { color: var(--gold, #f5c542); }
 .practice-step.k-song .practice-min { color: var(--mint-text); }
 .practice-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: space-between; }
 .practice-len button { padding: 6px 12px; min-height: var(--h-sm); font-size: 14px; }
