@@ -100,3 +100,34 @@ Features worth joining (from `CLAUDE.md` and your own log):
 `assistant/screen.ts` (what the helper knows about the screen), `src/coach/advice.ts`, `src/sessions/practice.ts`,
 `src/fills/current.ts`, `studio/shared.ts` (one beat clock), `src/search/catalog.ts`, `src/learn/guide.ts` (keep the guide
 up to date: his brother learns the app from it).
+
+## Using the video notes (owner 2026-11-28: "I want all of these and more")
+Every reviewed video has: fit / teaching / practice scores, key points with times, mistakes, drills with times and on-screen
+tabs (tabSure), best part, verdict. Paid course videos have matches {lessonId, section, from, to, what, fit} and `notCourse`.
+Files on his Mac: Documents/KGuitar/video-notes/review-*.json, match-*.json, paid-courses.json (private; tabs from videos and
+paid courses never go in the repo; YouTube drills are re-written as our own). The owner wants ALL of these, built in steps:
+1. Coach points to the fix: coach reasons → mistakes in the notes → "watch the fix" at the exact minute.
+2. Helper answers with a video moment (incl. his paid courses), grounded like assistant/ground.ts.
+3. Search inside videos: every taught moment of a topic, ranked by teaching score.
+4. "Explain it another way": the next-best teacher's clip for the same point.
+5. Paid-course drills → private play-along tabs in Play (Wait for me / In time); YouTube drills as our own versions.
+6. Gaps report from `notCourse` → which lessons to write next.
+7. Practice days built from real drills with tempo goals (Practice button / sessions).
+8. Topic + lesson-id tags as the glue for "Where this shows up".
+9. Easier / harder explanation: rank videos for a topic by level; "too hard? watch this first".
+10. Teachers' tempo goals → metronome / speed trainer presets ("Roy Ziv: aim for 90, then 110").
+11. Watch → play loop: the clip loops the drill, then one tap opens it in Play with the mic listening.
+12. You vs the teacher: record yourself on the drill and play it side by side with the teacher's clip (like Then vs now).
+13. Key-point flashcards for review days (course progress reviews 1/3/7/30), each with its clip.
+14. Explain it back graded against the teachers' key points (coach/teachGrade.ts).
+15. Mistake checklist before a drill ("watch for: thumb creeping over, wrist tension").
+16. Coach cue words from teachers ("relax the thumb", "small motions") spoken during practice.
+17. Songs teachers use for a skill → "songs that use this" (titles + Songsterr search, no tabs copied).
+18. Your paid courses as a map: how much of each course you've watched/practised, next lesson to watch, inside the app.
+19. Shorts feed tuned to the skills you're working on this week.
+20. Teacher paths: "learn this style the way <teacher> teaches it" (playlist of their best clips in course order).
+21. Tone notes: when a teacher names a sound (clean, crunch, compressor), suggest a KGuitar sound / Pocket Master starting point
+    (needs one more line in the Gemini prompt for future runs).
+22. Weekly "new for you": newly matched clips for lessons you're on.
+Split: course-side items (1, 4, 6, 9, 10, 13, 14, 15, 20) Claude does inside the courses; app-wide items (2, 3, 5, 7, 8, 11,
+12, 16-19, 21, 22) are part of this brainstorm. Agree the split with the owner before building.
