@@ -41,7 +41,7 @@ export type Step =
 export interface CourseLesson {
   id: string
   /** which course it belongs to: the theory course (no value) or a pathway course (technique, bluegrass, acoustic) */
-  course?: 'technique' | 'bluegrass' | 'acoustic'
+  course?: 'technique' | 'bluegrass' | 'acoustic' | 'prog' | 'fingerstyle' | 'slackkey'
   level: number
   /** number within the level */
   n: number

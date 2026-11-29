@@ -2,9 +2,7 @@
 // ids from the planned outline (notes/COURSES-PLAN.md), and the course reachable through courseLesson / lessonsOf.
 import './test-env'
 import { TECHNIQUE } from '../src/course/technique'
-import { BLUEGRASS } from '../src/course/bluegrass'
-import { ACOUSTIC } from '../src/course/acoustic'
-import { courseLesson, lessonPlace, lessonsOf } from '../src/course'
+import { PATHS, courseLesson, lessonPlace, lessonsOf } from '../src/course'
 import { exerciseCatalog } from '../src/exercises/catalog'
 import { INSTRUMENTS } from '../src/instrument'
 import { noteToMidi } from '../src/theory/notes'
@@ -74,34 +72,40 @@ for (let i = 1; i < TECHNIQUE.length; i++) {
   ok(b.level > a.level ? b.n === 1 : b.level === a.level && b.n === a.n + 1, `${b.id} follows ${a.id}`)
 }
 
-// the bluegrass course: the same lesson checks (its videos come later, from review-2-bluegrass)
-const BG_PLANNED = ['b1-rhythm', 'b2-runs', 'b3-carter', 'b4-fiddle1', 'b5-cross', 'b6-licks', 'b7-fiddle2', 'b8-break', 'b9-doc', 'b10-speed',
-  'a1-anchor', 'a2-capo', 'a3-strum', 'a4-country', 'a5-emb', 'a6-walk', 'a7-pick', 'a8-drone', 'a9-sing', 'a10-song']
-for (const l of [...BLUEGRASS, ...ACOUSTIC]) {
-  ok(!ids.has(l.id), `${l.id} twice`); ids.add(l.id)
-  ok(BG_PLANNED.includes(l.id) && (l.course === 'bluegrass' || l.course === 'acoustic'), `${l.id} planned`)
-  ok(courseLesson(l.id) === l && lessonsOf(l) === (l.course === 'acoustic' ? ACOUSTIC : BLUEGRASS), `${l.id} found`)
-  ok(/^(Bluegrass|Acoustic) · Unit \d+ · Lesson \d+$/.test(lessonPlace(l)), `${l.id} place`)
-  const kinds = l.steps.map(s => s.kind)
-  for (const k of ['why', 'learn', 'mistakes', 'practice', 'use', 'check'] as const) ok(kinds.includes(k), `${l.id} has a ${k} step`)
-  const titles = l.steps.map(s => s.title)
-  ok(new Set(titles).size === titles.length, `${l.id} unique step titles`)
-  for (const t of tasksOf(l)) {
-    if ('exercise' in t) ok(codes.has(t.exercise), `${l.id}: exercise ${t.exercise} exists`)
-    if ('go' in t && 'songbook' in t.go) {
-      const s = tunes.get(t.go.songbook.song)
-      ok(!!s && s.parts.some(p => p.id === t.go.songbook.part), `${l.id}: songbook ${t.go.songbook.song}/${t.go.songbook.part} exists`)
+// the other pathway courses (bluegrass, acoustic, prog, fingerstyle, slack key): the same lesson checks; their videos come later
+const PREFIX: Record<string, string> = { bluegrass: 'b', acoustic: 'a', prog: 'p', fingerstyle: 'f', slackkey: 's' }
+let others = 0
+for (const [course, list] of Object.entries(PATHS)) {
+  if (course === 'technique') continue
+  for (const l of list) {
+    others++
+    ok(!ids.has(l.id), `${l.id} twice`); ids.add(l.id)
+    ok(l.course === course && new RegExp(`^${PREFIX[course]}\\d+-`).test(l.id), `${l.id} id fits ${course}`)
+    ok(courseLesson(l.id) === l && lessonsOf(l) === list, `${l.id} found`)
+    ok(/^[A-Z][\w ]+ · Unit \d+ · Lesson \d+$/.test(lessonPlace(l)), `${l.id} place`)
+    const kinds = l.steps.map(s => s.kind)
+    for (const k of ['why', 'learn', 'mistakes', 'practice', 'use', 'check'] as const) ok(kinds.includes(k), `${l.id} has a ${k} step`)
+    const titles = l.steps.map(s => s.title)
+    ok(new Set(titles).size === titles.length, `${l.id} unique step titles`)
+    for (const t of tasksOf(l)) {
+      if ('exercise' in t) ok(codes.has(t.exercise), `${l.id}: exercise ${t.exercise} exists`)
+      if ('go' in t && 'songbook' in t.go) {
+        const s = tunes.get(t.go.songbook.song)
+        ok(!!s && s.parts.some(p => p.id === t.go.songbook.part), `${l.id}: songbook ${t.go.songbook.song}/${t.go.songbook.part} exists`)
+      }
+      if ('go' in t && 'lesson' in t.go) ok(!!courseLesson(t.go.lesson), `${l.id}: links to lesson ${t.go.lesson}`)
     }
+    for (const b of l.builds ?? []) ok(!!courseLesson(b), `${l.id}: builds on ${b}`)
+    const pr = l.steps.find(s => s.kind === 'practice')
+    ok(!!pr && pr.kind === 'practice' && pr.goals.length >= 3 && !!pr.challenge, `${l.id}: practice has 3+ goals and a challenge`)
+    const ch = l.steps.find(s => s.kind === 'check')
+    ok(!!ch && ch.kind === 'check' && ch.tasks.some(t => t.skill === 'Play') && ch.explain.prompt.includes(l.title), `${l.id}: check`)
+    ok(!/TODO|TBD|lorem/i.test(JSON.stringify(l)), `${l.id}: no draft text`)
   }
-  const pr = l.steps.find(s => s.kind === 'practice')
-  ok(!!pr && pr.kind === 'practice' && pr.goals.length >= 3 && !!pr.challenge, `${l.id}: practice has 3+ goals and a challenge`)
-  const ch = l.steps.find(s => s.kind === 'check')
-  ok(!!ch && ch.kind === 'check' && ch.tasks.some(t => t.skill === 'Play') && ch.explain.prompt.includes(l.title), `${l.id}: check`)
-  ok(!/TODO|TBD|lorem/i.test(JSON.stringify(l)), `${l.id}: no draft text`)
+  for (let i = 1; i < list.length; i++) {
+    const a = list[i - 1], b = list[i]
+    ok(b.level > a.level ? b.n === 1 : b.level === a.level && b.n === a.n + 1, `${b.id} follows ${a.id}`)
+  }
 }
-for (const list of [BLUEGRASS, ACOUSTIC]) for (let i = 1; i < list.length; i++) {
-  const a = list[i - 1], b = list[i]
-  ok(b.level > a.level ? b.n === 1 : b.level === a.level && b.n === a.n + 1, `${b.id} follows ${a.id}`)
-}
-console.log(`technique course: ${TECHNIQUE.length} lessons, bluegrass: ${BLUEGRASS.length}, acoustic: ${ACOUSTIC.length} lessons, ${checks} checks, ${failed} failed`)
+console.log(`technique course: ${TECHNIQUE.length} lessons, other pathways: ${others} lessons, ${checks} checks, ${failed} failed`)
 if (failed) process.exit(1)

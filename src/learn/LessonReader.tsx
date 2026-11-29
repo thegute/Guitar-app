@@ -339,10 +339,13 @@ const UNIT_NAMES: Record<string, string[]> = {
   technique: ['Picking', 'The fretting hand', 'Legato', 'Bends and vibrato', 'Hybrid picking', 'Economy and sweeps', 'String skipping', 'Tapping', 'The rhythm hand', 'Speed and time'],
   bluegrass: ['Rhythm', 'Melody', 'Crosspicking and licks', 'Tunes and breaks', 'The masters and speed'],
   acoustic: ['Chords and the capo', 'Strumming', 'Inside the chords', 'Fingers and colours', 'The song'],
+  prog: ['Tone and chords', 'Legato and hexatonics', 'Modes and tapping', 'Rhythm', 'Melody and composing'],
+  fingerstyle: ['The hands', 'Melody', 'Colours', 'Styles', 'Pieces'],
+  slackkey: ['Taro Patch', 'Ornaments and vamps', 'Melody and chimes', 'Slides and Wahine', 'Songs and the masters'],
 }
 /** a pathway course is listed once its lessons have their teachers' videos (owner: every lesson has verified videos);
  *  `kg:previewPaths` shows it earlier, for checking */
-export const PATH_READY: Record<string, boolean> = { technique: true, bluegrass: false, acoustic: false }
+export const PATH_READY: Record<string, boolean> = { technique: true, bluegrass: false, acoustic: false, prog: false, fingerstyle: false, slackkey: false }
 const previewPaths = () => { try { return localStorage.getItem('kg:previewPaths') === '1' } catch { return false } }
 
 /** A pathway course (technique, bluegrass, acoustic): Continue + its units with progress. */
@@ -405,9 +408,7 @@ export function LessonList({ onOpen, onExit, instId }: { onOpen: (id: string) =>
           : 'Short lessons written for guitar and ukulele, following the chapters of Offtonic Theory, a free online textbook (each lesson links to its chapter if you want the full version). Every lesson has sounds to tap and something to try.'}
       </p>
       {COURSE.length > 0 && <CourseLevels onOpen={onOpen} />}
-      {(!instId || instId === 'guitar') && <PathCourse course="technique" onOpen={onOpen} />}
-      {(!instId || instId === 'guitar') && <PathCourse course="bluegrass" onOpen={onOpen} />}
-      {(!instId || instId === 'guitar') && <PathCourse course="acoustic" onOpen={onOpen} />}
+      {(!instId || instId === 'guitar') && (Object.keys(PATHS) as (keyof typeof PATHS)[]).map(c => <PathCourse key={c} course={c} onOpen={onOpen} />)}
       <h2 className="course-earlier">Earlier lessons <span className="small muted">(topics the course hasn\'t reached yet)</span></h2>
       <button className="continue-card" onClick={() => onOpen(nxt.id)}>
         <span className="small muted">{read.size ? 'Continue with' : 'Start with'}</span>

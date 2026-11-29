@@ -13,17 +13,18 @@ import { LEVEL8_A } from './level8'
 import { LEVEL8_B } from './level8b'
 import { ACOUSTIC } from './acoustic'
 import { BLUEGRASS } from './bluegrass'
+import { PROG } from './prog'
 import { TECHNIQUE } from './technique'
 import type { CourseLesson } from './types'
 
 export const COURSE: CourseLesson[] = [...LEVEL1, ...LEVEL2, ...LEVEL3, ...LEVEL4, ...LEVEL5_A, ...LEVEL5_B, ...LEVEL6_A, ...LEVEL6_B, ...LEVEL7_A, ...LEVEL7_B, ...LEVEL8_A, ...LEVEL8_B]
 /** the pathway courses (technique; bluegrass and acoustic next), each built around its teachers' videos */
-export const PATHS: Record<NonNullable<CourseLesson['course']>, CourseLesson[]> = { technique: TECHNIQUE, bluegrass: BLUEGRASS, acoustic: ACOUSTIC }
-export const PATH_NAMES: Record<NonNullable<CourseLesson['course']>, string> = { technique: 'The technique course', bluegrass: 'Bluegrass flatpicking', acoustic: 'Acoustic singer-songwriter' }
-const ALL = (): CourseLesson[] => [...COURSE, ...PATHS.technique, ...PATHS.bluegrass, ...PATHS.acoustic]
+export const PATHS: Record<NonNullable<CourseLesson['course']>, CourseLesson[]> = { technique: TECHNIQUE, bluegrass: BLUEGRASS, acoustic: ACOUSTIC, prog: PROG, fingerstyle: [], slackkey: [] }
+export const PATH_NAMES: Record<NonNullable<CourseLesson['course']>, string> = { technique: 'The technique course', bluegrass: 'Bluegrass flatpicking', acoustic: 'Acoustic singer-songwriter', prog: 'Melodic prog', fingerstyle: 'Fingerstyle', slackkey: 'Hawaiian slack key' }
+const ALL = (): CourseLesson[] => [...COURSE, ...Object.values(PATHS).flat()]
 export const courseLesson = (id: string) => ALL().find(l => l.id === id)
 /** the course a lesson belongs to (for previous / next and the warm-up from the lesson before) */
 export const lessonsOf = (l: CourseLesson): CourseLesson[] => (l.course ? PATHS[l.course] : COURSE)
 /** "Level 3 · Lesson 2" or "Technique · Unit 1 · Lesson 2" */
-const PATH_SHORT: Record<NonNullable<CourseLesson['course']>, string> = { technique: 'Technique', bluegrass: 'Bluegrass', acoustic: 'Acoustic' }
+const PATH_SHORT: Record<NonNullable<CourseLesson['course']>, string> = { technique: 'Technique', bluegrass: 'Bluegrass', acoustic: 'Acoustic', prog: 'Prog', fingerstyle: 'Fingerstyle', slackkey: 'Slack key' }
 export const lessonPlace = (l: CourseLesson) => (l.course ? `${PATH_SHORT[l.course]} · Unit ${l.level} · Lesson ${l.n}` : `Level ${l.level} · Lesson ${l.n}`)
