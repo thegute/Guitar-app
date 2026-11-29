@@ -60,9 +60,10 @@ export function autoPlace(w: number, h: number, skip: number, self?: Element | n
   let best: { left: number; top: number; c: number } | null = null
   // a second card starts at a different spot from the first
   const order = spots.map((_, i) => (i + skip) % spots.length)
+  const bottomSafe = W < 600 ? 68 : 4
   for (const i of order) {
     const sp = spots[i]
-    const l = Math.max(4, Math.min(W - w - 4, sp.left)), t = Math.max(4, Math.min(H - h - 4, sp.top))
+    const l = Math.max(4, Math.min(W - w - 4, sp.left)), t = Math.max(4, Math.min(H - h - bottomSafe, sp.top))
     let c = 0
     for (const { r, wt } of things) {
       if (r.width <= 0 || r.height <= 0) continue
@@ -204,6 +205,7 @@ function FloatCardIn({ id, where, title, bubble, icon, children, onHide, width =
     let target: ReturnType<typeof pinchTargetAt> = null
     const start = (e: TouchEvent) => {
       if (e.touches.length !== 2) return
+      if ((e.target as HTMLElement | null)?.closest('[data-no-drag]')) return
       target = pinchTargetAt((e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2)
       target?.start(e)
     }
@@ -231,8 +233,10 @@ function FloatCardIn({ id, where, title, bubble, icon, children, onHide, width =
   const touch = () => { setZ(bringToFront()); awake.current = Date.now() + 4000; setDodge(false) }
 
   const W = Math.max(minW, Math.min(place.w, innerWidth - 16))
+  const bottomSafe = innerWidth < 600 ? 68 : 4
+  const estCardH = id === 'hand' || id.startsWith('hand-') ? 330 : 150
   const left = (bw: number) => Math.max(4, Math.min(innerWidth - bw - 4, place.x * innerWidth - bw))
-  const top = (bh: number) => Math.max(4, Math.min(innerHeight - bh - 4, place.y * innerHeight))
+  const top = (bh: number) => Math.max(4, Math.min(innerHeight - bh - bottomSafe, place.y * innerHeight))
   const drag = (e: RPE, mode: 'move' | 'size') => {
     if ((e.target as HTMLElement).closest('button, input, select, [data-no-drag]') && mode === 'move') return
     e.preventDefault()
@@ -281,7 +285,7 @@ function FloatCardIn({ id, where, title, bubble, icon, children, onHide, width =
   }
   return (
     <div className={`float-card${alert ? ' alert' : ''}${dodge ? ' dodge' : ''}`} data-self ref={box}
-      style={{ width: W, left: left(W), top: top(150), zIndex: 65 + z, ...(dodge ? {} : { opacity: cardOpacity }) }}
+      style={{ width: W, left: left(W), top: top(estCardH), zIndex: 65 + z, ...(dodge ? {} : { opacity: cardOpacity }) }}
       onPointerDownCapture={touch} data-testid={testId ?? `float-${id}`} role="region" aria-label={label ?? (typeof title === 'string' ? title : undefined)}>
       <div className="fc-bar" onPointerDown={e => drag(e, 'move')} title="Drag to move">
         <span className="fc-grip" aria-hidden>⠿</span>

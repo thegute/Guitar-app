@@ -1344,6 +1344,7 @@ export function PlayScreen() {
   const beatsToShift = liveHand ? liveHand.beatsToShift : (hand && handNext ? flat.slice(Math.max(0, handAt), handNext.from).reduce((t, f) => t + f.step.dur, 0) : Infinity)
   const handOn = cardsShown.includes('hand')
   const setHandOn = (on: boolean) => { if (on !== handOn) toggleCard('play', 'hand') }
+  const liveChordLabel = (handAt >= 0 && flat[handAt] ? (flat[handAt].step.chord ?? timeline.spans[liveSpan >= 0 ? liveSpan : curSpan]?.name) : undefined)
   const fingerBox = handOn && liveHand && liveHand.group.notes.some(n => n.fret > 0) && !(stand && bigView) ? (
     <FingerBox
       group={liveHand.group}
@@ -1355,6 +1356,7 @@ export function PlayScreen() {
       holdNotes={liveHand.holdNotes}
       prePosition={liveHand.prePosition}
       cue={liveHand.cue}
+      chordLabel={liveChordLabel ?? (liveHand.group.open ? 'Open' : `Fret ${liveHand.group.base}`)}
       nStr={track.tuning.length}
       stringNames={strNames}
       onHide={() => setHandOn(false)}

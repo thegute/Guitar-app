@@ -2,12 +2,19 @@
 // and which floating card instances are open on each screen (supports multiple floating cards at once, including
 // multiple copies of the same card like two 5-Layer Fretboards or two Book Pages, plus Workspace Presets & Arrange).
 import { useEffect, useState } from 'react'
+import type { LiveHandData } from '../hand/voicingHand'
 
 export interface FloatCtx {
   /** chords: the one sounding now, the next, and how many beats until it changes */
   chordNow?: string
   chordNext?: string
   beatsToChange?: number
+  /** optional voicing style selected in Flow Coach / Chords so floating Hand Coach matches it */
+  voicingStyle?: string
+  /** exact live left-hand pose (from Play tabs, Riff Scanner, Chords, CAGED/Triads, Arpeggios, Licks, Scales) */
+  liveHand?: LiveHandData
+  /** true when the active subview renders its own FingerBox so FloatLayer suppresses a duplicate hand card */
+  ownsHandCard?: boolean
   /** the key's notes (pitch classes) and its name, for the mini neck / licks / circle */
   keyPcs?: number[]
   keyName?: string

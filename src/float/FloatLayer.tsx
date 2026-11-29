@@ -14,7 +14,7 @@ import { cachedFlowVoicing, useChordGrips } from '../chordGrips'
 import { FLOW_VOICING_STYLES, type FlowVoicingStyle } from '../theory/flowVoicings'
 import { chordInfo } from '../tabs/harmony'
 import { chordShapes, useInstrument } from '../instrument'
-import type { HandGroup } from '../play/handShape'
+import { voicingToLiveHand } from '../hand/voicingHand'
 import { parseSymbol } from '../theory/chords'
 import { youtubeId, youtubeStart } from '../tabs/library'
 import { KEYS, freqToMidi, midiName, pc } from '../theory/notes'
@@ -90,9 +90,9 @@ function openCardFullPage(kind: CardId, screen: string, uid: string) {
 
 export function FloatLayer() {
   const screen = useFloatScreen()
-  const ownsTabHand = screen === 'play' || screen === 'scan'
-  const instances = useShownInstances(screen).filter(x => !(ownsTabHand && x.kind === 'hand'))
   const ctx = useFloatCtx()
+  const ownsTabHand = screen === 'play' || screen === 'scan' || !!ctx.ownsHandCard
+  const instances = useShownInstances(screen).filter(x => !(ownsTabHand && x.kind === 'hand'))
   const resting = useFloatResting(screen)
   const clean = useCleanStage()
   const [neckExpanded, setNeckExpanded] = useState<Record<string, boolean>>((): Record<string, boolean> => {
@@ -122,10 +122,10 @@ export function FloatLayer() {
         const isPageCard = id === 'strum' || id === 'beats' || id === 'looper' || id === 'flow' || id === 'scanner' || id === 'playtab' || id === 'improv-gym' || id === 'course-video' || id === 'watch-clip' || id === 'voice-studio' || id === 'fretgame' || id === 'speedlab'
         const width = isPageCard
           ? Math.min(540, typeof innerWidth === 'number' ? Math.max(310, innerWidth - 28) : 480)
-          : isExpandedNeck ? 440 : id === 'band' || id === 'book' || id === 'licks' ? 350 : id === 'drummer' || id === 'circle' || id === 'video' ? 320 : id === 'neck' ? 300 : id === 'hand' || id === 'note' || id === 'mixer' ? 280 : 230
+          : isExpandedNeck ? 440 : id === 'band' || id === 'book' || id === 'licks' ? 350 : id === 'drummer' || id === 'circle' || id === 'video' || id === 'hand' ? 320 : id === 'neck' ? 300 : id === 'note' || id === 'mixer' ? 280 : 230
         const minW = isPageCard
           ? 280
-          : isExpandedNeck ? 280 : id === 'band' || id === 'book' || id === 'licks' || id === 'drummer' ? 250 : id === 'video' || id === 'circle' ? 220 : id === 'hand' ? 190 : 160
+          : isExpandedNeck ? 280 : id === 'hand' ? 286 : id === 'band' || id === 'book' || id === 'licks' || id === 'drummer' ? 250 : id === 'video' || id === 'circle' ? 220 : 160
         return (
           <FloatCard
             key={`${screen}:${inst.uid}`}
@@ -272,7 +272,7 @@ function CardHeaderControls({ screen, inst, all, neck5Layer, onToggle5Layer }: {
 
 function bubbleText(id: CardId, c: FloatCtx): string {
   switch (id) {
-    case 'hand': return c.chordNow ? `Hand · ${c.chordNow}` : 'Hand Coach'
+    case 'hand': return c.liveHand?.label ? `Hand · ${c.liveHand.label}` : c.chordNow ? `Hand · ${c.chordNow}` : 'Hand Coach'
     case 'chord': return c.chordNow ? `${c.chordNow}${c.chordNext ? ` → ${c.chordNext}` : ''}` : 'Chord'
     case 'bar': return c.bar ? `Bar ${c.bar}` : 'Bar'
     case 'tempo': return c.bpm ? `${Math.round(c.bpm * (c.speed ?? 1))} BPM` : 'Tempo'
@@ -286,6 +286,51 @@ const empty = (t: string) => <div className="fc-empty">{t}</div>
 function LiveHandFloatBody({ ctx }: { ctx: FloatCtx }) {
   const inst = useInstrument()
   const { style, setStyle } = useChordGrips()
+  const strNames = inst.tuning.notes.map((n, s) => {
+    const pc = n.replace(/\d+$/, '')
+    return s === inst.strings - 1 && inst.tuning.notes.filter(x => x.replace(/\d+$/, '') === pc).length > 1 ? pc.toLowerCase() : pc
+  })
+
+  // 1. Exact live hand pose published by Play tabs, Riff Scanner, Chords Library, CAGED/Triads, Arpeggios, Licks, or Scales
+  if (ctx.liveHand) {
+    const lh = ctx.liveHand
+    const nStr = lh.nStr ?? inst.strings
+    const frameText = lh.group.open ? 'Frets 1–4' : `Frets ${lh.group.base}–${lh.group.base + 3}`
+    return (
+      <div className="stack" style={{ gap: 5 }} data-testid="fc-hand">
+        <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+          <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 6, minWidth: 0 }}>
+            <b style={{ fontSize: 15, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} data-chord={lh.label}>{lh.label}</b>
+            {ctx.chordNext && ctx.chordNext !== lh.label && (
+              <span className="small muted">→ <b data-chord={ctx.chordNext}>{ctx.chordNext}</b></span>
+            )}
+          </span>
+          <span className="badge" style={{ fontSize: 10.5, flexShrink: 0 }}>
+            {lh.group.open ? 'Open · Fr 1–4' : `Fret ${lh.group.base}`}
+          </span>
+        </div>
+        <FingerNeck
+          group={lh.group}
+          next={null}
+          shiftSoon={false}
+          expected={[]}
+          nowNotes={lh.activeNow}
+          holdNotes={lh.holdNotes}
+          nextNotes={lh.nextNotes}
+          cue={lh.cue}
+          nStr={nStr}
+          stringNames={strNames.slice(0, nStr)}
+          label={`Hand Coach: ${lh.label} (${frameText})`}
+          chordLabel={lh.label}
+          mutedStrings={lh.mutedStrings}
+          compact3d
+          height3d={240}
+        />
+      </div>
+    )
+  }
+
+  // 2. Live chord symbol published by Jam, Flow Coach, Strum Machine, Improv Gym, Pocket Band, or Circle of Fifths
   const keyFallback = ctx.keyName
     ? (() => {
         const m = /^([A-G][#b]?)\s*(minor|m\b)?/i.exec(ctx.keyName)
@@ -293,33 +338,14 @@ function LiveHandFloatBody({ ctx }: { ctx: FloatCtx }) {
       })()
     : ''
   const sym = ctx.chordNow || keyFallback || 'C'
-  const res = cachedFlowVoicing(sym, inst, style)
-  if (!res) return empty('Play a chord, start Jam/Strum Machine, or open a song to see live 4-finger left-hand placement.')
+  const effectiveStyle = (ctx.voicingStyle && FLOW_VOICING_STYLES.some(s => s.id === ctx.voicingStyle)
+    ? (ctx.voicingStyle as FlowVoicingStyle)
+    : style)
+  const res = cachedFlowVoicing(sym, inst, effectiveStyle)
+  if (!res) return empty('Play a chord, start Jam/Strum Machine, or open a song to see live left-hand placement.')
 
-  const v = res.voicing
-  const posFrets = v.frets.filter(f => f > 0)
-  const base = v.baseFret > 1 ? v.baseFret : (posFrets.length && Math.max(...posFrets) > 4 ? Math.min(...posFrets) : 1)
-  const notes = v.frets
-    .map((fret, string) => ({ string, fret, finger: fret === 0 ? 0 : (v.fingers[string] || Math.max(1, Math.min(4, fret - base + 1))) }))
-    .filter(n => n.fret >= 0)
-  const barreFret = v.barres[0]
-  const barreStrings = barreFret ? v.frets.map((f, s) => (f === barreFret ? s : -1)).filter(s => s >= 0) : []
-  const group: HandGroup = {
-    from: 0,
-    to: 1,
-    base,
-    open: base === 1 && posFrets.every(f => f <= 4),
-    notes,
-    ...(barreFret && barreStrings.length >= 2 ? { barre: { finger: 1, fret: barreFret, strings: barreStrings } } : {}),
-  }
-  const strNames = inst.tuning.notes.map((n, s) => {
-    const pc = n.replace(/\d+$/, '')
-    return s === inst.strings - 1 && inst.tuning.notes.filter(x => x.replace(/\d+$/, '') === pc).length > 1 ? pc.toLowerCase() : pc
-  })
-  const frameText = group.open ? 'Frets 1–4' : `Frets ${group.base}–${group.base + 3}`
-  const cue = group.barre
-    ? `${sym}: barre fret ${group.barre.fret} with 1 (Index) · ${frameText}`
-    : `${sym}${res.inversion ? ` (${res.inversion} inv)` : ''} · park hand on ${frameText}`
+  const data = voicingToLiveHand(sym, res.voicing, { inversion: res.inversion, nStr: inst.strings })
+  const frameText = data.group.open ? 'Frets 1–4' : `Frets ${data.group.base}–${data.group.base + 3}`
 
   return (
     <div className="stack" style={{ gap: 5 }} data-testid="fc-hand">
@@ -332,7 +358,7 @@ function LiveHandFloatBody({ ctx }: { ctx: FloatCtx }) {
         </span>
         <select
           className="select sm"
-          value={style}
+          value={effectiveStyle}
           onChange={e => setStyle(e.target.value as FlowVoicingStyle)}
           aria-label="Hand Coach chord shape"
           style={{ width: 'auto', minWidth: 82 }}
@@ -343,15 +369,19 @@ function LiveHandFloatBody({ ctx }: { ctx: FloatCtx }) {
         </select>
       </div>
       <FingerNeck
-        group={group}
+        group={data.group}
         next={null}
         shiftSoon={false}
         expected={[]}
-        nowNotes={notes}
-        cue={cue}
+        nowNotes={data.activeNow}
+        cue={data.cue}
         nStr={inst.strings}
         stringNames={strNames}
         label={`Hand Coach: ${sym} (${frameText})`}
+        chordLabel={sym}
+        mutedStrings={data.mutedStrings}
+        compact3d
+        height3d={240}
       />
     </div>
   )

@@ -8,21 +8,37 @@ import { useEffect, useState } from 'react'
 import type { HandGroup, LiveHandNote } from '../play/handShape'
 import type { SongNote } from '../tabs/model'
 import { FloatCard } from './FloatCard'
-import { FullHandNeck } from './FullHandNeck'
+import { Hand3DView } from './Hand3DView'
 import { Ico } from './Icon'
 
-const FULL_HAND_KEY = 'kg:fullHandView'
+const FULL_HAND_KEY = 'kg:hand3dMode'
 const FULL_HAND_GLASS_KEY = 'kg:fullHandGlass'
 
 export function useFullHandPrefs() {
-  const read = (k: string) => { try { return localStorage.getItem(k) === '1' } catch { return false } }
-  const [fullHand, setFullHandState] = useState(() => read(FULL_HAND_KEY))
-  const [glass, setGlassState] = useState(() => read(FULL_HAND_GLASS_KEY))
+  // Default to the new 3D Ghost Hand ('1') unless the player explicitly switches back to Original ('0').
+  const readMode = () => {
+    try {
+      const v = localStorage.getItem(FULL_HAND_KEY)
+      return v === null ? true : v === '1'
+    } catch {
+      return true
+    }
+  }
+  const readGlass = () => {
+    try {
+      const v = localStorage.getItem(FULL_HAND_GLASS_KEY)
+      return v === null ? true : v === '1'
+    } catch {
+      return true
+    }
+  }
+  const [fullHand, setFullHandState] = useState(readMode)
+  const [glass, setGlassState] = useState(readGlass)
 
   useEffect(() => {
     const sync = () => {
-      setFullHandState(read(FULL_HAND_KEY))
-      setGlassState(read(FULL_HAND_GLASS_KEY))
+      setFullHandState(readMode())
+      setGlassState(readGlass())
     }
     window.addEventListener('kg-full-hand-view', sync)
     return () => window.removeEventListener('kg-full-hand-view', sync)
@@ -69,6 +85,10 @@ interface Props {
   order?: number
   /** optional header override */
   titleOverride?: string
+  /** optional chord/position badge shown in top-left of 3D Hand */
+  chordLabel?: string
+  /** optional muted strings list */
+  mutedStrings?: number[]
 }
 
 export const FINGER_NAMES = ['open', 'index', 'middle', 'ring', 'pinky']
@@ -92,6 +112,8 @@ export function FingerBox({
   onHide,
   order,
   titleOverride,
+  chordLabel,
+  mutedStrings,
 }: Props) {
   const shiftSoon = !!next && beatsToShift <= 2 && (next.base !== group.base || next.open !== group.open)
   const frameRange = group.open ? 'Frets 1–4' : `Frets ${group.base}–${group.base + 3}`
@@ -106,8 +128,8 @@ export function FingerBox({
       dodgeCursor
       onHide={onHide}
       order={order}
-      width={272}
-      minW={184}
+      width={308}
+      minW={220}
       testId="finger-box"
       bubbleTestId="finger-chip"
       label={`Live Left-Hand Coach: ${label}`}
@@ -132,6 +154,9 @@ export function FingerBox({
         stringNames={stringNames}
         onLoopShift={onLoopShift}
         label={label}
+        chordLabel={chordLabel ?? (group.open ? 'Open' : `Fret ${group.base}`)}
+        mutedStrings={mutedStrings}
+        compact3d
       />
     </FloatCard>
   )
@@ -152,6 +177,11 @@ export function FingerNeck({
   stringNames,
   onLoopShift,
   label,
+  chordLabel,
+  mutedStrings,
+  compact3d = true,
+  height3d = 236,
+  hideModeRow = false,
 }: {
   group: HandGroup
   next: HandGroup | null
@@ -166,8 +196,13 @@ export function FingerNeck({
   stringNames: string[]
   onLoopShift?: () => void
   label: string
+  chordLabel?: string
+  mutedStrings?: number[]
+  compact3d?: boolean
+  height3d?: number
+  hideModeRow?: boolean
 }) {
-  const { fullHand, setFullHand, glass, setGlass } = useFullHandPrefs()
+  const { fullHand, setFullHand } = useFullHandPrefs()
   const W = 252
   const lo = Math.max(1, Math.min(group.base, next && shiftSoon ? next.base : group.base) - (group.open ? 0 : 1))
   const hi = Math.max(group.base + 3, next && shiftSoon ? next.base + 3 : 0) + 1
@@ -214,45 +249,47 @@ export function FingerNeck({
 
   return (
     <>
-      <div className="fbx-mode-row">
-        <button
-          type="button"
-          className={`btn sm${fullHand ? ' primary' : ' ghost'}`}
-          aria-pressed={fullHand}
-          onClick={() => setFullHand(!fullHand)}
-          data-testid="toggle-full-hand"
-          style={{ padding: '2px 8px', fontSize: 11.5 }}
-        >
-          {fullHand ? 'Full hand: ON' : 'Show full hand'}
-        </button>
+      {!hideModeRow && (
+      <div className="fbx-mode-row" style={{ justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+        <div className="seg" role="group" aria-label="Hand Coach display mode">
+          <button
+            type="button"
+            className={`btn sm${fullHand ? ' primary' : ' ghost'}`}
+            aria-pressed={fullHand}
+            onClick={() => setFullHand(true)}
+            data-testid="toggle-full-hand"
+            style={{ padding: '2px 8px', fontSize: 11 }}
+          >
+            3D Hand
+          </button>
+          <button
+            type="button"
+            className={`btn sm${!fullHand ? ' primary' : ' ghost'}`}
+            aria-pressed={!fullHand}
+            onClick={() => setFullHand(false)}
+            data-testid="toggle-original-hand"
+            style={{ padding: '2px 8px', fontSize: 11 }}
+          >
+            Original
+          </button>
+        </div>
         {fullHand && (
-          <div className="row" style={{ gap: 6, alignItems: 'center' }}>
-            <span className="small muted" style={{ fontSize: 10.5 }}>Facing neck (E→e)</span>
-            <button
-              type="button"
-              className={`btn sm${glass ? ' primary' : ' ghost'}`}
-              aria-pressed={glass}
-              onClick={() => setGlass(!glass)}
-              data-testid="toggle-full-hand-glass"
-              style={{ padding: '2px 8px', fontSize: 11.5 }}
-              title="Make hand semi-transparent to see frets and strings underneath"
-            >
-              {glass ? 'Glass: ON' : 'Glass'}
-            </button>
-          </div>
+          <span className="small muted" style={{ fontSize: 10 }}>Drag to rotate · pinch/scroll zoom</span>
         )}
       </div>
+      )}
       {fullHand ? (
-        <FullHandNeck
+        <Hand3DView
           group={group}
           activeNow={activeNow}
           holdNotes={holdNotes}
           nextNotes={nextNotes}
           nStr={nStr}
-          stringNames={stringNames}
-          label={label}
-          glass={glass}
-          width={272}
+          chordLabel={chordLabel}
+          mutedStrings={mutedStrings}
+          cue={cue}
+          compact={compact3d}
+          height={height3d}
         />
       ) : (
       <svg
@@ -428,7 +465,7 @@ export function FingerNeck({
       </svg>
       )}
 
-      {/* Streamlined 1-line coaching cue OR upcoming shift banner */}
+      {/* Streamlined 1-line coaching cue OR upcoming shift banner (Hand3DView renders its own footer cue + legend) */}
       {shiftSoon && next ? (
         <div className="fbx-shift" role="status">
           <span className="fbx-badge">
@@ -441,7 +478,7 @@ export function FingerNeck({
             </button>
           )}
         </div>
-      ) : (
+      ) : !fullHand ? (
         <div className="stack" style={{ gap: 3 }}>
           {cue && (
             <div className="fbx-cue small" role="status" data-testid="finger-cue">
@@ -453,7 +490,7 @@ export function FingerNeck({
             {holdNotes.length > 0 && <span className="fbx-hold-pill">● hold</span>}
           </div>
         </div>
-      )}
+      ) : null}
     </>
   )
 }

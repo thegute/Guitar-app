@@ -579,13 +579,19 @@ export function JamScreen(_props: { onOpenScale?: (root: string, scale: string) 
     if (page !== 'jam') return
     const on = playing
     setFloatResting('jam', !on)
-    if (!on) return
+    const activeSym = (pos.chord >= 0 ? cur?.symbol : undefined) ?? cur?.symbol ?? prog[0]?.symbol
+    const nextSym = pos.chord >= 0 && nextIdx >= 0 ? prog[nextIdx]?.symbol : prog[1]?.symbol
     publishFloat('jam', {
-      title: 'Jam', tuning: inst.midis,
-      chordNow: pos.chord >= 0 ? cur?.symbol : undefined, chordNext: pos.chord >= 0 && nextIdx >= 0 ? prog[nextIdx].symbol : undefined,
-      beatsToChange: beatsLeft < 99 ? beatsLeft : undefined,
-      keyPcs: info ? info.pcs : undefined, keyName: tip ? `${tip.root} ${scaleById(tip.scale).label}` : undefined,
-      bpm, speed: 1,
+      title: 'Jam',
+      tuning: inst.midis,
+      chordNow: activeSym,
+      chordNext: nextSym && nextSym !== activeSym ? nextSym : undefined,
+      beatsToChange: on && beatsLeft < 99 ? beatsLeft : undefined,
+      keyPcs: info ? info.pcs : undefined,
+      keyName: tip ? `${tip.root} ${scaleById(tip.scale).label}` : undefined,
+      bpm,
+      speed: 1,
+      liveHand: undefined,
     })
   })
   useEffect(() => () => { setFloatResting('jam', true); clearFloat('jam') }, [])

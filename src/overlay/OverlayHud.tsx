@@ -12,7 +12,7 @@ import { PitchDetector } from 'pitchy'
 import { LayerNeck } from '../components/LayerNeck'
 import { CircleOfFifths } from '../components/CircleOfFifths'
 import { ChordDiagram } from '../components/ChordDiagram'
-import { HandShape } from '../components/HandShape'
+import { FingerNeck } from '../components/FingerBox'
 import { LicksCardBody } from '../float/CreativeCards'
 import { Ico } from '../components/Icon'
 import { stringName, useInstrument } from '../instrument'
@@ -557,13 +557,18 @@ export function OverlayHud() {
               chordHandGroup && curVoicing ? (
                 <>
                   <div className="ov-hand-stage">
-                    <HandShape
+                    <FingerNeck
                       group={chordHandGroup}
                       next={null}
-                      moveSoon={false}
+                      shiftSoon={false}
                       expected={[]}
+                      nowNotes={chordHandGroup.notes}
                       nStr={inst.midis.length}
                       stringNames={stringNames}
+                      label={`${activeSymbol} chord`}
+                      chordLabel={activeSymbol}
+                      compact3d
+                      height3d={210}
                     />
                     <ChordDiagram
                       name={activeSymbol}
@@ -596,13 +601,18 @@ export function OverlayHud() {
               curScaleBox ? (
                 <>
                   <div className="ov-hand-stage">
-                    <HandShape
+                    <FingerNeck
                       group={curScaleBox.group}
                       next={null}
-                      moveSoon={false}
+                      shiftSoon={false}
                       expected={[]}
+                      nowNotes={curScaleBox.group.notes.slice(0, 1)}
                       nStr={inst.midis.length}
                       stringNames={stringNames}
+                      label={curScaleBox.label}
+                      chordLabel={curScaleBox.label}
+                      compact3d
+                      height3d={210}
                     />
                   </div>
                   {!menuHidden && (

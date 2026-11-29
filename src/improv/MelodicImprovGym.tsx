@@ -23,6 +23,7 @@ import {
 } from '../lessons/courseIndex'
 import { mediaUrl } from '../lessons/folders'
 import { useInstrument } from '../instrument'
+import { clearFloat, publishFloat } from '../float/bus'
 import { usePersist } from '../components/Controls'
 import { brandySprite } from '../art/samurai'
 import { openImprovGym, openInPlay, onOpenImprov, takePendingImprov } from '../nav'
@@ -128,6 +129,26 @@ export function MelodicImprovGym({ compact = false }: { compact?: boolean }) {
   usePracticeTimer('jam', st.playing || listening || coursePlaying, true)
 
   useEffect(() => modalDrone.subscribe(() => setDroneOn(modalDrone.isPlaying())), [])
+
+  // Keep Floating Hand Coach synced live to Melodic Improv Gym's backing chord & key!
+  useEffect(() => {
+    const sym = st.currentChord || st.chart.bars[0]?.chords[0]
+    if (!sym) return
+    const kr = st.chart.tonic || 'A'
+    publishFloat('improv', {
+      title: `Improv · ${kr} ${scaleId}`,
+      chordNow: sym,
+      chordNext: st.nextChord && st.nextChord !== sym ? st.nextChord : undefined,
+      beatsToChange: st.playing ? Math.max(1, st.beatsPerBar - st.beat) : undefined,
+      keyName: `${kr} ${scaleId}`,
+      bpm: st.bpm,
+      bar: st.barIdx + 1,
+      beat: st.beat + 1,
+      tuning: inst.midis,
+      liveHand: undefined,
+    })
+  }, [st.currentChord, st.nextChord, st.playing, st.beat, st.beatsPerBar, st.bpm, st.barIdx, st.chart, scaleId, inst.midis])
+  useEffect(() => () => clearFloat('improv'), [])
 
   // Handle deep-links (e.g. from ScalesScreen "Melodic Improv Gym" button)
   const applyOpen = useCallback((o: ReturnType<typeof takePendingImprov>) => {

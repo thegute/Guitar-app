@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Scale } from 'tonal'
 import { Fretboard, type Mark } from '../components/Fretboard'
 import { ChordDiagram } from '../components/ChordDiagram'
-import { HandShape } from '../components/HandShape'
+import { FingerNeck } from '../components/FingerBox'
 import { Chips, KeyPicker, usePersist } from '../components/Controls'
 import { Zoomable } from '../components/Zoomable'
 import { audio } from '../audio/engine'
@@ -17,6 +17,8 @@ import type { Instrument } from '../instrument'
 import { pc, SHARPS } from '../theory/notes'
 import { cagedShapes } from './caged'
 import { usePracticeTimer } from './progress'
+import { singleStepToLiveHand, voicingToLiveHand } from '../hand/voicingHand'
+import { clearFloat, publishFloat } from '../float/bus'
 import {
   buildCagedWarmupSong,
   buildWarmupStages,
@@ -313,6 +315,37 @@ export function CagedWarmup({ inst, root, setRoot, minor, setMinor }: Props) {
       }
     : null
 
+  const warmupLiveHand = useMemo(() => {
+    if (!stage) return undefined
+    const label = `${keyName} · ${stage.shape.letter}${step === 2 && stage.triad ? ` (${stage.triad.inversion})` : ''}`
+    if (step === 2 && voicing) {
+      return voicingToLiveHand(label, voicing, { nStr: inst.strings })
+    }
+    const targetNote = activeNote ?? stage.notes[0]
+    const nextNote = activeNoteIdx >= 0 ? stage.notes[activeNoteIdx + 1] : stage.notes[1]
+    return singleStepToLiveHand({
+      label,
+      boxNotes: stage.boxNotes.map(n => ({ string: n.string, fret: n.fret })),
+      active: targetNote ? [{ string: targetNote.string, fret: targetNote.fret }] : [],
+      next: nextNote ? [{ string: nextNote.string, fret: nextNote.fret }] : [],
+      base: handGroup?.base ?? Math.max(1, stage.shape.lo),
+      nStr: inst.strings,
+    })
+  }, [stage, keyName, step, voicing, activeNote, activeNoteIdx, handGroup, inst.strings])
+
+  useEffect(() => {
+    if (!stage || !warmupLiveHand) return
+    publishFloat('caged-warmup', {
+      title: `CAGED Warmup · ${keyName}`,
+      chordNow: keyName,
+      liveHand: warmupLiveHand,
+      keyName: `${root} ${minor ? 'minor' : 'major'}`,
+      bpm,
+      tuning: inst.midis,
+    })
+  }, [stage, warmupLiveHand, keyName, root, minor, bpm, inst.midis])
+  useEffect(() => () => clearFloat('caged-warmup'), [])
+
   const doneCount = Object.keys(mastery).length
   const thisKeyDoneBpm = mastery[warmupKeyId(root, minor)]
   const activeTriadDef = TRIAD_SUBSETS.find(t => t.id === triadSubset) ?? TRIAD_SUBSETS[0]
@@ -503,59 +536,77 @@ export function CagedWarmup({ inst, root, setRoot, minor, setMinor }: Props) {
           />
         )}
 
-        {/* Active Shape Info + Chord Box / 1-2-3-4 Finger HandShape + Exact Full-Box Resolve Note Sequence */}
+        {/* Active Shape Info + Live 3D Hand (toggleable to Original) + Chord Box & Note Sequence */}
         {stage && (
-          <div className="caged-warmup-detail">
-            {step === 2 && voicing && (
-              <Zoomable id="cagedWarmupChord" max={2}>
-                <ChordDiagram
-                  name={`${keyName} · ${stage.shape.letter}${stage.triad ? ` (${stage.triad.inversion})` : ''}`}
-                  voicing={voicing}
-                  onClick={hearCurrentStage}
-                  size={0.88}
-                />
-              </Zoomable>
-            )}
-            {handGroup && (
-              <HandShape
-                group={handGroup}
-                moveSoon={false}
-                expected={activeNote ? [{ string: activeNote.string, fret: activeNote.fret, midi: activeNote.midi }] : []}
+          <div className="stack" style={{ gap: 10 }}>
+            {warmupLiveHand && (
+              <FingerNeck
+                group={warmupLiveHand.group}
+                next={null}
+                shiftSoon={false}
+                expected={[]}
+                nowNotes={warmupLiveHand.activeNow}
+                nextNotes={warmupLiveHand.nextNotes}
+                cue={warmupLiveHand.cue}
                 nStr={inst.strings}
                 stringNames={inst.tuning.notes.map(n => n.replace(/\d+$/, ''))}
-                compact
+                label={warmupLiveHand.label}
+                chordLabel={warmupLiveHand.label}
+                mutedStrings={warmupLiveHand.mutedStrings}
+                compact3d={false}
+                height3d={260}
               />
             )}
-            <div className="stack" style={{ gap: 6, flex: '1 1 220px' }}>
-              <div className="row" style={{ gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
-                <b>{stage.shape.letter} Shape · frets {stage.shape.lo}–{stage.shape.hi}</b>
-                <span className="badge ghost">{stage.journey === 'up' ? 'Going Up Neck' : 'Coming Back Down'}</span>
-                <span className="badge ghost">{stage.playDir === 'asc' ? 'Ascend ↑' : 'Descend ↓'}</span>
-                {step === 2 && stage.triad && <span className="badge">{stage.triad.inversion}</span>}
-              </div>
-              <p className="small muted" style={{ margin: 0 }}>
-                {explainCagedShape(stage.shape.letter, minor)}
-                {step === 2 && stage.triad ? ` ${explainInversion(stage.triad.inversion, minor)}` : ''}
-              </p>
-              <div className="caged-seq-strip" aria-label="Note sequence for this shape">
-                {stage.notes.map((n, i) => (
-                  <span
-                    key={i}
-                    className={`caged-note-pill${n.isRoot ? ' root' : ''}${i === activeNoteIdx ? ' live' : ''}`}
+            <div className="caged-warmup-detail">
+              {step === 2 && voicing && (
+                <Zoomable id="cagedWarmupChord" max={2}>
+                  <ChordDiagram
+                    name={`${keyName} · ${stage.shape.letter}${stage.triad ? ` (${stage.triad.inversion})` : ''}`}
+                    voicing={voicing}
+                    onClick={hearCurrentStage}
+                    size={0.88}
+                  />
+                </Zoomable>
+              )}
+              <div className="stack" style={{ gap: 6, flex: '1 1 220px' }}>
+                <div className="row" style={{ gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+                  <b>{stage.shape.letter} Shape · frets {stage.shape.lo}–{stage.shape.hi}</b>
+                  <span className="badge ghost">{stage.journey === 'up' ? 'Going Up Neck' : 'Coming Back Down'}</span>
+                  <span className="badge ghost">{stage.playDir === 'asc' ? 'Ascend ↑' : 'Descend ↓'}</span>
+                  {step === 2 && stage.triad && <span className="badge">{stage.triad.inversion}</span>}
+                </div>
+                <p className="small muted" style={{ margin: 0 }}>
+                  {explainCagedShape(stage.shape.letter, minor)}
+                  {step === 2 && stage.triad ? ` ${explainInversion(stage.triad.inversion, minor)}` : ''}
+                </p>
+                <div className="caged-seq-strip" aria-label="Note sequence for this shape">
+                  {stage.notes.map((n, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      className={`caged-note-pill${n.isRoot ? ' root' : ''}${i === activeNoteIdx ? ' live' : ''}`}
+                      onClick={() => {
+                        setActiveNoteIdx(i)
+                        const ctx = audio()
+                        void ctx.resume()
+                        playNote(n.midi, ctx.currentTime + 0.01, n.isRoot ? 0.92 : 0.78)
+                      }}
+                      style={{ cursor: 'pointer' }}
+                    >
+                      {i === 0 && (step === 4 || step === 5) ? '★' : ''}
+                      {formatWarmupNote(n)}
+                    </button>
+                  ))}
+                </div>
+                <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+                  <button className="btn sm" onClick={hearCurrentStage}>▶ Hear this shape</button>
+                  <button
+                    className="btn sm"
+                    onClick={() => { stopDemo(); setStageIdx(i => (i + 1) % stages.length) }}
                   >
-                    {i === 0 && (step === 4 || step === 5) ? '★' : ''}
-                    {formatWarmupNote(n)}
-                  </span>
-                ))}
-              </div>
-              <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
-                <button className="btn sm" onClick={hearCurrentStage}>▶ Hear this shape</button>
-                <button
-                  className="btn sm"
-                  onClick={() => { stopDemo(); setStageIdx(i => (i + 1) % stages.length) }}
-                >
-                  Next position →
-                </button>
+                    Next position →
+                  </button>
+                </div>
               </div>
             </div>
           </div>

@@ -1,10 +1,11 @@
 // CAGED explorer: the five shapes of any chord linked up the neck, and what lives inside each shape
 // (its arpeggio, its pentatonic box, its scale and its triads).
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Scale } from 'tonal'
 import { TuningExplain } from '../components/TuningExplain'
 import { Fretboard, type Mark } from '../components/Fretboard'
 import { ChordDiagram } from '../components/ChordDiagram'
+import { FingerNeck } from '../components/FingerBox'
 import { ProgressionDiagrams, voicingFromFrets } from '../components/ProgressionDiagrams'
 import { Chips, KeyPicker, usePersist } from '../components/Controls'
 import { strum } from '../audio/pluck'
@@ -20,6 +21,8 @@ import { VoiceLeadNeck } from '../components/VoiceLeadNeck'
 import { BooksWin } from '../books/BooksWin'
 import { CagedWarmup } from './CagedWarmupView'
 import { ArpeggioConnectView } from './ArpeggioConnectView'
+import { voicingToLiveHand } from '../hand/voicingHand'
+import { clearFloat, publishFloat } from '../float/bus'
 
 type Overlay = 'chord' | 'arp' | 'penta' | 'scale' | 'triads'
 const IV = ['R', 'b2', '2', 'b3', '3', '4', 'b5', '5', 'b6', '6', 'b7', '7']
@@ -81,6 +84,31 @@ export function CagedExplorer({ inst, onExit, onQuiz }: { inst: Instrument; onEx
   }
   const name = SHARPS[r] + (minor ? 'm' : '')
   const voicing = shape ? { frets: shape.frets, fingers: shape.frets.map(() => 0), barres: [], baseFret: Math.max(1, shape.lo), midi: [] } : null
+  const activeCagedShape = shape ?? shapes[0] ?? null
+  const cagedLiveHand = useMemo(() => {
+    if (!activeCagedShape) return undefined
+    const v = voicingFromFrets(activeCagedShape.frets, name, inst)
+    return voicingToLiveHand(`${name} · ${activeCagedShape.letter}`, v, { nStr: inst.strings })
+  }, [activeCagedShape, name, inst])
+  const strNames = useMemo(
+    () => inst.tuning.notes.map((n, s) => {
+      const p = n.replace(/\d+$/, '')
+      return s === inst.strings - 1 && inst.tuning.notes.filter(x => x.replace(/\d+$/, '') === p).length > 1 ? p.toLowerCase() : p
+    }),
+    [inst],
+  )
+  useEffect(() => {
+    if (mode !== 'explore') return
+    publishFloat('caged', {
+      title: `CAGED · ${name}`,
+      chordNow: name,
+      liveHand: cagedLiveHand,
+      keyName: `${root} ${minor ? 'minor' : 'major'}`,
+      keyPcs: chordPcs,
+      tuning: inst.midis,
+    })
+  }, [mode, name, cagedLiveHand, root, minor, inst.midis])
+  useEffect(() => () => clearFloat('caged'), [])
 
   const SHAPE_TIPS: Record<string, string> = {
     C: `Comes from the open C chord. ${inst.id === 'tenor' ? 'Root on the A string.' : 'Root on the A string, under your ring finger, with another root on the B string.'}`,
@@ -148,14 +176,33 @@ export function CagedExplorer({ inst, onExit, onQuiz }: { inst: Instrument; onEx
             </p>
           </div>
         ) : shape && (
-          <div className="caged-detail">
-            {voicing && <Zoomable id="cagedChord" max={2.2}><ChordDiagram name={`${name} · ${shape.letter} shape`} voicing={voicing} onClick={() => hear()} size={0.95} /></Zoomable>}
-            <div className="stack" style={{ gap: 6 }}>
-              <p className="small" style={{ margin: 0 }}><b>{shape.letter} shape, frets {shape.lo}–{shape.hi}.</b> {SHAPE_TIPS[shape.letter]}</p>
-              <p className="small muted" style={{ margin: 0 }}>Switch the layers on one at a time: the shape, the triads inside it, the pentatonic box around it, the two notes that make it a full mode, and the notes a free finger can add. They all live under the same hand.</p>
-              <div className="row">
-                <button className="btn sm" onClick={() => hear()}>▶ Hear it</button>
-                <button className="btn sm" onClick={() => setSel(shapes[(shapes.indexOf(shape) + 1) % shapes.length].letter)}>Next shape up →</button>
+          <div className="stack" style={{ gap: 10 }}>
+            {cagedLiveHand && (
+              <FingerNeck
+                group={cagedLiveHand.group}
+                next={null}
+                shiftSoon={false}
+                expected={[]}
+                nowNotes={cagedLiveHand.activeNow}
+                cue={cagedLiveHand.cue}
+                nStr={inst.strings}
+                stringNames={strNames}
+                label={`${name} · ${shape.letter} shape`}
+                chordLabel={`${name} · ${shape.letter}`}
+                mutedStrings={cagedLiveHand.mutedStrings}
+                compact3d={false}
+                height3d={270}
+              />
+            )}
+            <div className="caged-detail">
+              {voicing && <Zoomable id="cagedChord" max={2.2}><ChordDiagram name={`${name} · ${shape.letter} shape`} voicing={voicing} onClick={() => hear()} size={0.95} /></Zoomable>}
+              <div className="stack" style={{ gap: 6 }}>
+                <p className="small" style={{ margin: 0 }}><b>{shape.letter} shape, frets {shape.lo}–{shape.hi}.</b> {SHAPE_TIPS[shape.letter]}</p>
+                <p className="small muted" style={{ margin: 0 }}>Switch the layers on one at a time: the shape, the triads inside it, the pentatonic box around it, the two notes that make it a full mode, and the notes a free finger can add. They all live under the same hand.</p>
+                <div className="row">
+                  <button className="btn sm" onClick={() => hear()}>▶ Hear it</button>
+                  <button className="btn sm" onClick={() => setSel(shapes[(shapes.indexOf(shape) + 1) % shapes.length].letter)}>Next shape up →</button>
+                </div>
               </div>
             </div>
           </div>

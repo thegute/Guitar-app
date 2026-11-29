@@ -2,8 +2,8 @@
 // pick a key, sound and tempo, and hear it with a count-in, a click and a loop. The neck shows every note in the order
 // you play it (roots in red), the tab follows the playhead, and "Play along" opens it in Play so the app listens.
 import { FingerBox } from '../components/FingerBox'
-import { groupAt, handGroups } from '../play/handShape'
-import { toggleCard, useShownCards } from '../float/bus'
+import { handGroups, liveHandState } from '../play/handShape'
+import { clearFloat, publishFloat, toggleCard, useShownCards } from '../float/bus'
 import { pcName } from '../theory/notes'
 import { Ico } from '../components/Icon'
 import { Win, WinArea } from '../components/Win'
@@ -598,11 +598,34 @@ function ExerciseHand({ track, flat, at }: { track: SongTrack; flat: FlatStep[];
     return i === track.tuning.length - 1 && track.tuning.filter(x => x % 12 === t % 12).length > 1 ? n.toLowerCase() : n
   }), [track.tuning])
   const hands = useMemo(() => handGroups(flat, { inst: inst.id, stringNames: names }), [flat, inst.id, names])
-  if (!shown.includes('hand')) return null
-  const hg = groupAt(hands, Math.max(0, at))
-  const hand = hg >= 0 ? hands[hg] : null
-  if (!hand) return null
-  const next = hands[hg + 1] ?? null
-  const beatsToShift = next ? flat.slice(Math.max(0, at), next.from).reduce((t, f) => t + f.step.dur, 0) : Infinity
-  return <FingerBox where="learn" group={hand} next={next} beatsToShift={beatsToShift} expected={flat[at]?.step.notes ?? []} nStr={track.tuning.length} stringNames={names} onHide={() => toggleCard('learn', 'hand')} />
+  const live = useMemo(() => liveHandState(flat, hands, Math.max(0, at), names), [flat, hands, at, names])
+  const active = shown.includes('hand') && !!live
+
+  useEffect(() => {
+    if (!active) {
+      clearFloat('exercise-hand')
+      return
+    }
+    publishFloat('exercise-hand', { ownsHandCard: true })
+    return () => clearFloat('exercise-hand')
+  }, [active])
+
+  if (!active || !live) return null
+  return (
+    <FingerBox
+      where="learn"
+      group={live.group}
+      next={live.nextGroup}
+      beatsToShift={live.beatsToShift}
+      expected={flat[at]?.step.notes ?? []}
+      nowNotes={live.nowNotes}
+      nextNotes={live.nextNotes}
+      holdNotes={live.holdNotes}
+      prePosition={live.prePosition}
+      cue={live.cue}
+      nStr={track.tuning.length}
+      stringNames={names}
+      onHide={() => toggleCard('learn', 'hand')}
+    />
+  )
 }

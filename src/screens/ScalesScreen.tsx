@@ -30,6 +30,8 @@ import { openFlowCoach, openImprovGym, openStrumGrid } from '../nav'
 import { chartForScale, type StrumStyleId } from '../theory/harmonicFlow'
 import { ChordGripsBar, MiniChordGrip } from '../components/MiniChordGrip'
 import { useChordGrips } from '../chordGrips'
+import { clearFloat, publishFloat } from '../float/bus'
+import { singleStepToLiveHand } from '../hand/voicingHand'
 
 const POSITIONS = [
   { id: 'all', label: 'Whole neck', from: 0, to: 15 },
@@ -121,6 +123,52 @@ export function ScalesScreen({ initial }: { initial?: { root: string; scale: str
     })
   }, [root, scale])
 
+  const [activeScaleMidi, setActiveScaleMidi] = useState<number | null>(null)
+
+  const scaleLiveHand = useMemo(() => {
+    const baseFrom = p.id === 'all' ? (() => {
+      // Find lowest root fret on Low E string (frets 1..12) for a natural 4-fret scale box!
+      const eRoot = ((r - (inst.midis[0] % 12)) + 12) % 12
+      return eRoot === 0 ? 1 : Math.min(12, eRoot)
+    })() : Math.max(1, p.from)
+    const boxTo = Math.min(17, baseFrom + 3)
+    const boxNotes: { string: number; fret: number; midi: number }[] = []
+    for (let s = 0; s < inst.strings; s++) {
+      for (let f = p.id === 'all' && baseFrom === 1 ? 0 : baseFrom; f <= boxTo; f++) {
+        const m = inst.midis[s] + f
+        const pcM = m % 12
+        const allowed = activeArpPcs ? activeArpPcs.has(pcM) : set.has(pcM)
+        if (allowed) boxNotes.push({ string: s, fret: f, midi: m })
+      }
+    }
+    const activeHit = activeScaleMidi !== null
+      ? (boxNotes.find(n => n.midi === activeScaleMidi) ?? boxNotes.find(n => n.midi % 12 === activeScaleMidi % 12))
+      : (boxNotes.find(n => n.midi % 12 === r) ?? boxNotes[0])
+    const label = activeArpPcs && activeHexArp !== null && hexArps[activeHexArp]
+      ? `${hexArps[activeHexArp].symbol} arp`
+      : `${root} ${def?.label ?? scale}`
+    return singleStepToLiveHand({
+      label,
+      boxNotes,
+      active: activeHit ? [activeHit] : [],
+      base: baseFrom,
+      nStr: inst.strings,
+      cue: `${label} · ${baseFrom === 1 ? 'Open / Frets 1–4' : `Frets ${baseFrom}–${boxTo}`}`,
+    })
+  }, [p.id, p.from, r, inst.midis, inst.strings, activeArpPcs, activeHexArp, hexArps, set, activeScaleMidi, root, def?.label, scale])
+
+  useEffect(() => {
+    publishFloat('scales', {
+      title: `Scales · ${root} ${def?.label ?? scale}`,
+      keyName: `${root} ${def?.label ?? scale}`,
+      keyPcs: info.pcs,
+      handBase: scaleLiveHand.group.base,
+      liveHand: scaleLiveHand,
+      tuning: inst.midis,
+    })
+  }, [root, def?.label, scale, info.pcs, scaleLiveHand, inst.midis])
+  useEffect(() => () => clearFloat('scales'), [])
+
   function playScale() {
     if (playing) return
     setPlaying(true)
@@ -129,8 +177,11 @@ export function ScalesScreen({ initial }: { initial?: { root: string; scale: str
     const steps = [...info.pcs.map(x => base + ((x - r + 12) % 12)), base + 12]
     steps.sort((a, b) => a - b)
     const seq = [...steps, ...steps.slice(0, -1).reverse()]
-    seq.forEach((m, i) => playNote(m, ctx.currentTime + 0.05 + i * 0.22, 0.7))
-    setTimeout(() => setPlaying(false), seq.length * 220 + 300)
+    seq.forEach((m, i) => {
+      playNote(m, ctx.currentTime + 0.05 + i * 0.22, 0.7)
+      setTimeout(() => setActiveScaleMidi(m), 50 + i * 220)
+    })
+    setTimeout(() => { setPlaying(false); setActiveScaleMidi(null) }, seq.length * 220 + 300)
   }
 
   return (

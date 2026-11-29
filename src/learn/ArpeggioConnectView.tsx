@@ -4,7 +4,7 @@
 //   Mode 2: Diagonal CAGED Arpeggio Slides across the whole neck (same-string slides '/' up & '\' down, frets 0–17)
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Fretboard, type Mark } from '../components/Fretboard'
-import { HandShape } from '../components/HandShape'
+import { FingerNeck } from '../components/FingerBox'
 import { Chips, KeyPicker, usePersist } from '../components/Controls'
 import { audio } from '../audio/engine'
 import { playNote, strum } from '../audio/pluck'
@@ -14,6 +14,8 @@ import type { Instrument } from '../instrument'
 import { pc, SHARPS } from '../theory/notes'
 import { jamProgression, STARTER_PROGS, starterProgression } from '../tabs/fromProgression'
 import { usePracticeTimer } from './progress'
+import { singleStepToLiveHand } from '../hand/voicingHand'
+import { clearFloat, publishFloat } from '../float/bus'
 import {
   buildChordToChordConnection,
   buildConnectSong,
@@ -259,6 +261,58 @@ export function ArpeggioConnectView({ inst, root, setRoot, minor, setMinor }: Pr
     [diag],
   )
 
+  const arpLiveHand = useMemo(() => {
+    if (subMode === 'changes' && curBar) {
+      const target = activeChangesNote ?? curBar.notes[0]
+      const nextN = activeStepIdx >= 0 ? curBar.notes[activeStepIdx + 1] : curBar.notes[1]
+      return singleStepToLiveHand({
+        label: `${curBar.chordName} arp`,
+        boxNotes: curBar.notes.map(n => ({ string: n.string, fret: n.fret })),
+        active: target ? [{ string: target.string, fret: target.fret }] : [],
+        next: nextN ? [{ string: nextN.string, fret: nextN.fret }] : [],
+        base: handGroup?.base ?? Math.max(1, conn.zone[0]),
+        nStr: inst.strings,
+        cue: `${curBar.chordName} arpeggio · ${target ? `String ${inst.strings - target.string} fret ${target.fret} (${target.label})` : `Frets ${conn.zone[0]}–${conn.zone[1]}`}`,
+      })
+    }
+    if (subMode === 'diagonal' && diag.steps.length) {
+      const idx = activeStepIdx >= 0 ? activeStepIdx : 0
+      const st = diag.steps[idx] ?? diag.steps[0]
+      const nextSt = diag.steps[idx + 1]
+      // Local 4-fret window centered cleanly around the active diagonal slide note
+      const base = st.note.fret <= 4 ? 1 : Math.max(1, st.note.fret - 1)
+      const localBox = diag.steps
+        .map(x => x.note)
+        .filter(n => n.fret === 0 || (n.fret >= base && n.fret <= base + 3))
+      return singleStepToLiveHand({
+        label: `${diag.chordName} slide`,
+        boxNotes: localBox.map(n => ({ string: n.string, fret: n.fret })),
+        active: [{ string: st.note.string, fret: st.note.fret }],
+        next: nextSt ? [{ string: nextSt.note.string, fret: nextSt.note.fret }] : [],
+        base,
+        nStr: inst.strings,
+        cue: `${diag.chordName} diagonal · fret ${st.note.fret} (${st.note.label})${st.callout ? ` · ${st.callout}` : ''}`,
+      })
+    }
+    return undefined
+  }, [subMode, curBar, activeChangesNote, activeStepIdx, handGroup, conn.zone, diag, inst.strings])
+
+  useEffect(() => {
+    if (!arpLiveHand) return
+    const sym = subMode === 'changes' ? (curBar?.chordName ?? diag.chordName) : diag.chordName
+    const nextSym = subMode === 'changes' ? nextBar?.chordName : undefined
+    publishFloat('arpeggio', {
+      title: `Arpeggio · ${sym}`,
+      chordNow: sym,
+      chordNext: nextSym && nextSym !== sym ? nextSym : undefined,
+      liveHand: arpLiveHand,
+      keyName: `${root} ${minor ? 'minor' : 'major'}`,
+      bpm,
+      tuning: inst.midis,
+    })
+  }, [arpLiveHand, subMode, curBar?.chordName, nextBar?.chordName, diag.chordName, root, minor, bpm, inst.midis])
+  useEffect(() => () => clearFloat('arpeggio'), [])
+
   return (
     <div className="stack" style={{ gap: 12 }} data-testid="arpeggio-connect-view">
       {/* 1. Mode Switcher + Plain-English Coach Guide */}
@@ -393,19 +447,27 @@ export function ArpeggioConnectView({ inst, root, setRoot, minor, setMinor }: Pr
             Red = Root · Gold = {curBar.chordName} chord tones · Gold ring = Shared with {nextBar?.chordName} · Teal ring = Next chord ({nextBar?.chordName}) · Arrow = Exact bar-line handoff{level === 2 ? ' · Cyan = Scale/approach bridge' : ''}.
           </p>
 
-          {/* Bar-by-Bar Plain-English Handoff Explanation + HandShape + Note Sequence */}
-          <div className="caged-warmup-detail">
-            {handGroup && (
-              <HandShape
-                group={handGroup}
-                moveSoon={false}
-                expected={activeChangesNote ? [{ string: activeChangesNote.string, fret: activeChangesNote.fret, midi: activeChangesNote.midi }] : []}
+          {/* Live 3D Hand (toggleable to Original) + Bar-by-Bar Handoff + Note Sequence */}
+          <div className="stack" style={{ gap: 10 }}>
+            {arpLiveHand && (
+              <FingerNeck
+                group={arpLiveHand.group}
+                next={null}
+                shiftSoon={false}
+                expected={[]}
+                nowNotes={arpLiveHand.activeNow}
+                nextNotes={arpLiveHand.nextNotes}
+                cue={arpLiveHand.cue}
                 nStr={inst.strings}
                 stringNames={inst.tuning.notes.map(n => n.replace(/\d+$/, ''))}
-                compact
+                label={arpLiveHand.label}
+                chordLabel={arpLiveHand.label}
+                mutedStrings={arpLiveHand.mutedStrings}
+                compact3d={false}
+                height3d={260}
               />
             )}
-            <div className="stack" style={{ gap: 6, flex: '1 1 240px' }}>
+            <div className="stack" style={{ gap: 6 }}>
               <div className="row" style={{ gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
                 <b>Bar {safeBarIdx + 1}: {curBar.chordName} → {nextBar?.chordName}</b>
                 {curBar.handoffToNext && (
@@ -431,8 +493,13 @@ export function ArpeggioConnectView({ inst, root, setRoot, minor, setMinor }: Pr
                     key={ni}
                     type="button"
                     className={`caged-note-pill${n.isRoot ? ' root' : ''}${n.isBridge ? ' bridge' : ''}${ni === activeStepIdx ? ' live' : ''}`}
-                    onClick={() => { const ctx = audio(); void ctx.resume(); playNote(n.midi, ctx.currentTime + 0.01, 0.85) }}
-                    title={`${SHARPS[n.pc]} (${n.label}) — tap to hear`}
+                    onClick={() => {
+                      setActiveStepIdx(ni)
+                      const ctx = audio()
+                      void ctx.resume()
+                      playNote(n.midi, ctx.currentTime + 0.01, 0.85)
+                    }}
+                    title={`${SHARPS[n.pc]} (${n.label}) — tap to hear & show hand`}
                     style={{ cursor: 'pointer' }}
                   >
                     {ni === 0 ? '① ' : ''}{formatArpNote(n)} <small style={{ opacity: 0.75 }}>{n.label}</small>
@@ -463,6 +530,25 @@ export function ArpeggioConnectView({ inst, root, setRoot, minor, setMinor }: Pr
             Solid dots = your diagonal slide path · Gold arrows = slide along the SAME string into the next CAGED shape · Faint dots = other {diag.chordName} chord tones on the neck.
           </p>
 
+          {arpLiveHand && (
+            <FingerNeck
+              group={arpLiveHand.group}
+              next={null}
+              shiftSoon={false}
+              expected={[]}
+              nowNotes={arpLiveHand.activeNow}
+              nextNotes={arpLiveHand.nextNotes}
+              cue={arpLiveHand.cue}
+              nStr={inst.strings}
+              stringNames={inst.tuning.notes.map(n => n.replace(/\d+$/, ''))}
+              label={arpLiveHand.label}
+              chordLabel={arpLiveHand.label}
+              mutedStrings={arpLiveHand.mutedStrings}
+              compact3d={false}
+              height3d={260}
+            />
+          )}
+
           {slideCallouts.length > 0 && (
             <div className="caged-triad-bar stack" style={{ gap: 4 }}>
               <b className="small">Exact Shape-to-Shape Slides Going Up:</b>
@@ -478,7 +564,12 @@ export function ArpeggioConnectView({ inst, root, setRoot, minor, setMinor }: Pr
                 key={idx}
                 type="button"
                 className={`caged-note-pill${st.note.isRoot ? ' root' : ''}${idx === activeStepIdx ? ' live' : ''}`}
-                onClick={() => { const ctx = audio(); void ctx.resume(); playNote(st.note.midi, ctx.currentTime + 0.01, 0.85) }}
+                onClick={() => {
+                  setActiveStepIdx(idx)
+                  const ctx = audio()
+                  void ctx.resume()
+                  playNote(st.note.midi, ctx.currentTime + 0.01, 0.85)
+                }}
                 style={{ cursor: 'pointer' }}
               >
                 {formatArpNote(st.note)}

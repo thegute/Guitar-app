@@ -34,26 +34,28 @@ export function Preview({ doc, minor }: { doc: SongDoc; minor: boolean }) {
   const flat = useMemo(() => flatten(track), [track])
   const states = useMemo(() => new Uint8Array(flat.length), [flat])
   const [at, setAt] = useState(-1)
+  const [playing, setPlaying] = useState(false)
   const player = useRef<TabPlayer | null>(null)
   useEffect(() => () => player.current?.stop(), [])
-  useEffect(() => { player.current?.stop(); setAt(-1) }, [doc])
+  useEffect(() => { player.current?.stop(); setPlaying(false); setAt(-1) }, [doc])
   const hear = () => {
     const p = (player.current ??= new TabPlayer())
-    if (p.playing) { p.stop(); setAt(-1); return }
+    if (p.playing) { p.stop(); setPlaying(false); setAt(-1); return }
     p.onStep = i => setAt(i)
-    p.onEnd = () => setAt(-1)
+    p.onEnd = () => { setPlaying(false); setAt(-1) }
     p.sound = activeSound(soundForProgram(track.program))
     p.play(flat, 0, doc.song.tempo ?? 80)
+    setPlaying(true)
     setAt(0)
   }
   return (
     <div className="tab-preview">
       <div className="row" style={{ gap: 6 }}>
-        <button className={`btn sm hear${at >= 0 ? ' on' : ''}`} onClick={hear} aria-pressed={at >= 0}>{at >= 0 ? '■ Stop' : '▶ Hear it'}</button>
+        <button className={`btn sm hear${playing ? ' on' : ''}`} onClick={hear} aria-pressed={playing}>{playing ? '■ Stop' : '▶ Hear it'}</button>
         <span className="small muted">{doc.song.tempo} BPM · {track.bars.length} bar{track.bars.length === 1 ? '' : 's'}</span>
       </div>
-      <TabView track={track} mode="fret" flats={keyPrefersFlats(doc.key?.root ?? 'C', minor)} cursor={at} playing={at >= 0} states={states} version={0} spans={[]}
-        onTap={() => {}} />
+      <TabView track={track} mode="fret" flats={keyPrefersFlats(doc.key?.root ?? 'C', minor)} cursor={at} playing={playing} states={states} version={0} spans={[]}
+        onTap={i => setAt(i)} />
       <HandGuide track={track} cursor={at} />
     </div>
   )

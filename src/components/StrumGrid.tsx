@@ -23,6 +23,7 @@ import { Ico } from './Icon'
 import { ChordGripsBar, MiniChordGrip } from './MiniChordGrip'
 import { useChordGrips } from '../chordGrips'
 import { useInstrument } from '../instrument'
+import { clearFloat, publishFloat } from '../float/bus'
 import {
   openFloatTab,
   openFlowCoach,
@@ -152,6 +153,26 @@ export function StrumGrid({ compact = false }: { compact?: boolean }) {
   const listenerRef = useRef<ChromaListener | null>(null)
   const stRef = useRef(st)
   stRef.current = st
+
+  // Keep Floating Hand Coach & Chord cards synced live to the active Strum Machine chord!
+  useEffect(() => {
+    const sym = st.currentChord || st.chart.bars[0]?.chords[0]
+    if (!sym) return
+    publishFloat('strum', {
+      title: `Strum · ${st.chart.name}`,
+      chordNow: sym,
+      chordNext: st.nextChord && st.nextChord !== sym ? st.nextChord : undefined,
+      beatsToChange: st.playing ? Math.max(1, st.beatsPerBar - st.beat) : undefined,
+      keyName: `${st.chart.tonic} ${st.chart.minor ? 'minor' : 'major'}`,
+      bpm: st.bpm,
+      bar: st.barIdx + 1,
+      bars: st.chart.bars.length,
+      beat: st.beat + 1,
+      tuning: inst.midis,
+      liveHand: undefined,
+    })
+  }, [st.currentChord, st.nextChord, st.playing, st.beat, st.beatsPerBar, st.bpm, st.barIdx, st.chart, inst.midis])
+  useEffect(() => () => clearFloat('strum'), [])
 
   const applyAIRequest = useCallback((req: ComposeRequest) => {
     const res = composeAIStrumChart(req)

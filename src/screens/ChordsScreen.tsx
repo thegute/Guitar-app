@@ -17,9 +17,10 @@ import { HarmonicFlowCoach } from '../components/HarmonicFlowCoach'
 import { useStrumState } from '../audio/strumMachine'
 import { openFlowCoach, openStrumGrid } from '../nav'
 import { InYourCourses } from '../lessons/InYourCourses'
-import { FullHandNeck } from '../components/FullHandNeck'
-import { useFullHandPrefs } from '../components/FingerBox'
-import type { HandGroup } from '../play/handShape'
+import { Hand3DView } from '../components/Hand3DView'
+import { FingerNeck, useFullHandPrefs } from '../components/FingerBox'
+import { voicingToLiveHand } from '../hand/voicingHand'
+import { clearFloat, publishFloat } from '../float/bus'
 
 const TONAL_SUFFIX: Record<string, string> = {
   major: '', minor: 'm', '5': '5', aug7: '7#5', mmaj7: 'mMaj7', alt: '7alt', '69': '6/9', m69: 'm6/9', '9#11': '9#11',
@@ -50,6 +51,22 @@ export function ChordsScreen() {
   const r = pc(root)
   const pcs = new Set(notes.map(pc))
   const tuning = inst.midis
+  const liveHand = useMemo(
+    () => (v ? voicingToLiveHand(name, v, { nStr: inst.strings }) : undefined),
+    [name, v, inst.strings],
+  )
+  useEffect(() => {
+    if (subTab !== 'library') return
+    publishFloat('chords', {
+      title: `Chords · ${name}`,
+      chordNow: name,
+      liveHand,
+      keyName: `${root} ${/^m(?!aj)|^minor/.test(suffix) ? 'minor' : 'major'}`,
+      keyPcs: [...pcs],
+      tuning,
+    })
+  }, [subTab, name, liveHand, root, suffix, tuning])
+  useEffect(() => () => clearFloat('chords'), [])
   useScreenInfo('chords', {
     label: `Tools → Chords: ${name}${vs.length ? ` (shape ${Math.min(sel, vs.length - 1) + 1} of ${vs.length})` : ''}`,
     summary: `In Tools → Chords looking at ${name} on ${inst.label.toLowerCase()} (${inst.tuning.name}). Notes: ${notes.join(' ') || '?'}. ${v ? `Shape ${Math.min(sel, vs.length - 1) + 1} of ${vs.length}: frets low to high string ${v.frets.map(f => (f < 0 ? 'x' : f)).join(' ')}${v.barres.length ? `, barre at fret ${v.barres.join(', ')}` : ''}.` : 'No shape for this chord on this instrument.'} Labels show ${labels}.`,
@@ -211,29 +228,27 @@ function VoiceFrom({ name, root, minor, tuning, flats }: { name: string; root: s
 }
 
 function ChordFullHandControls() {
-  const { fullHand, setFullHand, glass, setGlass } = useFullHandPrefs()
+  const { fullHand, setFullHand } = useFullHandPrefs()
   return (
-    <div className="row" style={{ gap: 6, alignItems: 'center' }}>
+    <div className="seg" role="group" aria-label="Chord hand display mode">
       <button
         type="button"
         className={`btn sm${fullHand ? ' primary' : ' ghost'}`}
         aria-pressed={fullHand}
-        onClick={() => setFullHand(!fullHand)}
+        onClick={() => setFullHand(true)}
         data-testid="chords-toggle-full-hand"
       >
-        {fullHand ? 'Full hand: ON' : 'Show full hand'}
+        3D Hand
       </button>
-      {fullHand && (
-        <button
-          type="button"
-          className={`btn sm${glass ? ' primary' : ' ghost'}`}
-          aria-pressed={glass}
-          onClick={() => setGlass(!glass)}
-          data-testid="chords-toggle-full-hand-glass"
-        >
-          {glass ? 'Glass: ON' : 'Glass'}
-        </button>
-      )}
+      <button
+        type="button"
+        className={`btn sm${!fullHand ? ' primary' : ' ghost'}`}
+        aria-pressed={!fullHand}
+        onClick={() => setFullHand(false)}
+        data-testid="chords-toggle-original-hand"
+      >
+        Original
+      </button>
     </div>
   )
 }
@@ -244,46 +259,49 @@ function ChordFullHandPreview({
   inst,
 }: {
   name: string
-  voicing: { frets: number[]; fingers: number[]; barres: number[] }
+  voicing: { frets: number[]; fingers: number[]; barres: number[]; baseFret?: number }
   inst: ReturnType<typeof useInstrument>
 }) {
-  const { fullHand, glass } = useFullHandPrefs()
-  if (!fullHand) return null
-  const posFrets = voicing.frets.filter(f => f > 0)
-  const base = posFrets.length ? Math.min(...posFrets) : 1
-  const notes = voicing.frets
-    .map((fret, string) => ({
-      string,
-      fret,
-      finger: fret === 0 ? 0 : (voicing.fingers[string] || Math.max(1, Math.min(4, fret - base + 1))),
-    }))
-    .filter(n => n.fret >= 0)
-  const barreFret = voicing.barres[0]
-  const barreStrings = barreFret ? voicing.frets.map((f, s) => (f === barreFret ? s : -1)).filter(s => s >= 0) : []
-  const group: HandGroup = {
-    from: 0,
-    to: 1,
-    base,
-    open: base === 1 && posFrets.every(f => f <= 4),
-    notes,
-    ...(barreFret && barreStrings.length >= 2 ? { barre: { finger: 1, fret: barreFret, strings: barreStrings } } : {}),
-  }
-  const strNames = inst.tuning.notes.map((n, s) => {
-    const p = n.replace(/\d+$/, '')
-    return s === inst.strings - 1 && inst.tuning.notes.filter(x => x.replace(/\d+$/, '') === p).length > 1 ? p.toLowerCase() : p
-  })
+  const { fullHand } = useFullHandPrefs()
+  const data = useMemo(() => voicingToLiveHand(name, voicing, { nStr: inst.strings }), [name, voicing, inst.strings])
+  const strNames = useMemo(
+    () =>
+      inst.tuning.notes.map((n, s) => {
+        const p = n.replace(/\d+$/, '')
+        return s === inst.strings - 1 && inst.tuning.notes.filter(x => x.replace(/\d+$/, '') === p).length > 1 ? p.toLowerCase() : p
+      }),
+    [inst],
+  )
   return (
     <div style={{ margin: '10px 0 8px' }} data-testid="chords-full-hand-box">
-      <FullHandNeck
-        group={group}
-        activeNow={notes}
-        nStr={inst.strings}
-        stringNames={strNames}
-        label={`${name} chord grip`}
-        glass={glass}
-        width={330}
-        showMutedStrings
-      />
+      {fullHand ? (
+        <Hand3DView
+          group={data.group}
+          activeNow={data.activeNow}
+          nStr={inst.strings}
+          chordLabel={name}
+          mutedStrings={data.mutedStrings}
+          cue={data.cue}
+          height={290}
+        />
+      ) : (
+        <FingerNeck
+          group={data.group}
+          next={null}
+          shiftSoon={false}
+          expected={[]}
+          nowNotes={data.activeNow}
+          cue={data.cue}
+          nStr={inst.strings}
+          stringNames={strNames}
+          label={`${name} chord grip`}
+          chordLabel={name}
+          mutedStrings={data.mutedStrings}
+          compact3d={false}
+          height3d={290}
+          hideModeRow
+        />
+      )}
     </div>
   )
 }
