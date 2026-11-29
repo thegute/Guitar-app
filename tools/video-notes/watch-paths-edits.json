@@ -1,84 +1,854 @@
 {
- "qHVXnOpyqMs:95": ["1 · Boom and chuck", "Bryan Sutton plays boom-chuck slowly with a metronome: watch how the picking hand keeps flowing between bass note and strum."],
- "C_cTID37XUo:131": ["1 · Boom and chuck", "The basic bluegrass rhythm pattern, with which way the pick goes on every stroke and how the hand moves."],
- "0q9CsTLxuiE:72": ["3 · Boom-chicka", "The alternating bass under the strums, the base you need before adding walks between chords."],
- "fEQcF_qKRbk:387": ["2 · The G run", "The standard G run, slowly and in slow motion, with the tab on screen."],
- "n2al89JWoKM:269": ["3 · When to use them", "The G run in context: rhythm on G and D, then the run to close the phrase, the way it's used in songs."],
- "j_hWoVydhhA:246": ["2 · The G run", "Del McCoury's triplet G run, played with all downstrokes: a lesson in drive and timing."],
- "YwBqaKAaCNk:37": ["1 · Melody low, strums high", "Wildwood Flower played Carter style: melody on the bass strings, strums in the gaps. This is the sound you're aiming for."],
- "XhHgn-3Hihk:225": ["1 · Melody low, strums high", "Slow close-up of both hands with the tab, so you can see how melody and strum fit together."],
- "_68KKZrRSD4:36": ["2 · Hammer-ons from open strings", "The beginner version of Carter style: melody plus simple strums, all downstrokes."],
- "g0caxiDTudw:598": ["3 · Learning a tune", "Old Joe Clark's A part at 80 and 100 bpm with the tab on screen: play along at the slower speed first."],
- "Rfk8spoNOW4:329": ["2 · Down on the beat", "Why bluegrass players pick down on the beat and up on the off-beat, and how that makes the groove."],
- "lz9l_uQ1mBM:78": ["1 · How fiddle tunes are built", "How a bluegrass jam works: who starts, how breaks are passed around and the signals players use."],
- "RXRnsLXovXA:45": ["1 · The 3-3-2 roll", "The 3-3-2 crosspicking roll, played both with alternate picking and the traditional down-down-up."],
- "PHVS1pMVZ0M:220": ["2 · Picking it", "The forward roll slowly, with the tab on screen and the alternate picking clearly shown."],
- "gaWEjUtloqw:70": ["3 · Let it ring", "Bryan Sutton moves from boom-chuck into crosspicked rolls in two keys, letting the notes ring into each other."],
- "INav6YUtrZ4:134": ["2 · Licks over each chord", "A first must-know bluegrass lick, slowly and then at three speeds."],
- "xGm8qZYGw58:454": ["3 · Modern flavour", "A modern bluegrass break at full speed with the tab scrolling along: hear how the licks join up."],
- "1vXngjvPrYo:551": ["1 · Learning the standards", "How Blackberry Blossom is built, and how to make your own variations by leaving notes out or flipping them."],
- "ZS2Wb6nIjlU:0": ["2 · Up the neck", "Beaumont Rag at full speed, Doc Watson style, split screen: the goal for this lesson."],
- "3fYc_nl8f-E:404": ["1 · Learning the standards", "Variations for every phrase of Whiskey Before Breakfast: how players move beyond one fixed arrangement."],
- "DTTQxjNc5Bk:718": ["2 · Fill the long notes", "A simple melody dressed up with the earlier exercises: fills in the long notes, still clearly the tune."],
- "XZcmTnvIOTU:662": ["3 · End with a run", "A finished bluegrass break built from simple scale ideas, ending with a run."],
- "m6oPEOIE90w:85": ["2 · Time", "The rhythm patterns behind Doc Watson's sound: get these solid before his lead lines."],
- "D_EkCSDdz3w:317": ["1 · Tone", "Molly Tuttle shows how Tony Rice mixes bass runs, rhythm and fills into one accompaniment."],
- "oaAi09AXl1c:540": ["2 · How a jam works", "A pretend jam session: practise rhythm and lead with the video as your band."],
- "F3mCPuAraZ4:221": ["1 · The tempo ladder", "Close-up of the picking motion Billy Strings uses for speed (the pick escaping the strings after each note)."],
- "iOUActFY-nk:57": ["1 · The tempo ladder", "Why flatpickers alternate pick, and how it gives the punchy bluegrass sound."],
- "MO6HLU06L4c:98": ["2 · The anchor", "G to Cadd9 with two fingers staying put, the modern singer-songwriter change."],
- "ZUEtaRhLctw:183": ["2 · The anchor", "Close-up of the ring finger staying put while the rest of the hand moves."],
- "XimGl6EvJZM:176": ["1 · The four shapes", "The four anchor-finger chords (G, Cadd9, Em7, Dsus4) with chord diagrams on screen."],
- "A4mEBSFn-7w:216": ["1 · How a capo works", "How a capo turns hard barre-chord keys into easy open shapes, still in the right key."],
- "i5liz1nmmnQ:98": ["2 · Finding your key", "The simple sum: chord shape + capo fret = the key you're really playing in."],
- "Ky8uOOfI2tY:51": ["3 · Putting it on", "The same shapes with and without a capo on the 5th fret: hear the key change."],
- "mP4knhljqj0:155": ["3 · Dynamics", "How a song lifts from a quiet verse into a loud chorus just with how hard you strum."],
- "rdpmCXdm3aM:265": ["2 · Accents", "Clean transition strums between chords, instead of hiding the change with open strings."],
- "5qQdJQrC8II:104": ["1 · Boom-chuck on a song", "The boom-chuck strum behind Zach Bryan's sound, played slowly."],
- "Rp5pdmBnUls:311": ["2 · The raw drive", "Palm muting for the quiet-to-loud feel of Americana songs."],
- "mRSNjIOk9-4:228": ["2 · The raw drive", "From a muted, plucked verse to a full, driving chorus strum."],
- "p42dL4IhL4o:300": ["2 · Hammer-ons in the strum", "Why the chord fingering matters: hold chords so the fills come with the fewest moves."],
- "Wsq---Zu10c:390": ["1 · Sus moves", "How the major pentatonic box sits around the A and E chord shapes, so fills come straight out of the chord."],
- "CCy7o76cv60:107": ["2 · Hammer-ons in the strum", "The hammer-ons inside the Am and G chords, broken down slowly."],
- "Ksy2QKDZFpg:256": ["1 · The common walks", "The C to F walk-up and how its four bass notes fit into one bar."],
- "TeaYl58slKY:184": ["1 · The common walks", "Why chromatic walks (one fret at a time) sound so good in country and blues."],
- "rhotCUVrwrY:114": ["2 · In time", "Walk-ups and walk-downs in G, slowly with the tab on screen."],
- "m6b371mNkCw:195": ["3 · Steady enough to sing", "Paul Davids turns the Travis pattern into music by walking melody lines between the chords."],
- "i_t5D8kyRHk:143": ["1 · The thumb", "The most common 4/4 pattern, and moving the thumb to each chord's root."],
- "rW2qRMlIWwU:250": ["1 · Shapes with open strings", "A first picking pattern on drone shapes, slowly: hear the open strings ring with the chord."],
- "sb6sizxgkas:1165": ["2 · Why it works", "The E shape slid up the neck with open strings ringing: a big sound for little effort."],
- "9vbVwK9jqfk:174": ["2 · Why it works", "Bass, chords and melody together in open D tuning."],
- "29w4RyBjugo:42": ["1 · Autopilot first", "Why the guitar part has to run on autopilot before you can sing over it."],
- "RLYJW6B53wc:280": ["1 · Autopilot first", "The whole 10-step plan for singing and playing, step by step."],
- "ttSjXUlsuxA:214": ["2 · Find where words meet strums", "The steady-downbeat step: one strum per beat while you sing, before the full pattern."],
- "Rp5pdmBnUls:311#a10": ["2 · A plan for each section", "Palm muting in the verse, opening up in the chorus: a simple plan that makes a song build."],
- "r2jPqXGl0oc:74": ["1 · Song form", "The chord voicings and fingerings that make the whole song easy to play."],
- "mRSNjIOk9-4:228#a10": ["2 · A plan for each section", "Quiet verse technique to a loud chorus strum: each section gets its own job."],
- "0zE_VkM8fI8:465": ["2 · Short phrases", "Moving from playing the scale to making music with it over a backing track."],
- "btoooVk54LY:31": ["1 · Five safe notes", "A whole solo over a 12-bar in A, with the chords shown as they change: the goal for this lesson."],
- "yzdCNSm_BU4:580": ["3 · Rhythm first", "The E minor pentatonic over a real blues rhythm: simple notes, musical timing."],
- "dQZXiPA5wac:263": ["2 · Repeat, then change", "A list of ways to change a phrase you've played (rhythm, ending, starting note) so one idea grows."],
- "7TAQuvF1Q08:231": ["2 · Vibrato on long notes", "Pin the string so a bend with vibrato doesn't slip off the note."],
- "QAxnrJjmW5M:812": ["2 · Vibrato on long notes", "Three kinds of vibrato on the same note, including B.B. King's: hear how each changes the lick."],
- "TrYWfqO2qmc:225": ["1 · Bend to the target", "The trick to vibrato on a bend: ease off a little, then bring it back to the target note."],
- "b1mdrlngTnA:499": ["3 · One lick, five places", "Moving a lick you know into the next box, the quickest way to use a new position."],
- "suhPR7YIkGo:170": ["1 · The five boxes", "Finding the minor and major roots inside each shape, so the boxes work in any key."],
- "0Qp26KcDrGw:946": ["2 · Travelling", "A real solo over a backing track, naming each box and CAGED shape as he slides between them."],
- "dxqfxKe5-PU:140": ["3 · Follow the chords", "Where each chord's major 3rd sits around the pentatonic box, so you can land on it as the chords change."],
- "q1rMyJ9jQyk:1076": ["2 · Major and minor", "One map that mixes major and minor pentatonic with the blue note, the way Clapton uses it."],
- "Oco-lfsJy5M:300": ["2 · Major and minor", "A major lick, a minor lick, then both blended over the same backing: hear the difference."],
- "xKbtQM-qzSM:284": ["1 · Target the 3rd", "Jamming over a full progression while landing on chord tones."],
- "9oAxHq-ZLwI:532": ["2 · Approach notes", "Playing towards the next chord instead of just over the current one."],
- "fwyn5tQdF4k:225": ["3 · Arpeggios as a map", "The first three notes of the solo are a G chord shape: chord shapes as the map for your lines."],
- "dJfV7DsTThc:426": ["1 · Dorian", "Dorian as two-note shapes on the top strings, easier to use than long scale runs."],
- "96cydVB4w-A:170": ["3 · Feature the colour", "Find the mode's home chord inside one small shape: that's what makes a mode sound like itself."],
- "DBp7KZFEv7A:670": ["2 · Mixolydian", "Mixolydian over 9th and 13th chords in a funk-blues vamp."],
- "sT-yQcU01g4:54": ["1 · Develop the motif", "Thinking in scale steps so one small idea turns into many variations."],
- "XceHccli9DI:53": ["1 · Develop the motif", "Why repeating an idea lets the listener follow the story of your solo."],
- "fwyn5tQdF4k:314": ["2 · The arc", "Bends and phrasing that make a solo sound like a voice rather than a scale."],
- "B6T1nMvMy4k:407": ["2 · Learn by ear", "Once you've found the bass note, how to work out if the chord is major or minor."],
- "UbIv3AKmNl0:220": ["3 · Hear the intervals", "Every interval played over a backing track, so you hear what each one feels like."],
- "oi8HWyCXAvM:48": ["1 · Trading fours", "Daniel Seriff trades phrases with you: play in the gaps, shorter and shorter."],
- "03DAQ-GaM9Y:258": ["3 · When it's not your solo", "Switching between rhythm and lead by yourself, like a band in one guitar."],
- "Pvk-jKmYxAY:592": ["2 · Dynamics", "Listening to the band and adjusting how loud and busy you play."]
+ "qHVXnOpyqMs:95": [
+  "1 · Boom and chuck",
+  "Bryan Sutton plays boom-chuck slowly with a metronome: watch how the picking hand keeps flowing between bass note and strum."
+ ],
+ "C_cTID37XUo:131": [
+  "1 · Boom and chuck",
+  "The basic bluegrass rhythm pattern, with which way the pick goes on every stroke and how the hand moves."
+ ],
+ "0q9CsTLxuiE:72": [
+  "3 · Boom-chicka",
+  "The alternating bass under the strums, the base you need before adding walks between chords."
+ ],
+ "fEQcF_qKRbk:387": [
+  "2 · The G run",
+  "The standard G run, slowly and in slow motion, with the tab on screen."
+ ],
+ "n2al89JWoKM:269": [
+  "3 · When to use them",
+  "The G run in context: rhythm on G and D, then the run to close the phrase, the way it's used in songs."
+ ],
+ "j_hWoVydhhA:246": [
+  "2 · The G run",
+  "Del McCoury's triplet G run, played with all downstrokes: a lesson in drive and timing."
+ ],
+ "YwBqaKAaCNk:37": [
+  "1 · Melody low, strums high",
+  "Wildwood Flower played Carter style: melody on the bass strings, strums in the gaps. This is the sound you're aiming for."
+ ],
+ "XhHgn-3Hihk:225": [
+  "1 · Melody low, strums high",
+  "Slow close-up of both hands with the tab, so you can see how melody and strum fit together."
+ ],
+ "_68KKZrRSD4:36": [
+  "2 · Hammer-ons from open strings",
+  "The beginner version of Carter style: melody plus simple strums, all downstrokes."
+ ],
+ "g0caxiDTudw:598": [
+  "3 · Learning a tune",
+  "Old Joe Clark's A part at 80 and 100 bpm with the tab on screen: play along at the slower speed first."
+ ],
+ "Rfk8spoNOW4:329": [
+  "2 · Down on the beat",
+  "Why bluegrass players pick down on the beat and up on the off-beat, and how that makes the groove."
+ ],
+ "lz9l_uQ1mBM:78": [
+  "1 · How fiddle tunes are built",
+  "How a bluegrass jam works: who starts, how breaks are passed around and the signals players use."
+ ],
+ "RXRnsLXovXA:45": [
+  "1 · The 3-3-2 roll",
+  "The 3-3-2 crosspicking roll, played both with alternate picking and the traditional down-down-up."
+ ],
+ "PHVS1pMVZ0M:220": [
+  "2 · Picking it",
+  "The forward roll slowly, with the tab on screen and the alternate picking clearly shown."
+ ],
+ "gaWEjUtloqw:70": [
+  "3 · Let it ring",
+  "Bryan Sutton moves from boom-chuck into crosspicked rolls in two keys, letting the notes ring into each other."
+ ],
+ "INav6YUtrZ4:134": [
+  "2 · Licks over each chord",
+  "A first must-know bluegrass lick, slowly and then at three speeds."
+ ],
+ "xGm8qZYGw58:454": [
+  "3 · Modern flavour",
+  "A modern bluegrass break at full speed with the tab scrolling along: hear how the licks join up."
+ ],
+ "1vXngjvPrYo:551": [
+  "1 · Learning the standards",
+  "How Blackberry Blossom is built, and how to make your own variations by leaving notes out or flipping them."
+ ],
+ "ZS2Wb6nIjlU:0": [
+  "2 · Up the neck",
+  "Beaumont Rag at full speed, Doc Watson style, split screen: the goal for this lesson."
+ ],
+ "3fYc_nl8f-E:404": [
+  "1 · Learning the standards",
+  "Variations for every phrase of Whiskey Before Breakfast: how players move beyond one fixed arrangement."
+ ],
+ "DTTQxjNc5Bk:718": [
+  "2 · Fill the long notes",
+  "A simple melody dressed up with the earlier exercises: fills in the long notes, still clearly the tune."
+ ],
+ "XZcmTnvIOTU:662": [
+  "3 · End with a run",
+  "A finished bluegrass break built from simple scale ideas, ending with a run."
+ ],
+ "m6oPEOIE90w:85": [
+  "2 · Time",
+  "The rhythm patterns behind Doc Watson's sound: get these solid before his lead lines."
+ ],
+ "D_EkCSDdz3w:317": [
+  "1 · Tone",
+  "Molly Tuttle shows how Tony Rice mixes bass runs, rhythm and fills into one accompaniment."
+ ],
+ "oaAi09AXl1c:540": [
+  "2 · How a jam works",
+  "A pretend jam session: practise rhythm and lead with the video as your band."
+ ],
+ "F3mCPuAraZ4:221": [
+  "1 · The tempo ladder",
+  "Close-up of the picking motion Billy Strings uses for speed (the pick escaping the strings after each note)."
+ ],
+ "iOUActFY-nk:57": [
+  "1 · The tempo ladder",
+  "Why flatpickers alternate pick, and how it gives the punchy bluegrass sound."
+ ],
+ "MO6HLU06L4c:98": [
+  "2 · The anchor",
+  "G to Cadd9 with two fingers staying put, the modern singer-songwriter change."
+ ],
+ "ZUEtaRhLctw:183": [
+  "2 · The anchor",
+  "Close-up of the ring finger staying put while the rest of the hand moves."
+ ],
+ "XimGl6EvJZM:176": [
+  "1 · The four shapes",
+  "The four anchor-finger chords (G, Cadd9, Em7, Dsus4) with chord diagrams on screen."
+ ],
+ "A4mEBSFn-7w:216": [
+  "1 · How a capo works",
+  "How a capo turns hard barre-chord keys into easy open shapes, still in the right key."
+ ],
+ "i5liz1nmmnQ:98": [
+  "2 · Finding your key",
+  "The simple sum: chord shape + capo fret = the key you're really playing in."
+ ],
+ "Ky8uOOfI2tY:51": [
+  "3 · Putting it on",
+  "The same shapes with and without a capo on the 5th fret: hear the key change."
+ ],
+ "mP4knhljqj0:155": [
+  "3 · Dynamics",
+  "How a song lifts from a quiet verse into a loud chorus just with how hard you strum."
+ ],
+ "rdpmCXdm3aM:265": [
+  "2 · Accents",
+  "Clean transition strums between chords, instead of hiding the change with open strings."
+ ],
+ "5qQdJQrC8II:104": [
+  "1 · Boom-chuck on a song",
+  "The boom-chuck strum behind Zach Bryan's sound, played slowly."
+ ],
+ "Rp5pdmBnUls:311": [
+  "2 · The raw drive",
+  "Palm muting for the quiet-to-loud feel of Americana songs."
+ ],
+ "mRSNjIOk9-4:228": [
+  "2 · The raw drive",
+  "From a muted, plucked verse to a full, driving chorus strum."
+ ],
+ "p42dL4IhL4o:300": [
+  "2 · Hammer-ons in the strum",
+  "Why the chord fingering matters: hold chords so the fills come with the fewest moves."
+ ],
+ "Wsq---Zu10c:390": [
+  "1 · Sus moves",
+  "How the major pentatonic box sits around the A and E chord shapes, so fills come straight out of the chord."
+ ],
+ "CCy7o76cv60:107": [
+  "2 · Hammer-ons in the strum",
+  "The hammer-ons inside the Am and G chords, broken down slowly."
+ ],
+ "Ksy2QKDZFpg:256": [
+  "1 · The common walks",
+  "The C to F walk-up and how its four bass notes fit into one bar."
+ ],
+ "TeaYl58slKY:184": [
+  "1 · The common walks",
+  "Why chromatic walks (one fret at a time) sound so good in country and blues."
+ ],
+ "rhotCUVrwrY:114": [
+  "2 · In time",
+  "Walk-ups and walk-downs in G, slowly with the tab on screen."
+ ],
+ "i_t5D8kyRHk:143": [
+  "1 · The thumb",
+  "The most common 4/4 pattern, and moving the thumb to each chord's root."
+ ],
+ "rW2qRMlIWwU:250": [
+  "1 · Shapes with open strings",
+  "A first picking pattern on drone shapes, slowly: hear the open strings ring with the chord."
+ ],
+ "sb6sizxgkas:1165": [
+  "2 · Why it works",
+  "The E shape slid up the neck with open strings ringing: a big sound for little effort."
+ ],
+ "29w4RyBjugo:42": [
+  "1 · Autopilot first",
+  "Why the guitar part has to run on autopilot before you can sing over it."
+ ],
+ "RLYJW6B53wc:280": [
+  "1 · Autopilot first",
+  "The whole 10-step plan for singing and playing, step by step."
+ ],
+ "ttSjXUlsuxA:214": [
+  "2 · Find where words meet strums",
+  "The steady-downbeat step: one strum per beat while you sing, before the full pattern."
+ ],
+ "Rp5pdmBnUls:311#a10": [
+  "2 · A plan for each section",
+  "Palm muting in the verse, opening up in the chorus: a simple plan that makes a song build."
+ ],
+ "r2jPqXGl0oc:74": [
+  "1 · Song form",
+  "The chord voicings and fingerings that make the whole song easy to play."
+ ],
+ "mRSNjIOk9-4:228#a10": [
+  "2 · A plan for each section",
+  "Quiet verse technique to a loud chorus strum: each section gets its own job."
+ ],
+ "0zE_VkM8fI8:465": [
+  "2 · Short phrases",
+  "Moving from playing the scale to making music with it over a backing track."
+ ],
+ "btoooVk54LY:31": [
+  "1 · Five safe notes",
+  "A whole solo over a 12-bar in A, with the chords shown as they change: the goal for this lesson."
+ ],
+ "yzdCNSm_BU4:580": [
+  "3 · Rhythm first",
+  "The E minor pentatonic over a real blues rhythm: simple notes, musical timing."
+ ],
+ "dQZXiPA5wac:263": [
+  "2 · Repeat, then change",
+  "A list of ways to change a phrase you've played (rhythm, ending, starting note) so one idea grows."
+ ],
+ "7TAQuvF1Q08:231": [
+  "2 · Vibrato on long notes",
+  "Pin the string so a bend with vibrato doesn't slip off the note."
+ ],
+ "QAxnrJjmW5M:812": [
+  "2 · Vibrato on long notes",
+  "Three kinds of vibrato on the same note, including B.B. King's: hear how each changes the lick."
+ ],
+ "TrYWfqO2qmc:225": [
+  "1 · Bend to the target",
+  "The trick to vibrato on a bend: ease off a little, then bring it back to the target note."
+ ],
+ "b1mdrlngTnA:499": [
+  "3 · One lick, five places",
+  "Moving a lick you know into the next box, the quickest way to use a new position."
+ ],
+ "suhPR7YIkGo:170": [
+  "1 · The five boxes",
+  "Finding the minor and major roots inside each shape, so the boxes work in any key."
+ ],
+ "0Qp26KcDrGw:946": [
+  "2 · Travelling",
+  "A real solo over a backing track, naming each box and CAGED shape as he slides between them."
+ ],
+ "q1rMyJ9jQyk:1076": [
+  "2 · Major and minor",
+  "One map that mixes major and minor pentatonic with the blue note, the way Clapton uses it."
+ ],
+ "Oco-lfsJy5M:300": [
+  "2 · Major and minor",
+  "A major lick, a minor lick, then both blended over the same backing: hear the difference."
+ ],
+ "xKbtQM-qzSM:284": [
+  "1 · Target the 3rd",
+  "Jamming over a full progression while landing on chord tones."
+ ],
+ "9oAxHq-ZLwI:532": [
+  "2 · Approach notes",
+  "Playing towards the next chord instead of just over the current one."
+ ],
+ "fwyn5tQdF4k:225": [
+  "3 · Arpeggios as a map",
+  "The first three notes of the solo are a G chord shape: chord shapes as the map for your lines."
+ ],
+ "dJfV7DsTThc:426": [
+  "1 · Dorian",
+  "Dorian as two-note shapes on the top strings, easier to use than long scale runs."
+ ],
+ "DBp7KZFEv7A:670": [
+  "2 · Mixolydian",
+  "Mixolydian over 9th and 13th chords in a funk-blues vamp."
+ ],
+ "sT-yQcU01g4:54": [
+  "1 · Develop the motif",
+  "Thinking in scale steps so one small idea turns into many variations."
+ ],
+ "XceHccli9DI:53": [
+  "1 · Develop the motif",
+  "Why repeating an idea lets the listener follow the story of your solo."
+ ],
+ "fwyn5tQdF4k:314": [
+  "2 · The arc",
+  "Bends and phrasing that make a solo sound like a voice rather than a scale."
+ ],
+ "B6T1nMvMy4k:407": [
+  "2 · Learn by ear",
+  "Once you've found the bass note, how to work out if the chord is major or minor."
+ ],
+ "UbIv3AKmNl0:220": [
+  "3 · Hear the intervals",
+  "Every interval played over a backing track, so you hear what each one feels like."
+ ],
+ "oi8HWyCXAvM:48": [
+  "1 · Trading fours",
+  "Daniel Seriff trades phrases with you: play in the gaps, shorter and shorter."
+ ],
+ "03DAQ-GaM9Y:258": [
+  "3 · When it's not your solo",
+  "Switching between rhythm and lead by yourself, like a band in one guitar."
+ ],
+ "Pvk-jKmYxAY:592": [
+  "2 · Dynamics",
+  "Listening to the band and adjusting how loud and busy you play."
+ ],
+ "rdo9W16AnVc:172#p1": [
+  "1 · The chain",
+  "Chord inversions for ambient swells: the same chord in a new place on the neck, a new colour."
+ ],
+ "hoFPxldU1BQ:246#p1": [
+  "2 · Dynamics and swells",
+  "How foot (or volume knob) and picking hand work together for a clean swell."
+ ],
+ "Cr09gOEHRZ4:177#p1": [
+  "2 · Dynamics and swells",
+  "Swell timing: too early, too late and just right, side by side."
+ ],
+ "SfWvpVU7Z8g:0#p2": [
+  "1 · The colours",
+  "The finished piece first: lush, open chords with every trick in the lesson."
+ ],
+ "cV3QmBreMhs:469#p2": [
+  "2 · Open strings",
+  "Minor add9 arpeggios in a real progression, the open, ringing sound of Plini-style prog."
+ ],
+ "fk8kBaeFuhs:163#p3": [
+  "1 · Runs into long notes",
+  "Why legato drifts out of time (no pick to keep the beat) and the rhythm exercise that fixes it."
+ ],
+ "ZORL0JBBscY:249#p3": [
+  "2 · Horizontal lines",
+  "Legato triplet shapes turned into a run across the neck."
+ ],
+ "nnAFVTNxW6Y:86#p3": [
+  "1 · Runs into long notes",
+  "Which notes to pick and which to slur in a line, and how that shapes the accents."
+ ],
+ "cILpyEiZCKI:304#p4": [
+  "2 · Shapes across the neck",
+  "The same hexatonic shapes giving Lydian, Dorian and other mode colours."
+ ],
+ "x7SUyLU7RKI:101#p4": [
+  "1 · Six-note scales",
+  "Plini moves the root under a pentatonic shape you know, and the mood changes completely."
+ ],
+ "l--VJYmN2Ck:78#p4": [
+  "1 · Six-note scales",
+  "The hammer-on and pull-off patterns that make six-note scales flow."
+ ],
+ "Ou_Z9ol8r0I:193#p5": [
+  "2 · Chords that call for them",
+  "The same notes sound plain until the root is under them: then they sound Lydian."
+ ],
+ "lDi9VC6FGfk:348#p6": [
+  "2 · Flourishes",
+  "A full solo at speed over a backing track: tapping, harmonics and flourishes together."
+ ],
+ "ha4Mif8dRQY:4#p6": [
+  "1 · Tap the chord tones",
+  "The tapping lick at full speed: the sound you're aiming for."
+ ],
+ "MqyrPzvN3Zc:48#p7": [
+  "2 · Polymeter",
+  "Counting 3 against 4, heard and seen: the simplest way into polymeter."
+ ],
+ "o3LypkzywIw:114#p7": [
+  "2 · Polymeter",
+  "A 7/8 riff that grooves once it's placed over a steady 4/4 drum beat."
+ ],
+ "JsJsekA4yq0:54#p7": [
+  "1 · Odd meters as groups",
+  "Splitting a bar into uneven groups (3+3+2 and so on), clapped and shown."
+ ],
+ "5ElP19vESkY:288#p8": [
+  "2 · Syncopation",
+  "How to split odd rhythms into groups, the basis of syncopated djent riffs."
+ ],
+ "76ZOPqcjK8c:140#p8": [
+  "1 · Tight hits",
+  "Palm muting basics: resting the picking hand on the bridge keeps hits tight and controlled."
+ ],
+ "dxqfxKe5-PU:140#p9": [
+  "2 · Chord tones on the changes",
+  "Where each chord's major 3rd sits around the box, so a line can land on it as the chord changes."
+ ],
+ "WcGxlAacJus:439#p9": [
+  "1 · A motif",
+  "A tiny idea grown into a whole solo with repetition and chord tones."
+ ],
+ "MBne4CtBGkU:210#p9": [
+  "3 · The arc",
+  "Plini turns a plain run of notes into a vocal melody with slides and bends."
+ ],
+ "i7X4YAoHEow:1161#p10": [
+  "2 · Building it",
+  "A finished prog instrumental (Lydian, 7/4) with tab on screen: hear how the ideas fit together."
+ ],
+ "gbNLhx2eCXs:411#p10": [
+  "1 · A simple plan",
+  "Taking a plain riff and shaping it with rhythm until it sounds finished."
+ ],
+ "JWSSS7tJ2wQ:126#f1": [
+  "2 · The stroke",
+  "Thumb out ahead of the fingers and following through, so thumb and fingers never collide."
+ ],
+ "u0ocjT3gObE:118#f1": [
+  "1 · The names and jobs",
+  "Tommy Emmanuel's first steps: what the thumb and each finger do."
+ ],
+ "M-9O9RNLskw:158#f1": [
+  "3 · Even tone",
+  "The same chord in different picking groupings, keeping every note even."
+ ],
+ "UUFiV3RJHPA:743#f2": [
+  "2 · Fingers between",
+  "The full Travis pattern across six strings, slowly."
+ ],
+ "m6b371mNkCw:76#f2": [
+  "1 · The thumb alone",
+  "From the thumb alone to the full pattern, one step at a time."
+ ],
+ "wvUG7AyZ4aw:438#f2": [
+  "2 · Fingers between",
+  "Close-up of the pattern on 6-, 5- and 4-string chords with the tab on screen."
+ ],
+ "4SIqf6ktnYg:416#f3": [
+  "1 · Melody on top",
+  "A melody flowing over a picked accompaniment: the goal for this lesson."
+ ],
+ "HRv365ZSKd0:159#f3": [
+  "2 · Independence",
+  "Bass, percussion and melody layered together, with the tab on screen."
+ ],
+ "m6b371mNkCw:195#f4": [
+  "1 · The method",
+  "Building blocks: a plain chord progression grows into a full arrangement."
+ ],
+ "_Ds_Ibgm8lQ:0#f4": [
+  "1 · The method",
+  "A finished solo-guitar blues arrangement first, so you see where the method goes."
+ ],
+ "9vbVwK9jqfk:359#f4": [
+  "1 · The method",
+  "Bass, chords and melody together, close up and slow."
+ ],
+ "wnlw8zxZEfs:540#f5": [
+  "1 · The slap",
+  "Weaving the thumb slap into a normal picking pattern."
+ ],
+ "y2IE_AsaBbg:427#f5": [
+  "2 · The thump",
+  "Kick, snare and fretting hand together in one percussive riff."
+ ],
+ "F1uXNtotVsg:238#f5": [
+  "1 · The slap",
+  "The wrist turn behind a good slap, shown with a simple trick."
+ ],
+ "mx_nerJrwvs:115#f6": [
+  "1 · Artificial harmonics",
+  "Natural harmonics up close first: where the finger touches and how to pluck. Artificial harmonics build on this."
+ ],
+ "OF8HIHeEBBw:787#f6": [
+  "1 · Artificial harmonics",
+  "The 12-frets-up rule for artificial harmonics, used on a simple melody."
+ ],
+ "OhLbkwXorYE:69#f6": [
+  "2 · Harp harmonics",
+  "A clean natural harmonic, step by step: the touch you'll need for harp harmonics."
+ ],
+ "GUdBFpg0Rdo:128#f7": [
+  "2 · DADGAD",
+  "Tuning to DADGAD and the easy, ringing chord shapes it gives you."
+ ],
+ "cMy-lyMUx_0:648#f7": [
+  "2 · DADGAD",
+  "A scale with every note on a different string, ringing like a piano: DADGAD's magic."
+ ],
+ "9vbVwK9jqfk:355#f7": [
+  "1 · Drop D",
+  "An open tuning arrangement played slowly: bass, chords and melody."
+ ],
+ "4SIqf6ktnYg:416#f8": [
+  "1 · Simple harmony, singing top",
+  "Moving smoothly between the picking pattern and the melody."
+ ],
+ "HRv365ZSKd0:262#f8": [
+  "2 · Dynamics and space",
+  "Simple building blocks over a backing track, sounding like a finished piece."
+ ],
+ "m6b371mNkCw:195#f8": [
+  "1 · Simple harmony, singing top",
+  "Walking melody notes between the chords turn a pattern into a song."
+ ],
+ "lv4pLYmPnVo:175#f9": [
+  "1 · Cuts",
+  "Why a pentatonic scale sounds Scottish, and how to noodle in a Celtic way."
+ ],
+ "-DLJYk7LI0s:625#f9": [
+  "2 · Rolls and triplets",
+  "Tony McManus plays a Celtic arrangement slowly, both hands on screen."
+ ],
+ "4SIqf6ktnYg:416#f10": [
+  "1 · The plan",
+  "The whole piece played through: arpeggios and melody together."
+ ],
+ "m6b371mNkCw:306#f10": [
+  "1 · The plan",
+  "The full pattern with melody, hammer-ons and slaps: a clear goal to build towards."
+ ],
+ "HRv365ZSKd0:261#f10": [
+  "1 · The plan",
+  "From a simple exercise to a finished performance over a backing track."
+ ],
+ "1rclaPTuUjs:446#s1": [
+  "2 · Chords in open G",
+  "Papakolea slowly from start to end with tabs, in Taro Patch tuning."
+ ],
+ "2JvF3oFIlEw:103#s1": [
+  "2 · Chords in open G",
+  "The slow slide, one of slack key's signature sounds."
+ ],
+ "NKsXoz0uWgc:0#s2": [
+  "1 · The pattern",
+  "A Hawaiian-style melody over the alternating thumb: the sound you're after."
+ ],
+ "wAftid-ApEI:53#s2": [
+  "1 · The pattern",
+  "The alternating bass pattern the rest of this guided practice builds on."
+ ],
+ "FIpjXcbiGhc:377#s3": [
+  "1 · To and from the open strings",
+  "Six hammer-on and pull-off licks, close up with tabs."
+ ],
+ "hhKOCjFAx5E:82#s3": [
+  "2 · 6ths",
+  "More licks in open G, including harmonics up the neck."
+ ],
+ "8WO7Lgj3Sm8:392#s3": [
+  "1 · To and from the open strings",
+  "Patrick Landeza plays the melody of Kahuku slowly: slides and hammer-ons close up."
+ ],
+ "2JvF3oFIlEw:103#s4": [
+  "2 · Turnarounds",
+  "The Hawaiian vamp with its slow slide, in Taro Patch."
+ ],
+ "JO4TCqeEQeI:510#s5": [
+  "2 · Putting it together",
+  "Melody notes over the steady thumb: the core slack key sound."
+ ],
+ "2JvF3oFIlEw:103#s5": [
+  "1 · Melody in open G",
+  "The slow slide that gives a slack key melody its voice."
+ ],
+ "Wlb9FMMIy3w:764#s5": [
+  "2 · Putting it together",
+  "The vamp from Waimanalo Blues: melody over the thumb."
+ ],
+ "Nc1gP05OkuQ:90#s6": [
+  "1 · Chimes in open G",
+  "Chimes close up: where to touch the string and how to pluck."
+ ],
+ "qwbf1eULbjY:651#s6": [
+  "1 · Chimes in open G",
+  "Where the harmonics are in slack key tuning, and why."
+ ],
+ "8WO7Lgj3Sm8:390#s7": [
+  "1 · Slides into notes",
+  "The Kahuku melody slowly: how the slides make it sing."
+ ],
+ "52pLQ-XOoRg:0#s8": [
+  "2 · New shapes",
+  "Jeff Peterson plays Koke'e in C Wahine: hear the tuning's sound first."
+ ],
+ "tC0hKMzKGQQ:196#s8": [
+  "2 · New shapes",
+  "The counting and fingerings of a C Wahine progression, slowly."
+ ],
+ "7w_P5QhKn3k:90#s8": [
+  "1 · Tuning C Wahine",
+  "A full piece in Wahine tuning: the major 7th sound."
+ ],
+ "8WO7Lgj3Sm8:392#s9": [
+  "1 · From song to slack key",
+  "A Hawaiian melody slowly, before the bass is added."
+ ],
+ "NuFFfFdTbMs:814#s9": [
+  "1 · From song to slack key",
+  "Makana's exercise for thumb and fingers working together."
+ ],
+ "WfEk0HH9zGA:373#s9": [
+  "1 · From song to slack key",
+  "Tuning, picking and melody combined in one beginner piece."
+ ],
+ "v_ziSRJ3DFE:225#s10": [
+  "2 · Your style",
+  "The vamp from Hi'ilawe, very slowly."
+ ],
+ "0Z4E3O2Xoiw:13#s10": [
+  "1 · Listening",
+  "Keola Beamer plays a full piece: listen for his touch and timing."
+ ],
+ "zMgZL4iW4nQ:207#k1": [
+  "2 · Small and loose",
+  "The loose, shaking strum motion in slow motion."
+ ],
+ "DdVkSxZ52eE:295#k1": [
+  "1 · Down-up in sixteenths",
+  "The motor: the strumming hand never stops; the fretting hand decides what sounds."
+ ],
+ "jTo1B7ceIWo:42#k1": [
+  "1 · Down-up in sixteenths",
+  "Cory Wong on the motor: sixteenths decide which strokes go down and which go up."
+ ],
+ "mF_LazDrYxQ:215#k2": [
+  "2 · Short stabs",
+  "The E9 and how to stop it ringing right away for short funk stabs."
+ ],
+ "0FX4533oMk4:355#k2": [
+  "1 · The shapes",
+  "Small 3rd shapes from the key, for tasty funk chord moves."
+ ],
+ "bD0sMXiidF0:105#k3": [
+  "1 · The scratch",
+  "The fretting-hand mute behind ghost notes."
+ ],
+ "ADR4-sIXoPE:39#k3": [
+  "2 · Accents",
+  "Scratches mixed into a rhythm: the core of the funk sound."
+ ],
+ "jTo1B7ceIWo:465#k4": [
+  "1 · Motor on one string",
+  "Cory Wong's metronome drill, from clicks on every beat to very few: build your own time."
+ ],
+ "yVsVgmgmf_g:737#k4": [
+  "2 · Riff shapes",
+  "A single-note funk riff slowly, against the sixteenth-note grid."
+ ],
+ "YmFN2Tv6Pyk:411#k4": [
+  "1 · Motor on one string",
+  "Muting with the fretting hand while strumming hard."
+ ],
+ "OZsrEeXRg-4:133#k5": [
+  "1 · 6ths and 3rds",
+  "Arch the finger so a double stop rings through a hammer-on."
+ ],
+ "x6PFaGEXhLA:686#k5": [
+  "2 · Where they go",
+  "Why these double stops work: 7th-chord notes and passing notes that lead to the next chord."
+ ],
+ "w-kZDO-IyQ4:611#k5": [
+  "2 · Where they go",
+  "The same soul double stops found in every part of the neck."
+ ],
+ "jTo1B7ceIWo:518#k6": [
+  "1 · Where in the beat",
+  "The metronome ladder: needing the click less and less."
+ ],
+ "ADR4-sIXoPE:305#k6": [
+  "2 · Space",
+  "All the layers together: a full funk groove to aim for."
+ ],
+ "dUYsYe0aqok:54#k7": [
+  "1 · The notes",
+  "Cory Wong shows all five major pentatonic shapes."
+ ],
+ "jTo1B7ceIWo:103#k7": [
+  "2 · Rhythm first",
+  "The picking hand stays the same while the fretting hand changes the rhythm."
+ ],
+ "pUrCElZtN0E:233#k7": [
+  "1 · The notes",
+  "Intervals and inversions as a map for R&B fills."
+ ],
+ "ADR4-sIXoPE:305#k8": [
+  "2 · Variation",
+  "Seven layers combined: a simple note grown into a full groove."
+ ],
+ "hKFwe3BgFUI:458#k8": [
+  "1 · The recipe",
+  "The circular pick path and loose grip, close up and slowed down."
+ ],
+ "jTo1B7ceIWo:465#k8": [
+  "2 · Variation",
+  "Time awareness and the metronome drill that makes a part solid."
+ ],
+ "8Xp8sHotqzU:239#n1": [
+  "2 · Smooth moves",
+  "Lush chords with the melody inside them: the goal sound."
+ ],
+ "CYM-tVN5bvs:304#n1": [
+  "2 · Smooth moves",
+  "A simple progression made pro with melody notes and chromatic moves."
+ ],
+ "7fRelEpg_zM:95#n2": [
+  "1 · The free finger",
+  "Neo-soul chord shapes and the little-finger moves inside them."
+ ],
+ "RZI5euwsUIQ:279#n2": [
+  "2 · Timing",
+  "Rolling one finger across strings for clean, smooth moves."
+ ],
+ "y58kKoiEjQQ:535#n3": [
+  "1 · Slide into the target",
+  "A full progression with sliding double stops and melodies."
+ ],
+ "6njOa0L1jCQ:288#n4": [
+  "1 · Passing triads",
+  "Mateus Asato-style rhythm and lead at once, with triads and slaps."
+ ],
+ "NOafJBXYtL4:381#n4": [
+  "1 · Passing triads",
+  "Main chords with triad fills between them, the whole sequence."
+ ],
+ "B0Ifd3xkR04:255#n4": [
+  "2 · Inversions",
+  "Mateus Asato slows down a fast run and explains the shapes."
+ ],
+ "9nHYoA6_I1E:128#n5": [
+  "2 · Behind the beat",
+  "Palm-muted double stops with soft-and-loud phrasing."
+ ],
+ "z0jZTC_FogM:5#n5": [
+  "1 · The notes",
+  "Four neo-soul licks played first, bluesy to jazzy."
+ ],
+ "8Xp8sHotqzU:239#n6": [
+  "1 · Swung sixteenths",
+  "Chords and melody together with a lazy neo-soul feel."
+ ],
+ "BAeG5EQ0WSo:84#n7": [
+  "2 · As a part",
+  "A full R&B progression with chord diagrams on screen."
+ ],
+ "8Xp8sHotqzU:239#n8": [
+  "1 · The recipe",
+  "The finished version with chords and melody together: the goal."
+ ],
+ "YA5d_1AeYT0:272#n8": [
+  "1 · The recipe",
+  "Jack Gardiner's flourishes, the small touches that make a neo-soul part."
+ ],
+ "7fRelEpg_zM:95#n8": [
+  "1 · The recipe",
+  "The core neo-soul chord shapes with diagrams."
+ ],
+ "pTve0E9qE74:78#r1": [
+  "1 · The chop",
+  "A ringing strum versus a short, damped skank: hear the difference."
+ ],
+ "-y9VqtWzUf0:163#r1": [
+  "1 · The chop",
+  "The modern skank: where it lands and how percussive it is."
+ ],
+ "h3-q8v3xbxU:80#r1": [
+  "2 · Relaxed hand",
+  "The strumming hand moving all the time over muted strings."
+ ],
+ "2lrGlNPO9dg:345#r2": [
+  "1 · 2 and 4",
+  "Releasing the fretting hand right after the strum: the secret of the short chop."
+ ],
+ "8f73TICkFKE:400#r2": [
+  "2 · The space",
+  "Straight versus swung reggae feel, side by side."
+ ],
+ "pTve0E9qE74:78#r2": [
+  "1 · 2 and 4",
+  "Ringing versus damped chords: get this before the one drop."
+ ],
+ "2lrGlNPO9dg:345#r3": [
+  "1 · Double chop",
+  "Close-up of the fretting-hand mute, plain and in the exaggerated style."
+ ],
+ "BsK38YYGY1Y:41#r3": [
+  "1 · Double chop",
+  "The down-up double chop and which strings each stroke hits."
+ ],
+ "8f73TICkFKE:400#r3": [
+  "2 · Steppers",
+  "How the guitar sits with the organ bubble, straight and swung."
+ ],
+ "ml_TBDnYldo:158#r4": [
+  "1 · Find the bass line",
+  "The guitar doubling the bass line, heard with different pickups."
+ ],
+ "8f73TICkFKE:370#r4": [
+  "2 · Muted and short",
+  "The muted, percussive picked line that doubles the bass."
+ ],
+ "8vi65Tc5R2Y:76#r5": [
+  "1 · The delay",
+  "Setting the delay to the song's tempo, the heart of the dub sound."
+ ],
+ "h3-q8v3xbxU:80#r5": [
+  "2 · Dropping out",
+  "The muted double skank, the rhythm the echoes bounce off."
+ ],
+ "ixNbsIN0qDM:177#r6": [
+  "2 · The island strum",
+  "Acoustic reggae strum step by step, with tab."
+ ],
+ "8f73TICkFKE:185#r6": [
+  "1 · Verse and chorus",
+  "What the reggae rhythm guitar's job is, and the percussive downstroke."
+ ],
+ "szD-obQYy9E:0#r6": [
+  "2 · The island strum",
+  "How to hold the pick for the skank sound."
+ ],
+ "ZnAbhqjyAX0:335#r7": [
+  "1 · Melodic and short",
+  "One shape, many licks: the first lick drilled slowly."
+ ],
+ "ITBCZcxoM4Q:224#r7": [
+  "2 · The key",
+  "A Bob Marley-style lead line with tab on screen."
+ ],
+ "_vr5vRsEaVo:253#r7": [
+  "1 · Melodic and short",
+  "Fretting-hand muting so lead notes stay short."
+ ],
+ "2lrGlNPO9dg:315#r8": [
+  "1 · A plan",
+  "The fretting hand muting the strings for the chop."
+ ],
+ "r2TShxuKPg0:193#r8": [
+  "1 · A plan",
+  "The reggae chick on acoustic, the part a band leans on."
+ ],
+ "m6b371mNkCw:195#a7": [
+  "3 · Steady enough to sing",
+  "Paul Davids turns the Travis pattern into music by walking melody lines between the chords."
+ ],
+ "9vbVwK9jqfk:174#a8": [
+  "2 · Why it works",
+  "Bass, chords and melody together in open D tuning."
+ ],
+ "dxqfxKe5-PU:140#i5": [
+  "3 · Follow the chords",
+  "Where each chord's major 3rd sits around the pentatonic box, so you can land on it as the chords change."
+ ],
+ "96cydVB4w-A:170#i7": [
+  "3 · Feature the colour",
+  "Find the mode's home chord inside one small shape: that's what makes a mode sound like itself."
+ ]
 }

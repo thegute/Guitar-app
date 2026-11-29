@@ -53,7 +53,7 @@ def main():
     clean = {}
     for lesson, vids in data.items():
         clean[lesson] = [{'id': v['id'], 'title': v['title'], 'teacher': v['teacher'],
-                          'parts': [part(v['id'], p, edits, lesson) for p in v['parts'] if plain(p['what'])]}
+                          'parts': [part(v['id'], p, edits, lesson) for p in v['parts'] if plain(p['what']) or edits.get(f"{v['id']}:{int(p['from'])}#{lesson.split('-')[0]}")]}
                          for v in vids]
     lines[-1] += json.dumps(clean, ensure_ascii=False, indent=1)
     open(out, 'w').write('\n'.join(lines) + '\n')
