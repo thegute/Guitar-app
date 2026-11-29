@@ -310,7 +310,10 @@ export function CagedWarmup({ inst, root, setRoot, minor, setMinor }: Props) {
         frets: stage.chordFrets,
         fingers: stage.chordFrets.map(() => 0),
         barres: [],
-        baseFret: Math.max(1, Math.min(...stage.chordFrets.filter(f => f > 0), 1)),
+        baseFret: (() => {
+          const pos = stage.chordFrets.filter(f => f > 0)
+          return pos.length && Math.max(...pos) > 4 ? Math.min(...pos) : 1
+        })(),
         midi: [],
       }
     : null

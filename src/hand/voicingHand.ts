@@ -9,6 +9,16 @@ export interface VoicingLike {
   baseFret?: number
 }
 
+export interface HandStepControls {
+  onPrev: () => void
+  onNext: () => void
+  onTogglePlay?: () => void
+  playing?: boolean
+  label?: string
+  canPrev?: boolean
+  canNext?: boolean
+}
+
 export interface LiveHandData {
   label: string
   group: HandGroup
@@ -18,6 +28,7 @@ export interface LiveHandData {
   mutedStrings?: number[]
   cue?: string
   nStr?: number
+  stepControls?: HandStepControls
 }
 
 /**
@@ -25,9 +36,38 @@ export interface LiveHandData {
  * finger numbers are missing or partial (0). Respects barres and stacks lower-string fingers cleanly.
  */
 function inferChordFingers(frets: number[], explicit: number[] | undefined, base: number, barreFret: number | undefined): number[] {
-  const out = frets.map((f, s) => (f <= 0 ? 0 : (explicit?.[s] ?? 0)))
+  const out: number[] = frets.map((f, s) => (f <= 0 ? 0 : (explicit?.[s] ?? 0)))
+  const posFrets = frets.filter(f => f > 0)
+  if (!posFrets.length) return out
+
+  const minPos = Math.min(...posFrets)
+  // Deduplicate any accidental duplicate non-barre fingers supplied by callers so 3D hand never drops a string
+  if (out.some(x => x > 0)) {
+    const seen = new Set<number>()
+    for (let s = 0; s < frets.length; s++) {
+      const fing = out[s]
+      if (fing <= 0) continue
+      if (barreFret && frets[s] === barreFret && fing === 1) continue
+      if (seen.has(fing)) out[s] = 0
+      else seen.add(fing)
+    }
+  }
+
   const needsInfer = frets.some((f, s) => f > 0 && out[s] === 0)
   if (!needsInfer) return out
+
+  // Classic D-shape triad (e.g. G-12, B-13, e-12 or G-2, B-3, e-2): 1 on lower minPos, 2 on upper minPos, 3 on middle minPos+1
+  const frettedIdx = frets.map((f, s) => ({ s, f })).filter(x => x.f > 0)
+  if (!barreFret && frettedIdx.length === 3 && !out.some(x => x > 0)) {
+    const atMin = frettedIdx.filter(x => x.f === minPos)
+    const above = frettedIdx.filter(x => x.f > minPos)
+    if (atMin.length === 2 && above.length === 1 && above[0].s > atMin[0].s && above[0].s < atMin[1].s) {
+      out[atMin[0].s] = 1
+      out[atMin[1].s] = 2
+      out[above[0].s] = above[0].f - minPos >= 2 ? 4 : 3
+      return out
+    }
+  }
 
   // If there is a barre at `barreFret`, assign Finger 1 to every string at `barreFret`.
   if (barreFret && barreFret > 0) {
@@ -43,11 +83,9 @@ function inferChordFingers(frets: number[], explicit: number[] | undefined, base
   }
   remaining.sort((a, b) => a.f - b.f || a.s - b.s)
 
-  // Map each remaining note to its 1-finger-per-fret slot, resolving collisions on the same fret
-  // (e.g. Open A xx2220 or Em 022000 or E-shape barre 133211).
+  // Anchor at minPos for movable grips (prevents backwards finger numbers when base < minPos on high-fret triads)
   const usedFingers = new Set<number>(out.filter(x => x >= 1 && x <= 4))
-  const minPos = Math.min(...frets.filter(f => f > 0))
-  const anchor = barreFret && barreFret > 0 ? barreFret : Math.max(1, base > 0 ? base : minPos)
+  const anchor = barreFret && barreFret > 0 ? barreFret : (base === 1 && Math.max(...posFrets) <= 4 ? 1 : minPos)
 
   for (const item of remaining) {
     let want = Math.max(1, Math.min(4, item.f - anchor + 1))
@@ -85,7 +123,9 @@ export function voicingToLiveHand(
   const minPos = posFrets.length ? Math.min(...posFrets) : 1
   const maxPos = posFrets.length ? Math.max(...posFrets) : 1
   const open = minPos <= 4 && maxPos <= 4 && (!v.baseFret || v.baseFret <= 1) && !(v.barres && v.barres.length > 0 && v.barres[0] > 1)
-  const base = open ? 1 : (v.baseFret && v.baseFret > 1 ? v.baseFret : minPos)
+  // Always ground movable shapes at minPos if baseFret is smaller than minPos and shape fits in 4 frets
+  const rawBase = v.baseFret && v.baseFret > 1 ? v.baseFret : minPos
+  const base = open ? 1 : (rawBase < minPos && maxPos - minPos <= 3 ? minPos : rawBase)
 
   // Detect explicit barre OR implicit barre (when >= 2 non-adjacent or >= 3 strings share the lowest fret & > 4 total notes)
   let barreFret = v.barres && v.barres.length > 0 && v.barres[0] > 0 ? v.barres[0] : undefined

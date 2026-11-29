@@ -119,4 +119,70 @@ test('All 5 CAGED shapes (Major & Minor) convert cleanly up the neck', () => {
   }
 })
 
+import { voicingForFlowChord } from '../src/theory/flowVoicings'
+import { handGroups, liveHandState } from '../src/play/handShape'
+import type { FlatStep } from '../src/tabs/model'
+
+test('C Top 3 triad past fret 12 uses 2 fingers on fret 12 and 1 finger on fret 13 (never open+13)', () => {
+  const at5 = voicingForFlowChord('C', guitar, 'triad-top', 5)!
+  assert.ok(!(at5.voicing.frets.includes(0) && at5.voicing.frets.some(f => f > 4)), `impossible grip: ${at5.voicing.frets}`)
+
+  const at12 = voicingForFlowChord('C', guitar, 'triad-top', 12)!
+  assert.deepEqual(at12.voicing.frets, [-1, -1, -1, 12, 13, 12])
+  const lh = voicingToLiveHand('C', at12.voicing, { nStr: 6 })
+  const on12 = lh.activeNow.filter(n => n.fret === 12)
+  const on13 = lh.activeNow.filter(n => n.fret === 13)
+  assert.equal(on12.length, 2, 'must have 2 fingers on fret 12')
+  assert.equal(on13.length, 1, 'must have 1 finger on fret 13')
+  assert.equal(new Set(lh.activeNow.map(n => n.finger)).size, 3, 'all 3 fingers distinct')
+
+  // Exhaustive check across all 12 keys x major/minor x 3 triad styles x 4 anchors (288 triads)
+  const roots = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B']
+  for (const root of roots) {
+    for (const q of ['', 'm']) {
+      for (const style of ['triad-top', 'triad-mid', 'triad-low'] as const) {
+        for (const anchor of [3, 5, 8, 12]) {
+          const r = voicingForFlowChord(root + q, guitar, style, anchor)!
+          assert.ok(r, `missing triad for ${root}${q} ${style} @${anchor}`)
+          assert.ok(!(r.voicing.frets.includes(0) && r.voicing.frets.some(f => f > 4)), `open+high fret on ${root}${q} ${style} @${anchor}`)
+          const live = voicingToLiveHand(root + q, r.voicing, { nStr: 6 })
+          const barreF = live.group.barre?.fret ?? -1
+          const seen = new Set<number>()
+          for (const n of live.activeNow) {
+            if (n.fret <= 0) continue
+            if (n.fret === barreF && n.finger === live.group.barre?.finger) continue
+            assert.ok(!seen.has(n.finger), `duplicate non-barre finger ${n.finger} on ${root}${q} ${style} @${anchor}`)
+            seen.add(n.finger)
+          }
+        }
+      }
+    }
+  }
+})
+
+test('liveHandState holds full chord grip during fingerpicked arpeggio bar while highlighting plucked string', () => {
+  const STD = [40, 45, 50, 55, 59, 64]
+  const mk = (bar: number, idx: number, string: number, fret: number): FlatStep => ({
+    bar,
+    idx,
+    step: { dur: 0.5, notes: [{ string, fret, midi: STD[string] + fret }] },
+  })
+  // Broken Open C chord: A-3 -> D-2 -> G-0 -> B-1 -> G-0 -> D-2
+  const flat: FlatStep[] = [
+    mk(0, 0, 1, 3),
+    mk(0, 1, 2, 2),
+    mk(0, 2, 3, 0),
+    mk(0, 3, 4, 1),
+    mk(0, 4, 3, 0),
+    mk(0, 5, 2, 2),
+  ]
+  const groups = handGroups(flat, { inst: 'guitar', stringNames: ['E', 'A', 'D', 'G', 'B', 'e'] })
+  const onOpenG = liveHandState(flat, groups, 2)!
+  assert.equal(onOpenG.nowNotes[0].string, 3)
+  assert.equal(onOpenG.nowNotes[0].fret, 0)
+  // All 3 fretted fingers of the C grip stay planted in holdNotes while plucking open G!
+  const heldStrings = onOpenG.holdNotes.map(n => `${n.string}:${n.fret}`).sort()
+  assert.deepEqual(heldStrings, ['1:3', '2:2', '4:1'])
+})
+
 console.log(`hand3d-voicing.test.ts: ${passed} passed`)

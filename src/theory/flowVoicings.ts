@@ -27,14 +27,49 @@ function assignFingers(frets: number[], barres: number[]): number[] {
   const minF = Math.min(...positive)
   const hasBarre = barres.length > 0
   const barreFret = hasBarre ? barres[0] : -1
-  // Group distinct fretted spots above minF cleanly to fingers 1..4
-  return frets.map(f => {
-    if (f <= 0) return 0
-    if (hasBarre && f === barreFret) return 1
-    const off = f - minF
-    if (hasBarre) return Math.min(4, Math.max(2, off + 1))
-    return Math.min(4, Math.max(1, off + 1))
-  })
+  const out = frets.map(() => 0)
+
+  if (hasBarre) {
+    for (let s = 0; s < frets.length; s++) {
+      if (frets[s] === barreFret) out[s] = 1
+    }
+  }
+
+  // Classic D-shape triad (e.g. G-12, B-13, e-12): 1 on lower minF, 2 on upper minF, 3 on middle minF+1
+  const frettedIdx = frets.map((f, s) => ({ s, f })).filter(x => x.f > 0)
+  if (!hasBarre && frettedIdx.length === 3) {
+    const atMin = frettedIdx.filter(x => x.f === minF)
+    const above = frettedIdx.filter(x => x.f > minF)
+    if (atMin.length === 2 && above.length === 1 && above[0].s > atMin[0].s && above[0].s < atMin[1].s) {
+      out[atMin[0].s] = 1
+      out[atMin[1].s] = 2
+      out[above[0].s] = above[0].f - minF >= 2 ? 4 : 3
+      return out
+    }
+  }
+
+  const used = new Set<number>(out.filter(x => x >= 1 && x <= 4))
+  const rem = frettedIdx.filter(x => out[x.s] === 0).sort((a, b) => a.f - b.f || a.s - b.s)
+  for (const item of rem) {
+    let want = Math.min(4, Math.max(hasBarre ? 2 : 1, item.f - minF + 1))
+    if (!used.has(want)) {
+      out[item.s] = want
+      used.add(want)
+    } else {
+      let picked = 0
+      for (let cand = want + 1; cand <= 4; cand++) {
+        if (!used.has(cand)) { picked = cand; break }
+      }
+      if (!picked) {
+        for (let cand = want - 1; cand >= (hasBarre ? 2 : 1); cand--) {
+          if (!used.has(cand)) { picked = cand; break }
+        }
+      }
+      out[item.s] = picked || want
+      if (picked) used.add(picked)
+    }
+  }
+  return out
 }
 
 /** Build a movable E-shape or A-shape guitar barre voicing for any chord quality at frets 1–9. */
@@ -134,6 +169,8 @@ function buildTriadVoicing(
         const pcs = combo.map((f, i) => (inst.midis[strs[i]] + f) % 12)
         if (new Set(pcs).size !== 3) continue
         const fretted = combo.filter(f => f > 0)
+        // Never mix open strings (fret 0) with high frets (> 4) in a single triad grip!
+        if (combo.some(f => f === 0) && fretted.some(f => f > 4)) continue
         const span = fretted.length ? Math.max(...fretted) - Math.min(...fretted) : 0
         if (span > 3) continue
         const avg = combo.reduce((a, b) => a + b, 0) / 3
@@ -150,9 +187,10 @@ function buildTriadVoicing(
   const positive = best.combo.filter(f => f > 0)
   const baseFret = positive.length && Math.max(...positive) > 4 ? Math.min(...positive) : 1
   const minF = positive.length ? Math.min(...positive) : 0
-  // Detect mini-barre when 2+ triad strings share the lowest fret
-  const sameMinCount = best.combo.filter(f => f > 0 && f === minF).length
-  const barres = sameMinCount >= 2 ? [minF] : []
+  // Only mark a mini-barre when 2+ ADJACENT triad strings share minF (not a D-shape like 12-13-12 where 13 sits in between!)
+  const minPosIndices = best.combo.map((f, i) => (f > 0 && f === minF ? i : -1)).filter(i => i >= 0)
+  const isAdjacentMiniBarre = minPosIndices.length >= 3 || (minPosIndices.length === 2 && minPosIndices[1] - minPosIndices[0] === 1)
+  const barres = isAdjacentMiniBarre ? [minF] : []
   const fingers = assignFingers(frets, barres)
   const midi = frets.map((f, s) => (f >= 0 ? inst.midis[s] + f : -1)).filter(m => m >= 0)
   const bassPc = (inst.midis[strs[0]] + best.combo[0]) % 12
