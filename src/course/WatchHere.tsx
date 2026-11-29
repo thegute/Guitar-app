@@ -40,6 +40,11 @@ export function WatchHere({ lesson, step, guitar, runTask }: { lesson: CourseLes
   return (
     <div className="watch-here" data-testid="watch-here">
       <h3 className="watch-head"><Ico n="film" /> Watch: {n === 1 ? 'a teacher on this' : `${n} teachers on this`}</h3>
+      {first && (() => {
+        const easy = vids.find(v => WATCH_EXTRAS[v.id]?.level === 'beginner'), hard = vids.find(v => WATCH_EXTRAS[v.id]?.level === 'advanced')
+        return easy && hard ? <p className="small muted watch-ease" data-testid="watch-ease">Too hard? Start with {easy.teacher}'s video. Ready for more? {hard.teacher} goes further.</p>
+          : easy && vids.length > 1 ? <p className="small muted watch-ease" data-testid="watch-ease">New to this? {easy.teacher}'s video is the easiest way in.</p> : null
+      })()}
       {mine.map(m => <CourseCard key={`${m.item.folder.tree}:${m.item.lesson.id}`} m={m} />)}
       {vids.map(v => <WatchCard key={v.id} v={v} lesson={lesson} runTask={runTask} />)}
     </div>

@@ -20,6 +20,8 @@ import { KeyChip, LessonKeyProvider, homeOf, movedNote, nearShift, r12, shiftMar
 import { CourseComboPicker } from '../link/CourseComboPicker'
 import { CourseProgressStrip } from '../link/CourseProgressStrip'
 import { PaidCourseMap } from '../course/PaidCourseMap'
+import { UNIT_NAMES } from '../course/units'
+import { StudyTools, TeacherPlaylists } from '../course/StudyTools'
 
 const READ = 'kg:lessonsRead'
 export function lessonsRead(): string[] {
@@ -338,18 +340,6 @@ function CourseLevels({ onOpen }: { onOpen: (id: string) => void }) {
   )
 }
 
-const UNIT_NAMES: Record<string, string[]> = {
-  technique: ['Picking', 'The fretting hand', 'Legato', 'Bends and vibrato', 'Hybrid picking', 'Economy and sweeps', 'String skipping', 'Tapping', 'The rhythm hand', 'Speed and time'],
-  bluegrass: ['Rhythm', 'Melody', 'Crosspicking and licks', 'Tunes and breaks', 'The masters and speed'],
-  acoustic: ['Chords and the capo', 'Strumming', 'Inside the chords', 'Fingers and colours', 'The song'],
-  prog: ['Tone and chords', 'Legato and hexatonics', 'Modes and tapping', 'Rhythm', 'Melody and composing'],
-  fingerstyle: ['The hands', 'Melody', 'Colours', 'Styles', 'Pieces'],
-  slackkey: ['Taro Patch', 'Ornaments and vamps', 'Melody and chimes', 'Slides and Wahine', 'Songs and the masters'],
-  funk: ['Motor and chords', 'Scratches and lines', 'Double stops and the pocket', 'Lead and your part'],
-  neosoul: ['Chords and embellishments', 'Slides and triad fills', 'Licks and feel', 'Voices and your part'],
-  reggae: ['Skank and one drop', 'Chops and lines', 'Dub and reggae rock', 'Lead and your part'],
-  improv: ['First solos', 'Expression and the neck', 'Blues and the changes', 'Modes and building a solo', 'Ear and the band'],
-}
 /** a pathway course is listed once its lessons have their teachers' videos (owner: every lesson has verified videos);
  *  `kg:previewPaths` shows it earlier, for checking */
 export const PATH_READY: Record<string, boolean> = { technique: true, bluegrass: true, acoustic: true, prog: true, fingerstyle: true, slackkey: true, funk: true, neosoul: true, reggae: true, improv: true }
@@ -371,6 +361,7 @@ function PathCourse({ course, onOpen }: { course: keyof typeof PATHS; onOpen: (i
         <b>{next.title}</b>
         <span className="small muted">{next.goal}</span>
       </button>
+      <TeacherPlaylists course={course} onOpen={onOpen} />
       {units.map(u => {
         const ls = all.filter(l => l.level === u)
         return (
@@ -419,6 +410,7 @@ export function LessonList({ onOpen, onExit, instId }: { onOpen: (id: string) =>
       {COURSE.length > 0 && <CourseLevels onOpen={onOpen} />}
       {(!instId || instId === 'guitar') && (Object.keys(PATHS) as (keyof typeof PATHS)[]).map(c => <PathCourse key={c} course={c} onOpen={onOpen} />)}
       {(!instId || instId === 'guitar') && <PaidCourseMap onOpenLesson={onOpen} />}
+      {(!instId || instId === 'guitar') && <StudyTools onOpen={onOpen} />}
       <h2 className="course-earlier">Earlier lessons <span className="small muted">(topics the course hasn\'t reached yet)</span></h2>
       <button className="continue-card" onClick={() => onOpen(nxt.id)}>
         <span className="small muted">{read.size ? 'Continue with' : 'Start with'}</span>
