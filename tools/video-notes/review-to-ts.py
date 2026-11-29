@@ -36,8 +36,8 @@ def plain(t):
     return t[:1].upper() + t[1:]
 
 
-def part(vid, p, edits):
-    e = edits.get(f"{vid}:{int(p['from'])}")
+def part(vid, p, edits, lesson=''):
+    e = edits.get(f"{vid}:{int(p['from'])}#{lesson.split('-')[0]}") or edits.get(f"{vid}:{int(p['from'])}")
     step, what = (e[0], e[1]) if e else (p['step'], plain(p['what']))
     return {'step': step, 'from': int(p['from']), 'to': int(p['to']), 'what': what}
 
@@ -53,7 +53,7 @@ def main():
     clean = {}
     for lesson, vids in data.items():
         clean[lesson] = [{'id': v['id'], 'title': v['title'], 'teacher': v['teacher'],
-                          'parts': [part(v['id'], p, edits) for p in v['parts'] if plain(p['what'])]}
+                          'parts': [part(v['id'], p, edits, lesson) for p in v['parts'] if plain(p['what'])]}
                          for v in vids]
     lines[-1] += json.dumps(clean, ensure_ascii=False, indent=1)
     open(out, 'w').write('\n'.join(lines) + '\n')

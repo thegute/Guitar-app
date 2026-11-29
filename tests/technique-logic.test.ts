@@ -9,6 +9,8 @@ import { noteToMidi } from '../src/theory/notes'
 import { SONGBOOK } from '../src/tabs/songbook'
 import type { Task } from '../src/course/types'
 import { WATCH_TECH } from '../src/course/watchTechnique'
+import { WATCH_PATHS } from '../src/course/watchPaths'
+import { PATH_READY } from '../src/learn/LessonReader'
 
 let checks = 0, failed = 0
 const ok = (c: boolean, m: string) => { checks++; if (!c) { failed++; console.log('FAIL', m) } }
@@ -105,6 +107,16 @@ for (const [course, list] of Object.entries(PATHS)) {
   for (let i = 1; i < list.length; i++) {
     const a = list[i - 1], b = list[i]
     ok(b.level > a.level ? b.n === 1 : b.level === a.level && b.n === a.n + 1, `${b.id} follows ${a.id}`)
+  }
+}
+// a course that's switched on has 2+ checked videos per lesson, each part on a real step
+for (const [c, list] of Object.entries(PATHS)) {
+  if (c === 'technique' || !PATH_READY[c]) continue
+  for (const l of list) {
+    const v = WATCH_PATHS[l.id] ?? []
+    ok(v.length >= 2, `${l.id}: 2+ videos (course is on)`)
+    const titles = new Set(l.steps.map(s => s.title))
+    for (const x of v) for (const p of x.parts) ok(!p.step || titles.has(p.step), `${l.id} ${x.id}: step "${p.step}" exists`)
   }
 }
 console.log(`technique course: ${TECHNIQUE.length} lessons, other pathways: ${others} lessons, ${checks} checks, ${failed} failed`)
