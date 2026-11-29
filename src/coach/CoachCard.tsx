@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Ico } from '../components/Icon'
 import { openFloatingCard } from '../float/bus'
 import { coachLinksForTrouble } from '../link/courseLinks'
+import { bestMomentForTrouble, formatMmSs, setActiveWatchClip } from '../link/videoMoments'
 import { learnGo } from '../nav'
 import type { CoachState } from './useCoach'
 
@@ -12,8 +13,24 @@ export interface CoachAct { id: 'drill' | 'shift' | 'easier' | 'loop' | 'compare
 export function CoachCard({ c, acts, handsFreeMs, onClose }: { c: CoachState; acts: CoachAct[]; /** how long the pedal / "try it" starts the first button (0 = not offered) */ handsFreeMs: number; onClose: () => void }) {
   const a = c.advice
   const skillLink = coachLinksForTrouble(a.kind)
+  const watchFix = bestMomentForTrouble(a.kind)
   const [armed, setArmed] = useState(handsFreeMs > 0)
   useEffect(() => { setArmed(handsFreeMs > 0); if (handsFreeMs <= 0) return; const t = setTimeout(() => setArmed(false), handsFreeMs); return () => clearTimeout(t) }, [c.trouble, handsFreeMs])
+  const openWatchFix = () => {
+    if (!watchFix) return
+    setActiveWatchClip({
+      videoId: watchFix.videoId,
+      videoTitle: watchFix.videoTitle,
+      teacher: watchFix.teacher,
+      from: watchFix.from,
+      to: watchFix.to,
+      what: watchFix.what,
+      lessonId: watchFix.lessonId,
+      lessonTitle: watchFix.lessonTitle,
+      step: watchFix.step,
+    })
+    openFloatingCard('watch-clip')
+  }
   return (
     <div className="coach-card" role="status" aria-label="Coach" data-testid="coach-card" data-kind={a.kind} data-from={a.from}>
       <div className="coach-head">
@@ -31,6 +48,17 @@ export function CoachCard({ c, acts, handsFreeMs, onClose }: { c: CoachState; ac
         ))}
       </span>
       <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginTop: 4 }} data-testid="coach-lesson-links">
+        {watchFix && (
+          <button
+            type="button"
+            className="btn sm ghost"
+            onClick={openWatchFix}
+            data-testid="coach-watch-fix"
+            title={`Float ${watchFix.teacher}'s clip right over your song`}
+          >
+            Watch fix: {watchFix.teacher} ({formatMmSs(watchFix.from)})
+          </button>
+        )}
         <button
           type="button"
           className="btn sm ghost"

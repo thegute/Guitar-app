@@ -122,14 +122,14 @@ export function allCourseLessons(): CourseLesson[] {
   return [...COURSE, ...Object.values(PATHS).flat()]
 }
 
-const LIVE_COURSES = new Set<CourseKey>(['theory', 'technique'])
+import { liveCourseKeys } from './videoMoments'
 
 function lessonsInCourse(k: CourseKey): CourseLesson[] {
   return k === 'theory' ? COURSE : (PATHS[k] ?? [])
 }
 
 function isCourseAvailableForPlan(k: CourseKey): boolean {
-  if (LIVE_COURSES.has(k)) return true
+  if (liveCourseKeys().includes(k)) return true
   try { if (localStorage.getItem('kg:previewPaths') === '1') return true } catch { /* ignore */ }
   // Also include if the guitarist has already started any lesson inside this course
   return lessonsInCourse(k).some(l => {

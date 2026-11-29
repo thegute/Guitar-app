@@ -13,6 +13,8 @@ import type { CourseLesson, Step } from './types'
 import { WATCH, type WatchPart, type WatchVideo } from './watch'
 import { WATCH_PATHS } from './watchPaths'
 import { WATCH_TECH } from './watchTechnique'
+import { formatTimeRange, setActiveWatchClip } from '../link/videoMoments'
+import { addToPracticeQueue } from '../link/sessionContext'
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
@@ -36,7 +38,7 @@ export function WatchHere({ lesson, step, guitar }: { lesson: CourseLesson; step
     <div className="watch-here" data-testid="watch-here">
       <h3 className="watch-head"><Ico n="film" /> Watch: {n === 1 ? 'a teacher on this' : `${n} teachers on this`}</h3>
       {mine.map(m => <CourseCard key={`${m.item.folder.tree}:${m.item.lesson.id}`} m={m} />)}
-      {vids.map(v => <WatchCard key={v.id} v={v} />)}
+      {vids.map(v => <WatchCard key={v.id} v={v} lesson={lesson} />)}
     </div>
   )
 }
@@ -64,9 +66,39 @@ function CourseCard({ m }: { m: CourseMatch }) {
   )
 }
 
-function WatchCard({ v }: { v: WatchVideo }) {
+function WatchCard({ v, lesson }: { v: WatchVideo; lesson: CourseLesson }) {
   const [part, setPart] = useState<WatchPart | null>(null)
+  const [queued, setQueued] = useState(false)
   const origin = typeof location !== 'undefined' && /^https?:/.test(location.origin) ? location.origin : ''
+  const activePart = part ?? v.parts[0]
+
+  const floatPart = (p: WatchPart) => {
+    setPart(null)
+    setActiveWatchClip({
+      videoId: v.id,
+      videoTitle: v.title,
+      teacher: v.teacher,
+      from: p.from,
+      to: p.to,
+      what: p.what,
+      lessonId: lesson.id,
+      lessonTitle: lesson.title,
+      step: p.step,
+    })
+    openFloatingCard('watch-clip')
+  }
+
+  const queueClip = () => {
+    const p = activePart
+    addToPracticeQueue({
+      id: `watch:${v.id}:${p.from}`,
+      title: `${v.teacher}: ${lesson.title} (${formatTimeRange(p.from, p.to)})`,
+      kind: 'clip',
+      go: { lesson: lesson.id },
+    })
+    setQueued(true)
+  }
+
   return (
     <div className="watch-card" data-testid="watch-card">
       <div className="watch-top">
@@ -89,13 +121,35 @@ function WatchCard({ v }: { v: WatchVideo }) {
       </div>
       <div className="watch-parts">
         {v.parts.map(p => (
-          <button key={`${p.from}-${p.step}`} className={`watch-part${part === p ? ' on' : ''}`} onClick={() => setPart(p)} data-testid="watch-part">
-            <span className="watch-time"><Ico n="play" /> {mmss(p.from)}–{mmss(p.to)}</span>
-            <span className="small">{p.what}</span>
-          </button>
+          <div key={`${p.from}-${p.step}`} className="watch-part-row">
+            <button className={`watch-part${part === p ? ' on' : ''}`} onClick={() => setPart(p)} data-testid="watch-part">
+              <span className="watch-time"><Ico n="play" /> {mmss(p.from)}–{mmss(p.to)}</span>
+              <span className="small">{p.what}</span>
+            </button>
+            <button
+              type="button"
+              className="btn sm ghost watch-float-btn"
+              onClick={() => floatPart(p)}
+              title="Float this clip in a movable window while you play"
+              data-testid={`watch-float-${v.id}-${p.from}`}
+            >
+              Float
+            </button>
+          </div>
         ))}
       </div>
-      <a className="small" href={`${videoUrl(v.id)}${part ? `&t=${part.from}s` : ''}`} target="_blank" rel="noreferrer">Open in YouTube ↗</a>
+      <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+        <a className="small" href={`${videoUrl(v.id)}${part ? `&t=${part.from}s` : ''}`} target="_blank" rel="noreferrer">Open in YouTube ↗</a>
+        <button
+          type="button"
+          className={`btn sm${queued ? ' primary' : ' ghost'}`}
+          onClick={queueClip}
+          data-testid={`watch-queue-${v.id}`}
+          style={{ padding: '2px 8px', fontSize: 11.5 }}
+        >
+          {queued ? '✓ In Today\'s Practice' : '+ Practice queue'}
+        </button>
+      </div>
     </div>
   )
 }

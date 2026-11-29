@@ -11,6 +11,7 @@ import { startSession } from '../sessions/session'
 import { practicePlan, type PracticeLen, type PracticePlan } from '../sessions/practice'
 import { usePersist } from './Controls'
 import { countUse } from '../usage'
+import { removeFromPracticeQueue } from '../link/sessionContext'
 
 function readJSON<T>(k: string, d: T): T { try { const v = localStorage.getItem(k); return v ? (JSON.parse(v) as T) : d } catch { return d } }
 const LENS: PracticeLen[] = [10, 20, 30]
@@ -70,7 +71,24 @@ export function JumpBackIn({ compact = false }: { compact?: boolean }) {
           {plan.parts.map((p, i) => (
             <li key={i} className={`practice-step k-${p.kind}`}>
               <span className="practice-min">{p.minutes}′</span>
-              <span className="practice-what"><b>{p.title}</b><span className="small muted">{p.why}</span></span>
+              <span className="practice-what">
+                <span className="row" style={{ justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+                  <b>{p.title}</b>
+                  {p.queueId && (
+                    <button
+                      type="button"
+                      className="btn sm ghost practice-queue-x"
+                      onClick={() => removeFromPracticeQueue(p.queueId!)}
+                      aria-label={`Remove ${p.title} from practice queue`}
+                      title="Done with this pinned item (remove from queue)"
+                      data-testid="practice-queue-clear"
+                    >
+                      ×
+                    </button>
+                  )}
+                </span>
+                <span className="small muted">{p.why}</span>
+              </span>
             </li>
           ))}
         </ol>

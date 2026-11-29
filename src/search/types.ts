@@ -38,15 +38,17 @@ export type Target =
   | { guide: string }
   /** one exercise by code ("SC-12"), or a whole type of them ("type:melodic") */
   | { exercise: string }
+  /** reviewed teacher video moment (floats clip at exact timestamp + optionally opens lesson) */
+  | { watch: { videoId: string; videoTitle: string; teacher: string; from: number; to: number; what: string; lessonId?: string; lessonTitle?: string; step?: string } }
 
 export type Kind =
   | 'feature' | 'setting' | 'chord' | 'scale' | 'tuning' | 'metronome' | 'jam' | 'mysong' | 'songbook' | 'practice'
-  | 'lesson' | 'technique' | 'quiz' | 'exercise' | 'lick' | 'book'
+  | 'lesson' | 'technique' | 'quiz' | 'exercise' | 'lick' | 'book' | 'video'
 
 export const KIND_LABEL: Record<Kind, string> = {
   feature: 'How to', setting: 'Settings', chord: 'Chord', scale: 'Scale', tuning: 'Tuning', metronome: 'Metronome', jam: 'Jam',
   mysong: 'Your song', songbook: 'Songbook', practice: 'Practice tab', lesson: 'Lesson', technique: 'Technique', quiz: 'Quiz',
-  exercise: 'Exercise', lick: 'Lick', book: 'Your book',
+  exercise: 'Exercise', lick: 'Lick', book: 'Your book', video: 'Teacher clip',
 }
 
 /** Something search can find. `keys` are the other words people use for it; `guide` links it to a guide item. */

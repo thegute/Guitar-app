@@ -226,17 +226,20 @@ export function FingerNeck({
           {fullHand ? 'Full hand: ON' : 'Show full hand'}
         </button>
         {fullHand && (
-          <button
-            type="button"
-            className={`btn sm${glass ? ' primary' : ' ghost'}`}
-            aria-pressed={glass}
-            onClick={() => setGlass(!glass)}
-            data-testid="toggle-full-hand-glass"
-            style={{ padding: '2px 8px', fontSize: 11.5 }}
-            title="Make hand semi-transparent to see frets and strings underneath"
-          >
-            {glass ? 'Glass: ON' : 'Glass'}
-          </button>
+          <div className="row" style={{ gap: 6, alignItems: 'center' }}>
+            <span className="small muted" style={{ fontSize: 10.5 }}>Facing neck (E→e)</span>
+            <button
+              type="button"
+              className={`btn sm${glass ? ' primary' : ' ghost'}`}
+              aria-pressed={glass}
+              onClick={() => setGlass(!glass)}
+              data-testid="toggle-full-hand-glass"
+              style={{ padding: '2px 8px', fontSize: 11.5 }}
+              title="Make hand semi-transparent to see frets and strings underneath"
+            >
+              {glass ? 'Glass: ON' : 'Glass'}
+            </button>
+          </div>
         )}
       </div>
       {fullHand ? (

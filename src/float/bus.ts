@@ -66,7 +66,7 @@ export type CardId =
   | 'hand' | 'chord' | 'neck' | 'feedback' | 'bar' | 'tempo' | 'tuner' | 'video' | 'timer' | 'mixer'
   | 'drummer' | 'band' | 'licks' | 'circle' | 'note' | 'book'
   | 'strum' | 'beats' | 'looper' | 'flow' | 'scanner' | 'playtab'
-  | 'improv-gym' | 'course-video' | 'voice-studio' | 'fretgame' | 'speedlab'
+  | 'improv-gym' | 'course-video' | 'watch-clip' | 'voice-studio' | 'fretgame' | 'speedlab'
 
 export type CardIcon =
   | 'hand' | 'music' | 'layers' | 'ear' | 'target' | 'zap' | 'guitar' | 'film' | 'timer' | 'sliders'
@@ -78,6 +78,7 @@ export const CARDS: { id: CardId; title: string; icon: CardIcon; hint: string; g
   { id: 'fretgame', title: 'Fretboard Game', icon: 'target', group: 'core', hint: 'Floating Fretboard Mastery Game: Notes, Intervals, Chord Tones, Scale Degrees & Triads right over your lesson' },
   { id: 'speedlab', title: 'Speed Builder Lab', icon: 'zap', group: 'core', hint: 'Floating Speed Builder Lab: Burst-Speed protocol, Endurance circuits & 14 live Scale Sequences' },
   { id: 'course-video', title: 'Course Video Clip', icon: 'film', group: 'ref', hint: 'Floating opacity-adjustable player for your connected local guitar course videos & synced tabs' },
+  { id: 'watch-clip', title: 'Teacher Video Clip', icon: 'film', group: 'ref', hint: 'Floating timestamped YouTube teacher clip from your lessons, Coach fixes, or Search' },
   { id: 'strum', title: 'AI Strum Machine', icon: 'guitar', group: 'band', hint: 'Floating AI Strum Machine: 53 styles, Intro/Verse/Chorus/Solo, Backing Vol, Keys/Synth & Capo' },
   { id: 'beats', title: 'AI Beat Maker', icon: 'drum', group: 'band', hint: 'Floating AI Beat Maker: 53 styles, Simple Loop or Full Song, Backing Vol, Band Sliders & Record Guitar' },
   { id: 'looper', title: '4-Track Looper', icon: 'loop', group: 'band', hint: 'Synced 4-track guitar looper floating right over any tab, scale, or jam chart' },

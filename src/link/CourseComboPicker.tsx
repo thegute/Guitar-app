@@ -9,6 +9,7 @@ import {
   selectCourseCombo,
   type CourseKey,
 } from './courseLinks'
+import { liveCourseKeys } from './videoMoments'
 import { PATHS } from '../course'
 
 const ALL_KEYS: CourseKey[] = ['theory', ...(Object.keys(PATHS) as (keyof typeof PATHS)[])]
@@ -17,6 +18,7 @@ export function CourseComboPicker() {
   const [comboId, setComboId] = useState(() => loadActiveComboId())
   const [active, setActive] = useState<CourseKey[]>(() => loadActiveCourses())
   const [open, setOpen] = useState(false)
+  const liveSet = new Set(liveCourseKeys())
 
   useEffect(() => {
     const sync = () => {
@@ -82,7 +84,7 @@ export function CourseComboPicker() {
                   <b>{sel ? '✓ ' : ''}{c.name}</b>
                   <span className="small muted">{c.tagline}</span>
                   <span className="small" style={{ opacity: 0.9 }}>
-                    {c.courses.map(courseDisplayName).join(' · ')}
+                    {c.courses.map(k => liveSet.has(k) ? courseDisplayName(k) : `${courseDisplayName(k)} (soon)`).join(' · ')}
                   </span>
                   <span className="small muted">Labs: {c.labs.join(', ')}</span>
                 </button>
@@ -95,6 +97,7 @@ export function CourseComboPicker() {
             <div className="row" style={{ gap: 4, flexWrap: 'wrap' }}>
               {ALL_KEYS.map(k => {
                 const on = active.includes(k)
+                const ready = liveSet.has(k)
                 return (
                   <button
                     key={k}
@@ -102,8 +105,9 @@ export function CourseComboPicker() {
                     className={`btn sm${on ? ' primary' : ' ghost'}`}
                     onClick={() => toggleCourse(k)}
                     data-testid={`course-star-${k}`}
+                    title={ready ? `${courseDisplayName(k)} (live with teacher videos)` : `${courseDisplayName(k)} (videos coming soon)`}
                   >
-                    {on ? '✓ ' : '+ '}{courseDisplayName(k)}
+                    {on ? '✓ ' : '+ '}{courseDisplayName(k)}{ready ? '' : ' (videos coming)'}
                   </button>
                 )
               })}

@@ -593,4 +593,7 @@ export const FEATURES: Entry[] = [
   f({ id: 'linkedcourses', title: 'Linked Courses, Combos & Practice Tools', where: 'Learn → Theory lessons · Every tool', guide: 'Linked Courses, Combos & Practice Tools', target: { go: { tool: 'lessons' } },
     text: 'Pick a Guitar Journey Combo, open popup tools over any lesson with Back to lesson return, Ask-First key & BPM sync, and Use this in menus.',
     keys: 'linked courses combos journey combo popup tools back to lesson return button ask first key bpm sync use this in practice queue shared skill credit skills in this song' }),
+  f({ id: 'stylecourses', title: 'Style courses (Bluegrass, Acoustic & Improv)', where: 'Learn → Explore → Theory lessons', guide: 'Style courses', target: { go: { tool: 'lessons' } },
+    text: 'Bluegrass flatpicking, Acoustic singer-songwriter, and Soloing & improvising (10 lessons each) with reviewed teacher videos, practice goals, and checks.',
+    keys: 'style courses bluegrass flatpicking acoustic singer songwriter soloing improvising improv course bryan sutton boom chuck g run anchor fingers play the changes' }),
 ]

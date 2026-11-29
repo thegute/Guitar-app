@@ -20,7 +20,7 @@ import { hasChosenActiveCourses, nextCourseLessonForActive } from '../link/cours
 
 export type PracticeLen = 10 | 20 | 30
 /** One line of the plan, for the card: what and why. */
-export interface PracticePart { kind: 'warm' | 'plan' | 'course' | 'queue' | 'fix' | 'fills' | 'drill' | 'song'; title: string; why: string; minutes: number }
+export interface PracticePart { kind: 'warm' | 'plan' | 'course' | 'queue' | 'fix' | 'fills' | 'drill' | 'song'; title: string; why: string; minutes: number; queueId?: string }
 export interface PracticePlan { session: Session; parts: PracticePart[] }
 
 const DAY = 864e5
@@ -85,6 +85,7 @@ export async function practicePlan(inst: Instrument, total: PracticeLen = 20, no
           kind: 'queue',
           title: queued.title,
           why: `Pinned in your practice queue (${queued.kind})`,
+          queueId: queued.id,
         },
         step: {
           title: queued.title,

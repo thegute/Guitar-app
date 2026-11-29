@@ -165,10 +165,10 @@ await test('Unified Today\'s Practice integrates Active Course Combo + Practice 
   const basePlan = await practicePlan(inst, 20)
   assert.deepEqual(basePlan.parts.map(p => p.kind), ['warm', 'song'])
 
-  // Picking a Guitar Journey Combo surfaces its next ready unfinished lesson
+  // Picking a Guitar Journey Combo surfaces its next ready unfinished lesson (improv is now live!)
   selectCourseCombo('melodic-lead')
   const next = nextCourseLessonForActive()
-  assert.ok(next && next.course === 'technique', 'melodic-lead picks ready technique lesson when previewPaths is off')
+  assert.ok(next && next.course === 'improv', `melodic-lead picks newly live improv course, got ${next?.course}`)
   const comboPlan = await practicePlan(inst, 20)
   assert.ok(comboPlan.parts.some(p => p.kind === 'course' && p.title === next.lesson.title))
   assert.equal(comboPlan.session.steps.reduce((a, s) => a + s.minutes, 0), 20)
@@ -184,6 +184,7 @@ await test('Unified Today\'s Practice integrates Active Course Combo + Practice 
   const matching = dedupPlan.parts.filter(p => p.title === next.lesson.title)
   assert.equal(matching.length, 1, 'same lesson must never appear twice in Today\'s Practice')
   assert.equal(matching[0].kind, 'queue')
+  assert.equal(matching[0].queueId, `lesson:${next.lesson.id}`)
 })
 
 await test('Smart Pre-Set Search parses guitarist tempo cues, mode-only jams, course styles, and Improv Gym', () => {
@@ -214,9 +215,10 @@ await test('Smart Pre-Set Search parses guitarist tempo cues, mode-only jams, co
   assert.equal(gym.target.jam.mode, 'dorian')
 })
 
-await test('Cloud Sync smart-merges activeCourses & practiceQueue while keeping live return/now context device-local', () => {
+await test('Cloud Sync smart-merges activeCourses & practiceQueue while keeping live return/now/clip context device-local', () => {
   assert.equal(isDeviceLocalKey('kg:courseReturn'), true)
   assert.equal(isDeviceLocalKey('kg:nowContext'), true)
+  assert.equal(isDeviceLocalKey('kg:activeWatchClip'), true)
   assert.equal(isDeviceLocalKey('kg:activeCourses'), false)
   assert.equal(isDeviceLocalKey('kg:practiceQueue'), false)
 
@@ -320,6 +322,28 @@ await test('Biomechanical Full Hand + Wrist pose solver handles open chords, bar
   // Mid-transition interpolation lifts moving fingers cleanly without NaN
   const mid = lerpHandPose(openC, barreF, 0.5)
   assert.ok(Number.isFinite(mid.wristCenter.y) && mid.wristCenter.y > openC.wristCenter.y && mid.wristCenter.y < barreF.wristCenter.y)
+})
+
+await test('Teacher Video Moments index auto-detects live courses, powers Search Inside Videos, and maps Coach trouble kinds', async () => {
+  const { allTeacherMoments, bestMomentForTrouble, liveCourseKeys, searchTeacherMoments } = await import('../src/link/videoMoments')
+
+  const live = liveCourseKeys()
+  for (const k of ['theory', 'technique', 'bluegrass', 'acoustic', 'improv'] as const) {
+    assert.ok(live.includes(k), `expected ${k} to be auto-detected as live`)
+  }
+  const all = allTeacherMoments()
+  assert.ok(all.length >= 250, `expected >=250 reviewed teacher video moments, got ${all.length}`)
+
+  const boom = searchTeacherMoments('Bryan Sutton boom chuck', 3)
+  assert.ok(boom.length >= 1 && boom[0].lessonId === 'b1-rhythm', `expected b1-rhythm for Bryan Sutton boom chuck, got ${boom[0]?.lessonId}`)
+
+  const searchVideo = intents('bryan sutton boom chuck', currentInst()).find(r => r.kind === 'video')
+  assert.ok(searchVideo && 'watch' in searchVideo.target && searchVideo.target.watch.lessonId === 'b1-rhythm')
+
+  for (const kind of ['bend', 'legato', 'shift', 'stretch', 'jump', 'rush', 'drag', 'chord', 'notes'] as const) {
+    const m = bestMomentForTrouble(kind)
+    assert.ok(m && m.videoId.length > 0 && m.from >= 0, `expected teacher clip for Coach trouble ${kind}`)
+  }
 })
 
 console.log(`linking-engine: ${passed}/${passed} passed`)

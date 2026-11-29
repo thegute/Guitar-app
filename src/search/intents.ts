@@ -8,6 +8,7 @@ import { STYLES, STYLE_DEFAULTS, type ModeId, type Style } from '../theory/progr
 import type { InstrumentDef } from '../instrument'
 import { words } from './text'
 import type { JamPage, Result } from './types'
+import { formatTimeRange, searchTeacherMoments } from '../link/videoMoments'
 
 const LETTER: Record<string, number> = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 }
 export const keyName = (letter: string, acc: string) => KEYS[(LETTER[letter] + (acc === '#' ? 1 : acc === 'b' ? -1 : 0) + 12) % 12]
@@ -290,6 +291,39 @@ export function intents(query: string, inst: InstrumentDef): Result[] {
       target: { jam: { key, mode, style, bpm, page } },
       score: jamCtx || improvGymCtx ? 94 : style ? 72 : 60,
     })
+  }
+
+  // ---- reviewed teacher video moments ("bryan sutton boom chuck", "bluegrass g run", "anchor fingers", "play the changes")
+  // Only run on guitar and on 2+ word queries so single-word feature/chord searches stay instant & #1.
+  if (inst.id === 'guitar' && ws.length >= 2 && !chordCtx && !tempoCtx && !tuneCtx) {
+    const vHits = searchTeacherMoments(query, 3)
+    const videoCtx = ws.some(w => w === 'video' || w === 'watch' || w === 'teacher' || w === 'clip')
+    const GENERIC_CH = new Set(['song', 'songs', 'sound', 'sounds', 'music', 'guitar', 'lesson', 'lessons', 'notes', 'studio', 'with', 'play', 'academy', 'channel'])
+    for (const m of vHits) {
+      const teacherMatched = m.teacher.toLowerCase().split(/[^a-z0-9]+/).some(tw => tw.length >= 4 && !GENERIC_CH.has(tw) && ws.includes(tw))
+      const score = teacherMatched ? 88 : videoCtx ? 76 : Math.min(54, Math.round(32 + m.score * 2.4))
+      add({
+        id: `v:${m.id}`,
+        kind: 'video',
+        title: `${m.teacher} (${formatTimeRange(m.from, m.to)}): ${m.lessonTitle}`,
+        where: `${m.courseName} · Floating clip`,
+        text: m.what,
+        target: {
+          watch: {
+            videoId: m.videoId,
+            videoTitle: m.videoTitle,
+            teacher: m.teacher,
+            from: m.from,
+            to: m.to,
+            what: m.what,
+            lessonId: m.lessonId,
+            lessonTitle: m.lessonTitle,
+            step: m.step,
+          },
+        },
+        score,
+      })
+    }
   }
   return out
 }

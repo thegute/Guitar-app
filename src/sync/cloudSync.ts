@@ -54,7 +54,8 @@ export function isDeviceLocalKey(key: string): boolean {
     key === 'kg:floatVideo' ||
     key === 'kg:arrange' ||
     key === 'kg:courseReturn' ||
-    key === 'kg:nowContext'
+    key === 'kg:nowContext' ||
+    key === 'kg:activeWatchClip'
   ) return true
   // Device-specific Android folder URIs, audio gear/mic calibration, and private API keys
   if (

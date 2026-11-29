@@ -6646,6 +6646,70 @@ html:not([data-arrange]) .win-zoom { display: none; }
   width: 100%;
   line-height: 1.3;
 }
+.watch-part-row {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+.watch-part-row .watch-part {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.watch-float-btn {
+  flex: 0 0 auto;
+  padding: 4px 8px;
+  font-size: 11.5px;
+  align-self: center;
+}
+.course-prog-pills {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 6px;
+}
+.course-prog-pill {
+  all: unset;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  border: 1px solid var(--hairline);
+  background: rgba(255, 255, 255, 0.03);
+  min-width: 0;
+}
+.course-prog-pill.focused {
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--hairline));
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.course-prog-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.course-prog-bar {
+  display: block;
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+.course-prog-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--accent, #22d3ee);
+  min-width: 2px;
+}
+.practice-queue-x {
+  padding: 0 6px;
+  min-height: 22px;
+  line-height: 1;
+  font-size: 14px;
+}
+
 
 
 

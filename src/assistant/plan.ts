@@ -13,6 +13,7 @@ import { screenCommand, screenInfo, type ScreenInfo } from './screen'
 import { GUIDE } from '../learn/guide'
 import { searchBooks, shelfNow } from '../books/store'
 import { groundFor } from './ground'
+import { formatTimeRange, searchTeacherMoments } from '../link/videoMoments'
 
 export interface BeatChange { starter?: string; bpm?: number; key?: string; minor?: boolean; patterns?: string[]; swing?: number }
 /** a change to Play: loop (0-based bars, null = stop) and/or speed; `label` is the button text */
@@ -198,12 +199,39 @@ export async function plan(q: string, results: Result[], ctx: AskContext = 'gene
   const fromBooks = shelfNow().length && q.trim().split(/\s+/).length >= 2 ? await searchBooks(q, 3).catch(() => []) : []
   const booksText = shelfNow().length ? `\nHIS OWN BOOKS (on his phone): ${shelfNow().map(b => b.title).join('; ')}.${fromBooks.length ? `\nPAGES FROM HIS BOOKS THAT MATCH THIS QUESTION (scanned text, may have OCR slips; teach from them in your own words when they help, and say which book and page so he can read more): ${fromBooks.map(h => `[${h.book.title}, page ${h.page}${h.chapter ? `, ${h.chapter}` : ''}] ${h.snippet}`).join('\n')}` : ''}` : ''
   const readMore = fromBooks.slice(0, 2).map(h => `Read more: ${h.book.title}, page ${h.page}`)
-  // KGuitar's own lessons on it: the AI teaches the same way, and the lesson opens from the answer
+  // KGuitar's own lessons + reviewed teacher video moments on it: the AI teaches the same way, and the lesson/clip opens from the answer
   const ground = /\b(what|why|how|explain|tell|mean|difference|teach)\b/i.test(q) ? groundFor(q, 2) : []
-  const groundText = ground.length ? `\nKGUITAR'S OWN LESSONS ON THIS (teach consistently with them, in your own words; mention the lesson by name so he can open it): ${ground.map(g => `[${g.kind === 'lesson' ? `Course lesson "${g.title}"` : `Fills workshop idea (${g.title})`}] ${g.excerpt}`).join('\n')}` : ''
+  const watchHits = q.trim().split(/\s+/).length >= 2 ? searchTeacherMoments(q, 2) : []
+  const watchText = watchHits.length
+    ? `\nREVIEWED TEACHER VIDEO CLIPS IN KGUITAR FOR THIS (mention the teacher & timestamp if helpful): ${watchHits.map(m => `[${m.teacher} (${formatTimeRange(m.from, m.to)}) in "${m.lessonTitle}" (${m.courseName})] ${m.what}`).join('\n')}`
+    : ''
+  const groundText = (ground.length ? `\nKGUITAR'S OWN LESSONS ON THIS (teach consistently with them, in your own words; mention the lesson by name so he can open it): ${ground.map(g => `[${g.kind === 'lesson' ? `Course lesson "${g.title}"` : `Fills workshop idea (${g.title})`}] ${g.excerpt}`).join('\n')}` : '') + watchText
   const lessonOpen = ground.find(g => g.kind === 'lesson')
-  const lessonResult = lessonOpen ? { id: `lesson:${lessonOpen.id}`, kind: 'feature' as const, title: `Lesson: ${lessonOpen.title}`, where: 'Learn → Course', text: '', target: { go: { lesson: lessonOpen.id } }, score: 90 } : undefined
-  if (!activeProvider()) { const l = local(); if (!l.open && lessonResult) l.open = lessonResult; return { ...l, ...(readMore.length ? { ideas: [...(l.ideas ?? []), ...readMore] } : {}), note: 'Built-in helper. Add a free AI key in Settings → You → AI helper for smarter answers.' } }
+  const topWatch = watchHits[0]
+  const watchResult = topWatch ? {
+    id: `watch:${topWatch.id}`,
+    kind: 'video' as const,
+    title: `Watch ${topWatch.teacher} (${formatTimeRange(topWatch.from, topWatch.to)}): ${topWatch.lessonTitle}`,
+    where: `${topWatch.courseName} · Floating clip`,
+    text: topWatch.what,
+    target: {
+      watch: {
+        videoId: topWatch.videoId,
+        videoTitle: topWatch.videoTitle,
+        teacher: topWatch.teacher,
+        from: topWatch.from,
+        to: topWatch.to,
+        what: topWatch.what,
+        lessonId: topWatch.lessonId,
+        lessonTitle: topWatch.lessonTitle,
+        step: topWatch.step,
+      },
+    },
+    score: 88,
+  } : undefined
+  const lessonResult = lessonOpen ? { id: `lesson:${lessonOpen.id}`, kind: 'feature' as const, title: `Lesson: ${lessonOpen.title}`, where: 'Learn → Course', text: '', target: { go: { lesson: lessonOpen.id } }, score: 90 } : watchResult
+  const watchIdeas = watchHits.slice(0, 2).map(m => `Watch ${m.teacher} (${formatTimeRange(m.from, m.to)}) in ${m.lessonTitle}`)
+  if (!activeProvider()) { const l = local(); if (!l.open && lessonResult) l.open = lessonResult; const extraIdeas = [...readMore, ...watchIdeas]; return { ...l, ...(extraIdeas.length ? { ideas: [...(l.ideas ?? []), ...extraIdeas].slice(0, 6) } : {}), note: 'Built-in helper. Add a free AI key in Settings → You → AI helper for smarter answers.' } }
   try {
     const raw = await ask(SYSTEM(ctx, beat ? beatSummary(beat) : '', results, screen, how, booksText + groundText), [...past.flatMap(p => [{ role: 'user' as const, text: p.q }, { role: 'assistant' as const, text: JSON.stringify({ reply: p.a }) }]), { role: 'user', text: q }], { json: true, maxTokens: how === 'voice' ? 900 : 2400, ...(onReply ? { onText: (raw: string) => { const r = partialReply(raw); if (r) onReply(r) } } : {}) })
     const j = JSON.parse(raw.replace(/^[^{]*/, '').replace(/[^}]*$/, '')) as { reply?: string; open?: string | null; session?: { title: string; steps: { title: string; minutes: number; use: string; tip?: string }[] } | null; beat?: BeatChange | null; play?: { loop?: number[] | null; speed?: number | null } | null; ideas?: string[] | null }
@@ -220,7 +248,7 @@ export async function plan(q: string, results: Result[], ctx: AskContext = 'gene
     if (j.beat && ctx === 'beat') ans.beat = { ...j.beat, patterns: (j.beat.patterns ?? []).filter(p => PATTERNS.some(x => x.id === p)) }
     if (j.ideas?.length) ans.ideas = j.ideas.slice(0, 6)
     if (!ans.open && lessonResult) ans.open = lessonResult
-    if (readMore.length && how === 'typed') ans.ideas = [...(ans.ideas ?? []), ...readMore].slice(0, 7)
+    if ((readMore.length || watchIdeas.length) && how === 'typed') ans.ideas = [...(ans.ideas ?? []), ...readMore, ...watchIdeas].slice(0, 7)
     if (j.play && screen?.can?.length) {
       const c: Omit<PlayChange, 'label'> = {}
       const n = screen.play?.bars ?? 999

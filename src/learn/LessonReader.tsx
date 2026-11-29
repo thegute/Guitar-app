@@ -18,6 +18,7 @@ import { LESSON_EXTRAS, lessonVideo, videoThumb, videoUrl, type LessonEx, type L
 import { useScreenInfo } from '../assistant/screen'
 import { KeyChip, LessonKeyProvider, homeOf, movedNote, nearShift, r12, shiftMarks, useLessonKey } from './lessonKey'
 import { CourseComboPicker } from '../link/CourseComboPicker'
+import { CourseProgressStrip } from '../link/CourseProgressStrip'
 
 const READ = 'kg:lessonsRead'
 export function lessonsRead(): string[] {
@@ -412,6 +413,7 @@ export function LessonList({ onOpen, onExit, instId }: { onOpen: (id: string) =>
           ? 'The theory course comes first: Levels 1–3 so far, from the notes on the neck to minor keys and the blues. Below it are the earlier short lessons on topics the course hasn\'t reached yet (they follow Offtonic Theory, a free online textbook); each goes once its course level is written.'
           : 'Short lessons written for guitar and ukulele, following the chapters of Offtonic Theory, a free online textbook (each lesson links to its chapter if you want the full version). Every lesson has sounds to tap and something to try.'}
       </p>
+      {(!instId || instId === 'guitar') && <CourseProgressStrip onOpen={onOpen} />}
       {(!instId || instId === 'guitar') && <CourseComboPicker />}
       {COURSE.length > 0 && <CourseLevels onOpen={onOpen} />}
       {(!instId || instId === 'guitar') && (Object.keys(PATHS) as (keyof typeof PATHS)[]).map(c => <PathCourse key={c} course={c} onOpen={onOpen} />)}

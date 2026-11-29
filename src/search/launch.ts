@@ -7,6 +7,8 @@ import { loadSongbookDoc } from '../tabs/songbookDocs'
 import { exampleDoc } from '../tabs/examples'
 import { STYLE_DEFAULTS } from '../theory/progressions'
 import { publishNowContext } from '../link/sessionContext'
+import { setActiveWatchClip } from '../link/videoMoments'
+import { openFloatingCard } from '../float/bus'
 import type { Target } from './types'
 
 const put = (k: string, v: unknown) => {
@@ -31,6 +33,11 @@ export function launch(t: Target) {
   if ('play' in t) return playAction(t.play)
   if ('guide' in t) return learnGo({ guide: t.guide })
   if ('exercise' in t) return openExercise(t.exercise)
+  if ('watch' in t) {
+    setActiveWatchClip(t.watch)
+    openFloatingCard('watch-clip')
+    return
+  }
   if ('example' in t) {
     void refreshBuiltIn(exampleDoc(t.example, current().tuning.notes)).then(openInPlay)
     return
