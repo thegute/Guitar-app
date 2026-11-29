@@ -19,6 +19,7 @@ import { useScreenInfo } from '../assistant/screen'
 import { KeyChip, LessonKeyProvider, homeOf, movedNote, nearShift, r12, shiftMarks, useLessonKey } from './lessonKey'
 import { CourseComboPicker } from '../link/CourseComboPicker'
 import { CourseProgressStrip } from '../link/CourseProgressStrip'
+import { PaidCourseMap } from '../course/PaidCourseMap'
 
 const READ = 'kg:lessonsRead'
 export function lessonsRead(): string[] {
@@ -417,6 +418,7 @@ export function LessonList({ onOpen, onExit, instId }: { onOpen: (id: string) =>
       {(!instId || instId === 'guitar') && <CourseComboPicker />}
       {COURSE.length > 0 && <CourseLevels onOpen={onOpen} />}
       {(!instId || instId === 'guitar') && (Object.keys(PATHS) as (keyof typeof PATHS)[]).map(c => <PathCourse key={c} course={c} onOpen={onOpen} />)}
+      {(!instId || instId === 'guitar') && <PaidCourseMap onOpenLesson={onOpen} />}
       <h2 className="course-earlier">Earlier lessons <span className="small muted">(topics the course hasn\'t reached yet)</span></h2>
       <button className="continue-card" onClick={() => onOpen(nxt.id)}>
         <span className="small muted">{read.size ? 'Continue with' : 'Start with'}</span>

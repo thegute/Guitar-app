@@ -6713,3 +6713,20 @@ html:not([data-arrange]) .win-zoom { display: none; }
 
 
 
+
+/* Your video courses, start to finish (course/PaidCourseMap.tsx) */
+.paid-course { border-top: 1px solid var(--hairline); padding-top: var(--sp-2); }
+.paid-course-head { all: unset; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; }
+.paid-course-name { font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.paid-bars { grid-column: 1 / -1; display: grid; gap: 3px; }
+.paid-bar { display: block; height: 5px; border-radius: var(--r-pill); background: rgba(127, 127, 127, 0.18); overflow: hidden; }
+.paid-bar > i { display: block; height: 100%; border-radius: inherit; }
+.paid-bar.watch > i { background: var(--accent); }
+.paid-bar.practise > i { background: var(--mint); }
+.paid-video { display: grid; gap: 4px; padding: 6px 8px; border-radius: var(--r-sm); border: 1px solid var(--hairline); }
+.paid-video.watched { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+.paid-video-main { all: unset; cursor: pointer; display: flex; gap: 8px; align-items: center; min-width: 0; }
+.paid-video-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.paid-mark { display: inline-flex; color: var(--ink-3); }
+.paid-video.watched .paid-mark { color: var(--accent); }
+.paid-done { color: var(--mint-text, var(--mint)); display: inline-flex; gap: 4px; align-items: center; }
