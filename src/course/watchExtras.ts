@@ -26,6 +26,33 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 },
 "level": "intermediate"
 },
+"-DLJYk7LI0s": {
+"mistakes": [
+"Playing the melody too buried in the accompaniment",
+"Classical guitarists avoiding the use of the thumb for fretting"
+],
+"points": [
+"DADGAD tuning (D-A-D-G-A-D)",
+"Descending bass lines",
+"Left-hand ornaments (hammer-ons and pull-offs)"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"-y9VqtWzUf0": {
+"mistakes": [
+"Playing on the downbeat instead of the upbeat",
+"Not muting the strings quickly enough to get the 'chop' sound",
+"None explicitly mentioned, but the focus is on the correct rhythmic placement"
+],
+"points": [
+"The 'skank' is an off-beat strum",
+"Mento uses a rolling, finger-picked feel",
+"Ska is fast and uses double-upstrokes"
+],
+"tempo": {},
+"level": "beginner"
+},
 "03DAQ-GaM9Y": {
 "mistakes": [
 "Not keeping steady time when switching between rhythm and lead",
@@ -35,6 +62,19 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "Call and response phrasing",
 "Palm muting for a bass-like rhythm sound",
 "Mixing rhythm and lead playing solo"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"0FX4533oMk4": {
+"mistakes": [
+"Tensing up the strumming hand",
+"Losing the 16th-note 'engine' motion during rests or scratches"
+],
+"points": [
+"Keep a loose, constant 16th-note motion in the strumming hand",
+"Accent beats 2 and 4 for a strong funk groove",
+"Use small 3-string voicings on the D, G, and B strings to leave space in the mix"
 ],
 "tempo": {},
 "level": "intermediate"
@@ -49,6 +89,18 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "Chords are made of specific notes (triads), not just finger shapes",
 "The CAGED shapes always follow the same sequence: C-A-G-E-D",
 "Pentatonic scales overlap with their corresponding chord shapes"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"0Z4E3O2Xoiw": {
+"mistakes": [
+"Losing the steady pulse of the bass line while playing the melody"
+],
+"points": [
+"Alternating bass line provides a solid foundation",
+"Melody is played on the higher strings",
+"The 'halo effect' is the resonance created between the moving bass and the melody"
 ],
 "tempo": {},
 "level": "intermediate"
@@ -137,6 +189,19 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "tempo": {},
 "level": "intermediate"
 },
+"1rclaPTuUjs": {
+"mistakes": [
+"Rushing the slides (be patient with the 'slithery' movement)",
+"Using the wrong fingers for transitions (Harry suggests specific fingerings for comfort)"
+],
+"points": [
+"Taro Patch Tuning: D G D G B D",
+"Use of harmony in thirds and sixths",
+"Distinction between slow slides and fast slides"
+],
+"tempo": {},
+"level": "intermediate"
+},
 "1vXngjvPrYo": {
 "mistakes": [
 "Skipping the rhythm practice",
@@ -171,6 +236,50 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 ],
 "tempo": {},
 "level": "beginner"
+},
+"2JvF3oFIlEw": {
+"mistakes": [
+"Re-picking the note after a slide instead of letting it sustain",
+"Losing the rhythm when transitioning between the slide and the bass note",
+"Re-picking the note after the slow slide instead of letting it sustain",
+"Re-picking the note after a slide instead of letting it sustain through the bass note"
+],
+"points": [
+"Taro Patch Tuning (D G D G B D)",
+"The 'slow slide' technique where the note is sustained without re-picking",
+"Hammer-on and pull-off combinations"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"2lrGlNPO9dg": {
+"mistakes": [
+"Playing the chop with an upstroke (lacks the right weight/feel)",
+"Playing all 6 strings (clashes with the piano and bass)",
+"Not releasing the fretting hand pressure (results in a ringing chord instead of a chop)",
+"Playing with an upstroke (lacks the right feel/pulse)"
+],
+"points": [
+"The chop always lands on the 'and' (upbeat) between quarter notes",
+"Use a downstroke for the most authentic reggae feel",
+"Release fretting hand pressure immediately for a percussive 'staccato' sound"
+],
+"tempo": {
+"131": {
+"goal": 72
+},
+"473": {
+"goal": 144,
+"start": 72
+},
+"520": {
+"goal": 72
+},
+"457": {
+"goal": 72
+}
+},
+"level": "intermediate"
 },
 "3ee486LAZ2E": {
 "mistakes": [
@@ -243,6 +352,36 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "tempo": {},
 "level": "intermediate"
 },
+"4SIqf6ktnYg": {
+"mistakes": [
+"Losing the consistent bass rhythm when the melody starts",
+"Not alternating fingers on the melody line",
+"Losing the steady rhythm when switching from chords to melody",
+"Not maintaining a consistent tempo"
+],
+"points": [
+"Consistent thumb placement on the bass note of each chord",
+"Finger assignment: index on 3rd string, middle on 2nd, ring on 1st",
+"Alternating fingers (index/middle) for the melody lines"
+],
+"tempo": {
+"358": {
+"goal": 130,
+"start": 60
+},
+"138": {
+"goal": 130
+},
+"306": {
+"goal": 130,
+"start": 80
+},
+"416": {
+"goal": 60
+}
+},
+"level": "intermediate"
+},
 "4SPgTAAiPw4": {
 "mistakes": [
 "Using only the tips of the fingers (like for chords) which leaves strings open to ring",
@@ -256,6 +395,19 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "tempo": {},
 "level": "intermediate"
 },
+"52pLQ-XOoRg": {
+"mistakes": [
+"Not keeping the bass thumb consistent while playing melody",
+"Losing the chord shape when reaching for melody notes with the pinky"
+],
+"points": [
+"C Wahine Tuning: CGDGBE",
+"Alternating bass pattern: 6-4-5-4 or 5-4-6-4",
+"Use of the pinky for melody notes while holding chord shapes"
+],
+"tempo": {},
+"level": "intermediate"
+},
 "56V-h5gcgLc": {
 "mistakes": [
 "Losing the rhythm when switching between the C and F chord shapes",
@@ -265,6 +417,21 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "Playing melodies around chord shapes (C and F)",
 "Cross-picking technique (down-down-up patterns)",
 "Using the relative minor (Am) and flat-seven (Bb) as chord substitutions"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"5ElP19vESkY": {
+"mistakes": [
+"Playing every note in an odd time signature without gaps (which sounds boring)",
+"Worrying too much about 'illegal' notes in power chords if they sound good (e.g., G power…",
+"Avoid playing every single note in an odd time signature; use gaps and accents to make it…",
+"Playing straight eighth notes in odd time signatures (it sounds boring)"
+],
+"points": [
+"Lydian Dominant is a Lydian scale with a flatted 7th",
+"It is the 4th mode of the Melodic Minor scale",
+"Using the tonic power chord as a 'home base' for riffs"
 ],
 "tempo": {},
 "level": "intermediate"
@@ -308,6 +475,21 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "tempo": {},
 "level": "intermediate"
 },
+"6HFmAjUnf8U": {
+"mistakes": [
+"Forgetting that the 1st, 5th, and 6th strings are tuned differently when playing familiar…",
+"Forgetting to adjust chord shapes for the strings that were tuned down",
+"Losing the steady alternating thumb rhythm while playing melodic fills",
+"Forgetting that strings are tuned down, requiring fret adjustments for standard chord…"
+],
+"points": [
+"Tuning down the 6th, 5th, and 1st strings to create an open G chord",
+"The 10-measure Hawaiian chord progression (4xG, 2xD7, 2xVamp, 2xVamp)",
+"The relationship between slack key and traditional Hawaiian chants"
+],
+"tempo": {},
+"level": "intermediate"
+},
 "6UjtGYhTKt0": {
 "mistakes": [
 "Lifting the finger straight off the string (resulting in a weak sound)",
@@ -342,6 +524,18 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "Musical phrasing should mimic human speech patterns",
 "The 'Call' often ends on a non-root note to sound like a question",
 "The 'Response' often ends on the root note for resolution"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"6njOa0L1jCQ": {
+"mistakes": [
+"Thinking only vertically (up and down strings) instead of horizontally (along the neck)"
+],
+"points": [
+"Using the CAGED system to visualize the neck",
+"Combining double stops with melodic runs",
+"The 'Angelic Slide' technique (fast hammer-on/pull-off trills while sliding)"
 ],
 "tempo": {},
 "level": "intermediate"
@@ -398,6 +592,21 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "tempo": {},
 "level": "intermediate"
 },
+"7fRelEpg_zM": {
+"mistakes": [
+"Playing standard jazz voicings which can sound too traditional for neo-soul",
+"Playing standard 7th chords instead of extended voicings (9, 11, 13) which lacks the…",
+"Playing standard 'traditional' voicings which can sound dated in a neo-soul context",
+"Playing standard, 'traditional' jazz voicings which can sound dated for this specific…"
+],
+"points": [
+"Use a barre with the first finger to allow for pinky embellishments",
+"Replace standard m7 chords with m9 for a more modern texture",
+"Incorporate hammer-ons and pull-offs within the chord shape to create 'chord melodies'"
+],
+"tempo": {},
+"level": "intermediate"
+},
 "7h-G2mSRSfA": {
 "mistakes": [
 "Practicing scales only in one direction (straight up or down)"
@@ -424,6 +633,48 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "tempo": {},
 "level": "beginner"
 },
+"7w_P5QhKn3k": {
+"mistakes": [
+"Pulling off at an angle instead of straight down",
+"Pressing too hard when attempting harmonics",
+"Playing the pull-off too hard or too soft, losing note clarity"
+],
+"points": [
+"G Wahine tuning: D-G-D-F#-B-D",
+"Hammer-on technique: striking directly down next to the fret wire for sustain",
+"Pull-off technique: pulling the finger down toward the palm for a clean snap"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"8WO7Lgj3Sm8": {
+"mistakes": [
+"Not maintaining the steady alternating bass while playing the melody",
+"Not maintaining a steady alternating bass with the thumb",
+"Losing the steady thumb bass rhythm while playing melody"
+],
+"points": [
+"Open G tuning (D-G-D-G-B-D)",
+"The 5-3-4-1 fingerpicking pattern",
+"Using slides to connect melody notes"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"8Xp8sHotqzU": {
+"mistakes": [
+"Playing simple open chords can sound too 'pop' for Lo-Fi",
+"Playing basic triads which sound too 'pop' or 'mediocre' for the genre",
+"Playing too 'straight' or robotic; neo-soul requires a relaxed, swung feel"
+],
+"points": [
+"Using 7th chords for a jazzier feel",
+"Drop-2 voicings for smoother voice leading",
+"Adding hammer-ons and pull-offs as embellishments"
+],
+"tempo": {},
+"level": "intermediate"
+},
 "8a5yZHmRVxA": {
 "mistakes": [
 "Unequal finger training (neglecting the pinky)",
@@ -435,6 +686,43 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "Lifting fingers only when necessary to maintain efficiency",
 "Using the tips of the fingers near the fingernails for better control",
 "Maintaining a consistent wrist angle across all strings"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"8f73TICkFKE": {
+"mistakes": [
+"Striking at an angle that only picks up the top 4 strings",
+"Playing on the upstroke (which sounds like Calypso, not Reggae)",
+"Playing with an upstroke (that's Calypso, not Reggae)",
+"Striking the strings at an angle that misses the low or high strings"
+],
+"points": [
+"The 'bang' or 'skank' is a harmonically percussive strike",
+"Use a 'swooping' motion to hit all strings from low E to high E",
+"Reggae happens on the downstroke, not the upstroke (unlike Calypso)"
+],
+"tempo": {
+"277": {
+"goal": 70
+},
+"335": {
+"goal": 70
+},
+"370": {
+"goal": 75
+}
+},
+"level": "intermediate"
+},
+"8vi65Tc5R2Y": {
+"mistakes": [
+"Not syncing the delay time to the song's tempo, which can make the effect sound messy or…"
+],
+"points": [
+"Syncing delay time to the song's tempo",
+"Using delay to create space and atmosphere",
+"Adjusting mix and feedback levels for a 'dub' sound"
 ],
 "tempo": {},
 "level": "intermediate"
@@ -460,7 +748,9 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "96cydVB4w-A": {
 "mistakes": [
 "Relying too much on small 'box' shapes instead of exploring the whole neck",
-"Playing a scale without emphasizing the chord tones of the mode"
+"Playing a scale without emphasizing the chord tones of the mode",
+"Thinking modes are just 'starting on a different note' without changing the harmonic focus",
+"Limiting yourself to small 'box' shapes forever"
 ],
 "points": [
 "Modal sound comes from the relationship between the scale and the underlying chord",
@@ -518,6 +808,19 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 },
 "level": "intermediate"
 },
+"9nHYoA6_I1E": {
+"mistakes": [
+"Letting notes ring out too long (losing the staccato 'pop')",
+"Not muting the double stops in the second lick, which prevents the dynamic build"
+],
+"points": [
+"Staccato phrasing by lifting fingers immediately after hammer-ons",
+"Palm muting double stops to create dynamic builds",
+"Sliding double stops for smooth transitions"
+],
+"tempo": {},
+"level": "intermediate"
+},
 "9oAxHq-ZLwI": {
 "mistakes": [
 "Thinking of arpeggios as isolated shapes rather than collections of notes",
@@ -534,7 +837,10 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 },
 "9vbVwK9jqfk": {
 "mistakes": [
-"Getting overwhelmed by trying to play everything at once (start with just the thumb)"
+"Getting overwhelmed by trying to play everything at once (start with just the thumb)",
+"Playing too fast before the layers are synchronized",
+"Losing the steady thumb-bass rhythm when adding melody notes",
+"Playing too 'heavy-handed' when first starting the pattern"
 ],
 "points": [
 "Open D tuning: D-A-D-F#-A-D",
@@ -575,6 +881,37 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "tempo": {},
 "level": "beginner"
 },
+"ADR4-sIXoPE": {
+"mistakes": [
+"Playing only one chord (funk often needs movement to the IV chord)",
+"Playing only one chord (funk often needs a IV chord change)",
+"Forgetting the percussive 'scratches' between the main hits",
+"Playing only one chord (funk needs movement to the IV chord)"
+],
+"points": [
+"Accent on beat 1",
+"Constant 16th-note strumming motion",
+"Percussive ghost notes (muting with the fretting hand)"
+],
+"tempo": {
+"12": {
+"goal": 90
+},
+"25": {
+"goal": 90
+},
+"39": {
+"goal": 95
+},
+"60": {
+"goal": 90
+},
+"38": {
+"goal": 90
+}
+},
+"level": "intermediate"
+},
 "AqKmoOFfC9A": {
 "mistakes": [
 "Playing notes too long (legato) instead of short and percussive",
@@ -604,6 +941,18 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "tempo": {},
 "level": "intermediate"
 },
+"B0Ifd3xkR04": {
+"mistakes": [
+"Thinking of pentatonics as only two static patterns"
+],
+"points": [
+"Visualizing chord inversions as the foundation for fills",
+"Using pentatonic scales across the entire neck",
+"One-string playing for vocal-like phrasing"
+],
+"tempo": {},
+"level": "advanced"
+},
 "B6T1nMvMy4k": {
 "mistakes": [
 "Trying to figure out complex melodies before understanding the underlying chord…",
@@ -613,6 +962,30 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "Focus on bass instruments (bass guitar/synth) to find the chord progression backbone",
 "Hum the target note to keep it in your head as a reference while searching the fretboard",
 "Use power chords to verify bass notes since they work over both major and minor chords"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"BAeG5EQ0WSo": {
+"mistakes": [
+"Not paying attention to the melodic nature of the progression"
+],
+"points": [
+"Melodic licks leading into chord changes",
+"Using hammer-ons within chord shapes to add movement",
+"The specific R&B sound of Sus4 to Dominant 7 resolutions"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"BsK38YYGY1Y": {
+"mistakes": [
+"Pressing down too hard or too long with the fretting hand when a percussive sound is…"
+],
+"points": [
+"Harmonic percussion using a downstroke followed by a quick upstroke",
+"Striking all strings on the downstroke, but only 3-4 on the upstroke",
+"Controlling 'note content' (sustain) through left-hand pressure"
 ],
 "tempo": {},
 "level": "intermediate"
@@ -630,6 +1003,25 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "tempo": {},
 "level": "intermediate"
 },
+"CYM-tVN5bvs": {
+"mistakes": [
+"Playing with too bright a tone (use the fleshy part of the thumb to avoid this)"
+],
+"points": [
+"Use the thumb for a darker, duller tone on bass notes",
+"Chromatic approach notes (sliding into a chord tone from a fret below)",
+"Hybrid picking (using thumb and fingers) for rhythmic clarity"
+],
+"tempo": {
+"174": {
+"goal": 75
+},
+"482": {
+"goal": 75
+}
+},
+"level": "intermediate"
+},
 "C_cTID37XUo": {
 "mistakes": [
 "Playing the same strumming style throughout an entire song"
@@ -640,6 +1032,26 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "Percussive right-hand motion for a 'pulsing' sound"
 ],
 "tempo": {},
+"level": "intermediate"
+},
+"Cr09gOEHRZ4": {
+"mistakes": [
+"Swelling too late (missing the 'meat' of the chord sustain)",
+"Swelling too early (hearing the pick attack)",
+"Placing the volume pedal at the end of the chain (cutting off the effect tails)",
+"Setting delay/reverb tails too long (creating a muddy 'cluster chord' effect)"
+],
+"points": [
+"Swell timing: start the volume increase immediately after picking to capture the sustain without the pick…",
+"Signal chain: place the volume pedal before delay and reverb so the effects can ring out when the volume is…",
+"Effect settings: adjust 'repeats' (feedback) and 'decay' (reverb length) to be roughly twice the length of…"
+],
+"tempo": {
+"635": {
+"goal": 80,
+"start": 60
+}
+},
 "level": "intermediate"
 },
 "CtGjrniyhJI": {
@@ -752,6 +1164,19 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "tempo": {},
 "level": "intermediate"
 },
+"DdVkSxZ52eE": {
+"mistakes": [
+"Letting open strings ring out during muting",
+"Stopping the strumming hand motion between accents"
+],
+"points": [
+"Continuous 16th-note 'paintbrush' motion in the strumming hand",
+"Fretting hand muting (relaxing pressure) to create percussive 'scratches'",
+"Accenting specific 16th notes while keeping the motor running"
+],
+"tempo": {},
+"level": "intermediate"
+},
 "EB5E6RBnCKw": {
 "mistakes": [
 "Using vibrato while humming (keep it straight to match the pitch exactly)",
@@ -761,6 +1186,20 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "Humming helps internalize the frequency of a note",
 "Matching pitch without vibrato is key for ear training",
 "The highest note (the 5th in this case) is usually easiest to hear"
+],
+"tempo": {},
+"level": "beginner"
+},
+"F1uXNtotVsg": {
+"mistakes": [
+"Lifting the hand too far away from the strings",
+"Hitting the body of the guitar instead of the strings",
+"Losing tempo or rhythm when trying to hit too hard"
+],
+"points": [
+"Use the side knuckle of the thumb",
+"The sound comes from the strings hitting the fretboard",
+"Twist the wrist rather than lifting the whole hand"
 ],
 "tempo": {},
 "level": "beginner"
@@ -791,6 +1230,44 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "tempo": {},
 "level": "intermediate"
 },
+"FIpjXcbiGhc": {
+"mistakes": [
+"Stopping the thumb rhythm when focusing on the left-hand ornaments"
+],
+"points": [
+"Keep a steady alternating bass with the thumb (5th and 4th strings)",
+"Hammer-on: slam the finger down on the fret after picking the open string",
+"Pull-off: pluck the string with the left-hand finger as you release it"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"FaVUtF_pdIM": {
+"mistakes": [
+"Over-using hammer-ons in a real performance (can become redundant)",
+"Losing the clarity of the underlying chord notes while focusing on the hammer-on"
+],
+"points": [
+"Isolating the pinky muscle for strength and independence",
+"Maintaining the chord shape while the pinky moves",
+"Hitting the string with enough articulation for a clear hammer-on sound"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"GUdBFpg0Rdo": {
+"mistakes": [
+"Trying to play standard tuning shapes in DADGAD",
+"Not starting with a 'blank page' mindset when learning a new tuning"
+],
+"points": [
+"Tuning the guitar to DADGAD (D2 A2 D3 G3 A3 D4)",
+"Using open strings to create rich, resonant chord voicings",
+"Integrating melody notes within chord shapes"
+],
+"tempo": {},
+"level": "intermediate"
+},
 "GeIEIBuwqzs": {
 "mistakes": [
 "Pivoting from the wrist, which moves the fingers too far away from the strings",
@@ -801,6 +1278,21 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "Use a 'key-turning' arm rotation or finger motion for the pick, not a wrist pivot",
 "Keep the middle and ring fingers 'planted' or hovering close to their target strings",
 "Plant fingers on the strings before releasing them to get a warmer, fuller tone"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"HRv365ZSKd0": {
+"mistakes": [
+"Moving the hand too much (keep it steady)",
+"Losing the consistent 16th note rhythm when adding melody",
+"Moving the hand too much instead of keeping it stable",
+"Moving the whole hand instead of just the fingers"
+],
+"points": [
+"Keep the hand still by anchoring the thumb on the G string initially",
+"Alternate index and middle fingers for the high strings",
+"Layer melody notes on top of the open string pattern"
 ],
 "tempo": {},
 "level": "intermediate"
@@ -829,6 +1321,60 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "start": 60
 }
 },
+"level": "intermediate"
+},
+"ITBCZcxoM4Q": {
+"mistakes": [
+"Not using the wah pedal correctly for the 'bright' parts of the sound",
+"Incorrect finger placement for the pentatonic scale"
+],
+"points": [
+"Use of wah pedal for rhythmic emphasis",
+"B minor pentatonic scale positions",
+"Hammer-on and slide techniques"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"JO4TCqeEQeI": {
+"mistakes": [
+"Losing pressure while sliding, causing the notes to stop ringing",
+"Losing the ring of the notes when moving between positions"
+],
+"points": [
+"Open G tuning: D-G-D-G-B-D",
+"Intervals of a 6th create a characteristic Hawaiian sound",
+"Using the first and ring fingers for sliding between positions"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"JWSSS7tJ2wQ": {
+"mistakes": [
+"Plucking with the thumb and fingers too close together, causing them to collide",
+"Floating the hand without an anchor point, leading to loss of control",
+"Rushing through patterns instead of maintaining an even tempo",
+"Looking only at the strings; use a mirror to see hand position from a third-person…"
+],
+"points": [
+"Thumb position: 'Thumbs up' position, separated from fingers for follow-through",
+"Anchor points: Use the palm on the bridge, forearm on the body, or pinky on the soundboard for stability",
+"Rest strokes: The thumb or finger rests on the adjacent string after plucking for better tone and volume"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"JsJsekA4yq0": {
+"mistakes": [
+"Losing the underlying 4/4 pulse while playing irregular subdivisions",
+"Failing to accent the start of each new note group"
+],
+"points": [
+"Subdividing 8 eighth notes into irregular groups (compound meter)",
+"Accenting the first note of each group to create the rhythm",
+"Using simple chord progressions (GM7, Am11, CM9) to hear the rhythmic shifts"
+],
+"tempo": {},
 "level": "intermediate"
 },
 "K3ZXE1sZbOM": {
@@ -897,6 +1443,16 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "tempo": {},
 "level": "intermediate"
 },
+"M-9O9RNLskw": {
+"mistakes": [],
+"points": [
+"PIMA naming: Thumb (P), Index (I), Middle (M), Ring (A)",
+"Assigning specific fingers to specific strings",
+"Maintaining a consistent rhythm within the pattern"
+],
+"tempo": {},
+"level": "beginner"
+},
 "M29-VU5WliM": {
 "mistakes": [
 "Doing separate down/up picks for each string instead of a continuous sweep",
@@ -908,6 +1464,25 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "Practice the left hand until it is automatic before focusing on the right hand sweep"
 ],
 "tempo": {},
+"level": "intermediate"
+},
+"MBne4CtBGkU": {
+"mistakes": [
+"Bending past the target pitch (over-shooting the note)",
+"Playing notes just as static pitches without guitar-specific articulation",
+"Playing only roots, 3rds, and 5ths, which can sound predictable",
+"Bending out of tune (missing the target pitch)"
+],
+"points": [
+"Targeting the 9th over minor chords for a more colorful sound",
+"Using the Lydian #4 over major chords to create tension",
+"Connecting chords using a common note that serves as a different interval for each"
+],
+"tempo": {
+"35": {
+"goal": 80
+}
+},
 "level": "intermediate"
 },
 "MO6HLU06L4c": {
@@ -922,6 +1497,123 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "tempo": {},
 "level": "beginner"
 },
+"MgoW5WraXYM": {
+"mistakes": [
+"Learning a chord in isolation without knowing how to resolve it",
+"Overcomplicating the rhythm before mastering the chord shapes",
+"Learning a chord in isolation and then forgetting it because you don't know how to apply…",
+"Over-complicating the rhythm before mastering the chord shapes"
+],
+"points": [
+"Using open strings within complex voicings for a 'lush' sound",
+"Percussive strumming and 'slap' techniques between chord changes",
+"The importance of learning chords within the context of a progression"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"MqyrPzvN3Zc": {
+"mistakes": [
+"Confusing polymeter (different phrase lengths) with polyrhythm (different beat divisions)"
+],
+"points": [
+"Polymeter involves simultaneous time signatures (e.g., 3/4 over 4/4)",
+"The cycles eventually sync back up based on the least common multiple of the beats",
+"Polymeter can be used for entire sections or just for specific melodic phrases"
+],
+"tempo": {
+"243": {
+"goal": 90
+},
+"435": {
+"goal": 120
+}
+},
+"level": "intermediate"
+},
+"NKsXoz0uWgc": {
+"mistakes": [
+"Losing the steady thumb pulse when the melody gets complex",
+"Not stretching enough for the B major chord shape"
+],
+"points": [
+"Steady alternating thumb bass on the E and A strings",
+"Chromatic passing notes (half-step movements) between chord tones",
+"Using double-stops (two notes at once) for the melody"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"NOafJBXYtL4": {
+"mistakes": [
+"Neglecting the rhythm in favor of just the notes",
+"Not being percussive enough with the strumming hand",
+"Playing the full chord including the bass strings (makes it too muddy for funk)"
+],
+"points": [
+"Percussive strumming hand (constant 16th note motion)",
+"Using the middle pickup for a 'popping' tone",
+"Ghost notes and rhythmic attitude"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"Nc1gP05OkuQ": {
+"mistakes": [
+"Pressing the string down to the fret (which stops the harmonic)",
+"Touching the string behind or in front of the fret wire instead of directly over it"
+],
+"points": [
+"Right hand picks near the bridge for a clearer harmonic sound",
+"Left hand finger touches the string directly over the metal fret wire",
+"The finger must lift immediately after picking to let the harmonic ring"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"NuFFfFdTbMs": {
+"mistakes": [
+"Losing the steady rhythm of the bass when trying to add melody notes",
+"Not looking at your hand while training muscle memory",
+"Tension in the picking hand (which is natural at first but should be monitored)",
+"Losing the steady rhythm of the bass when adding melody notes"
+],
+"points": [
+"Slack key guitar involves loosening strings to create an open chord tuning",
+"The 'Taro Patch' tuning is D-G-D-G-B-D",
+"Root the pinky on the guitar face for stability during fingerpicking"
+],
+"tempo": {},
+"level": "beginner"
+},
+"OF8HIHeEBBw": {
+"mistakes": [
+"Pressing too hard on the string (muting it)",
+"Leaving the finger on the string after plucking (muffling the sustain)",
+"Plucking too far from the bridge",
+"Not being exactly over the fret wire"
+],
+"points": [
+"Position the finger directly above the fret wire, not behind it",
+"Touch the string with the weight of a fly (very light pressure)",
+"Pluck near the bridge for a clearer harmonic sound"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"OZsrEeXRg-4": {
+"mistakes": [
+"Choking the string that is supposed to ring out during a hammer-on",
+"Being too precise/stiff; a little 'sloppiness' adds to the soul/funk feel"
+],
+"points": [
+"Keep the ring finger 'round' to avoid choking adjacent strings",
+"Use the thumb over the neck for root notes to free up fingers for embellishments",
+"Double stops thicken the sound of melodies and spice up rhythm parts"
+],
+"tempo": {},
+"level": "intermediate"
+},
 "Oco-lfsJy5M": {
 "mistakes": [
 "Using the major pentatonic scale over a minor key song (it will clash)"
@@ -930,6 +1622,19 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "Use the E-shape barre chord as a visual anchor",
 "The major pentatonic sounds 'happy', the minor pentatonic sounds 'bluesy'",
 "In a major key, you can use both scales; in a minor key, use only minor"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"OhLbkwXorYE": {
+"mistakes": [
+"Pressing too hard on the string",
+"Placing the finger between frets instead of directly over the wire"
+],
+"points": [
+"Touch the string directly above the metal fret wire",
+"Do not press the string down to the wood",
+"Release the finger immediately after plucking for better resonance"
 ],
 "tempo": {},
 "level": "intermediate"
@@ -944,6 +1649,20 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "Right-hand palm muting is essential for clean legato",
 "The right hand acts as a pressure valve to control note attack",
 "Muting duties are shifted 99% to the right hand during fast legato"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"Ou_Z9ol8r0I": {
+"mistakes": [
+"Playing the notes without a backing track or root drone (sounds like major scale)",
+"Resolving to the relative major key (e.g., resolving to D major when playing G Lydian)",
+"Ignoring the tritone (#4) which provides the unique color"
+],
+"points": [
+"Focus on the root (tonal center) to hear the Lydian feel",
+"The #4 (tritone) is the 'money note' of the scale",
+"Avoid the V chord to prevent resolving to the relative major"
 ],
 "tempo": {},
 "level": "intermediate"
@@ -1044,6 +1763,20 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "tempo": {},
 "level": "intermediate"
 },
+"RA2zwPPozzE": {
+"mistakes": [
+"Making movements too large with the fingers",
+"Playing the roll too early in the note duration",
+"Trying to make the roll sound too melodic instead of percussive"
+],
+"points": [
+"Keep fingers very close to the strings for speed",
+"The roll is a rhythmic/percussive effect, not a melodic one",
+"Hold the initial melody note as long as possible before the roll"
+],
+"tempo": {},
+"level": "intermediate"
+},
 "RAaXrvO9RA8": {
 "mistakes": [
 "Moving the whole hand instead of just the finger",
@@ -1118,6 +1851,20 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "tempo": {},
 "level": "intermediate"
 },
+"RZI5euwsUIQ": {
+"mistakes": [
+"Lifting fingers too high when rolling between strings",
+"Warns that the sliding section in Lick 1 can be tricky and requires precision",
+"Warns against lifting the finger too high during finger rolls"
+],
+"points": [
+"Hammer-ons and pull-offs for fluid phrasing",
+"Sliding between scale degrees to connect positions",
+"Finger rolling technique for playing adjacent strings at the same fret"
+],
+"tempo": {},
+"level": "intermediate"
+},
 "Rfk8spoNOW4": {
 "mistakes": [
 "Skipping the pick stroke notation",
@@ -1169,6 +1916,26 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 },
 "level": "beginner"
 },
+"SfWvpVU7Z8g": {
+"mistakes": [
+"Playing the rhythm too strictly/robically (it should be fluid and 'soulful')",
+"Playing the intro too rhythmically (it should be loose and free)"
+],
+"points": [
+"Use of minor 9th and major 7th chords for the 'Neo-Soul' sound",
+"Thumb slap technique for percussive rhythm",
+"Fingerpicking with the thumb, index, and middle fingers"
+],
+"tempo": {
+"358": {
+"goal": 75
+},
+"700": {
+"goal": 75
+}
+},
+"level": "intermediate"
+},
 "TeaYl58slKY": {
 "mistakes": [
 "Letting open strings ring out too long in the Johnny Cash style, which makes the sound…"
@@ -1180,6 +1947,18 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 ],
 "tempo": {},
 "level": "beginner"
+},
+"ToqDrVMRpcs": {
+"mistakes": [
+"Thinking you need completely new, 'magical' chord progressions instead of building on…"
+],
+"points": [
+"Start with a simple diatonic foundation",
+"Add 7th and 9th extensions for color",
+"Use 'Hendrix-style' double-stop embellishments"
+],
+"tempo": {},
+"level": "intermediate"
 },
 "TrYWfqO2qmc": {
 "mistakes": [
@@ -1193,6 +1972,19 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 ],
 "tempo": {},
 "level": "intermediate"
+},
+"UUFiV3RJHPA": {
+"mistakes": [
+"Losing the steady thumb beat when trying to add finger syncopation",
+"Second-guessing which finger to use for which string"
+],
+"points": [
+"The thumb acts as the 'autopilot' keeping time like a metronome",
+"Travis picking typically alternates between the root and another chord tone (e.g., strings 6 and 4)",
+"Fingers fill in the 'ands' (off-beats) between thumb strokes"
+],
+"tempo": {},
+"level": "beginner"
 },
 "UbIv3AKmNl0": {
 "mistakes": [
@@ -1243,6 +2035,50 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "Vibrato should come from the hand/wrist rotation, not finger movement",
 "The side of the index finger acts as a pivot point against the neck",
 "Thumb over the top provides stability for the movement"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"WcGxlAacJus": {
+"mistakes": [
+"Overplaying with too many notes (noodling)",
+"Ignoring the underlying chord changes",
+"Starting every phrase on beat one"
+],
+"points": [
+"Targeting chord tones (arpeggios) when the melody runs out of 'gas'",
+"Using 'breathing' (pauses) between phrases to make them more vocal",
+"Repeating rhythmic motifs (hooks) in different positions"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"WfEk0HH9zGA": {
+"mistakes": [
+"Losing the steady bass rhythm when adding melody notes",
+"Strings going out of tune when detuning others (check tuning frequently)",
+"Losing the steady rhythm of the thumb when moving the left hand",
+"Losing the steady thumb beat while trying to play the melody"
+],
+"points": [
+"Retuning to Open G (D-G-D-G-B-D)",
+"Finger assignment: thumb for strings 6, 5, 4; index for 3; middle for 2; ring for 1",
+"Steady alternating thumb bass (5-4-5-4 or 6-4-6-4)"
+],
+"tempo": {},
+"level": "beginner"
+},
+"Wlb9FMMIy3w": {
+"mistakes": [
+"Ensure the 6th string is tuned correctly to C to achieve the deep bass sound",
+"Pay close attention to the timing of the slides in the intro",
+"Losing the steady thumb beat when the melody gets complex",
+"Not letting the bass notes ring out while playing the lead lines"
+],
+"points": [
+"Modified Taro Patch tuning: 6th string tuned down to C",
+"Use of a capo on the 5th fret to play in the key of F",
+"Fingerstyle technique with a focus on alternating bass notes"
 ],
 "tempo": {},
 "level": "intermediate"
@@ -1347,6 +2183,21 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "tempo": {},
 "level": "intermediate"
 },
+"YA5d_1AeYT0": {
+"mistakes": [
+"Playing block chords without any melodic movement inside them",
+"Losing the separation between the bass line and the upper harmony when hybrid picking",
+"Playing every note of a chord voicing all the time (can get boring)",
+"Lack of separation between bass and melody when strumming"
+],
+"points": [
+"Use hammer-ons and pull-offs from the pentatonic or Dorian scale to add flourishes to chord shapes",
+"Hybrid picking allows for separation between a bass line (played with a pick) and upper chord structures…",
+"Sliding into chords from a semitone above or below adds a characteristic neo-soul 'grease'"
+],
+"tempo": {},
+"level": "intermediate"
+},
 "YBk9Z_U4rpk": {
 "mistakes": [
 "Diving in with a bent wrist",
@@ -1371,6 +2222,19 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 },
 "level": "intermediate"
 },
+"YmFN2Tv6Pyk": {
+"mistakes": [
+"Avoiding the percussive ghost strokes",
+"Letting strings ring out instead of muting with the fretting hand"
+],
+"points": [
+"Keep a constant 16th note 'ghost stroke' motion in the right hand",
+"Use the left hand to mute all strings except the one being played",
+"Squeeze the chord or note only on the accents for a staccato effect"
+],
+"tempo": {},
+"level": "intermediate"
+},
 "YwBqaKAaCNk": {
 "mistakes": [
 "Strumming across all six strings too loudly, which can drown out the bass melody",
@@ -1387,7 +2251,8 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "ZORL0JBBscY": {
 "mistakes": [
 "Lifting the first finger unnecessarily",
-"Rushing the timing (not keeping even triplets)"
+"Rushing the timing (not keeping even triplets)",
+"Playing notes out of key when stringing shapes together randomly"
 ],
 "points": [
 "Keep the first finger anchored while hammering on with other fingers",
@@ -1445,6 +2310,19 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "tempo": {},
 "level": "beginner"
 },
+"ZnAbhqjyAX0": {
+"mistakes": [
+"Trying to play the complete scale instead of just a part of it",
+"Changing the scale formula or pattern unnecessarily"
+],
+"points": [
+"Using a Mixolydian scale shape for lead playing",
+"Playing lead guitar on the fly over a backing track",
+"Shifting the same scale shape to match chord changes"
+],
+"tempo": {},
+"level": "intermediate"
+},
 "_68KKZrRSD4": {
 "mistakes": [
 "Leaning the left hand back too far and muting the open G string",
@@ -1457,6 +2335,19 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 ],
 "tempo": {},
 "level": "beginner"
+},
+"_Ds_Ibgm8lQ": {
+"mistakes": [
+"Being too strict with the notes (it's blues, it should feel loose)",
+"Slapping the strings too hard (it should be a gentle percussive motion)"
+],
+"points": [
+"Combining fingerpicking with a percussive slap/strum",
+"Using the index finger for down-strums and the thumb for bass notes",
+"Incorporating trills and chromatic bass walks"
+],
+"tempo": {},
+"level": "intermediate"
 },
 "__9CYna9Hg4": {
 "mistakes": [
@@ -1476,6 +2367,20 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 },
 "level": "intermediate"
 },
+"_vr5vRsEaVo": {
+"mistakes": [
+"Letting the chords ring out instead of muting them",
+"Stopping the right hand motion between strums",
+"Playing on the downbeat instead of the off-beat"
+],
+"points": [
+"Playing on the off-beat (the 'and' between the numbers)",
+"Left-hand muting to create a short, percussive burst of sound",
+"Keeping the right hand in constant motion, even when not playing"
+],
+"tempo": {},
+"level": "intermediate"
+},
 "b1mdrlngTnA": {
 "mistakes": [
 "Playing scales up and down like an exercise instead of making music",
@@ -1486,6 +2391,19 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "Interlocking shapes: each position starts on the second note of the previous one",
 "Root note targeting: identifying the 'home' notes in every position to avoid sounding lost",
 "Question and Answer phrasing: using non-root notes for tension and root notes for resolution"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"bD0sMXiidF0": {
+"mistakes": [
+"Lifting the fingers off the strings entirely (causes open string noise)",
+"Stopping the picking hand motion"
+],
+"points": [
+"Left-hand muting: release pressure but keep the chord shape",
+"Constant 16th note picking motion",
+"Hitting the strings on every 16th note, even when not playing a chord"
 ],
 "tempo": {},
 "level": "intermediate"
@@ -1536,6 +2454,44 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 },
 "level": "intermediate"
 },
+"cILpyEiZCKI": {
+"mistakes": [
+"Failing to adjust fingerings (using 3rd vs 4th finger) as fret spacing narrows higher up…"
+],
+"points": [
+"Hexatonic scales repeat the same 3-notes-per-string pattern across string pairs",
+"Thumb position should be centered on the back of the neck for wide stretches",
+"The same scale shapes work for all modes within a parent key"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"cMy-lyMUx_0": {
+"mistakes": [
+"Muting strings with the fretting hand can cause unwanted 'buzz' or noise; use the picking…",
+"Don't overcomplicate the arrangement initially; start with a simple melody and layer the…"
+],
+"points": [
+"DADGAD is a 'sus4' tuning, meaning it is neither major nor minor until you add a third",
+"Open strings provide a natural 'sustain pedal' effect",
+"Movable shapes allow for complex-sounding progressions with simple fingerings"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"cV3QmBreMhs": {
+"mistakes": [
+"Stretching too far on lower frets (shape #1 is harder lower down)",
+"Playing arpeggios only up and down without melodic variation"
+],
+"points": [
+"Construction of minor add9: 1-2-b3-5",
+"The 'spooky, dramatic, western' sound of the chord",
+"Finger rolling technique for adjacent strings"
+],
+"tempo": {},
+"level": "intermediate"
+},
 "ccSJwfprT9Q": {
 "mistakes": [
 "Getting overwhelmed by trying to learn all 5 positions at once",
@@ -1559,6 +2515,19 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "Vibrato on a bend involves dipping the pitch and returning to the 'in-tune' note",
 "Use the forearm rotation (pivot point) rather than finger movement",
 "Mute lower strings with the picking hand thumb to prevent noise"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"dBHF30pNLuY": {
+"mistakes": [
+"Pressing too hard (produces a pitch)",
+"Not touching the strings at all (produces open string noise)"
+],
+"points": [
+"Lift fretting hand pressure without taking fingers off the strings to mute",
+"Use alternate picking for single-note ghost note rhythms",
+"Flatten fingers to deaden all strings for chord strums"
 ],
 "tempo": {},
 "level": "intermediate"
@@ -1588,6 +2557,18 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "tempo": {},
 "level": "intermediate"
 },
+"dUYsYe0aqok": {
+"mistakes": [
+"Getting 'stuck in the box' (playing only one shape in one position)"
+],
+"points": [
+"Vertical, horizontal, and diagonal movement",
+"Palm muting for clarity and transients",
+"Consistent downstrokes for a punchy funk sound"
+],
+"tempo": {},
+"level": "intermediate"
+},
 "dYaeIXXyy1Y": {
 "mistakes": [
 "Picking too hard, making legato notes sound quiet by comparison",
@@ -1609,7 +2590,8 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 },
 "dxqfxKe5-PU": {
 "mistakes": [
-"Relying only on the minor pentatonic scale without acknowledging the chord changes"
+"Relying only on the minor pentatonic scale without acknowledging the chord changes",
+"Playing only the minor pentatonic scale, which can sound repetitive and ignore the chord…"
 ],
 "points": [
 "Target the major 3rd of the I, IV, and V chords to outline the harmony",
@@ -1676,7 +2658,9 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "fk8kBaeFuhs": {
 "mistakes": [
 "Losing the rhythmic pulse during legato runs",
-"Accenting string changes unintentionally because the picked note is louder than the…"
+"Accenting string changes unintentionally because the picked note is louder than the…",
+"Losing track of the beat during long legato runs",
+"Accenting string changes too loudly with the pick"
 ],
 "points": [
 "Internalizing the 16th note subdivision",
@@ -1685,6 +2669,15 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 ],
 "tempo": {
 "836": {
+"goal": 85
+},
+"381": {
+"goal": 85
+},
+"615": {
+"goal": 85
+},
+"835": {
 "goal": 85
 }
 },
@@ -1755,6 +2748,19 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "tempo": {},
 "level": "intermediate"
 },
+"gUlq4IxMyM0": {
+"mistakes": [
+"Holding the chord down too long, which makes it sound like a standard strum rather than a…",
+"Not muting the strings effectively with the left hand"
+],
+"points": [
+"The 'reggae chop' is a percussive, muted upstroke on the off-beat",
+"Use a 'squeeze and release' technique with the left hand to mute the strings immediately after the strum",
+"The right hand maintains a consistent down-up-down-up motion while the left hand controls the duration of the…"
+],
+"tempo": {},
+"level": "beginner"
+},
 "gaWEjUtloqw": {
 "mistakes": [
 "Using tension to try and force accuracy",
@@ -1778,6 +2784,92 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 },
 "level": "intermediate"
 },
+"gbNLhx2eCXs": {
+"mistakes": [
+"Playing riffs that are too 'consistent' or busy; try removing notes to create space",
+"Staying only on the root note; pepper in other scale degrees like the 5th and 6th",
+"Neglecting the role of the rhythm section in making a riff sound 'pro'"
+],
+"points": [
+"Start with a broad vision (e.g., energetic, rockish)",
+"Use arpeggios (like Maj7 or Maj9) as a foundation for riffs",
+"Refine riffs by adjusting rhythm (adding 16th notes and syncopation)"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"h3-q8v3xbxU": {
+"mistakes": [
+"Tensing up the wrist",
+"Losing the perpetual motion of the strumming hand",
+"Trying to play the chords before mastering the muted rhythm",
+"Stiff wrist motion"
+],
+"points": [
+"The double skank is a quick down-up strum on the off-beat",
+"Keep the strumming hand in a perpetual motion",
+"Mute the strings with the fretting hand between strums"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"hKFwe3BgFUI": {
+"mistakes": [
+"Tension in the hand or arm (the biggest enemy of speed)",
+"Strumming from the elbow like a regular pop song",
+"Holding the pick too tightly"
+],
+"points": [
+"Rotational wrist motion vs. elbow pendulum motion",
+"Keeping the hand and arm extremely relaxed to avoid tension",
+"Circular pick path that moves away from the guitar on the upstroke"
+],
+"tempo": {
+"695": {
+"goal": 60,
+"start": 50
+}
+},
+"level": "beginner"
+},
+"ha4Mif8dRQY": {
+"mistakes": [
+"Not adjusting for the half-step down tuning (Yvette plays in Eb standard)"
+],
+"points": [
+"Hybrid picking (using pick and fingers) for the initial pattern",
+"Tapping with the right hand while maintaining left-hand positions",
+"Sliding into notes to add expression"
+],
+"tempo": {},
+"level": "advanced"
+},
+"hhKOCjFAx5E": {
+"mistakes": [
+"Pressing too hard when trying to play harmonics (you must only touch the surface)",
+"Pressing the string down too hard when trying to play a harmonic"
+],
+"points": [
+"Taro Patch Tuning: DGDGBD",
+"Hammer-ons and pull-offs are essential for the 'slack' sound",
+"Harmonics are played by lightly touching the string directly over the fret wire"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"hoFPxldU1BQ": {
+"mistakes": [
+"Placing distortion after delay (makes the delay repeats sound muddy/distorted)",
+"Not coordinating the foot and hand (hearing the pick attack)"
+],
+"points": [
+"Signal chain order: Guitar -> Compressor -> Overdrive -> Volume Pedal -> Delay -> Amp",
+"Coordinating the strum with the volume pedal (strum while volume is at 0, then swell)",
+"Using a compressor to increase sustain for cleaner, longer-lasting swells"
+],
+"tempo": {},
+"level": "beginner"
+},
 "i5liz1nmmnQ": {
 "mistakes": [
 "Confusing the name of the chord shape (e.g., 'G shape') with the actual key being played",
@@ -1789,6 +2881,30 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "Each capo fret raises the pitch by one half-step"
 ],
 "tempo": {},
+"level": "intermediate"
+},
+"i7X4YAoHEow": {
+"mistakes": [
+"Over-relying on the Major II chord",
+"Thinking music theory stifles creativity rather than providing tools",
+"Over-relying on the major II chord in Lydian"
+],
+"points": [
+"The #4 (tritone) is the defining characteristic of the Lydian mode",
+"Using a Major II chord (F# in E Lydian) to emphasize the mode",
+"Creating a 'line cliche' where a melody moves while the underlying triad stays constant"
+],
+"tempo": {
+"168": {
+"goal": 120
+},
+"555": {
+"goal": 120
+},
+"160": {
+"goal": 120
+}
+},
 "level": "intermediate"
 },
 "iOUActFY-nk": {
@@ -1847,11 +2963,38 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "tempo": {},
 "level": "beginner"
 },
+"ixNbsIN0qDM": {
+"mistakes": [
+"Not muting strings properly before strumming",
+"Letting the chords ring out too long (lack of staccato)",
+"Not using the percussive 'rake' to add texture"
+],
+"points": [
+"Percussive raking on the 1st beat",
+"Staccato up-strums on the 2nd and 4th beats",
+"Double bass notes on the 1st and 3rd beats"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"jDQgPhnV9cY": {
+"mistakes": [
+"Using too much gain/overdrive on the amplifier"
+],
+"points": [
+"Using the pentatonic scale as a framework for double stops",
+"Inverting triads to move up and down the neck",
+"Mixing and matching different double stop 'flavors' to create phrases"
+],
+"tempo": {},
+"level": "intermediate"
+},
 "jTo1B7ceIWo": {
 "mistakes": [
 "Thinking too much about specific strumming patterns instead of maintaining a constant…",
 "Losing the internal 16th-note grid when the metronome clicks are further apart",
-"Letting your heart rate or excitement dictate the tempo instead of an objective internal…"
+"Letting your heart rate or excitement dictate the tempo instead of an objective internal…",
+"Thinking too much about specific strumming patterns instead of maintaining the constant…"
 ],
 "points": [
 "The right hand acts as a constant 'motor' moving in 16th notes (down-up-down-up)",
@@ -1866,10 +3009,19 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "goal": 120
 },
 "548": {
-"goal": 60
+"goal": 120,
+"start": 60
 },
 "594": {
-"goal": 30
+"goal": 120,
+"start": 30
+},
+"465": {
+"goal": 120
+},
+"593": {
+"goal": 120,
+"start": 30
 }
 },
 "level": "intermediate"
@@ -1916,10 +3068,44 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "tempo": {},
 "level": "advanced"
 },
+"kffnwaHtfzg": {
+"mistakes": [
+"Trying to count a long meter (like 13) as one continuous string of numbers",
+"Confusing a change in drum feel (half-time) with a change in the actual time signature"
+],
+"points": [
+"Subdivide odd meters into groups of 2 and 3",
+"Identify 'target notes' or accents to find the start of each group",
+"Clap or tap the pulse to internalize the feel before playing"
+],
+"tempo": {
+"132": {
+"goal": 131
+},
+"188": {
+"goal": 131
+}
+},
+"level": "intermediate"
+},
+"l--VJYmN2Ck": {
+"mistakes": [
+"Playing too stiffly without the legato (hammer-ons/pull-offs) that gives the scale its…"
+],
+"points": [
+"Hexatonic scales remove the 'avoid' notes of a mode for a smoother sound",
+"Fluidity is created through consistent hammer-ons and pull-offs",
+"Transposing the same shape to different positions on the neck"
+],
+"tempo": {},
+"level": "intermediate"
+},
 "lDi9VC6FGfk": {
 "mistakes": [
 "Not rotating the hand enough during finger transitions",
-"Failing to observe the eighth-note rest at the start of specific phrases"
+"Failing to observe the eighth-note rest at the start of specific phrases",
+"Failing to rotate the hand during wide tapping stretches",
+"Not leaving enough space for the rest at the start of the eighth-note run"
 ],
 "points": [
 "Hand rotation when switching between middle and ring fingers",
@@ -1928,6 +3114,20 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 ],
 "tempo": {},
 "level": "advanced"
+},
+"lv4pLYmPnVo": {
+"mistakes": [
+"Playing the two strings exactly together (loses the 'flam' effect)",
+"Overusing non-pentatonic notes like the 4th or 7th (can sound less 'Celtic')",
+"Playing too fast or too busy (keep it serene and meditative)"
+],
+"points": [
+"The 'flam' technique: playing the 2nd string with the thumb just before the 1st string with a finger",
+"Using the 2nd string (B) as a constant drone",
+"Rapid hammer-ons and pull-offs (ornaments) to create the 'bagpipe' feel"
+],
+"tempo": {},
+"level": "intermediate"
 },
 "lz9l_uQ1mBM": {
 "mistakes": [
@@ -1959,7 +3159,9 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "m6b371mNkCw": {
 "mistakes": [
 "Losing the steady thumb rhythm when trying to add melody notes",
-"Forgetting to move the thumb's starting position when changing chords"
+"Forgetting to move the thumb's starting position when changing chords",
+"Losing the steady thumb beat when adding melody notes",
+"Losing the steady rhythm of the thumb when trying to add melody notes"
 ],
 "points": [
 "The thumb provides a steady, alternating bassline (the 'bass player')",
@@ -1979,6 +3181,20 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "Strong bass notes on the downbeat",
 "Crisp, clean strums tucked back in the mix",
 "Targeting the top three strings for strums"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"mF_LazDrYxQ": {
+"mistakes": [
+"Accidentally muting the 4th string with the 3rd finger",
+"Letting harmonics ring out during scratches by not touching strings with enough fingers",
+"Moving the whole hand away for muting instead of just relaxing the grip"
+],
+"points": [
+"Mini-barre with the 3rd finger across the top 3 strings",
+"2nd finger reaches over the 3rd to hit the 5th string root",
+"Muting the 6th string with the tip of the 2nd finger"
 ],
 "tempo": {},
 "level": "intermediate"
@@ -2010,6 +3226,32 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "tempo": {},
 "level": "beginner"
 },
+"ml_TBDnYldo": {
+"mistakes": [
+"Not shadowing or doubling the bass player's part correctly"
+],
+"points": [
+"The stuck line is a complementary and symbiotic line played with the bass",
+"It can be played on the same string/note level or an octave above",
+"The goal is to shadow or double the bass player's part"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"mx_nerJrwvs": {
+"mistakes": [
+"Pressing too hard on the harmonic string",
+"Plucking too close to the neck (muffles the sound)",
+"Accidentally muting the bass note while reaching for harmonics"
+],
+"points": [
+"Lightly touch the string directly over the fret wire",
+"Do not press the string down to the fret",
+"Pluck the string near the bridge/soundhole for a clearer tone"
+],
+"tempo": {},
+"level": "beginner"
+},
 "n2al89JWoKM": {
 "mistakes": [
 "Taking all fingers off the fretboard during the run (makes it harder to get back to the…",
@@ -2033,6 +3275,31 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "Relaxed pick grip (avoiding the 'death grip')",
 "Monitoring thumb color as a sign of tension",
 "Using 'speed bursts' to identify and release tension during rest periods"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"nnAFVTNxW6Y": {
+"mistakes": [
+"Relying only on one technique (all picking or all legato) which can sound mechanical"
+],
+"points": [
+"Use legato to buy the right hand time during string changes",
+"Accent high notes or off-beats using picked notes followed by softer legato notes",
+"Use slides to shift positions seamlessly while maintaining a melodic line"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"o3LypkzywIw": {
+"mistakes": [
+"Losing the 4/4 pulse when the odd-meter accents become complex",
+"Overcomplicating melody/harmony when the focus should be on the rhythm"
+],
+"points": [
+"Truncating means cutting an odd-meter phrase short to fit a 4/4 measure",
+"Maintaining a steady 4/4 pulse (the 'truth plow') while playing odd accents",
+"Using simple power chords or scales to focus on rhythmic complexity"
 ],
 "tempo": {},
 "level": "intermediate"
@@ -2121,6 +3388,41 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "tempo": {},
 "level": "intermediate"
 },
+"pTve0E9qE74": {
+"mistakes": [
+"Letting the chords ring out like a rock or folk strum",
+"Strumming all 6 strings, which makes the sound too muddy",
+"Letting the chords ring out (reggae needs a short, percussive sound)",
+"Strumming all 6 strings (clutters the mix)"
+],
+"points": [
+"Don't let the chords ring out; mute them immediately after strumming",
+"Lift the fretting hand fingers slightly off the fretboard to dampen the strings",
+"Focus on the higher 3 or 4 strings to avoid clashing with the keyboard player"
+],
+"tempo": {
+"131": {
+"goal": 75
+},
+"353": {
+"goal": 75
+}
+},
+"level": "beginner"
+},
+"pUrCElZtN0E": {
+"mistakes": [
+"Playing too many 'ghost notes' or percussive strums in a mellow groove",
+"Not paying attention to the snare hits for timing"
+],
+"points": [
+"Use the E major pentatonic scale as a base for fills",
+"Incorporate 3rds and 4ths (double stops) for a classic R&B sound",
+"Use first inversion triads to create movement between chords"
+],
+"tempo": {},
+"level": "intermediate"
+},
 "q1rMyJ9jQyk": {
 "mistakes": [
 "Playing major pentatonic over a minor blues (it sounds 'wrong' compared to minor over…",
@@ -2154,6 +3456,33 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 },
 "level": "beginner"
 },
+"qwbf1eULbjY": {
+"mistakes": [
+"Playing too aggressively (slack key should be like a lullaby)",
+"Pressing the string down when trying to play a harmonic (it should be a light touch)"
+],
+"points": [
+"Slack key guitar should be played 'nahenahe' (gentle, soothing)",
+"Natural harmonics are found at the 12th, 7th, and 5th frets",
+"Lightly touch the string directly over the fret wire to produce the harmonic"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"r2TShxuKPg0": {
+"mistakes": [
+"Not muting the strings quickly enough after the strum",
+"Strumming on the beat instead of the 'and' (off-beat)",
+"Struggling with the timing when playing with a band"
+],
+"points": [
+"Use of barre chords to facilitate muting",
+"The 'chick' sound: strumming and immediately relaxing the fretting hand to mute",
+"Strumming on the 'and' of every beat (1-and-2-and-3-and-4-and)"
+],
+"tempo": {},
+"level": "intermediate"
+},
 "r2jPqXGl0oc": {
 "mistakes": [
 "Changing the strumming rhythm when trying to add hammer-ons",
@@ -2175,6 +3504,18 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "Utilizing open strings as a constant drone",
 "Moving chord shapes up and down the neck while keeping open strings ringing",
 "Strict alternate picking for complex patterns"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"rdo9W16AnVc": {
+"mistakes": [
+"Playing all six strings of a chord, which creates too much 'mud' with ambient effects"
+],
+"points": [
+"Full barre chords often sound muddy with delay and reverb",
+"Chord inversions (moving the root, 3rd, or 5th to the bass) change the texture",
+"Partial voicings (playing only 2 or 3 notes) create clarity"
 ],
 "tempo": {},
 "level": "intermediate"
@@ -2245,6 +3586,31 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "tempo": {},
 "level": "intermediate"
 },
+"szD-obQYy9E": {
+"mistakes": [
+"Holding the pick too tightly, which prevents the desired percussive sound",
+"Not muting the strings quickly enough, leading to sustained notes instead of staccato…"
+],
+"points": [
+"Holding the pick loosely to allow for a 'rattle' or percussive sound",
+"Focusing on the off-beat (the 'and' of the beat)",
+"Using a quick, staccato downstroke to mute the strings immediately after striking"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"tC0hKMzKGQQ": {
+"mistakes": [
+"Not letting the open strings ring out during melody passages"
+],
+"points": [
+"C Wahine tuning: C-G-D-G-B-E",
+"Walking bassline with syncopated 'upbeat' chord hits",
+"Anticipated chord changes (hitting the chord just before the bass note)"
+],
+"tempo": {},
+"level": "intermediate"
+},
 "ttSjXUlsuxA": {
 "mistakes": [
 "Trying to play a complex strumming pattern immediately while singing",
@@ -2257,6 +3623,20 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 ],
 "tempo": {},
 "level": "beginner"
+},
+"u0ocjT3gObE": {
+"mistakes": [
+"Playing the second beat with fingers instead of the thumb",
+"Letting the fingers float instead of anchoring",
+"Starting the bass note on a beat other than the first"
+],
+"points": [
+"Thumb independence is the foundation",
+"Anchor the pinky on the guitar body for stability",
+"Use palm muting on the bass strings for a percussive sound"
+],
+"tempo": {},
+"level": "intermediate"
 },
 "vKlTVtoVM7k": {
 "mistakes": [
@@ -2275,6 +3655,86 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "start": 40
 }
 },
+"level": "intermediate"
+},
+"v_ziSRJ3DFE": {
+"mistakes": [
+"Not hitting the hammer-on just ahead of the beat"
+],
+"points": [
+"Drop C Tuning (C-G-D-G-B-D)",
+"The 'vamp' as a transition between chords",
+"Hammer-ons and slides within the fingerpicking pattern"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"w-kZDO-IyQ4": {
+"mistakes": [
+"Letting notes ring too long when a staccato, punchy sound is required",
+"Not visualizing the underlying chord shape when playing fills"
+],
+"points": [
+"Visualizing chords through the CAGED system to find melodic 'zones'",
+"Using double stops within major pentatonic scales to add soul flavor",
+"Hammer-ons and pull-offs within chord shapes (Hendrix/Mayfield style)"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"wAftid-ApEI": {
+"mistakes": [
+"Holding your breath during difficult exercises",
+"Squeezing the fretting hand too hard (tension)"
+],
+"points": [
+"Maintain a steady thumb beat on the 5th, 4th, 6th, and 4th strings",
+"Use palm muting for a percussive 'boom-chuck' sound",
+"Focus on hitting the notes exactly on the metronome click"
+],
+"tempo": {
+"53": {
+"goal": 130,
+"start": 110
+},
+"246": {
+"goal": 130,
+"start": 110
+},
+"445": {
+"goal": 130,
+"start": 110
+},
+"632": {
+"goal": 130,
+"start": 110
+}
+},
+"level": "intermediate"
+},
+"wTybpiiLWfE": {
+"mistakes": [
+"Playing too cleanly (missing the percussive palm mute)"
+],
+"points": [
+"Barring two strings at once within the pentatonic box",
+"Using 4th intervals for a 'cool' sound",
+"Sliding between double stop positions"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"wnlw8zxZEfs": {
+"mistakes": [
+"Losing the rhythm when adding complexity",
+"Not hitting the correct string with the thumb during the slap"
+],
+"points": [
+"Strike the string with the left side of the thumb",
+"The slap should occur on beats 2 and 4",
+"Maintain the chord shape while slapping"
+],
+"tempo": {},
 "level": "intermediate"
 },
 "wqNFvXhB5U0": {
@@ -2298,6 +3758,46 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "start": 60
 }
 },
+"level": "intermediate"
+},
+"wvUG7AyZ4aw": {
+"mistakes": [
+"Forgetting to shift the picking hand down for 4-string chords like D"
+],
+"points": [
+"Alternating thumb on quarter notes",
+"Finger assignments: Index on 3rd string, Middle on 2nd string",
+"Adjusting the pattern for different chord shapes (6, 5, and 4 strings)"
+],
+"tempo": {},
+"level": "beginner"
+},
+"x6PFaGEXhLA": {
+"mistakes": [
+"Blocking the string underneath when performing hammer-ons within double stops",
+"Strumming the strings instead of 'popping' them with force"
+],
+"points": [
+"Use double stops derived from triad shapes",
+"Incorporate 'side-stepping' (sliding into a chord from a semitone below)",
+"Focus on a percussive 'pop' with the pick rather than a strum"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"x7SUyLU7RKI": {
+"mistakes": [
+"Sticking only to the root-position pentatonic which can sound dated in modern prog",
+"Thinking you always need to learn complex new scales to get 'progressive' sounds",
+"Ignoring the 'special' notes in a chord (like the major 7th) when soloing",
+"Getting stuck in the 'blues' mindset when playing pentatonics"
+],
+"points": [
+"Think of the pentatonic scale as a movable fragment rather than just a box",
+"The relationship between the scale and the underlying chord defines the 'mode'",
+"Targeting specific chord tones (like the maj7) within the pentatonic shape"
+],
+"tempo": {},
 "level": "intermediate"
 },
 "xGm8qZYGw58": {
@@ -2373,6 +3873,57 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "tempo": {},
 "level": "intermediate"
 },
+"y2IE_AsaBbg": {
+"mistakes": [
+"Strumming from the wrist (makes it harder to maintain percussive hand position)",
+"Losing the steady rhythm when adding percussive elements"
+],
+"points": [
+"Hit the guitar between the soundhole and bridge with the ball of the hand for a kick drum sound",
+"Flick fingers from the knuckles rather than strumming from the wrist to keep the hand in position",
+"Tap the top side of the soundhole with fingertips for a snare sound"
+],
+"tempo": {
+"76": {
+"goal": 80,
+"start": 60
+},
+"103": {
+"goal": 80,
+"start": 60
+},
+"145": {
+"goal": 80,
+"start": 60
+},
+"241": {
+"goal": 80,
+"start": 60
+},
+"447": {
+"goal": 120,
+"start": 60
+}
+},
+"level": "intermediate"
+},
+"y58kKoiEjQQ": {
+"mistakes": [
+"Jumping all over the neck (lack of voice leading)",
+"Overplaying fills and losing the groove"
+],
+"points": [
+"Use 7th and 9th chords as the harmonic foundation",
+"Minimize hand movement between chords to create a 'smooth' flow",
+"Incorporate melody notes directly into chord shapes"
+],
+"tempo": {
+"535": {
+"goal": 80
+}
+},
+"level": "intermediate"
+},
 "y9LevTuFOGs": {
 "mistakes": [
 "Being afraid of the technique because it looks harder than it is",
@@ -2382,6 +3933,19 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "Use the index or middle finger of the picking hand to tap",
 "Keep the fretting hand index finger planted for pull-offs",
 "Tap notes within the scale shapes you already know"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"yEKghUcgm74": {
+"mistakes": [
+"Pressing down too hard when muting (causing unwanted notes)",
+"Stopping the right-hand strumming motion between chord stabs"
+],
+"points": [
+"Use the pinky to reach extensions while holding the core chord shape",
+"Keep a constant 16th note strumming motion in the right hand",
+"Mute strings by lifting the fretting hand slightly off the fretboard"
 ],
 "tempo": {},
 "level": "intermediate"
@@ -2399,6 +3963,20 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "tempo": {},
 "level": "intermediate"
 },
+"yVsVgmgmf_g": {
+"mistakes": [
+"Playing the single-note line with too much 'scratchiness' or aggression",
+"Losing the 16th-note pulse in the right hand",
+"Not muting unwanted strings with the thumb or unused fingers"
+],
+"points": [
+"Constant 16th-note right-hand motion",
+"Left-hand muting to control note duration and 'scratch' sounds",
+"Focusing the pick on specific strings (2, 3, and 4)"
+],
+"tempo": {},
+"level": "intermediate"
+},
 "yzdCNSm_BU4": {
 "mistakes": [
 "Playing notes that aren't in the scale (stay within the 'pool' of notes)",
@@ -2412,6 +3990,18 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "tempo": {},
 "level": "beginner"
 },
+"z0jZTC_FogM": {
+"mistakes": [
+"Warning about the 'stretchy' finger position required for octaves on the D and B strings"
+],
+"points": [
+"Outlining chords by starting phrases on chord tones",
+"Using the 'blue note' (flat 5) for tension",
+"Incorporating chromatic passing tones for a jazzier feel"
+],
+"tempo": {},
+"level": "intermediate"
+},
 "zAOrawVYIlA": {
 "mistakes": [
 "Using awkward fingerings that break the flow of the line"
@@ -2420,6 +4010,21 @@ export const WATCH_EXTRAS: Record<string, WatchExtra> = {
 "Use the top four strings (D, G, B, E)",
 "Skip the 2nd note on the G string and the 2nd note on the high E string",
 "Focus on the 'flow' of the fingering"
+],
+"tempo": {},
+"level": "intermediate"
+},
+"zMgZL4iW4nQ": {
+"mistakes": [
+"Stiff arm movement instead of wrist-driven motion",
+"Raking the pick too deep into the strings/pickguard",
+"Playing all six strings (too muddy for funk)",
+"Competing with the bass player by playing the root note"
+],
+"points": [
+"Loose, relaxed wrist (like shaking water off fingers)",
+"16th note subdivision (1-e-and-a)",
+"Using the rounded side of a thin pick for a smoother glide"
 ],
 "tempo": {},
 "level": "intermediate"

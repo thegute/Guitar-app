@@ -202,7 +202,7 @@ reviews and checks every tab before it goes in.
     You vs the teacher (TakeRecorder → My recordings). Easier / going-further labels + "Too hard?" line.
   * Study tools (course/study.ts + StudyTools.tsx): review cards (key points + clip on review days), Your week (Gemini's active
     courses, one lesson a day in turn, reviews first), skill map, teacher playlists per course. units.ts holds UNIT_NAMES.
-  * src/course/watchExtras.ts from tools/video-notes/drill-extras.py (level, key points, mistakes, drill tempos) — so far from
+  * src/course/watchExtras.ts from tools/video-notes/drill-extras.py (level, key points, mistakes, drill tempos) — ALL six reviews now (11-29: 268 videos, 118 tempos); was
     review-1/2/3/6 only: re-run with review-review-4-paths.json + -5-styles.json when the Mac is linked (rt1.json = review-1 gunzipped).
   * Not built (no data yet): tone tips (needs a new question in the review prompt), songs-that-use-this beyond Gemini's
     "Where this shows up". Paid PDF/picture tabs → Play stay Gemini's lesson tab card ("Play this page"); GP tabs via Practise.
