@@ -25,7 +25,9 @@ export function watchFor(lesson: CourseLesson, step: Step): WatchVideo[] {
 export function WatchHere({ lesson, step, guitar }: { lesson: CourseLesson; step: Step; guitar: boolean }) {
   const vids = guitar ? watchFor(lesson, step) : []
   const first = step === lesson.steps.find(s => s.kind === 'learn')
-  const { matches } = useCourseMatches(guitar && first ? lesson.topics : [], { max: 3 })
+  // his own course lessons: the ones Gemini linked to this exact lesson (clips tagged with the lesson id, from the linked course
+  // map he syncs from Drive) come first, then the best topic matches
+  const { matches } = useCourseMatches(guitar && first ? [lesson.id, ...lesson.topics] : [], { max: 3 })
   const mine = guitar && first ? matches : []
   const n = vids.length + mine.length
   if (!n) return null
@@ -53,8 +55,8 @@ function CourseCard({ m }: { m: CourseMatch }) {
       </div>
       <div className="watch-parts">
         <button className="watch-part" onClick={play}>
-          <span className="watch-time"><Ico n="play" /> {m.clip ? m.clip.label : 'Play the lesson'}</span>
-          <span className="small">From your course: opens in the floating video window, so you can play along.</span>
+          <span className="watch-time"><Ico n="play" /> {m.clip ? `${mmss(m.clip.startSec)}${m.clip.endSec ? `–${mmss(m.clip.endSec)}` : ''}` : 'Play the lesson'}</span>
+          <span className="small">{m.clip ? `${m.clip.label} ` : ''}From your course: opens in the floating video window, so you can play along.</span>
         </button>
       </div>
     </div>
