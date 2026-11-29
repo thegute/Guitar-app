@@ -11,6 +11,7 @@ import { Ico } from '../components/Icon'
 import { videoThumb, videoUrl } from '../learn/lessonExtras'
 import type { CourseLesson, Step } from './types'
 import { WATCH, type WatchPart, type WatchVideo } from './watch'
+import { WATCH_PATHS } from './watchPaths'
 import { WATCH_TECH } from './watchTechnique'
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
@@ -19,7 +20,7 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, 
 export function watchFor(lesson: CourseLesson, step: Step): WatchVideo[] {
   const firstLearn = lesson.steps.find(s => s.kind === 'learn')
   const here = (p: WatchPart) => p.step === step.title || (p.step === '' && step === firstLearn)
-  return (WATCH[lesson.id] ?? WATCH_TECH[lesson.id] ?? []).map(v => ({ ...v, parts: v.parts.filter(here) })).filter(v => v.parts.length)
+  return (WATCH[lesson.id] ?? WATCH_TECH[lesson.id] ?? WATCH_PATHS[lesson.id] ?? []).map(v => ({ ...v, parts: v.parts.filter(here) })).filter(v => v.parts.length)
 }
 
 export function WatchHere({ lesson, step, guitar }: { lesson: CourseLesson; step: Step; guitar: boolean }) {
