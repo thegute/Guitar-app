@@ -6713,3 +6713,50 @@ html:not([data-arrange]) .win-zoom { display: none; }
 
 
 
+
+/* Your video courses, start to finish (course/PaidCourseMap.tsx) */
+.paid-course { border-top: 1px solid var(--hairline); padding-top: var(--sp-2); }
+.paid-course-head { all: unset; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; }
+.paid-course-name { font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.paid-bars { grid-column: 1 / -1; display: grid; gap: 3px; }
+.paid-bar { display: block; height: 5px; border-radius: var(--r-pill); background: rgba(127, 127, 127, 0.18); overflow: hidden; }
+.paid-bar > i { display: block; height: 100%; border-radius: inherit; }
+.paid-bar.watch > i { background: var(--accent); }
+.paid-bar.practise > i { background: var(--mint); }
+.paid-video { display: grid; gap: 4px; padding: 6px 8px; border-radius: var(--r-sm); border: 1px solid var(--hairline); }
+.paid-video.watched { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+.paid-video-main { all: unset; cursor: pointer; display: flex; gap: 8px; align-items: center; min-width: 0; }
+.paid-video-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.paid-mark { display: inline-flex; color: var(--ink-3); }
+.paid-video.watched .paid-mark { color: var(--accent); }
+.paid-done { color: var(--mint-text, var(--mint)); display: inline-flex; gap: 4px; align-items: center; }
+
+/* Watch, then play + teacher's tempo (course/WatchThenPlay.tsx, WatchHere.tsx) */
+.wtp { display: grid; gap: var(--sp-2); margin-top: var(--sp-2); }
+.wtp-watch ul { margin: 4px 0 0; padding-left: 18px; }
+.watch-tempo { display: inline-flex; gap: 4px; align-items: center; color: var(--ink-3); }
+.watch-level { font-weight: 600; }
+.watch-level.beginner { color: var(--mint-text, var(--mint)); }
+.watch-level.advanced { color: var(--gold); }
+.ex-teacher-goal { display: block; color: var(--ink-3); margin-top: 2px; }
+@media (max-width: 520px) {
+  .watch-part-row:has(.watch-wtp-btn) { flex-wrap: wrap; }
+  .watch-part-row:has(.watch-wtp-btn) > .watch-part { flex: 1 1 100%; }
+  .watch-part-row:has(.watch-wtp-btn) > .btn { flex: 1 1 0; }
+}
+
+/* Study tools: week plan, skill map, review cards, teacher playlists (course/StudyTools.tsx) */
+.week-day { display: grid; grid-template-columns: 76px 1fr; gap: var(--sp-2); align-items: start; }
+.week-item { all: unset; cursor: pointer; display: flex; gap: 6px; align-items: flex-start; padding: 4px 6px; border-radius: var(--r-sm); border: 1px solid var(--hairline); }
+.skill-units { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 4px; margin-top: 4px; }
+.skill-unit { all: unset; cursor: pointer; position: relative; overflow: hidden; min-height: 46px; padding: 4px 6px; border-radius: var(--r-sm); border: 1px solid var(--hairline); background: rgba(127, 127, 127, 0.08); display: flex; align-items: flex-end; }
+.skill-unit.some { border-color: color-mix(in srgb, var(--accent) 50%, var(--hairline)); }
+.skill-unit.full { border-color: var(--mint); }
+.skill-fill { position: absolute; left: 0; right: 0; bottom: 0; background: color-mix(in srgb, var(--accent) 30%, transparent); }
+.skill-unit.full .skill-fill { background: color-mix(in srgb, var(--mint) 35%, transparent); }
+.skill-name { position: relative; font-size: 11.5px; line-height: 1.15; font-weight: 600; }
+.review-card { border: 1px solid var(--hairline); border-radius: var(--r-md); padding: var(--sp-2); display: grid; gap: 6px; }
+.review-front { all: unset; cursor: pointer; display: grid; gap: 2px; }
+.teacher-lists { display: grid; gap: 4px; }
+.teacher-list { margin: 4px 0 0; padding-left: 20px; display: grid; gap: 2px; }
+.teacher-list .link-btn.muted { color: var(--ink-3); margin-left: 6px; }

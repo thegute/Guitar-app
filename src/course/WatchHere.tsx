@@ -9,13 +9,16 @@ import { openFloatingCard } from '../float/bus'
 import { setActiveCourseVideo, useCourseMatches, type CourseMatch } from '../lessons/courseIndex'
 import { Ico } from '../components/Icon'
 import { videoThumb, videoUrl } from '../learn/lessonExtras'
-import type { CourseLesson, Step } from './types'
+import type { CourseLesson, Step, Task } from './types'
+import { WATCH_EXTRAS } from './watchExtras'
+import { WatchThenPlay, bestTaskFor, practiceTasks } from './WatchThenPlay'
 import { WATCH, type WatchPart, type WatchVideo } from './watch'
 import { WATCH_PATHS } from './watchPaths'
 import { WATCH_TECH } from './watchTechnique'
 import { formatTimeRange, setActiveWatchClip } from '../link/videoMoments'
 import { addToPracticeQueue } from '../link/sessionContext'
 
+const LEVEL_LABEL = { beginner: 'easier', intermediate: '', advanced: 'going further' } as const
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
 /** the videos (with only their parts for this step) to show on a step */
@@ -25,7 +28,7 @@ export function watchFor(lesson: CourseLesson, step: Step): WatchVideo[] {
   return (WATCH[lesson.id] ?? WATCH_TECH[lesson.id] ?? WATCH_PATHS[lesson.id] ?? []).map(v => ({ ...v, parts: v.parts.filter(here) })).filter(v => v.parts.length)
 }
 
-export function WatchHere({ lesson, step, guitar }: { lesson: CourseLesson; step: Step; guitar: boolean }) {
+export function WatchHere({ lesson, step, guitar, runTask }: { lesson: CourseLesson; step: Step; guitar: boolean; runTask?: (t: Task) => void }) {
   const vids = guitar ? watchFor(lesson, step) : []
   const first = step === lesson.steps.find(s => s.kind === 'learn')
   // his own course lessons: the ones Gemini linked to this exact lesson (clips tagged with the lesson id, from the linked course
@@ -37,8 +40,13 @@ export function WatchHere({ lesson, step, guitar }: { lesson: CourseLesson; step
   return (
     <div className="watch-here" data-testid="watch-here">
       <h3 className="watch-head"><Ico n="film" /> Watch: {n === 1 ? 'a teacher on this' : `${n} teachers on this`}</h3>
+      {first && (() => {
+        const easy = vids.find(v => WATCH_EXTRAS[v.id]?.level === 'beginner'), hard = vids.find(v => WATCH_EXTRAS[v.id]?.level === 'advanced')
+        return easy && hard ? <p className="small muted watch-ease" data-testid="watch-ease">Too hard? Start with {easy.teacher}'s video. Ready for more? {hard.teacher} goes further.</p>
+          : easy && vids.length > 1 ? <p className="small muted watch-ease" data-testid="watch-ease">New to this? {easy.teacher}'s video is the easiest way in.</p> : null
+      })()}
       {mine.map(m => <CourseCard key={`${m.item.folder.tree}:${m.item.lesson.id}`} m={m} />)}
-      {vids.map(v => <WatchCard key={v.id} v={v} lesson={lesson} />)}
+      {vids.map(v => <WatchCard key={v.id} v={v} lesson={lesson} runTask={runTask} />)}
     </div>
   )
 }
@@ -66,8 +74,11 @@ function CourseCard({ m }: { m: CourseMatch }) {
   )
 }
 
-function WatchCard({ v, lesson }: { v: WatchVideo; lesson: CourseLesson }) {
+function WatchCard({ v, lesson, runTask }: { v: WatchVideo; lesson: CourseLesson; runTask?: (t: Task) => void }) {
   const [part, setPart] = useState<WatchPart | null>(null)
+  const [wtp, setWtp] = useState<WatchPart | null>(null)
+  const extra = WATCH_EXTRAS[v.id]
+  const tasks = runTask ? practiceTasks(lesson) : []
   const [queued, setQueued] = useState(false)
   const origin = typeof location !== 'undefined' && /^https?:/.test(location.origin) ? location.origin : ''
   const activePart = part ?? v.parts[0]
@@ -116,7 +127,7 @@ function WatchCard({ v, lesson }: { v: WatchVideo; lesson: CourseLesson }) {
         )}
         <div className="watch-meta">
           <b className="small">{v.title}</b>
-          <span className="small muted">{v.teacher}</span>
+          <span className="small muted">{v.teacher}{extra?.level && LEVEL_LABEL[extra.level] ? <> · <span className={`watch-level ${extra.level}`} data-testid="watch-level">{LEVEL_LABEL[extra.level]}</span></> : null}</span>
         </div>
       </div>
       <div className="watch-parts">
@@ -125,7 +136,14 @@ function WatchCard({ v, lesson }: { v: WatchVideo; lesson: CourseLesson }) {
             <button className={`watch-part${part === p ? ' on' : ''}`} onClick={() => setPart(p)} data-testid="watch-part">
               <span className="watch-time"><Ico n="play" /> {mmss(p.from)}–{mmss(p.to)}</span>
               <span className="small">{p.what}</span>
+              {extra?.tempo[String(p.from)] && <span className="small watch-tempo" data-testid="watch-tempo"><Ico n="timer" /> Teacher's tempo: {extra.tempo[String(p.from)].start ? `${extra.tempo[String(p.from)].start} → ` : ''}{extra.tempo[String(p.from)].goal} BPM</span>}
             </button>
+            {p.step && tasks.length > 0 && (
+              <button type="button" className="btn sm watch-wtp-btn" onClick={() => { setPart(null); setWtp(wtp === p ? null : p) }} data-testid="watch-then-play"
+                title="Loop this part, then play it yourself with the mic">
+                Watch, then play
+              </button>
+            )}
             <button
               type="button"
               className="btn sm ghost watch-float-btn"
@@ -138,6 +156,10 @@ function WatchCard({ v, lesson }: { v: WatchVideo; lesson: CourseLesson }) {
           </div>
         ))}
       </div>
+      {wtp && runTask && (
+        <WatchThenPlay v={v} part={wtp} lesson={lesson} task={bestTaskFor(tasks, wtp.what)} tasks={tasks}
+          tempo={extra?.tempo[String(wtp.from)]} mistakes={extra?.mistakes ?? []} runTask={runTask} onClose={() => setWtp(null)} />
+      )}
       <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
         <a className="small" href={`${videoUrl(v.id)}${part ? `&t=${part.from}s` : ''}`} target="_blank" rel="noreferrer">Open in YouTube ↗</a>
         <button

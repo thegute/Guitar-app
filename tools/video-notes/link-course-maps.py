@@ -42,10 +42,14 @@ def main():
         clips = [c for c in ls.get('clips', []) if not any(re.match(r'^[tba]\d+-|^c\d+-', t) for t in c.get('topics', []))]
         topics = [t for t in ls.get('topics', []) if not re.match(r'^[tba]\d+-|^c\d+-', t)]
         got = False
-        for mt in n.get('matches') or []:
+        ms = n.get('matches') or []
+        # owner: a paid course is followed in full, so every video gets linked; when nothing fits well (4+), keep its best match
+        best = max([m.get('fit') or 0 for m in ms] or [0])
+        floor = 4 if best >= 4 else best
+        for mt in ms:
             lid, fit = mt.get('lessonId') or '', mt.get('fit') or 0
             a, b = secs(mt.get('from')), secs(mt.get('to'))
-            if fit < 4 or not lid or a is None or not b or b <= a:
+            if fit < max(floor, 1) or not lid or a is None or not b or b <= a:
                 continue
             if v.get('secs') and b > v['secs'] + 5:
                 continue

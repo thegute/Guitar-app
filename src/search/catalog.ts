@@ -596,4 +596,10 @@ export const FEATURES: Entry[] = [
   f({ id: 'stylecourses', title: 'Style courses (Bluegrass, Acoustic & Improv)', where: 'Learn → Explore → Theory lessons', guide: 'Style courses', target: { go: { tool: 'lessons' } },
     text: 'Bluegrass flatpicking, Acoustic singer-songwriter, and Soloing & improvising (10 lessons each) with reviewed teacher videos, practice goals, and checks.',
     keys: 'style courses bluegrass flatpicking acoustic singer songwriter soloing improvising improv course bryan sutton boom chuck g run anchor fingers play the changes' }),
+  f({ id: 'watchthenplay', title: 'Watch, then play', where: 'Learn → a course lesson → Practice', guide: 'Watch, then play', target: { go: { tool: 'lessons' } },
+    text: 'A teacher drill clip plays 3 times with the teacher\'s warnings and tempo, then opens the matching practice at the teacher\'s starting tempo. Record your try and hear it after the teacher.',
+    keys: 'watch then play loop clip drill teacher tempo goal bpm check before you play record my try you vs the teacher compare easier going further' }),
+  f({ id: 'studytools', title: 'Study tools: review cards, your week, skill map, video courses map', where: 'Learn → Explore → Theory lessons', guide: 'Study tools', target: { go: { tool: 'lessons' } },
+    text: 'Review cards with teacher clips on review days, a 7-day plan across your courses, a skill map of every course and unit, every video of your own courses in order with watched and practised, and teacher playlists.',
+    keys: 'review cards flashcards week plan weekly schedule skill map progress map paid course map video courses start to finish watched practised next video teacher playlist one teacher' }),
 ]
