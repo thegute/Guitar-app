@@ -147,3 +147,20 @@ reviews and checks every tab before it goes in.
   Mac for b*/a* ids -> picked JSON -> review-to-ts.py (generalise WatchHere to WATCH_BLUEGRASS / WATCH_ACOUSTIC), own wording per
   main part, flip PATH_READY. Non-PD standards (Blackberry Blossom, Whiskey Before Breakfast, Beaumont Rag) only via videos +
   Songsterr pins, never the songbook.
+
+## All pathway courses written (2026-11-28 night)
+- Written + tested (tests/technique-logic.test.ts checks every lesson of every course; browser <course>-test.cjs walk each):
+  technique (ON), bluegrass b1-b10, acoustic a1-a10, prog p1-p10 (src/course/prog.ts), fingerstyle f1-f10 (fingerstyle.ts),
+  slack key s1-s10 (slackkey.ts), funk k1-k8 / neo-soul n1-n8 / reggae r1-r8 (grooves.ts, built with the `mk` helper).
+  All but technique are hidden (PATH_READY in LessonReader.tsx) until their videos are in.
+- Video candidates on the Mac: creators/review-2-bluegrass.tsv, review-3-acoustic.tsv, review-4-paths.tsv (prog / fingerstyle /
+  slack key, 180), review-5-styles.tsv (funk / neo-soul / reggae, 144). Queue (start file, needs a restart of the window to take
+  effect): … review-1 … review-5, match:level8, then the paid courses.
+- When reviews land: on the Mac `.tmpcheck/mkwatch.py <ids,…> ../video-notes/review-review-N-….json` writes watch-N-….json;
+  stage it, then `tools/video-notes/review-to-ts.py <picked.json> src/course/watchPaths.ts WATCH_PATHS <edits.json>` (merge all
+  pathway picks into one picked file), write own wording per main part, flip PATH_READY per course.
+- Paid courses: `tools/video-notes/link-course-maps.py` (on the Mac) turns video-notes/paid-courses.json into
+  kguitar-all-courses-linked.json (clips tagged with KGuitar lesson ids). Uploaded to his Drive / KGuitar-Courses on 11-28
+  (Speed Builder + part of Mancuso; re-run and replace the Drive file as more notes come). He imports it on the phone: Video
+  lessons → Sync maps from Drive → pick the -linked file. WatchHere asks useCourseMatches([lesson.id, ...topics]) so linked
+  clips come first, with their minutes.
