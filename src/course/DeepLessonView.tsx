@@ -339,7 +339,8 @@ function DeepLessonBody({ lesson, inst, onExit, onGo, onExercise }: DeepProps) {
           <p className="deep-eyebrow"><Ico n={KIND_ICON[step.kind]} /> {STEP_LABEL[step.kind]} · step {at + 1} of {lesson.steps.length}</p>
           <h2>{step.title}</h2>
           <StepBody step={step} inst={inst} lesson={lesson} onGo={goAndRemember} onExercise={exerciseAndRemember} />
-          <WatchHere lesson={lesson} step={step} guitar={inst.id === 'guitar'} />
+          <WatchHere lesson={lesson} step={step} guitar={inst.id === 'guitar'}
+            runTask={t => { if ('ex' in t) exerciseAndRemember(t.ex); else if ('exercise' in t) openLessonExercise(t.exercise); else { const g = taskGo(t); if (g) goAndRemember(g) } }} />
           {step.kind === 'use' && <LessonSongs lesson={lesson} inst={inst} onGo={goAndRemember} />}
           <footer className="deep-nav">
             {at > 0 ? <button className="btn ghost" onClick={() => go(at - 1)}>← {lesson.steps[at - 1].title}</button> : <span />}

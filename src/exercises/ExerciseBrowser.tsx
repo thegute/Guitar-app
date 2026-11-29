@@ -1,6 +1,7 @@
 // The exercise library on screen: filter by difficulty, type and technique, step through with ‹ ›, star favourites,
 // pick a key, sound and tempo, and hear it with a count-in, a click and a loop. The neck shows every note in the order
 // you play it (roots in red), the tab follows the playhead, and "Play along" opens it in Play so the app listens.
+import { tempoGoalFor } from '../course/tempoGoals'
 import { FingerBox } from '../components/FingerBox'
 import { handGroups, liveHandState } from '../play/handShape'
 import { clearFloat, publishFloat, toggleCard, useShownCards } from '../float/bus'
@@ -246,6 +247,7 @@ function ExerciseView({ ex, controls, filters, top, root: rootPref, setRoot, sem
   const burstRef = useRef<{ steps: BurstStep[]; idx: number } | null>(null)
   const inputKind = rig() === 'pedal' ? 'pedal' : 'mic'
   const [bestBpm, setBestBpm] = useState<number | null>(() => bestBpmFor(ex.code, inputKind))
+  const teacherGoal = tempoGoalFor(ex.code)
   useEffect(() => { setBestBpm(bestBpmFor(ex.code, inputKind)) }, [ex.code, inputKind])
   const sound: SoundId = soundPick === 'auto' ? activeSound(soundForProgram(track?.program)) : soundPick
   useEffect(() => () => { burstRef.current = null; player.current?.stop() }, [])
@@ -494,6 +496,12 @@ function ExerciseView({ ex, controls, filters, top, root: rootPref, setRoot, sem
         <label className="field ex-tempo">
           <span>Tempo: <b>{bpm}</b> BPM{bpm !== ex.bpm ? <button className="link-btn" onClick={e => { e.preventDefault(); setBpm(ex.bpm) }}> (reset to {ex.bpm})</button> : null}</span>
           <input type="range" min={30} max={240} step={1} value={bpm} onChange={e => setBpm(Number(e.target.value))} aria-label="Tempo" />
+          {teacherGoal && (
+            <span className="small ex-teacher-goal" data-testid="ex-teacher-goal">
+              {teacherGoal.teacher}'s goal: {teacherGoal.goal} BPM (start {teacherGoal.start}){bestBpm ? ` · your clean best ${bestBpm}` : ''}
+              {bestBpm && bestBpm >= teacherGoal.goal ? ' · goal reached' : ''}
+            </span>
+          )}
         </label>
       </div>
       <div className="ex-transport">

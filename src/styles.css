@@ -6730,3 +6730,17 @@ html:not([data-arrange]) .win-zoom { display: none; }
 .paid-mark { display: inline-flex; color: var(--ink-3); }
 .paid-video.watched .paid-mark { color: var(--accent); }
 .paid-done { color: var(--mint-text, var(--mint)); display: inline-flex; gap: 4px; align-items: center; }
+
+/* Watch, then play + teacher's tempo (course/WatchThenPlay.tsx, WatchHere.tsx) */
+.wtp { display: grid; gap: var(--sp-2); margin-top: var(--sp-2); }
+.wtp-watch ul { margin: 4px 0 0; padding-left: 18px; }
+.watch-tempo { display: inline-flex; gap: 4px; align-items: center; color: var(--ink-3); }
+.watch-level { font-weight: 600; }
+.watch-level.beginner { color: var(--mint-text, var(--mint)); }
+.watch-level.advanced { color: var(--gold); }
+.ex-teacher-goal { display: block; color: var(--ink-3); margin-top: 2px; }
+@media (max-width: 520px) {
+  .watch-part-row:has(.watch-wtp-btn) { flex-wrap: wrap; }
+  .watch-part-row:has(.watch-wtp-btn) > .watch-part { flex: 1 1 100%; }
+  .watch-part-row:has(.watch-wtp-btn) > .btn { flex: 1 1 0; }
+}
