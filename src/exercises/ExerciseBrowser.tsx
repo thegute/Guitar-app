@@ -584,19 +584,46 @@ function ExerciseView({ ex, controls, filters, top, root: rootPref, setRoot, sem
           </>
         ) : misfit}
       </Win>
-      {song && track && <ExerciseHand track={track} flat={flat} at={at} />}
+      {song && track && (
+        <ExerciseHand
+          track={track}
+          flat={flat}
+          at={at}
+          playing={playing}
+          onTogglePlay={() => (playing ? stop() : start(at))}
+          onStep={i => tapNote(i, flat[i]?.step.notes[0] ?? null)}
+        />
+      )}
     </>
   )
 }
 
 /** The floating hand card over an exercise (Learn → Exercises): where your fingers go for the note you're on, and the next shift. */
-function ExerciseHand({ track, flat, at }: { track: SongTrack; flat: FlatStep[]; at: number }) {
+function ExerciseHand({
+  track,
+  flat,
+  at,
+  playing,
+  onTogglePlay,
+  onStep,
+}: {
+  track: SongTrack
+  flat: FlatStep[]
+  at: number
+  playing: boolean
+  onTogglePlay: () => void
+  onStep: (idx: number) => void
+}) {
   const inst = useInstrument()
   const shown = useShownCards('learn')
   const names = useMemo(() => track.tuning.map((t, i) => {
     const n = pcName(t % 12, false)
     return i === track.tuning.length - 1 && track.tuning.filter(x => x % 12 === t % 12).length > 1 ? n.toLowerCase() : n
   }), [track.tuning])
+  const playableIdx = useMemo(
+    () => flat.map((f, i) => (f.step.notes.some(n => n.tech !== 'x') ? i : -1)).filter(i => i >= 0),
+    [flat],
+  )
   const hands = useMemo(() => handGroups(flat, { inst: inst.id, stringNames: names }), [flat, inst.id, names])
   const live = useMemo(() => liveHandState(flat, hands, Math.max(0, at), names), [flat, hands, at, names])
   const active = shown.includes('hand') && !!live
@@ -611,6 +638,12 @@ function ExerciseHand({ track, flat, at }: { track: SongTrack; flat: FlatStep[];
   }, [active])
 
   if (!active || !live) return null
+  const curPos = Math.max(0, playableIdx.findIndex(i => i >= at))
+  const stepBy = (delta: number) => {
+    if (!playableIdx.length) return
+    const nextPos = Math.max(0, Math.min(playableIdx.length - 1, curPos + delta))
+    onStep(playableIdx[nextPos])
+  }
   return (
     <FingerBox
       where="learn"
@@ -625,6 +658,15 @@ function ExerciseHand({ track, flat, at }: { track: SongTrack; flat: FlatStep[];
       cue={live.cue}
       nStr={track.tuning.length}
       stringNames={names}
+      stepControls={playableIdx.length > 0 ? {
+        onPrev: () => stepBy(-1),
+        onNext: () => stepBy(1),
+        onTogglePlay,
+        playing,
+        canPrev: curPos > 0,
+        canNext: curPos < playableIdx.length - 1,
+        label: `${curPos + 1}/${playableIdx.length}`,
+      } : undefined}
       onHide={() => toggleCard('learn', 'hand')}
     />
   )

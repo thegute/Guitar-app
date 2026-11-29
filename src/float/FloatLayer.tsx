@@ -323,6 +323,7 @@ function LiveHandFloatBody({ ctx }: { ctx: FloatCtx }) {
           label={`Hand Coach: ${lh.label} (${frameText})`}
           chordLabel={lh.label}
           mutedStrings={lh.mutedStrings}
+          stepControls={lh.stepControls}
           compact3d
           height3d={240}
         />

@@ -5,12 +5,17 @@
 // - FlowFloatBody    : Harmonic Flow Coach
 // - ScannerFloatBody : Riff Scanner (YouTube / audio)
 // - PlayTabFloatBody : Floating Tab Preview (for the "⧉ Float" button beside "Open in Play")
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { TabView } from '../components/TabView'
-import { getFloatTabDoc, onFloatTabDoc } from './bus'
-import { useInstrument } from '../instrument'
+import { clearFloat, getFloatTabDoc, onFloatTabDoc, publishFloat } from './bus'
+import { stringName, useInstrument } from '../instrument'
 import { openInPlay } from '../nav'
 import { saveCourseReturn } from '../link/sessionContext'
+import { TabPlayer } from '../audio/tabPlayer'
+import { activeSound, playNote, soundForProgram } from '../audio/pluck'
+import { audio } from '../audio/engine'
+import { flatten } from '../tabs/model'
+import { handGroups, liveHandState } from '../play/handShape'
 import type { SongDoc } from '../tabs/library'
 
 const LazyStrumGrid = lazy(() => import('../components/StrumGrid').then(m => ({ default: m.StrumGrid })))
@@ -116,11 +121,96 @@ export function ScannerFloatBody() {
   )
 }
 
-const EMPTY_STATES = new Uint8Array(0)
-
 export function PlayTabFloatBody() {
+  const inst = useInstrument()
   const [doc, setDoc] = useState<SongDoc | null>(() => getFloatTabDoc<SongDoc>())
   useEffect(() => onFloatTabDoc(() => setDoc(getFloatTabDoc<SongDoc>())), [])
+
+  const track = doc?.song.tracks[0]
+  const flat = useMemo(() => (track ? flatten(track) : []), [track])
+  const states = useMemo(() => new Uint8Array(flat.length), [flat.length])
+  const playableIdx = useMemo(
+    () => flat.map((f, i) => (f.step.notes.some(n => n.tech !== 'x') ? i : -1)).filter(i => i >= 0),
+    [flat],
+  )
+  const nStr = track?.tuning?.length ?? inst.midis.length
+  const names = useMemo(() => Array.from({ length: nStr }, (_, s) => stringName(inst.midis, s)), [nStr, inst.midis])
+  const groups = useMemo(() => (flat.length ? handGroups(flat, { inst: inst.id, stringNames: names }) : []), [flat, inst.id, names])
+
+  const [at, setAt] = useState(0)
+  const [playing, setPlaying] = useState(false)
+  const player = useRef<TabPlayer | null>(null)
+  useEffect(() => () => player.current?.stop(), [])
+  useEffect(() => {
+    player.current?.stop()
+    setPlaying(false)
+    setAt(playableIdx[0] ?? 0)
+  }, [doc]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const hear = () => {
+    if (!doc || !track || !flat.length) return
+    const p = (player.current ??= new TabPlayer())
+    if (p.playing) { p.stop(); setPlaying(false); return }
+    p.onStep = i => setAt(i)
+    p.onEnd = () => { setPlaying(false); setAt(playableIdx[0] ?? 0) }
+    p.onStop = () => setPlaying(false)
+    p.sound = activeSound(soundForProgram(track.program))
+    const startAt = at >= 0 && at < flat.length ? at : 0
+    setPlaying(true)
+    setAt(startAt)
+    p.play(flat, startAt, doc.song.tempo ?? 80)
+  }
+
+  const auditionStep = (fi: number) => {
+    const note = flat[fi]?.step.notes.find(n => n.tech !== 'x')
+    if (!note || !track) return
+    const ctx = audio()
+    void ctx.resume()
+    playNote(note.midi + (track.capo ?? 0), ctx.currentTime + 0.01, 0.7, undefined, { sound: activeSound(soundForProgram(track.program)) })
+  }
+
+  const curPos = Math.max(0, playableIdx.findIndex(i => i >= at))
+  const stepBy = (delta: number) => {
+    if (!playableIdx.length) return
+    if (player.current?.playing) { player.current.stop(); setPlaying(false) }
+    const nextPos = Math.max(0, Math.min(playableIdx.length - 1, curPos + delta))
+    const fi = playableIdx[nextPos]
+    setAt(fi)
+    auditionStep(fi)
+  }
+
+  const live = useMemo(
+    () => (groups.length ? liveHandState(flat, groups, Math.max(0, at), names) : null),
+    [flat, groups, at, names],
+  )
+
+  useEffect(() => {
+    if (!doc || !track || !live || !live.group.notes.some(n => n.fret > 0)) return
+    const label = live.group.open ? `${doc.title.slice(0, 14)} · Open` : `${doc.title.slice(0, 14)} · Fr ${live.group.base}`
+    publishFloat('float-tab', {
+      title: doc.title,
+      liveHand: {
+        label,
+        group: live.group,
+        activeNow: live.nowNotes,
+        holdNotes: live.holdNotes,
+        nextNotes: live.nextNotes,
+        cue: live.cue,
+        nStr,
+        stepControls: playableIdx.length > 0 ? {
+          onPrev: () => stepBy(-1),
+          onNext: () => stepBy(1),
+          onTogglePlay: hear,
+          playing,
+          canPrev: curPos > 0,
+          canNext: curPos < playableIdx.length - 1,
+          label: `${curPos + 1}/${playableIdx.length}`,
+        } : undefined,
+      },
+      tuning: track.tuning ?? inst.midis,
+    })
+  }, [doc, track, live, at, playing, nStr, curPos, playableIdx.length]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => clearFloat('float-tab'), [])
 
   if (!doc) {
     return (
@@ -130,7 +220,6 @@ export function PlayTabFloatBody() {
     )
   }
 
-  const track = doc.song.tracks[0]
   return (
     <div className="fc-page-wrap stack" style={{ gap: 8 }} data-testid="fc-playtab">
       <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
@@ -138,9 +227,16 @@ export function PlayTabFloatBody() {
           <strong style={{ fontSize: 13 }}>{doc.title}</strong>
           <span className="small muted" style={{ marginLeft: 6 }}>{doc.song.tempo} BPM · {track?.bars.length ?? 0} bars</span>
         </div>
-        <button className="btn sm primary" onClick={() => openInPlay(doc)}>
-          ↗ Open Full Play
-        </button>
+        <div className="row" style={{ gap: 4 }}>
+          <button className={`btn sm${playing ? ' primary' : ''}`} onClick={hear} data-testid="fc-playtab-hear">
+            {playing ? '■ Stop' : '▶ Hear'}
+          </button>
+          <button className="btn sm ghost" onClick={() => stepBy(-1)} disabled={curPos <= 0} aria-label="Previous note">◀</button>
+          <button className="btn sm ghost" onClick={() => stepBy(1)} disabled={curPos >= playableIdx.length - 1} aria-label="Next note">▶</button>
+          <button className="btn sm primary" onClick={() => openInPlay(doc)}>
+            ↗ Full Play
+          </button>
+        </div>
       </div>
       {track && (
         <div style={{ maxHeight: 340, overflow: 'auto' }}>
@@ -148,12 +244,16 @@ export function PlayTabFloatBody() {
             track={track}
             mode="fret"
             flats={false}
-            cursor={-1}
-            playing={false}
-            states={EMPTY_STATES}
+            cursor={at}
+            playing={playing}
+            states={states}
             version={0}
             spans={[]}
-            onTap={() => {}}
+            onTap={i => {
+              if (player.current?.playing) { player.current.stop(); setPlaying(false) }
+              setAt(i)
+              auditionStep(i)
+            }}
           />
         </div>
       )}

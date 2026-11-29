@@ -12,16 +12,52 @@ import { clearFloat, publishFloat } from '../float/bus'
 
 const ORD = ['', '1st', '2nd', '3rd', '4th']
 
-export function HandGuide({ track, cursor = -1 }: { track: SongTrack; cursor?: number }) {
+export function HandGuide({
+  track,
+  cursor = -1,
+  onStep,
+  playing,
+  onTogglePlay,
+}: {
+  track: SongTrack
+  cursor?: number
+  onStep?: (flatIdx: number) => void
+  playing?: boolean
+  onTogglePlay?: () => void
+}) {
   const [show, setShow] = usePersist('handGuide', true)
-  const [pickedGroup, setPickedGroup] = useState(0)
+  const [pickedStep, setPickedStep] = useState(0)
   const inst = useInstrument()
   const flat = useMemo(() => flatten(track), [track])
+  const playableIdx = useMemo(
+    () => flat.map((f, i) => (f.step.notes.some(n => n.tech !== 'x') ? i : -1)).filter(i => i >= 0),
+    [flat],
+  )
   const nStr = track.tuning?.length ?? inst.midis.length
   const names = useMemo(() => Array.from({ length: nStr }, (_, s) => stringName(inst.midis, s)), [nStr, inst.midis])
   const groups = useMemo(() => handGroups(flat, { inst: inst.id, stringNames: names }), [flat, inst.id, names])
-  const cur = cursor >= 0 ? groupAt(groups, cursor) : Math.min(pickedGroup, Math.max(0, groups.length - 1))
-  const effectiveCursor = cursor >= 0 ? cursor : (groups[cur]?.from ?? 0)
+  useEffect(() => { setPickedStep(playableIdx[0] ?? 0) }, [track]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const effectiveCursor = cursor >= 0 ? cursor : Math.min(pickedStep, Math.max(0, flat.length - 1))
+  const cur = groupAt(groups, effectiveCursor)
+  const curPlayPos = Math.max(0, playableIdx.findIndex(i => i >= effectiveCursor))
+  const stepBy = (delta: number) => {
+    if (!playableIdx.length) return
+    const nextPos = Math.max(0, Math.min(playableIdx.length - 1, curPlayPos + delta))
+    const nextIdx = playableIdx[nextPos]
+    setPickedStep(nextIdx)
+    onStep?.(nextIdx)
+  }
+  const stepControls = playableIdx.length > 0 ? {
+    onPrev: () => stepBy(-1),
+    onNext: () => stepBy(1),
+    onTogglePlay,
+    playing,
+    canPrev: curPlayPos > 0,
+    canNext: curPlayPos < playableIdx.length - 1,
+    label: `${curPlayPos + 1}/${playableIdx.length}`,
+  } : undefined
+
   const live = useMemo(
     () => (groups.length ? liveHandState(flat, groups, effectiveCursor, names) : null),
     [flat, groups, effectiveCursor, names],
@@ -46,10 +82,11 @@ export function HandGuide({ track, cursor = -1 }: { track: SongTrack; cursor?: n
         nextNotes: live.nextNotes,
         cue: live.cue,
         nStr,
+        stepControls,
       },
       tuning: track.tuning ?? inst.midis,
     })
-  }, [show, live, nStr, track.tuning, inst.midis])
+  }, [show, live, nStr, track.tuning, inst.midis, effectiveCursor, playing]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => clearFloat('tab-preview'), [])
 
   if (!groups.length) return null
@@ -77,6 +114,7 @@ export function HandGuide({ track, cursor = -1 }: { track: SongTrack; cursor?: n
               stringNames={names}
               label={live.group.open ? 'Frets 1–4 · Open' : `Frets ${live.group.base}–${live.group.base + 3}`}
               chordLabel={live.group.open ? 'Open' : `Fret ${live.group.base}`}
+              stepControls={stepControls}
               compact3d={false}
               height3d={250}
             />
@@ -89,7 +127,7 @@ export function HandGuide({ track, cursor = -1 }: { track: SongTrack; cursor?: n
                 <div
                   key={i}
                   className={`hg-card${i === cur ? ' on' : ''}`}
-                  onClick={() => setPickedGroup(i)}
+                  onClick={() => { setPickedStep(g.from); onStep?.(g.from) }}
                   style={{ cursor: 'pointer' }}
                 >
                   <span className="small hg-when">Bar {bar + 1}{i > 0 ? ' · move' : ''}</span>
@@ -100,7 +138,7 @@ export function HandGuide({ track, cursor = -1 }: { track: SongTrack; cursor?: n
               )
             })}
           </div>
-          <p className="small muted" style={{ margin: 0 }}>One finger per fret: <b className="fc fing-1">1 index</b>, <b className="fc fing-2">2 middle</b>, <b className="fc fing-3">3 ring</b>, <b className="fc fing-4">4 pinky</b>. Tap any note in the tab or card above to inspect that exact hand position.</p>
+          <p className="small muted" style={{ margin: 0 }}>One finger per fret: <b className="fc fing-1">1 index</b>, <b className="fc fing-2">2 middle</b>, <b className="fc fing-3">3 ring</b>, <b className="fc fing-4">4 pinky</b>. Use ◀ / ▶ or tap any note in the tab to inspect each exact hand position.</p>
         </>
       )}
     </div>

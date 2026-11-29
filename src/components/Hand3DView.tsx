@@ -321,6 +321,8 @@ export function Hand3DView({
   const desiredCamPos = useRef<THREE.Vector3 | null>(null)
   const desiredCamTarget = useRef<THREE.Vector3 | null>(null)
   const desiredStageTiltZ = useRef<number | null>(null)
+  const userOrbitedRef = useRef(false)
+  const lastCamFocusXRef = useRef<number | null>(null)
   const slowRef = useRef(slowMo)
   slowRef.current = slowMo
   const leftRef = useRef(leftHanded)
@@ -340,6 +342,7 @@ export function Hand3DView({
 
   const snapCameraToPreset = (p: CameraPreset, mirror: boolean, immediate = false) => {
     const focusX = rigRef.current?.focusX ?? -0.075
+    lastCamFocusXRef.current = focusX
     const mx = mirror ? -1 : 1
     const { pos, target, stageTiltZ } = cameraForPreset(p, focusX, mx)
     if (immediate && cameraRef.current && controlsRef.current) {
@@ -355,6 +358,26 @@ export function Hand3DView({
       desiredCamPos.current = pos
       desiredCamTarget.current = target
       desiredStageTiltZ.current = stageTiltZ
+    }
+  }
+
+  /** Smoothly pans along the neck only when hand position shifts zones, preserving custom user rotation/zoom. */
+  const followFocusShift = () => {
+    const focusX = rigRef.current?.focusX ?? -0.075
+    const prevX = lastCamFocusXRef.current
+    if (prevX !== null && Math.abs(focusX - prevX) < 0.024) return
+    lastCamFocusXRef.current = focusX
+    if (!userOrbitedRef.current) {
+      snapCameraToPreset(presetRef.current, leftRef.current, false)
+      return
+    }
+    if (prevX !== null && cameraRef.current && controlsRef.current && stageRef.current) {
+      const mx = leftRef.current ? -1 : 1
+      const dx = (focusX - prevX) * mx
+      const shift = new THREE.Vector3(dx, 0, 0).applyEuler(new THREE.Euler(0, 0, stageRef.current.rotation.z))
+      desiredCamPos.current = cameraRef.current.position.clone().add(shift)
+      desiredCamTarget.current = controlsRef.current.target.clone().add(shift)
+      desiredStageTiltZ.current = null
     }
   }
 
@@ -426,6 +449,7 @@ export function Hand3DView({
     controls.maxDistance = 0.78
     controls.enablePan = true
     controls.addEventListener('start', () => {
+      userOrbitedRef.current = true
       desiredCamPos.current = null
       desiredCamTarget.current = null
       desiredStageTiltZ.current = null
@@ -539,7 +563,7 @@ export function Hand3DView({
     const lit = [...holdNotes, ...activeNow]
     guitar.highlightNotes(lit.length ? lit : group.notes, mutedStrings)
     setPostureCue(rig.postureCue)
-    snapCameraToPreset(presetRef.current, leftRef.current, false)
+    followFocusShift()
   }, [poseKey])
 
   useEffect(() => {
@@ -548,6 +572,7 @@ export function Hand3DView({
 
   useEffect(() => {
     if (!stageRef.current) return
+    userOrbitedRef.current = false
     const mx = leftHanded ? -1 : 1
     stageRef.current.scale.set(mx, 1, 1)
     const tilt = stageTiltForPreset(presetRef.current, mx)
@@ -557,11 +582,13 @@ export function Hand3DView({
   }, [leftHanded])
 
   const handlePreset = (p: CameraPreset) => {
+    userOrbitedRef.current = false
     setPreset(p)
     snapCameraToPreset(p, leftHanded, false)
   }
 
   const handleReset = () => {
+    userOrbitedRef.current = false
     setPreset('default')
     snapCameraToPreset('default', leftHanded, false)
   }

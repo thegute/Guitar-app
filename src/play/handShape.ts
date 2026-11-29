@@ -208,6 +208,49 @@ export function liveHandState(
     })
   }
 
+  // Smart Chord-Grip hold for fingerpicking & arpeggios:
+  // When the current bar inside this hand group picks across >= 2 distinct fretted strings with NO fret changes
+  // on any single string (a broken chord like Travis picking C / G / Am / F), keep the full chord shape held down
+  // once you're into the bar (or on any fretted beat), while `activeNow` pulses the plucked string!
+  const curBar = flat[idx]?.bar
+  if (curBar !== undefined) {
+    const barFretsByStr = new Map<number, Set<number>>()
+    const barNotesByStr = new Map<number, LiveHandNote>()
+    let sawFrettedAtOrBefore = false
+    for (let i = group.from; i < group.to; i++) {
+      if (flat[i]?.bar !== curBar) continue
+      const stepNotes = resolveStepFingers(flat[i], group)
+      for (const sn of stepNotes) {
+        if (sn.fret <= 0) continue
+        if (i <= idx) sawFrettedAtOrBefore = true
+        let set = barFretsByStr.get(sn.string)
+        if (!set) { set = new Set(); barFretsByStr.set(sn.string, set) }
+        set.add(sn.fret)
+        if (!barNotesByStr.has(sn.string)) barNotesByStr.set(sn.string, sn)
+      }
+    }
+    const isStaticChordGrip =
+      sawFrettedAtOrBefore &&
+      barFretsByStr.size >= 2 &&
+      [...barFretsByStr.values()].every(s => s.size === 1)
+    if (isStaticChordGrip) {
+      const gripFrets = [...barNotesByStr.values()].map(n => n.fret)
+      if (Math.max(...gripFrets) - Math.min(...gripFrets) <= 3) {
+        const usedFing = new Set(nowNotes.filter(n => n.fret > 0).map(n => n.finger))
+        for (const gn of barNotesByStr.values()) {
+          const k = `${gn.string}:${gn.fret}`
+          const conflictStr = nowNotes.some(n => n.string === gn.string && n.fret !== gn.fret)
+          const sameAsBarre = group.barre && gn.fret === group.barre.fret && gn.finger === group.barre.finger
+          if (!conflictStr && !holdSet.has(k) && (sameAsBarre || !usedFing.has(gn.finger))) {
+            holdSet.add(k)
+            holdNotes.push(gn)
+            if (!sameAsBarre) usedFing.add(gn.finger)
+          }
+        }
+      }
+    }
+  }
+
   const sName = (s: number) => stringNames[s] ?? `S${s + 1}`
   const frameText = group.open ? 'Frets 1–4' : `Frets ${group.base}–${group.base + 3}`
   const shiftSoon = !!nextGroup && beatsToShift <= 2 && (nextGroup.base !== group.base || nextGroup.open !== group.open)

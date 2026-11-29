@@ -854,7 +854,7 @@ export async function createHand3DRig(modelUrl = DEFAULT_HAND_MODEL_URL): Promis
   }
 
   const update = (dt: number, speed = 1) => {
-    const alpha = 1 - Math.exp(-Math.max(0.001, dt) * 14 * clamp(speed, 0.15, 2.5))
+    const alpha = 1 - Math.exp(-Math.max(0.001, dt) * 22 * clamp(speed, 0.15, 2.5))
     holderCurPos.lerp(holderTgtPos, alpha)
     holderCurQuat.slerp(holderTgtQuat, alpha)
     handHolder.position.copy(holderCurPos)
@@ -870,7 +870,7 @@ export async function createHand3DRig(modelUrl = DEFAULT_HAND_MODEL_URL): Promis
     for (let k = 0; k < 5; k++) thumb.cur[k] += (thumb.tgt[k] - thumb.cur[k]) * alpha
     applyThumbAngles(thumb, thumb.cur)
 
-    const tintAlpha = 1 - Math.exp(-Math.max(0.001, dt) * 20 * clamp(speed, 0.25, 2.5))
+    const tintAlpha = 1 - Math.exp(-Math.max(0.001, dt) * 28 * clamp(speed, 0.25, 2.5))
     uTipTint.value.lerp(tipTintTgt, tintAlpha)
     uFullTint.value.lerp(fullTintTgt, tintAlpha)
   }

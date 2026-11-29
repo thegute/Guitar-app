@@ -16,6 +16,7 @@ import { TabView } from '../components/TabView'
 import { FingerBox } from '../components/FingerBox'
 import { MixSlider, applyMix } from '../components/MixSlider'
 import { liveHandState, handGroups } from '../play/handShape'
+import { clearFloat, publishFloat } from '../float/bus'
 import { songTempo } from '../play/tempoMap'
 import { useInTime } from '../play/useInTime'
 import type { VideoApi } from '../play/inTime'
@@ -350,6 +351,51 @@ export function ScanPlayer({ doc, marks, onChangeSong, sources, noPicture, barTi
       : (playing ? at : from)
   const liveHand = liveHandState(flat, hands, cur, strNames)
   const expected = flat[cur]?.step.notes ?? []
+  const playableScanIdx = useMemo(
+    () => flat.map((f, i) => (f.step.notes.some(n => n.tech !== 'x') ? i : -1)).filter(i => i >= 0),
+    [flat],
+  )
+  const scanCurPos = Math.max(0, playableScanIdx.findIndex(i => i >= cur))
+  const stepScan = (delta: number) => {
+    if (!playableScanIdx.length) return
+    if (playing) pause()
+    if (micMode !== 'off') stopMic()
+    const nextPos = Math.max(0, Math.min(playableScanIdx.length - 1, scanCurPos + delta))
+    const fi = playableScanIdx[nextPos]
+    setFrom(fi)
+    const note = flat[fi]?.step.notes.find(n => n.tech !== 'x')
+    if (note) audition(note.midi, note.string)
+  }
+  const scanStepControls = playableScanIdx.length > 0 ? {
+    onPrev: () => stepScan(-1),
+    onNext: () => stepScan(1),
+    onTogglePlay: () => (playing ? pause() : start(from)),
+    playing,
+    canPrev: scanCurPos > 0,
+    canNext: scanCurPos < playableScanIdx.length - 1,
+    label: `${scanCurPos + 1}/${playableScanIdx.length}`,
+  } : undefined
+
+  // Feed live hand pose to the global Floating Hand Coach (so Lesson Tabs & Riff Scanner update it note-by-note!)
+  useEffect(() => {
+    if (!liveHand || !liveHand.group.notes.some(n => n.fret > 0)) return
+    const label = liveHand.group.open ? `${doc.title.slice(0, 14)} · Open` : `${doc.title.slice(0, 14)} · Fr ${liveHand.group.base}`
+    publishFloat('scan-tab', {
+      title: doc.title,
+      liveHand: {
+        label,
+        group: liveHand.group,
+        activeNow: liveHand.nowNotes,
+        holdNotes: liveHand.holdNotes,
+        nextNotes: liveHand.nextNotes,
+        cue: liveHand.cue,
+        nStr: track.tuning.length,
+        stepControls: scanStepControls,
+      },
+      tuning: track.tuning,
+    })
+  }, [doc.title, cur, playing, liveHand?.cue, liveHand?.group.base, track.tuning.length]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => clearFloat('scan-tab'), [])
 
   const selFlat = sel ? flat[sel.flatIdx] : null
   const selNote = selFlat?.step.notes.find(n => n.string === sel?.string) ?? null
@@ -846,6 +892,7 @@ export function ScanPlayer({ doc, marks, onChangeSong, sources, noPicture, barTi
           cue={liveHand.cue}
           nStr={track.tuning.length}
           stringNames={strNames}
+          stepControls={scanStepControls}
           onLoopShift={liveHand.nextGroup ? () => { const b = flat[liveHand.nextGroup!.from]?.bar ?? 0; const lp = { from: Math.max(0, b - 1), to: b }; setLoop(lp); start(flat.findIndex(f => f.bar === lp.from), lp) } : undefined}
         />
       )}

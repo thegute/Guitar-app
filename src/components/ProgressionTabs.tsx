@@ -56,7 +56,7 @@ export function Preview({ doc, minor }: { doc: SongDoc; minor: boolean }) {
       </div>
       <TabView track={track} mode="fret" flats={keyPrefersFlats(doc.key?.root ?? 'C', minor)} cursor={at} playing={playing} states={states} version={0} spans={[]}
         onTap={i => setAt(i)} />
-      <HandGuide track={track} cursor={at} />
+      <HandGuide track={track} cursor={at} onStep={setAt} playing={playing} onTogglePlay={hear} />
     </div>
   )
 }

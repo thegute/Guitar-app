@@ -1448,10 +1448,47 @@ function Practice({ t, beat, flats }: { t: StudioTransport; beat: Beat; flats: b
           {licks.map(e => <option key={e.code} value={e.code}>{e.name}</option>)}
         </select>
       </label>
-      {track && <TabView track={track} mode="fret" flats={flats} cursor={-1} playing={false} states={states} version={0} spans={[]} counts meter={song?.meter ?? 4} onTap={() => {}} />}
-      {track && <HandGuide track={track} />}
+      {track && <StudioLickTab track={track} flats={flats} states={states} meter={song?.meter ?? 4} onPluck={midi => { const h = t.press('practice', 'clean', midi, 0.8); setTimeout(() => h.stop(), 550) }} />}
       {!chords.some(Boolean) && <p className="small muted" style={{ margin: 0 }}>This beat has no chord parts yet, so the neck shows the whole key. Add chords with the keys (● on) or the piano roll.</p>}
     </Win>
+  )
+}
+
+function StudioLickTab({
+  track,
+  flats,
+  states,
+  meter,
+  onPluck,
+}: {
+  track: import('../tabs/model').SongTrack
+  flats: boolean
+  states: Uint8Array
+  meter: number
+  onPluck: (midi: number) => void
+}) {
+  const [at, setAt] = useState(-1)
+  useEffect(() => { setAt(-1) }, [track])
+  return (
+    <>
+      <TabView
+        track={track}
+        mode="fret"
+        flats={flats}
+        cursor={at}
+        playing={false}
+        states={states}
+        version={0}
+        spans={[]}
+        counts
+        meter={meter}
+        onTap={(i, n) => {
+          setAt(i)
+          if (n && n.tech !== 'x') onPluck(n.midi)
+        }}
+      />
+      <HandGuide track={track} cursor={at} onStep={setAt} />
+    </>
   )
 }
 

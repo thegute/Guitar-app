@@ -1345,7 +1345,22 @@ export function PlayScreen() {
   const handOn = cardsShown.includes('hand')
   const setHandOn = (on: boolean) => { if (on !== handOn) toggleCard('play', 'hand') }
   const liveChordLabel = (handAt >= 0 && flat[handAt] ? (flat[handAt].step.chord ?? timeline.spans[liveSpan >= 0 ? liveSpan : curSpan]?.name) : undefined)
-  const fingerBox = handOn && liveHand && liveHand.group.notes.some(n => n.fret > 0) && !(stand && bigView) ? (
+  const activeFollowPos = (() => {
+    if (!follow.idx.length) return 0
+    if (inTime.running || playAt >= 0) {
+      const k = follow.idx.findIndex(i => i >= handAt)
+      return k >= 0 ? k : follow.idx.length - 1
+    }
+    return Math.max(0, Math.min(follow.idx.length - 1, pos))
+  })()
+  const stepPlayHand = (delta: number) => {
+    if (!follow.idx.length) return
+    if (inTime.running) inTime.stop()
+    const nextK = Math.max(0, Math.min(follow.idx.length - 1, activeFollowPos + delta))
+    const fi = follow.idx[nextK]
+    onTap(fi, flat[fi]?.step.notes[0] ?? null)
+  }
+  const fingerBox = handOn && liveHand && liveHand.group.notes.some(n => n.fret > 0) ? (
     <FingerBox
       group={liveHand.group}
       next={liveHand.nextGroup}
@@ -1359,6 +1374,15 @@ export function PlayScreen() {
       chordLabel={liveChordLabel ?? (liveHand.group.open ? 'Open' : `Fret ${liveHand.group.base}`)}
       nStr={track.tuning.length}
       stringNames={strNames}
+      stepControls={follow.idx.length > 0 ? {
+        onPrev: () => stepPlayHand(-1),
+        onNext: () => stepPlayHand(1),
+        onTogglePlay: () => (inTime.running ? inTime.stop() : preview()),
+        playing: playAt >= 0 || inTime.running,
+        canPrev: activeFollowPos > 0,
+        canNext: activeFollowPos < follow.idx.length - 1,
+        label: `${activeFollowPos + 1}/${follow.idx.length}`,
+      } : undefined}
       onHide={() => setHandOn(false)}
       onLoopShift={liveHand.nextGroup ? () => { const b = flat[liveHand.nextGroup!.from]?.bar ?? 0; setLoop({ from: Math.max(0, b - 1), to: b }); countUse('play:loopShift') } : undefined}
     />

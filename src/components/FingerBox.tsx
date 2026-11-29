@@ -9,6 +9,7 @@ import type { HandGroup, LiveHandNote } from '../play/handShape'
 import type { SongNote } from '../tabs/model'
 import { FloatCard } from './FloatCard'
 import { Hand3DView } from './Hand3DView'
+import type { HandStepControls } from '../hand/voicingHand'
 import { Ico } from './Icon'
 
 const FULL_HAND_KEY = 'kg:hand3dMode'
@@ -89,6 +90,8 @@ interface Props {
   chordLabel?: string
   /** optional muted strings list */
   mutedStrings?: number[]
+  /** optional note-by-note tab step controls (◀ / ▶ Play / ▶) */
+  stepControls?: HandStepControls
 }
 
 export const FINGER_NAMES = ['open', 'index', 'middle', 'ring', 'pinky']
@@ -114,6 +117,7 @@ export function FingerBox({
   titleOverride,
   chordLabel,
   mutedStrings,
+  stepControls,
 }: Props) {
   const shiftSoon = !!next && beatsToShift <= 2 && (next.base !== group.base || next.open !== group.open)
   const frameRange = group.open ? 'Frets 1–4' : `Frets ${group.base}–${group.base + 3}`
@@ -129,7 +133,7 @@ export function FingerBox({
       onHide={onHide}
       order={order}
       width={308}
-      minW={220}
+      minW={268}
       testId="finger-box"
       bubbleTestId="finger-chip"
       label={`Live Left-Hand Coach: ${label}`}
@@ -156,6 +160,7 @@ export function FingerBox({
         label={label}
         chordLabel={chordLabel ?? (group.open ? 'Open' : `Fret ${group.base}`)}
         mutedStrings={mutedStrings}
+        stepControls={stepControls}
         compact3d
       />
     </FloatCard>
@@ -182,6 +187,7 @@ export function FingerNeck({
   compact3d = true,
   height3d = 236,
   hideModeRow = false,
+  stepControls,
 }: {
   group: HandGroup
   next: HandGroup | null
@@ -201,6 +207,7 @@ export function FingerNeck({
   compact3d?: boolean
   height3d?: number
   hideModeRow?: boolean
+  stepControls?: HandStepControls
 }) {
   const { fullHand, setFullHand } = useFullHandPrefs()
   const W = 252
@@ -273,9 +280,54 @@ export function FingerNeck({
             Original
           </button>
         </div>
-        {fullHand && (
+        {stepControls ? (
+          <div className="row" style={{ gap: 3, alignItems: 'center', flexWrap: 'nowrap' }} data-testid="hand-step-controls" data-no-drag>
+            <button
+              type="button"
+              className="btn sm ghost"
+              onClick={stepControls.onPrev}
+              disabled={stepControls.canPrev === false}
+              aria-label="Previous tab note"
+              title="Previous note"
+              data-testid="hand-step-prev"
+              style={{ padding: '2px 6px', fontSize: 11, minWidth: 24 }}
+            >
+              ◀
+            </button>
+            {stepControls.onTogglePlay && (
+              <button
+                type="button"
+                className={`btn sm${stepControls.playing ? ' primary' : ' ghost'}`}
+                onClick={stepControls.onTogglePlay}
+                aria-label={stepControls.playing ? 'Stop tab playback' : 'Play tab'}
+                title={stepControls.playing ? 'Stop' : 'Play tab'}
+                data-testid="hand-step-play"
+                style={{ padding: '2px 7px', fontSize: 11, minWidth: 26 }}
+              >
+                {stepControls.playing ? '■' : '▶'}
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn sm ghost"
+              onClick={stepControls.onNext}
+              disabled={stepControls.canNext === false}
+              aria-label="Next tab note"
+              title="Next note"
+              data-testid="hand-step-next"
+              style={{ padding: '2px 6px', fontSize: 11, minWidth: 24 }}
+            >
+              ▶
+            </button>
+            {stepControls.label && (
+              <span className="small muted tabular" style={{ fontSize: 10, whiteSpace: 'nowrap' }} data-testid="hand-step-label">
+                {stepControls.label}
+              </span>
+            )}
+          </div>
+        ) : fullHand ? (
           <span className="small muted" style={{ fontSize: 10 }}>Drag to rotate · pinch/scroll zoom</span>
-        )}
+        ) : null}
       </div>
       )}
       {fullHand ? (
