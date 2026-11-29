@@ -105,7 +105,14 @@ export class StudioTransport {
   get kind() { return 'beat' }
   private reverb: ConvolverNode
   private reverbIn: GainNode
-  private trackBus = new Map<string, { g: GainNode; send: GainNode }>()
+  private delayNode: DelayNode
+  private delayFb: GainNode
+  private delayIn: GainNode
+  private drumFilt: BiquadFilterNode
+  private drumDelaySend: GainNode
+  private drumRevSend: GainNode
+  private trackBus = new Map<string, { g: GainNode; filt: BiquadFilterNode; send: GainNode; dSend: GainNode }>()
+  private perfRec: { mr: MediaRecorder; dest: MediaStreamAudioDestinationNode; chunks: Blob[] } | null = null
 
   constructor(beat: Beat) {
     this.beat = beat
@@ -120,8 +127,34 @@ export class StudioTransport {
     this.beatBus = ctx.createGain()
     this.beatBus.connect(this.master)
     this.reverbIn.connect(this.reverb).connect(this.beatBus)
+
+    // Tempo-synced stereo-friendly echo bus for synth lanes & drums
+    this.delayIn = ctx.createGain()
+    this.delayNode = ctx.createDelay(2)
+    this.delayNode.delayTime.value = Math.min(1.5, (60 / Math.max(40, beat.bpm)) * 0.75)
+    this.delayFb = ctx.createGain()
+    this.delayFb.gain.value = 0.36
+    const delayTone = ctx.createBiquadFilter()
+    delayTone.type = 'lowpass'
+    delayTone.frequency.value = 4200
+    this.delayIn.connect(this.delayNode)
+    this.delayNode.connect(delayTone).connect(this.delayFb).connect(this.delayNode)
+    delayTone.connect(this.beatBus)
+
     this.drumBus = ctx.createGain()
-    this.drumBus.connect(this.beatBus)
+    this.drumFilt = ctx.createBiquadFilter()
+    this.drumFilt.type = 'lowpass'
+    this.drumFilt.frequency.value = 18000
+    this.drumFilt.Q.value = 0.7
+    this.drumDelaySend = ctx.createGain()
+    this.drumDelaySend.gain.value = 0
+    this.drumRevSend = ctx.createGain()
+    this.drumRevSend.gain.value = 0.06
+    this.drumBus.connect(this.drumFilt)
+    this.drumFilt.connect(this.beatBus)
+    this.drumFilt.connect(this.drumDelaySend).connect(this.delayIn)
+    this.drumFilt.connect(this.drumRevSend).connect(this.reverbIn)
+
     this.loopBus = ctx.createGain()
     this.loopBus.connect(this.master)
     this.setBeat(beat)
@@ -131,19 +164,85 @@ export class StudioTransport {
   get loopDur() { return totalSteps(this.beat) * this.stepDur }
   get barDur() { return STEPS_PER_BAR * this.stepDur }
 
-  /** A track's bus (volume + reverb send). */
+  /** A track's bus (volume + real-time lowpass filter + delay send + reverb send). */
   bus(trackId: string) {
     let b = this.trackBus.get(trackId)
     if (!b) {
       const ctx = audio()
       const g = ctx.createGain()
+      const filt = ctx.createBiquadFilter()
+      filt.type = 'lowpass'
+      filt.frequency.value = 18000
+      filt.Q.value = 0.7
       const send = ctx.createGain()
-      g.connect(this.beatBus)
-      g.connect(send).connect(this.reverbIn)
-      b = { g, send }
+      const dSend = ctx.createGain()
+      dSend.gain.value = 0
+      g.connect(filt)
+      filt.connect(this.beatBus)
+      filt.connect(send).connect(this.reverbIn)
+      filt.connect(dSend).connect(this.delayIn)
+      b = { g, filt, send, dSend }
       this.trackBus.set(trackId, b)
     }
     return b
+  }
+
+  /** Sculpt a synth/instrument track's filter, resonance, delay & reverb live. */
+  setTrackTone(trackId: string, tone: { cutoff?: number; res?: number; delay?: number; space?: number }) {
+    const b = this.bus(trackId)
+    const now = audio().currentTime
+    if (tone.cutoff !== undefined) b.filt.frequency.setTargetAtTime(Math.max(160, Math.min(18000, tone.cutoff)), now, 0.02)
+    if (tone.res !== undefined) b.filt.Q.setTargetAtTime(Math.max(0.5, Math.min(16, tone.res)), now, 0.02)
+    if (tone.delay !== undefined) b.dSend.gain.setTargetAtTime(Math.max(0, Math.min(0.85, tone.delay)), now, 0.02)
+    if (tone.space !== undefined) b.send.gain.setTargetAtTime(Math.max(0, Math.min(0.95, tone.space)), now, 0.02)
+  }
+
+  /** Sculpt the drums bus filter, delay & reverb live. */
+  setDrumTone(tone: { cutoff?: number; res?: number; delay?: number; space?: number }) {
+    const now = audio().currentTime
+    if (tone.cutoff !== undefined) this.drumFilt.frequency.setTargetAtTime(Math.max(180, Math.min(18000, tone.cutoff)), now, 0.02)
+    if (tone.res !== undefined) this.drumFilt.Q.setTargetAtTime(Math.max(0.5, Math.min(14, tone.res)), now, 0.02)
+    if (tone.delay !== undefined) this.drumDelaySend.gain.setTargetAtTime(Math.max(0, Math.min(0.75, tone.delay)), now, 0.02)
+    if (tone.space !== undefined) this.drumRevSend.gain.setTargetAtTime(Math.max(0, Math.min(0.85, tone.space)), now, 0.02)
+  }
+
+  /** Start recording the live performance mix (all scenes, pads, FX, and loops) to an audio Blob. */
+  startLivePerfRecord(): boolean {
+    if (this.perfRec) return true
+    if (typeof MediaRecorder === 'undefined') return false
+    const ctx = audio()
+    if (!ctx.createMediaStreamDestination) return false
+    try {
+      const dest = ctx.createMediaStreamDestination()
+      this.fx.output.connect(dest)
+      const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+        ? 'audio/webm;codecs=opus'
+        : MediaRecorder.isTypeSupported('audio/webm')
+          ? 'audio/webm'
+          : ''
+      const mr = mime ? new MediaRecorder(dest.stream, { mimeType: mime }) : new MediaRecorder(dest.stream)
+      const chunks: Blob[] = []
+      mr.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data) }
+      mr.start(250)
+      this.perfRec = { mr, dest, chunks }
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  /** Stop live performance recording and resolve with the captured audio Blob. */
+  stopLivePerfRecord(): Promise<Blob | null> {
+    const rec = this.perfRec
+    this.perfRec = null
+    if (!rec) return Promise.resolve(null)
+    return new Promise(resolve => {
+      rec.mr.onstop = () => {
+        try { this.fx.output.disconnect(rec.dest) } catch { /* noop */ }
+        resolve(rec.chunks.length ? new Blob(rec.chunks, { type: rec.mr.mimeType || 'audio/webm' }) : null)
+      }
+      try { rec.mr.stop() } catch { resolve(null) }
+    })
   }
 
   setBeat(beat: Beat) {
@@ -157,6 +256,7 @@ export class StudioTransport {
     }
     const now = audio().currentTime
     this.drumBus.gain.setTargetAtTime(beat.drumVol, now, 0.02)
+    this.delayNode.delayTime.setTargetAtTime(Math.min(1.5, (60 / Math.max(40, beat.bpm)) * 0.75), now, 0.04)
     // every part's instruments (the song plays them all)
     for (const p of partsMade(beat)) for (const t of beatInPart(beat, p).tracks) {
       if (!t.inst.startsWith('pad:')) void loadInstr(t.inst)

@@ -60,6 +60,8 @@ import { BounceSave } from './BounceSave'
 import type { Handle } from '../audio/pluck'
 import { BeatGuideCoach, BeatHelperBar, FloatingBeatTransport, TrackStrip } from './BeatStudioUI'
 import { BeatStageView } from './BeatStageView'
+import { BeatMakerDeck, type BeatToolPopupId } from './BeatMakerDeck'
+import { midiToGuitarHand } from './groovebox'
 import { BackingVolumeBar } from '../jam/BackingVolumeBar'
 import { clearAllDrums, clearDrumRow, copyBar1ToRest, fillDrumRow, stepRulerLabel } from './beatHelper'
 
@@ -243,20 +245,21 @@ export function StudioScreen({ active, compact = false }: { active: boolean; com
     hold: (a: PedalAction) => { if (a === 'startStop' || a === 'record') stop() },
   })
 
-  // Guitarist-first default: opens on clean 🎸 Jam Stage; 1 tap flips to 🎛 Beat Studio (Pads, Step Grid, Sampling, Layers).
-  // If studioCockpit was explicitly set to false (e.g. Windows Studio layout / browser tests), respect that and open Studio!
-  const [stageMode, setStageMode] = useState<'stage' | 'studio' | 'voice'>(() => {
-    if (compact) return 'stage'
+  // Clean tactile Beat Maker ('deck') is the default view: all existing tools open as floating windows from tidy top dropdowns.
+  // Classic Studio / Stage / Voice views remain reachable via Studio -> Classic Studio View (or explicit kg:studioStage).
+  const [stageMode, setStageMode] = useState<'deck' | 'stage' | 'studio' | 'voice'>(() => {
+    if (compact) return 'deck'
     try {
       const saved = localStorage.getItem('kg:studioStage')
       if (saved === '"studio"') return 'studio'
       if (saved === '"voice"') return 'voice'
       if (saved === '"stage"') return 'stage'
+      if (saved === '"deck"') return 'deck'
       if (localStorage.getItem('kg:studioCockpit') === 'false') return 'studio'
     } catch { /* private */ }
-    return 'stage'
+    return 'deck'
   })
-  const setStage = (next: 'stage' | 'studio' | 'voice') => {
+  const setStage = (next: 'deck' | 'stage' | 'studio' | 'voice') => {
     setStageMode(next)
     try { localStorage.setItem('kg:studioStage', JSON.stringify(next)) } catch { /* private */ }
   }
@@ -267,6 +270,39 @@ export function StudioScreen({ active, compact = false }: { active: boolean; com
   const [vibeOpen, setVibeOpen] = useState(false)
   const wide = width >= 720
   const flats = keyPrefersFlats(beat.key, beat.minor)
+
+  const importFromStrum = useCallback(() => {
+    const sState = strumMachine.getState()
+    const chart = sState.chart
+    const barsToUse = Math.min(8, Math.max(1, chart.bars.length <= 2 ? chart.bars.length : chart.bars.length <= 4 ? 4 : 8)) as 1 | 2 | 4 | 8
+    const qualMap: Record<string, number[]> = {
+      '': [0, 4, 7], m: [0, 3, 7], '5': [0, 7, 12], '7': [0, 4, 7, 10], m7: [0, 3, 7, 10],
+      maj7: [0, 4, 7, 11], dim: [0, 3, 6], sus4: [0, 5, 7], add9: [0, 2, 4, 7],
+    }
+    const notes: PNote[] = []
+    for (let bi = 0; bi < barsToUse; bi++) {
+      const bar = chart.bars[bi % chart.bars.length]
+      const segLen = bar.chords.length > 1 ? 8 : 16
+      bar.chords.slice(0, 2).forEach((sym, si) => {
+        const parsed = parseChordQual(sym)
+        if (!parsed) return
+        const ivs = qualMap[parsed.qual] ?? [0, 4, 7]
+        const rootMidi = 48 + parsed.rootPc
+        for (const iv of ivs) {
+          notes.push({ s: bi * 16 + si * segLen, l: segLen - 1, m: rootMidi + iv, v: 0.78 })
+        }
+      })
+    }
+    const cv = strumMachine.effectiveChordVoice()
+    const instId = cv === 'orchestra' || cv === 'cinematic' ? 'strings' : cv === 'rhodes' ? 'epiano' : cv === 'grand' ? 'grand' : cv === 'organ' ? 'organ' : cv === 'ambient' ? 'ambient' : cv === 'banjo' ? 'banjo' : allInstrs().some(x => x.id === cv) ? cv : 'acoustic'
+    setBeat(b => {
+      const sized = setBars({ ...b, bpm: sState.bpm, key: chart.tonic, minor: chart.minor }, barsToUse)
+      const rest = sized.tracks.filter(x => x.inst !== instId)
+      const track: Track = { id: newId(), inst: instId, notes, vol: 0.85, space: instr(instId).space }
+      return { ...sized, tracks: [...rest, track] }
+    })
+    setMsg(`Imported "${chart.name}" (${barsToUse} bars, ${sState.bpm} BPM) into Beat Maker!`)
+  }, [setBeat])
 
   const recBanner = recording ? (
     <div className="st-rec-banner row" role="status" data-testid="st-rec-banner">
@@ -290,7 +326,8 @@ export function StudioScreen({ active, compact = false }: { active: boolean; com
         <BeatLight t={tr()} playing={playing} />
         <Tempo bpm={beat.bpm} onChange={bpm => setBeat(b => ({ ...b, bpm }))} />
         <span className="st-spacer" />
-        <button className="btn sm primary" onClick={() => setStage('stage')} data-testid="st-back-stage">🎸 Jam Stage</button>
+        <button className="btn sm primary" onClick={() => setStage('deck')} data-testid="st-back-deck">🎛 Beat Maker</button>
+        <button className="btn sm" onClick={() => setStage('stage')} data-testid="st-back-stage">🎸 Jam Stage</button>
         <button className="btn sm" onClick={() => setStage('voice')} data-testid="st-open-voice" title="Turn your voice into beats, basslines, synths & chords">🎤 Voice Studio</button>
         <RigChip />
         <button className="btn sm" onClick={undo} disabled={!history.current.length} aria-label="Undo" title="Undo">↶</button>
@@ -318,38 +355,7 @@ export function StudioScreen({ active, compact = false }: { active: boolean; com
         <VolumesButton />
         <button
           className="btn sm"
-          onClick={() => {
-            const st = strumMachine.getState()
-            const chart = st.chart
-            const barsToUse = Math.min(8, Math.max(1, chart.bars.length <= 2 ? chart.bars.length : chart.bars.length <= 4 ? 4 : 8)) as 1 | 2 | 4 | 8
-            const qualMap: Record<string, number[]> = {
-              '': [0, 4, 7], m: [0, 3, 7], '5': [0, 7, 12], '7': [0, 4, 7, 10], m7: [0, 3, 7, 10],
-              maj7: [0, 4, 7, 11], dim: [0, 3, 6], sus4: [0, 5, 7], add9: [0, 2, 4, 7],
-            }
-            const notes: PNote[] = []
-            for (let bi = 0; bi < barsToUse; bi++) {
-              const bar = chart.bars[bi % chart.bars.length]
-              const segLen = bar.chords.length > 1 ? 8 : 16
-              bar.chords.slice(0, 2).forEach((sym, si) => {
-                const parsed = parseChordQual(sym)
-                if (!parsed) return
-                const ivs = qualMap[parsed.qual] ?? [0, 4, 7]
-                const rootMidi = 48 + parsed.rootPc
-                for (const iv of ivs) {
-                  notes.push({ s: bi * 16 + si * segLen, l: segLen - 1, m: rootMidi + iv, v: 0.78 })
-                }
-              })
-            }
-            const cv = strumMachine.effectiveChordVoice()
-            const instId = cv === 'orchestra' || cv === 'cinematic' ? 'strings' : cv === 'rhodes' ? 'epiano' : cv === 'grand' ? 'grand' : cv === 'organ' ? 'organ' : cv === 'ambient' ? 'ambient' : cv === 'banjo' ? 'banjo' : allInstrs().some(x => x.id === cv) ? cv : 'acoustic'
-            setBeat(b => {
-              const sized = setBars({ ...b, bpm: st.bpm, key: chart.tonic, minor: chart.minor }, barsToUse)
-              const rest = sized.tracks.filter(x => x.inst !== instId)
-              const track: Track = { id: newId(), inst: instId, notes, vol: 0.85, space: instr(instId).space }
-              return { ...sized, tracks: [...rest, track] }
-            })
-            setMsg(`Imported "${chart.name}" (${barsToUse} bars, ${st.bpm} BPM) into Beat Maker!`)
-          }}
+          onClick={importFromStrum}
           title="Import the active Strum Machine chord progression into Beat Maker"
         >
           ← From Strum Machine
@@ -409,6 +415,143 @@ export function StudioScreen({ active, compact = false }: { active: boolean; com
     />
   ) : null
 
+  const renderToolPopup = (id: Exclude<BeatToolPopupId, null>, onClose: () => void) => {
+    switch (id) {
+      case 'pads16':
+        return <Pads t={tr()} beat={beat} setBeat={setBeat} recordHit={recordHit} mine={mine} setMine={setMine} undo={undo} canUndo={history.current.length > 0} bare />
+      case 'keys':
+        return <Keys t={tr()} beat={beat} setBeat={setBeat} recStep={recStep} quant={quant} bare />
+      case 'steps':
+        return <Steps beat={beat} setBeat={setBeat} t={tr()} onTip={setHelperTip} />
+      case 'roll':
+        return <Roll t={tr()} beat={beat} setBeat={setBeat} />
+      case 'layers':
+        return <Layers beat={beat} setBeat={setBeat} />
+      case 'voice':
+        return (
+          <VoiceSynthStudio
+            compact
+            beat={beat}
+            playing={playing}
+            onTogglePlay={() => (playing ? stop() : play(0))}
+            onUpdateBeat={(next, autoPlay) => {
+              setBeat(next)
+              if (autoPlay) {
+                tr().setBeat(next)
+                if (!playing) play(0)
+              }
+            }}
+            onOpenStage={onClose}
+            onOpenBeatStudio={() => { onClose(); setStage('studio'); setCockpit(false) }}
+          />
+        )
+      case 'looper':
+        return <LoopWin pedalMode={pedalMode} setPedalMode={setPedalMode} />
+      case 'helper':
+        return (
+          <div className="stack" style={{ gap: 10 }}>
+            <BeatHelperBar beat={beat} setBeat={setBeat} tip={helperTip} onTip={setHelperTip} canUndo={history.current.length > 0} onUndo={undo} />
+            <BeatGuideCoach beat={beat} setBeat={setBeat} onTip={setHelperTip} onClose={onClose} />
+          </div>
+        )
+      case 'stage':
+        return (
+          <BeatStageView
+            t={tr()}
+            beat={beat}
+            setBeat={setBeat}
+            playing={playing}
+            play={play}
+            stop={stop}
+            compact
+            onOpenVoice={() => { onClose(); setStage('voice') }}
+            onOpenStudio={() => { onClose(); setStage('studio'); setCockpit(false) }}
+          />
+        )
+      case 'vibe':
+        return <MatchVibe beat={beat} setBeat={setBeat} playing={playing} play={() => play()} stop={stop} />
+      case 'practice':
+        return <Practice t={tr()} beat={beat} flats={flats} />
+      case 'fxpad':
+        return <Effects t={tr()} playing={playing} play={play} />
+      case 'mix':
+        return (
+          <div className="stack" style={{ gap: 10 }}>
+            <BackingVolumeBar compact />
+            <Mix t={tr()} beat={beat} setBeat={setBeat} />
+          </div>
+        )
+      case 'export':
+        return (
+          <div className="stack" style={{ gap: 10 }}>
+            <SaveRow beat={beat} setBeat={b => { setBeat(b); setMsg(`Opened "${b.name}".`) }} />
+            <BounceSave t={tr()} beat={beat} setBeat={setBeat} loops={loops} play={play} stop={stop} />
+          </div>
+        )
+      case 'settings':
+        return (
+          <div className="stack" style={{ gap: 12 }}>
+            <div className="st-row">
+              <label className="field st-field"><span>Bars</span>
+                <span className="seg st-bars" role="group" aria-label="Bars">
+                  {([1, 2, 4, 8] as const).map(n => <button key={n} aria-pressed={beat.bars === n} onClick={() => setBeat(b => setBars(b, n))}>{n}</button>)}
+                </span>
+              </label>
+              <label className="field st-field"><span>Recording snaps to</span>
+                <select className="select" value={quant} onChange={e => setQuant(Number(e.target.value))}>
+                  {QUANT.map(q => <option key={q.id} value={q.id}>{q.label}</option>)}
+                </select>
+              </label>
+              <label className="field st-field"><span>Foot pedal</span>
+                <select className="select" value={pedalMode} onChange={e => setPedalMode(e.target.value as 'loop' | 'play')}>
+                  <option value="loop">Looper record / undo</option>
+                  <option value="play">Beat Play / Stop</option>
+                </select>
+              </label>
+            </div>
+            <div className="st-row">
+              <label className="field st-field"><span>Start from a preset style</span>
+                <select className="select" value="" onChange={e => { const s = STARTERS.find(x => x.id === e.target.value); if (s) { setBeat(s.make()); setMsg(`${s.label}: press ▶, then change anything.`); onClose() } }}>
+                  <option value="">Choose preset…</option>
+                  {STARTERS.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}
+                </select>
+              </label>
+              <RigChip />
+              <VolumesButton />
+              <button className="btn sm" onClick={() => { openStrumGrid(); onClose() }}>Strum Machine ↗</button>
+            </div>
+          </div>
+        )
+    }
+  }
+
+  if (stageMode === 'deck') {
+    return (
+      <div className="stack studio" style={{ gap: compact ? 6 : 8 }} ref={box}>
+        <BeatMakerDeck
+          t={tr()}
+          beat={beat}
+          setBeat={setBeat}
+          playing={playing}
+          recording={recording}
+          play={play}
+          stop={stop}
+          toggleRecord={toggleRecord}
+          recStep={recStep}
+          recordHit={recordHit}
+          undo={undo}
+          canUndo={history.current.length > 0}
+          makeBlankBeat={makeBlankBeat}
+          importFromStrum={importFromStrum}
+          compact={compact}
+          statusMsg={msg}
+          renderToolPopup={renderToolPopup}
+          onOpenClassicStudio={() => { setStage('studio'); setCockpit(false) }}
+        />
+      </div>
+    )
+  }
+
   if (stageMode === 'voice') {
     return (
       <div className="stack studio" style={{ gap: compact ? 8 : 10 }} ref={box}>
@@ -424,7 +567,7 @@ export function StudioScreen({ active, compact = false }: { active: boolean; com
               if (!playing) play(0)
             }
           }}
-          onOpenStage={() => setStage('stage')}
+          onOpenStage={() => setStage('deck')}
           onOpenBeatStudio={() => { setStage('studio'); setCockpit(false) }}
         />
       </div>
@@ -443,7 +586,7 @@ export function StudioScreen({ active, compact = false }: { active: boolean; com
           stop={stop}
           compact={compact}
           onOpenVoice={() => setStage('voice')}
-          onOpenStudio={() => { setStage('studio'); setCockpit(false) }}
+          onOpenStudio={() => setStage('deck')}
         />
         {floatingPlay}
       </div>
@@ -1165,6 +1308,32 @@ function Keys({ t, beat, setBeat, recStep, quant, bare }: { t: StudioTransport; 
     setLit(new Set([...notes.current.values()].flatMap(x => x.midis)))
     setLast({ pcs: [...new Set(ns.map(x => x % 12))], root: m % 12, label, type: mode === 'type' ? curType : mode === 'key' ? keyChord(m, keyPc, beat.minor)?.label ?? '' : 'note' })
     setShapeAt(0)
+    // Broadcast played note/chord live to the Floating 3D Ghost Hand Coach!
+    if (mode !== 'off') {
+      publishFloat('studio', {
+        title: `Keyboard · ${label}`,
+        keyName: `${beat.key} ${beat.minor ? 'minor' : 'major'}`,
+        keyPcs: scaleInfo(beat.key, beat.minor ? 'minor' : 'major').pcs,
+        chordNow: label,
+        bpm: beat.bpm,
+        tuning: guitar.midis,
+        flats,
+        liveHand: undefined,
+      })
+    } else {
+      const mapped = midiToGuitarHand(m, guitar.midis, 5, flats)
+      if (mapped) {
+        publishFloat('studio', {
+          title: `Keyboard · ${mapped.noteLabel}`,
+          keyName: `${beat.key} ${beat.minor ? 'minor' : 'major'}`,
+          keyPcs: scaleInfo(beat.key, beat.minor ? 'minor' : 'major').pcs,
+          bpm: beat.bpm,
+          tuning: guitar.midis,
+          flats,
+          liveHand: mapped.liveHand,
+        })
+      }
+    }
   }
   const up = (e: React.PointerEvent<HTMLButtonElement>) => {
     e.currentTarget.classList.remove('down')
