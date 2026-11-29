@@ -188,3 +188,6 @@ reviews and checks every tab before it goes in.
   (`vid:from#p8`) whenever a video is used in more than one lesson.
 - Paid courses: Speed Builder 99, Mancuso 74, Electric Elevation 24, Modes Navigator 120, Hexatonic 171 watched. Acoustic
   Adventure: 72 "video file not found" (folder/file names in Drive differ from the map) → fix paths, then `--retry-failed`.
+- 11-29: linked course map re-made (490 paid lessons, 1387 clips tagged with KGuitar lesson ids) and uploaded to Drive
+  KGuitar-Courses as kguitar-all-courses-linked.json (id 1FDTA70wF_8CSLcfl7qwZIIecUWjwGdZb; the 11-28 one was renamed "(old 11-28)").
+  Acoustic Adventure's Drive folders are EMPTY (folders only, no videos): owner must upload them for the Mac to watch them.
