@@ -2,7 +2,7 @@
 // The same job as run.mjs: Gemini watches each course video (jobs.json) and writes notes against its lesson.
 // Resumable: notes already in notes.json are skipped. The key never leaves gemini-key.txt except in the request header.
 //   cd ~/Documents/KGuitar/tools/video-notes && caffeinate -i osascript -l JavaScript run-mac.js ~/Documents/KGuitar
-// Options after the folder: --model gemini-2.5-flash  --only c5-  --retry-failed
+// Options after the folder: --model gemini-3.1-flash-lite-preview  --only c5-  --retry-failed  --max-dollars 4.50  --delay 8
 // Creator mode: --videos <file> (one video per line: a YouTube link or id, optionally a tab and its title) matches each
 // video against the whole course instead, saving video-notes/match-<file name>.json.
 // Paid-course mode: --paid <paid-jobs.json> (made by make-paid-jobs.py from his course maps; lives only on his Mac). Each video
@@ -22,9 +22,11 @@ function run(argv) {
   const folder = (argv.find(a => !a.startsWith('--')) || '.').replace(/^~/, $.NSHomeDirectory().js)
   const opt = (n, d) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : d }
   // each model has its own free allowance (about 20 videos a day): when one is used up, the next one carries on
-  const MODELS = [...new Set([opt('--model', 'gemini-3-flash-preview'), 'gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-flash-latest', 'gemini-3.1-flash-lite-preview', 'gemini-2.5-flash-lite'])]
+  const MODELS = [...new Set([opt('--model', 'gemini-3-flash-preview'), 'gemini-3-flash-preview', 'gemini-3.1-flash-lite-preview', 'gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.5-flash-lite'])]
   const only = opt('--only', '')
   const retryFailed = argv.includes('--retry-failed')
+  const maxDollars = Math.max(0, Number(opt('--max-dollars', '0')) || 0)
+  const waitSec = Math.max(1, Number(opt('--delay', '8')) || 8)
   const here = $.NSFileManager.defaultManager.currentDirectoryPath.js
 
   const keyFile = `${folder}/gemini-key.txt`
@@ -138,6 +140,32 @@ Rules: every time must be a real time in this video. Never guess a tab: when you
     if (a < 0 || b <= a) return null
     return tryJSON(t.slice(a, b + 1)) || tryJSON(`[${t.slice(a, b + 1)}]`)
   }
+
+  // keep thinking light so paid runs don't burn extra output tokens (falls back cleanly if a model refuses thinkingConfig)
+  const noThink = {}
+  const thinkingFor = model => {
+    if (noThink[model]) return {}
+    if (/gemini-2\.5-flash/.test(model)) return { thinkingConfig: { thinkingBudget: 0 } }
+    if (/gemini-[3-9]|-latest$/.test(model)) return { thinkingConfig: { thinkingLevel: 'low' } }
+    return {}
+  }
+  // rough paid-tier rates ($ per 1M input / output+thinking tokens) for progress logging and --max-dollars safety brake
+  const rateFor = model => {
+    if (/2\.5-flash-lite/i.test(model)) return [0.10, 0.40]
+    if (/3\.1-flash-lite/i.test(model)) return [0.25, 1.50]
+    if (/3\.5-flash-lite/i.test(model)) return [0.30, 1.50]
+    if (/2\.5-flash/i.test(model)) return [0.30, 2.50]
+    if (/3\.6-flash|3\.8-flash/i.test(model)) return [0.75, 3.75]
+    return [0.50, 3.00]
+  }
+  const estCost = (model, u) => {
+    if (!u) return 0
+    const [inR, outR] = rateFor(model)
+    const inp = u.promptTokenCount || 0
+    const out = (u.candidatesTokenCount || 0) + (u.thoughtsTokenCount || 0)
+    return (inp * inR + out * outR) / 1e6
+  }
+
   // ---- paid-course videos: upload to Gemini's Files API (resumable), wait until it's ready, delete when the job is done
   const keyHdr = `-H "x-goog-api-key: $(tr -d ' \\n\\r' < ${q(keyFile)})"`
   const API = 'https://generativelanguage.googleapis.com'
@@ -148,7 +176,21 @@ Rules: every time must be a real time in this video. Never guess a tab: when you
     // the folder inside the course may be named a little differently: look for the file by name
     const name = job.video.split('/').pop()
     try { const f = sh(`find ${q(job.dir)} -type f -name ${q(name)} 2>/dev/null | head -1`).trim(); if (f) return f } catch (e) { /* none */ }
+    // a second copy of the course elsewhere in his Drive (e.g. "Guitar Courses / Roy Ziv Guitar Speed Builder "): any folder up to
+    // two levels below My Drive whose name has the course's key, checked once per course
+    for (const d of otherDirs(job)) {
+      if (exists(`${d}/${job.video}`)) return `${d}/${job.video}`
+      try { const f = sh(`find ${q(d)} -type f -name ${q(name)} 2>/dev/null | head -1`).trim(); if (f) return f } catch (e) { /* none */ }
+    }
     return ''
+  }
+  const altDirs = {}
+  const otherDirs = job => {
+    if (altDirs[job.folderKey]) return altDirs[job.folderKey]
+    const drive = root.replace(/\/[^/]*$/, '')
+    let ds = []
+    try { ds = sh(`find ${q(drive)} -maxdepth 2 -type d -iname ${q('*' + job.folderKey + '*')} 2>/dev/null`).split(/\r?\n|\r/).filter(d => d && d !== job.dir) } catch (e) { ds = [] }
+    return (altDirs[job.folderKey] = ds)
   }
   const upload = job => {
     const path = findVideo(job)
@@ -165,7 +207,7 @@ Rules: every time must be a real time in this video. Never guess a tab: when you
     try {
       code = sh(`curl -s --max-time 120 -D ${q(tmp + '/hdr.txt')} -o ${q(tmp + '/start.json')} -w '%{http_code}' ${keyHdr} -H 'X-Goog-Upload-Protocol: resumable' -H 'X-Goog-Upload-Command: start' -H 'X-Goog-Upload-Header-Content-Length: ${size}' -H 'X-Goog-Upload-Header-Content-Type: ${mime}' -H 'Content-Type: application/json' --data @${q(tmp + '/meta.json')} ${q(API + '/upload/v1beta/files')}`)
     } catch (e) { return { status: 0, error: String(e), fast: Date.now() - t0 < 20000 } }
-    if (Number(code) !== 200) return { status: Number(code), error: (readText(`${tmp}/start.json`) || '').slice(0, 500) }
+    if (Number(code) !== 200) return { status: Number(code), error: (readText(`${tmp}/start.json`) || '').slice(0, 4000) }
     const m = /x-goog-upload-url:\s*(\S+)/i.exec(readText(`${tmp}/hdr.txt`) || '')
     if (!m) return { status: -1, error: 'Google gave no upload address' }
     log(`  uploading ${(size / 1048576).toFixed(0)} MB from Google Drive...`)
@@ -174,7 +216,7 @@ Rules: every time must be a real time in this video. Never guess a tab: when you
     } catch (e) { return { status: 0, error: String(e) } }
     let f = {}
     try { f = (JSON.parse(readText(`${tmp}/up.json`) || '{}').file) || {} } catch (e) { f = {} }
-    if (Number(code) !== 200 || !f.name) return { status: Number(code) || -1, error: (readText(`${tmp}/up.json`) || '').slice(0, 500) }
+    if (Number(code) !== 200 || !f.name) return { status: Number(code) || -1, error: (readText(`${tmp}/up.json`) || '').slice(0, 4000) }
     job.fileName = f.name; job.fileUri = f.uri; job.mime = mime
     // Google prepares the video before it can be watched
     for (let i = 0; i < 120 && f.state !== 'ACTIVE'; i++) {
@@ -197,9 +239,9 @@ Rules: every time must be a real time in this video. Never guess a tab: when you
     if (job.where === 'paid' && !job.fileUri) { const u = upload(job); if (u.status !== 200) return u }
     const video = job.where === 'paid' ? { file_data: { mime_type: job.mime, file_uri: job.fileUri } } : { file_data: { file_uri: `https://www.youtube.com/watch?v=${job.id}` } }
     const body = {
-      // creator videos can be an hour long: low resolution (and fewer frames for long ones) keeps them inside the free limits
+      // low resolution (and fewer frames for long ones) keeps every video ~3x cheaper and inside free limits
       contents: [{ role: 'user', parts: [Object.assign(video, (job.secs > 1500 || job.from !== undefined) ? { video_metadata: Object.assign(job.secs > 1500 ? { fps: job.secs > 3000 ? 0.25 : 0.5 } : {}, job.from !== undefined ? { start_offset: `${job.from}s`, end_offset: `${job.to}s` } : {}) } : {}), { text: job.prompt }] }],
-      generationConfig: Object.assign({ maxOutputTokens: (videosFile || paidFile) ? 24000 : 8000, responseMimeType: 'application/json', temperature: 0.2 }, (videosFile || paidFile) ? { mediaResolution: 'MEDIA_RESOLUTION_LOW' } : {}),
+      generationConfig: Object.assign({ maxOutputTokens: (videosFile || paidFile) ? 24000 : 8000, responseMimeType: 'application/json', temperature: 0.2, mediaResolution: 'MEDIA_RESOLUTION_LOW' }, thinkingFor(model)),
     }
     writeText(`${tmp}/body.json`, JSON.stringify(body))
     let code = '0'
@@ -211,9 +253,10 @@ Rules: every time must be a real time in this video. Never guess a tab: when you
     const raw = readText(`${tmp}/resp.json`) || ''
     let data = {}
     try { data = JSON.parse(raw) } catch (e) { /* not JSON */ }
-    if (status !== 200) return { status, error: raw.slice(0, 500) }
+    // keep up to 4000 chars so Google's quotaId (e.g. PerDay) and spend-cap details aren't cut off
+    if (status !== 200) return { status, error: raw.slice(0, 4000) }
     const c = data.candidates && data.candidates[0]
-    const text = c && c.content && c.content.parts ? c.content.parts.map(p => p.text || '').join('') : ''
+    const text = c && c.content && c.content.parts ? c.content.parts.filter(p => !p.thought).map(p => p.text || '').join('') : ''
     return { status, text, usage: data.usageMetadata }
   }
 
@@ -221,14 +264,23 @@ Rules: every time must be a real time in this video. Never guess a tab: when you
   let fixed = 0
   for (const k of Object.keys(state.notes)) { const r = state.notes[k]; if (!r.note && r.raw) { const n = parse(r.raw); if (n) { r.note = n; delete r.raw; fixed++ } } }
   if (fixed) { save(); log(`read ${fixed} earlier answer(s) again`) }
-  // a video that failed only because the Mac was offline (status 0) is tried again
-  let offline = 0
-  for (const k of Object.keys(state.failed)) if (/^0 /.test(state.failed[k])) { delete state.failed[k]; offline++ }
-  if (offline) { save(); log(`${offline} video(s) failed earlier with no internet: trying them again`) }
+  // videos that failed only because the Mac was offline (status 0) or hit an earlier 402/spend-cap stop are tried again
+  let cleared = 0
+  for (const k of Object.keys(state.failed)) if (/^(?:0|402) |spend cap|payment required/i.test(state.failed[k])) { delete state.failed[k]; cleared++ }
+  if (cleared) { save(); log(`${cleared} video(s) cleared from earlier offline/billing stops: trying them again`) }
+  // when --max-dollars is set, track estimated paid spend for the whole calendar month across all queue items & restarts
+  const monthKey = new Date().toISOString().slice(0, 7)
+  const spendFile = `${out}/spend-${monthKey}.json`
+  const spend = (maxDollars > 0 && exists(spendFile)) ? JSON.parse(readText(spendFile)) : { month: monthKey, dollars: 0, videos: 0 }
+  const saveSpend = () => { if (maxDollars > 0) writeText(spendFile, JSON.stringify(spend, null, 1)) }
   const todo = jobs.filter(j => (!only || j.lessonId.indexOf(only) === 0) && !(state.notes[j.key] && state.notes[j.key].note) && (retryFailed || !state.failed[j.key]))
-  log(`${todo.length} videos to watch (${Object.keys(state.notes).length} done already, ${jobs.length} in the course)`)
-  let mi = 0, limitHits = 0, netWaits = 0
+  log(`${todo.length} videos to watch (${Object.keys(state.notes).length} done already, ${jobs.length} in the course)${maxDollars > 0 ? ` [monthly safety brake: $${spend.dollars.toFixed(2)} / $${maxDollars.toFixed(2)}]` : ''}`)
+  let mi = 0, limitHits = 0, netWaits = 0, runCost = 0
   for (const job of todo) {
+    if (maxDollars > 0 && spend.dollars >= maxDollars) {
+      log(`STOPPED: reached local --max-dollars monthly safety limit ($${spend.dollars.toFixed(2)} / $${maxDollars.toFixed(2)}).`)
+      save(); return 'Stopped at the billing limit.'
+    }
     let retried = false
     for (;;) {
       const model = MODELS[mi]
@@ -237,22 +289,38 @@ Rules: every time must be a real time in this video. Never guess a tab: when you
       if (r.status === 200) {
         netWaits = 0
         const note = parse(r.text)
+        const cost = estCost(model, r.usage)
+        runCost += cost
+        if (maxDollars > 0) { spend.dollars += cost; spend.videos++; saveSpend() }
         const rec = Object.assign({}, job, { prompt: undefined, note, model, tokens: r.usage ? r.usage.promptTokenCount : null, at: new Date().toISOString() })
         if (!note) rec.raw = r.text.slice(0, 8000)
         state.notes[job.key] = rec
         delete state.failed[job.key]; save(); limitHits = 0
-        log(`  done${note ? (paidFile ? `: ${(note.matches || []).length} matches, ${(note.drills || []).length} drills` : review ? `: fit ${note.fit}/5, teaching ${note.teaching}/5, ${(note.drills || []).length} drills` : videosFile ? `: ${(note.matches || []).length} matches` : `: fit ${note.fit}/5, ${(note.parts || []).length} parts`) : ' (answer was not JSON, kept as text)'}${r.usage ? `, ${r.usage.promptTokenCount} tokens` : ''}`)
-        delay(20)
+        const tokInfo = r.usage ? `, ${r.usage.promptTokenCount} tokens (est. $${cost.toFixed(3)}, ${maxDollars > 0 ? `month ~$${spend.dollars.toFixed(2)}/$${maxDollars.toFixed(2)}` : `run ~$${runCost.toFixed(2)}`})` : ''
+        log(`  done${note ? (paidFile ? `: ${(note.matches || []).length} matches, ${(note.drills || []).length} drills` : review ? `: fit ${note.fit}/5, teaching ${note.teaching}/5, ${(note.drills || []).length} drills` : videosFile ? `: ${(note.matches || []).length} matches` : `: fit ${note.fit}/5, ${(note.parts || []).length} parts`) : ' (answer was not JSON, kept as text)'}${tokInfo}`)
+        delay(waitSec)
         break
       }
       const err = r.error || ''
-      if ((r.status === 429 && /PerDay/i.test(err)) || ((r.status === 503 || /high demand|UNAVAILABLE/i.test(err)) && retried)) {
-        if (mi < MODELS.length - 1) { log(`  ${model} is ${r.status === 429 ? 'used up for today' : 'busy'}: switching to ${MODELS[mi + 1]}`); mi++; retried = false; continue }
+      // paid-tier Prepay balance empty (HTTP 402) or AI Studio monthly spend cap reached: stop immediately without marking failed
+      if (r.status === 402 || /spend cap|monthly spend|payment required|credit balance|billing.*paused|service has been paused/i.test(err)) {
+        log(`STOPPED: billing limit or prepaid balance reached (HTTP ${r.status}). No videos marked failed; add credits or raise the cap to continue.`)
+        drop(job); save(); return 'Stopped at the billing limit.'
+      }
+      // if a model doesn't accept thinkingConfig, remember it and retry right away without it
+      if (r.status === 400 && /thinking/i.test(err) && !noThink[model]) {
+        noThink[model] = true
+        log(`  ${model} didn't accept thinking setting: retrying without it`)
+        continue
+      }
+      if ((r.status === 429 && /PerDay|per day|GenerateRequestsPerDay/i.test(err)) || ((r.status === 503 || /high demand|UNAVAILABLE/i.test(err)) && retried)) {
+        if (mi < MODELS.length - 1) { log(`  ${model} is ${r.status === 429 ? 'used up for today' : 'busy'}: switching to ${MODELS[mi + 1]}`); mi++; retried = false; limitHits = 0; continue }
         log('STOPPED: every model\'s free allowance is used up for today. Run the same command again tomorrow; it carries on.')
         drop(job); save(); return 'Stopped at the free limit.'
       }
       if (r.status === 429 || /RESOURCE_EXHAUSTED|quota/i.test(err)) {
-        if (limitHits++ < 2) { log('  free limit hit: waiting 70 s and trying again'); delay(70); continue }
+        if (limitHits++ < 2) { log('  rate limit hit: waiting 70 s and trying again'); delay(70); continue }
+        if (mi < MODELS.length - 1) { log(`  ${model} hit quota: switching to ${MODELS[mi + 1]}`); mi++; retried = false; limitHits = 0; continue }
         log('STOPPED: Google\'s free limit is used up for now (about 8 hours of YouTube video a day). Run the same command again later or tomorrow; it carries on.')
         drop(job); save(); return 'Stopped at the free limit.'
       }
@@ -266,12 +334,12 @@ Rules: every time must be a real time in this video. Never guess a tab: when you
       }
       if ((r.status >= 500 || r.status === 0) && !retried) { retried = true; log(`  error ${r.status}, trying once more in 30 s`); delay(30); continue }
       if (r.status === 503 && mi < MODELS.length - 1) { log(`  ${model} still busy: switching to ${MODELS[mi + 1]}`); mi++; retried = false; continue }
-      state.failed[job.key] = `${r.status} ${err}`; save()
+      state.failed[job.key] = `${r.status} ${err.slice(0, 300)}`; save()
       log(`  FAILED (${r.status}): ${err.slice(0, 200)}`)
       break
     }
     drop(job)
   }
-  log(`finished: ${Object.keys(state.notes).length} notes, ${Object.keys(state.failed).length} failed`)
+  log(`finished: ${Object.keys(state.notes).length} notes, ${Object.keys(state.failed).length} failed${runCost > 0 ? ` (est. run ~$${runCost.toFixed(2)})` : ''}`)
   return 'Done.'
 }
