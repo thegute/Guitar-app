@@ -6447,3 +6447,176 @@ html:not([data-arrange]) .win-zoom { display: none; }
   box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 65%, transparent);
 }
 
+/* ===== Cross-App Linking: Exact Course Return Bar, Ask-First Sync Chip, Lesson Tools & Combos ===== */
+.course-return-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px 10px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface, rgba(20, 20, 32, 0.92)));
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--hairline));
+}
+.course-return-meta {
+  flex: 1 1 auto;
+  min-width: 110px;
+}
+.sync-prompt-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface, rgba(255, 255, 255, 0.04)));
+  border: 1px dashed color-mix(in srgb, var(--accent) 50%, var(--hairline));
+}
+.lesson-link-box {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface, rgba(255, 255, 255, 0.03)));
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--hairline));
+}
+.lesson-credit-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: rgba(52, 211, 153, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+}
+.lesson-tool-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 6px;
+}
+.lesson-tool-pill {
+  display: flex;
+  align-items: stretch;
+  border-radius: 10px;
+  border: 1px solid var(--hairline);
+  background: var(--surface, rgba(255, 255, 255, 0.03));
+  overflow: hidden;
+}
+.lesson-tool-main {
+  all: unset;
+  cursor: pointer;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 9px;
+  min-width: 0;
+}
+.lesson-tool-main:hover {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.lesson-tool-full {
+  all: unset;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 9px;
+  border-left: 1px solid var(--hairline);
+  color: var(--muted);
+  font-weight: 700;
+}
+.lesson-tool-full:hover {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  color: var(--text);
+}
+.lesson-where-drawer {
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline);
+}
+.course-combo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
+}
+.course-combo-card {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--hairline);
+  background: rgba(255, 255, 255, 0.03);
+}
+.course-combo-card.on {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, rgba(255, 255, 255, 0.03));
+}
+.use-in-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.use-in-pop {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 90;
+  min-width: 220px;
+  max-width: min(270px, calc(100vw - 24px));
+  padding: 5px;
+  border-radius: 10px;
+  background: var(--surface, #161622);
+  border: 1px solid var(--line, var(--hairline));
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  display: grid;
+  gap: 2px;
+}
+.use-in-row {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+}
+.use-in-item {
+  all: unset;
+  cursor: pointer;
+  flex: 1 1 auto;
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+}
+.use-in-item:hover,
+.use-in-full:hover {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.use-in-full {
+  all: unset;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: var(--muted);
+  font-weight: 700;
+}
+.use-in-sep {
+  height: 1px;
+  background: var(--hairline);
+  margin: 3px 0;
+}
+.song-skills-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 9px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--hairline);
+}
+
+

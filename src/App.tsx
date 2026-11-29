@@ -17,6 +17,7 @@ import { countUse, watchButtons } from './usage'
 import { isToolPage, learnGo, onGear, onGo, onRemount, TAB_IDS, type Tab, type ToolPage } from './nav'
 import { SearchSheet } from './components/SearchSheet'
 import { SessionBar } from './sessions/SessionBar'
+import { CourseReturnBar } from './link/CourseReturnBar'
 import { AskBubble } from './assistant/AskBubble'
 import { FloatingLooper } from './looper/FloatingLooper'
 import { FloatLayer } from './float/FloatLayer'
@@ -202,6 +203,7 @@ function MainApp() {
       <PsyBackdrop />
       <main className={`main${tab === 'play' ? ' main-play' : ''}`} id="main">
         <SessionBar />
+        <CourseReturnBar activeTab={tab} />
         <FloatLayer />
         <StrumFloatNeck />
         <GlobalChordPeek inst={inst} />

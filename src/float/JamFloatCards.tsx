@@ -8,7 +8,9 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { TabView } from '../components/TabView'
 import { getFloatTabDoc, onFloatTabDoc } from './bus'
+import { useInstrument } from '../instrument'
 import { openInPlay } from '../nav'
+import { saveCourseReturn } from '../link/sessionContext'
 import type { SongDoc } from '../tabs/library'
 
 const LazyStrumGrid = lazy(() => import('../components/StrumGrid').then(m => ({ default: m.StrumGrid })))
@@ -18,8 +20,31 @@ const LazyFlowCoach = lazy(() => import('../components/HarmonicFlowCoach').then(
 const LazyRiffScanner = lazy(() => import('../scan/RiffScanner').then(m => ({ default: m.RiffScanner })))
 const LazyImprovGym = lazy(() => import('../improv/MelodicImprovGym').then(m => ({ default: m.MelodicImprovGym })))
 const LazyVoiceStudio = lazy(() => import('../studio/VoiceSynthStudio').then(m => ({ default: m.VoiceSynthStudio })))
+const LazyFretGame = lazy(() => import('../learn/FretboardGameView').then(m => ({ default: m.FretboardGameView })))
+const LazySpeedLab = lazy(() => import('../exercises/SpeedBuilderLab').then(m => ({ default: m.SpeedBuilderLab })))
 
 const loading = (name: string) => <p className="small muted" style={{ padding: 12 }}>Loading {name}…</p>
+
+export function FretGameFloatBody({ onClose }: { onClose?: () => void }) {
+  const inst = useInstrument()
+  return (
+    <div className="fc-page-wrap" data-testid="fc-fretgame">
+      <Suspense fallback={loading('Fretboard Game')}>
+        <LazyFretGame inst={inst} onExit={() => onClose?.()} />
+      </Suspense>
+    </div>
+  )
+}
+
+export function SpeedLabFloatBody() {
+  return (
+    <div className="fc-page-wrap" data-testid="fc-speedlab">
+      <Suspense fallback={loading('Speed Builder Lab')}>
+        <LazySpeedLab onOpen={doc => { saveCourseReturn(); openInPlay(doc) }} />
+      </Suspense>
+    </div>
+  )
+}
 
 export function VoiceStudioFloatBody() {
   return (

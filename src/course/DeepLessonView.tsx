@@ -25,6 +25,8 @@ import { useBooks } from '../books/useBooks'
 import { WatchHere } from './WatchHere'
 import { LessonSongs } from './LessonSongs'
 import { openExercise } from '../nav'
+import { LessonIntegrationBar } from '../link/LessonIntegrationBar'
+import { saveCourseReturn, setActiveLessonPoint, type CourseReturnPoint } from '../link/sessionContext'
 
 const KIND_ICON: Record<Step['kind'], Parameters<typeof Ico>[0]['n']> = {
   why: 'target', learn: 'book', examples: 'puzzle', hear: 'ear', mistakes: 'zap', practice: 'calendar', use: 'music', check: 'check', deeper: 'gem',
@@ -45,6 +47,7 @@ function taskGo(t: Task): Go | null {
 
 /** open one library exercise from a lesson, and bring its card into view (the Exercises page opens on its own section) */
 function openLessonExercise(code: string) {
+  saveCourseReturn()
   openExercise(code)
   let tries = 0
   const find = () => {
@@ -226,6 +229,47 @@ function DeepLessonBody({ lesson, inst, onExit, onGo, onExercise }: DeepProps) {
   const home = useMemo(() => lessonHome(lesson, inst.midis), [lesson, inst.midis])
   const circleCh = circleChapterFor(lesson.id)
   const { shift } = useLessonKey()
+
+  // Keep exact lesson/step snapshot active while inside this lesson so any full-screen jump can return right here!
+  useEffect(() => {
+    setActiveLessonPoint({
+      lessonId: lesson.id,
+      title: lesson.title,
+      place: lessonPlace(lesson),
+      stepIndex: at,
+      scrollY: 0,
+      at: Date.now(),
+    })
+    return () => setActiveLessonPoint(null)
+  }, [at, lesson])
+
+  useEffect(() => {
+    const onRestore = (e: Event) => {
+      const pt = (e as CustomEvent<CourseReturnPoint>).detail
+      if (pt && pt.lessonId === lesson.id) {
+        const idx = Math.max(0, Math.min(lesson.steps.length - 1, pt.stepIndex))
+        setAtState(idx)
+        setAt(lesson.id, idx)
+      }
+    }
+    addEventListener('kg-course-restore', onRestore)
+    return () => removeEventListener('kg-course-restore', onRestore)
+  }, [lesson.id, lesson.steps.length])
+
+  const captureReturn = () => {
+    const main = document.getElementById('main')
+    saveCourseReturn({
+      lessonId: lesson.id,
+      title: lesson.title,
+      place: lessonPlace(lesson),
+      stepIndex: at,
+      scrollY: main?.scrollTop ?? 0,
+      at: Date.now(),
+    })
+  }
+  const goAndRemember = (g: Go) => { captureReturn(); onGo(g) }
+  const exerciseAndRemember = (ex: LessonEx, sh?: number) => { captureReturn(); onExercise(ex, sh) }
+
   const go = (i: number) => {
     setAtState(i); setAt(lesson.id, i)
     top.current?.scrollIntoView({ block: 'start' })
@@ -253,7 +297,7 @@ function DeepLessonBody({ lesson, inst, onExit, onGo, onExercise }: DeepProps) {
     </div>
   )
   return (
-    <article className="deep" ref={top}>
+    <article className="deep" ref={top} data-lesson-id={lesson.id}>
       <div className="row" style={{ justifyContent: 'space-between' }}>
         <button className="btn sm" onClick={onExit}>← Back</button>
         <span className="small muted">{lessonPlace(lesson)}</span>
@@ -269,9 +313,17 @@ function DeepLessonBody({ lesson, inst, onExit, onGo, onExercise }: DeepProps) {
         </div>
         {inst.id !== 'guitar' && <p className="notice small" style={{ margin: 0 }}>The pictures, tabs and quizzes follow your {inst.label.toLowerCase()}'s tuning; the string names in the text are the guitar's.</p>}
         <div className="deep-key small"><KeyChip home={home} /><span className="muted">Every picture, sound and exercise in this lesson moves to the key you pick.</span></div>
-        {circleCh && <button className="btn sm" style={{ alignSelf: 'flex-start' }} onClick={() => openCircleForLesson(lesson.id, (home ?? 0) + shift)} data-testid="lesson-to-circle"><Ico n="target" /> Practise this on the Circle (Ch {circleCh.num}: {circleCh.title})</button>}
+        {circleCh && <button className="btn sm" style={{ alignSelf: 'flex-start' }} onClick={() => { captureReturn(); openCircleForLesson(lesson.id, (home ?? 0) + shift) }} data-testid="lesson-to-circle"><Ico n="target" /> Practise this on the Circle (Ch {circleCh.num}: {circleCh.title})</button>}
         <div className="deep-bar" aria-label={`${pct}% done`}><span style={{ width: `${pct}%` }} /></div>
       </header>
+      {inst.id === 'guitar' && (
+        <LessonIntegrationBar
+          lesson={lesson}
+          stepIndex={at}
+          rootPc={(((home ?? 9) + shift) % 12 + 12) % 12}
+          onGo={goAndRemember}
+        />
+      )}
       {card}
       {p.done && !justDone && nextReview && due < 0 && <p className="small muted" style={{ margin: 0 }}><Ico n="calendar" /> Finished. Next review: {new Date(nextReview).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}.</p>}
       <div className="deep-layout">
@@ -286,9 +338,9 @@ function DeepLessonBody({ lesson, inst, onExit, onGo, onExercise }: DeepProps) {
         <section className="deep-step" data-testid="deep-step" key={at}>
           <p className="deep-eyebrow"><Ico n={KIND_ICON[step.kind]} /> {STEP_LABEL[step.kind]} · step {at + 1} of {lesson.steps.length}</p>
           <h2>{step.title}</h2>
-          <StepBody step={step} inst={inst} lesson={lesson} onGo={onGo} onExercise={onExercise} />
+          <StepBody step={step} inst={inst} lesson={lesson} onGo={goAndRemember} onExercise={exerciseAndRemember} />
           <WatchHere lesson={lesson} step={step} guitar={inst.id === 'guitar'} />
-          {step.kind === 'use' && <LessonSongs lesson={lesson} inst={inst} onGo={onGo} />}
+          {step.kind === 'use' && <LessonSongs lesson={lesson} inst={inst} onGo={goAndRemember} />}
           <footer className="deep-nav">
             {at > 0 ? <button className="btn ghost" onClick={() => go(at - 1)}>← {lesson.steps[at - 1].title}</button> : <span />}
             {at < lesson.steps.length - 1

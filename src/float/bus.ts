@@ -66,7 +66,7 @@ export type CardId =
   | 'hand' | 'chord' | 'neck' | 'feedback' | 'bar' | 'tempo' | 'tuner' | 'video' | 'timer' | 'mixer'
   | 'drummer' | 'band' | 'licks' | 'circle' | 'note' | 'book'
   | 'strum' | 'beats' | 'looper' | 'flow' | 'scanner' | 'playtab'
-  | 'improv-gym' | 'course-video' | 'voice-studio'
+  | 'improv-gym' | 'course-video' | 'voice-studio' | 'fretgame' | 'speedlab'
 
 export type CardIcon =
   | 'hand' | 'music' | 'layers' | 'ear' | 'target' | 'zap' | 'guitar' | 'film' | 'timer' | 'sliders'
@@ -75,6 +75,8 @@ export type CardIcon =
 export const CARDS: { id: CardId; title: string; icon: CardIcon; hint: string; group?: 'core' | 'band' | 'ref' }[] = [
   { id: 'voice-studio', title: 'Voice Studio (Beats & Synths)', icon: 'ear', group: 'band', hint: 'Turn your voice into drum beats, basslines, synths, chords & guitar tabs — works without headphones!' },
   { id: 'improv-gym', title: 'Melodic Improv Gym', icon: 'sparkles', group: 'band', hint: 'Floating Melodic Improv Gym: 6 live-listening games, Hexatonic/Modes fretboard, Stage & Brandy Arcade views' },
+  { id: 'fretgame', title: 'Fretboard Game', icon: 'target', group: 'core', hint: 'Floating Fretboard Mastery Game: Notes, Intervals, Chord Tones, Scale Degrees & Triads right over your lesson' },
+  { id: 'speedlab', title: 'Speed Builder Lab', icon: 'zap', group: 'core', hint: 'Floating Speed Builder Lab: Burst-Speed protocol, Endurance circuits & 14 live Scale Sequences' },
   { id: 'course-video', title: 'Course Video Clip', icon: 'film', group: 'ref', hint: 'Floating opacity-adjustable player for your connected local guitar course videos & synced tabs' },
   { id: 'strum', title: 'AI Strum Machine', icon: 'guitar', group: 'band', hint: 'Floating AI Strum Machine: 53 styles, Intro/Verse/Chorus/Solo, Backing Vol, Keys/Synth & Capo' },
   { id: 'beats', title: 'AI Beat Maker', icon: 'drum', group: 'band', hint: 'Floating AI Beat Maker: 53 styles, Simple Loop or Full Song, Backing Vol, Band Sliders & Record Guitar' },

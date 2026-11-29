@@ -32,10 +32,12 @@ import { BookRefBody, CircleCardBody, LicksCardBody, StickyNoteBody } from './Cr
 import {
   BeatsFloatBody,
   FlowFloatBody,
+  FretGameFloatBody,
   ImprovGymFloatBody,
   LooperFloatBody,
   PlayTabFloatBody,
   ScannerFloatBody,
+  SpeedLabFloatBody,
   StrumFloatBody,
   VoiceStudioFloatBody,
 } from './JamFloatCards'
@@ -43,16 +45,24 @@ import { CourseVideoFloatBody } from './CourseVideoFloatCard'
 import { getFloatTabDoc } from './bus'
 import { BackingVolumeBar } from '../jam/BackingVolumeBar'
 import { learnGo, openCircleMastery, openFlowCoach, openImprovGym, openInPlay, openJam, openLicksInKey, openScanner, openStrumGrid } from '../nav'
+import { saveCourseReturn } from '../link/sessionContext'
 import type { SongDoc } from '../tabs/library'
 
-const FULL_PAGE_CARDS = new Set<CardId>(['strum', 'beats', 'looper', 'flow', 'scanner', 'playtab', 'licks', 'circle', 'improv-gym', 'course-video', 'voice-studio'])
+const FULL_PAGE_CARDS = new Set<CardId>(['strum', 'beats', 'looper', 'flow', 'scanner', 'playtab', 'licks', 'circle', 'improv-gym', 'course-video', 'voice-studio', 'fretgame', 'speedlab'])
 
 function openCardFullPage(kind: CardId, screen: string, uid: string) {
+  // Remember exact lesson/step/scroll if user popped out from a Course lesson!
+  saveCourseReturn()
   removeCardInstance(screen, uid)
   switch (kind) {
     case 'voice-studio':
       try { localStorage.setItem('kg:studioStage', JSON.stringify('voice')) } catch { /* private */ }
       openJam('beats', { fullPage: true })
+      break
+    case 'fretgame': learnGo({ tool: 'fretgame' }); break
+    case 'speedlab':
+      try { localStorage.setItem('kg:exSection', JSON.stringify('speed')) } catch { /* private */ }
+      learnGo({ learn: 'exercises' })
       break
     case 'improv-gym': openImprovGym({ fullPage: true }); break
     case 'course-video': learnGo({ tool: 'videos' }); break
@@ -102,7 +112,7 @@ export function FloatLayer() {
         const isExpandedNeck = id === 'neck' && (neckExpanded[inst.uid] ?? (localStorage.getItem('kg:floatNeck5Layer') === '1'))
         const copyNum = inst.uid.includes('-') ? ` #${inst.uid.split('-').pop()}` : ''
         const title = (isExpandedNeck ? '5-Layer Fretboard' : card.title) + copyNum
-        const isPageCard = id === 'strum' || id === 'beats' || id === 'looper' || id === 'flow' || id === 'scanner' || id === 'playtab' || id === 'improv-gym' || id === 'course-video' || id === 'voice-studio'
+        const isPageCard = id === 'strum' || id === 'beats' || id === 'looper' || id === 'flow' || id === 'scanner' || id === 'playtab' || id === 'improv-gym' || id === 'course-video' || id === 'voice-studio' || id === 'fretgame' || id === 'speedlab'
         const width = isPageCard
           ? Math.min(540, typeof innerWidth === 'number' ? Math.max(310, innerWidth - 28) : 480)
           : isExpandedNeck ? 440 : id === 'band' || id === 'book' || id === 'licks' ? 350 : id === 'drummer' || id === 'circle' || id === 'video' ? 320 : id === 'neck' ? 300 : id === 'hand' || id === 'note' || id === 'mixer' ? 280 : 230
@@ -133,7 +143,7 @@ export function FloatLayer() {
               />
             }
           >
-            <Body uid={inst.uid} id={id} ctx={ctx} neck5Layer={isExpandedNeck} onToggle5Layer={() => toggle5Layer(inst.uid, !isExpandedNeck)} />
+            <Body uid={inst.uid} id={id} ctx={ctx} neck5Layer={isExpandedNeck} onToggle5Layer={() => toggle5Layer(inst.uid, !isExpandedNeck)} onHide={() => removeCardInstance(screen, inst.uid)} />
           </FloatCard>
         )
       })}
@@ -340,10 +350,12 @@ function LiveHandFloatBody({ ctx }: { ctx: FloatCtx }) {
   )
 }
 
-function Body({ uid, id, ctx: c, neck5Layer, onToggle5Layer }: { uid: string; id: CardId; ctx: FloatCtx; neck5Layer: boolean; onToggle5Layer: () => void }) {
+function Body({ uid, id, ctx: c, neck5Layer, onToggle5Layer, onHide }: { uid: string; id: CardId; ctx: FloatCtx; neck5Layer: boolean; onToggle5Layer: () => void; onHide: () => void }) {
   switch (id) {
     case 'voice-studio': return <VoiceStudioFloatBody />
     case 'improv-gym': return <ImprovGymFloatBody />
+    case 'fretgame': return <FretGameFloatBody onClose={onHide} />
+    case 'speedlab': return <SpeedLabFloatBody />
     case 'course-video': return <CourseVideoFloatBody />
     case 'strum': return <StrumFloatBody />
     case 'beats': return <BeatsFloatBody />
