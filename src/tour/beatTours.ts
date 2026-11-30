@@ -1,7 +1,7 @@
 // The beat maker's guided tours ("Do it with me"): every function, taught by doing it in the real beat maker, for someone
 // who has never made a beat (owner 2026-11-29). Each lesson of the Making beats course links the tours it uses.
 import type { Tour, TourStep } from './tour'
-import { byText } from './tour'
+import { byText, nextStep } from './tour'
 import { refSong } from '../studio/refStore'
 import { PLAY, blankBeat, cell, firstMissing, hitsOf, isPlaying, liveBeat, loadStart, menuItem, openBeatMaker, pad } from './beatKit'
 
@@ -11,6 +11,8 @@ function playedThenStopped(say: string): TourStep {
   let heard = false
   return { say, target: PLAY, enter: () => { heard = isPlaying() }, check: () => { if (isPlaying()) heard = true; return heard && !isPlaying() } }
 }
+/** steps that need the song in: skipped when you didn't bring one in (Skip on the step before) */
+const needSong = (st: TourStep): TourStep => ({ ...st, enter: () => { if (!refSong()) setTimeout(nextStep, 60) } })
 const openGrid = [
   { say: 'Tap **Studio ▾** at the top of the beat maker.', target: '[data-testid=gb-menu-studio]', tap: true, hint: 'Look for the Studio ▾ button in the top row of the beat maker.' },
   { say: 'Now tap **Step Sequencer Grid**: the boxes where you write a beat.', target: menuItem('Step Sequencer Grid'), tap: true, hint: 'In the little menu that opened, tap Step Sequencer Grid.' },
@@ -312,10 +314,10 @@ export const REFERENCE: Tour = {
   steps: [
     ...menuStep('ai', 'AI & Band', 'Reference track', 'the song you compare with.'),
     { say: 'Paste a **YouTube link** of a song with a beat you like (or tap **Or pick a song file**). Play the part you want, tap **Record it**, then **Stop** after 10–30 seconds. I\'ll wait.', target: '[data-testid=ref-track]', check: () => !!refSong(), hint: 'Paste a link in the box, then Record it while the video plays.' },
-    { say: 'Tap **My beat**: your beat plays. Then **The song**. Flip a few times: which kick is bigger? Which hats are brighter?', target: '[data-testid=ref-hear-beat]', tap: true },
-    { say: 'Now **The song**.', target: '[data-testid=ref-hear-song]', tap: true },
-    { say: 'If the tempo it found looks right, tap **Use … BPM** so your beat matches the song. (Not sure? Tap Next.)', target: '[data-testid=ref-facts]', next: true },
-    { say: 'Move **Loop from** to the part you want to match (a chorus, say). Then change one thing in your beat and flip again. Tap Next when you\'re done.', target: '[data-testid=ref-from]', next: true },
+    needSong({ say: 'Tap **My beat**: your beat plays. Then **The song**. Flip a few times: which kick is bigger? Which hats are brighter?', target: '[data-testid=ref-hear-beat]', tap: true }),
+    needSong({ say: 'Now **The song**.', target: '[data-testid=ref-hear-song]', tap: true }),
+    needSong({ say: 'If the tempo it found looks right, tap **Use … BPM** so your beat matches the song. (Not sure? Tap Next.)', target: '[data-testid=ref-facts]', next: true }),
+    needSong({ say: 'Move **Loop from** to the part you want to match (a chorus, say). Then change one thing in your beat and flip again. Tap Next when you\'re done.', target: '[data-testid=ref-from]', next: true }),
     done(),
   ],
   done: 'Pros check against a reference every few minutes: your ears get used to your own beat fast. The song stays on this phone while the app is open.',
