@@ -297,7 +297,7 @@ export function toolsForLesson(lesson: CourseLesson, rootPc = 9): LessonToolLink
     })
   }
 
-  if (c === 'funk' || c === 'neosoul' || c === 'reggae' || t.has('groove') || t.has('sixteenths') || t.has('pocket')) {
+  if (c === 'beats' || c === 'funk' || c === 'neosoul' || c === 'reggae' || t.has('groove') || t.has('sixteenths') || t.has('pocket')) {
     add({
       id: 'beats',
       label: 'AI Beat Maker',

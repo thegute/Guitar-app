@@ -65,7 +65,7 @@ const U1: CourseLesson[] = [
   L({
     id: 'bt1-start', unit: 1, n: 1, title: 'Start here: meet the beat maker', minutes: 20,
     goal: 'Make your first beat in ten minutes, and know where everything in the beat maker is.',
-    topics: ['beats', 'beat maker', 'first beat', 'getting started'],
+    topics: ['beats', 'grid', 'counting', 'drum kit', 'beat maker', 'first beat'],
     why: [
       p('You\'ve never made a beat? Perfect: this lesson assumes nothing. By the end you\'ll have made a real rock beat, played it, changed it, fixed a mistake and saved it. Every other lesson builds on these few moves.'),
       p('Each **Do it with me** below opens the beat maker as a floating window over this page and lights up the exact button to tap. It waits until you\'ve really done it. You can\'t get lost, and you can\'t break anything: **Undo** takes back anything.'),
