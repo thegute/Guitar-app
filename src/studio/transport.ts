@@ -483,6 +483,13 @@ export class StudioTransport {
     return null
   }
 
+  /** Cut the notes that are ringing or already on their way (Clear all while it plays: nothing left hanging). */
+  hush() {
+    const now = audio().currentTime
+    this.held.forEach(h => h.stop(now))
+    this.held = []
+    this.lastNote.clear()
+  }
   stop() {
     quietSound(this)
     if (this.unsub) { this.unsub(); this.unsub = null }

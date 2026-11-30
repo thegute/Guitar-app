@@ -30,7 +30,8 @@ import { openFlowCoach, openImprovGym, openStrumGrid } from '../nav'
 import { chartForScale, type StrumStyleId } from '../theory/harmonicFlow'
 import { ChordGripsBar, MiniChordGrip } from '../components/MiniChordGrip'
 import { useChordGrips } from '../chordGrips'
-import { clearFloat, publishFloat } from '../float/bus'
+import { clearFloat, openFloatingCard, publishFloat } from '../float/bus'
+import { Ico } from '../components/Icon'
 import { singleStepToLiveHand } from '../hand/voicingHand'
 
 const POSITIONS = [
@@ -195,6 +196,9 @@ export function ScalesScreen({ initial }: { initial?: { root: string; scale: str
             data-testid="scales-to-improv"
           >
             🎯 Melodic Improv Gym
+          </button>
+          <button className="btn sm" onClick={() => { publishFloat('scales', { songKey: { root, minor: /minor|aeolian|dorian|phrygian|locrian|blues/i.test(scale) } }); openFloatingCard('songbeat') }} data-testid="scales-songbeat">
+            <Ico n="drum" /> A beat to jam over
           </button>
           <UseThisInMenu
             source="Scales"

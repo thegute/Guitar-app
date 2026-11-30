@@ -37,6 +37,10 @@ export interface FloatCtx {
   video?: string
   title?: string
   /** Band behind me: which band parts this song has, and the chord band's style (pick another on the Mixer card) */
+  /** the song's chords in order and its key and id, for "A beat for my song" (SongBeatCard.tsx) */
+  songChords?: string[]
+  songKey?: { root: string; minor: boolean }
+  songId?: string
   band?: { parts: ('drums' | 'bass' | 'other')[]; style?: string; styles?: { id: string; label: string }[]; setStyle?: (s: string) => void }
 }
 
@@ -73,13 +77,14 @@ export type CardId =
   | 'hand' | 'chord' | 'neck' | 'feedback' | 'bar' | 'tempo' | 'tuner' | 'video' | 'timer' | 'mixer'
   | 'drummer' | 'band' | 'licks' | 'circle' | 'note' | 'book'
   | 'strum' | 'beats' | 'looper' | 'flow' | 'scanner' | 'playtab'
-  | 'improv-gym' | 'course-video' | 'watch-clip' | 'voice-studio' | 'fretgame' | 'speedlab'
+  | 'improv-gym' | 'course-video' | 'watch-clip' | 'voice-studio' | 'fretgame' | 'speedlab' | 'songbeat'
 
 export type CardIcon =
   | 'hand' | 'music' | 'layers' | 'ear' | 'target' | 'zap' | 'guitar' | 'film' | 'timer' | 'sliders'
   | 'drum' | 'sparkles' | 'book' | 'file' | 'disc' | 'loop'
 
 export const CARDS: { id: CardId; title: string; icon: CardIcon; hint: string; group?: 'core' | 'band' | 'ref' }[] = [
+  { id: 'songbeat', title: 'A beat for my song', icon: 'drum', group: 'band', hint: 'Drums (and bass or the full band) that follow your song’s chords and key, to jam over a neck or a scale' },
   { id: 'voice-studio', title: 'Voice Studio (Beats & Synths)', icon: 'ear', group: 'band', hint: 'Turn your voice into drum beats, basslines, synths, chords & guitar tabs — works without headphones!' },
   { id: 'improv-gym', title: 'Melodic Improv Gym', icon: 'sparkles', group: 'band', hint: 'Floating Melodic Improv Gym: 6 live-listening games, Hexatonic/Modes fretboard, Stage & Brandy Arcade views' },
   { id: 'fretgame', title: 'Fretboard Game', icon: 'target', group: 'core', hint: 'Floating Fretboard Mastery Game: Notes, Intervals, Chord Tones, Scale Degrees & Triads right over your lesson' },

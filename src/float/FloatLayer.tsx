@@ -32,6 +32,7 @@ import {
 } from './bus'
 import { PocketBandBody, PocketDrummerBody } from './PocketBandCard'
 import { BookRefBody, CircleCardBody, LicksCardBody, StickyNoteBody } from './CreativeCards'
+import { SongBeatBody } from './SongBeatCard'
 import {
   BeatsFloatBody,
   FlowFloatBody,
@@ -125,10 +126,10 @@ export function FloatLayer() {
         const isPageCard = id === 'strum' || id === 'beats' || id === 'looper' || id === 'flow' || id === 'scanner' || id === 'playtab' || id === 'improv-gym' || id === 'course-video' || id === 'watch-clip' || id === 'voice-studio' || id === 'fretgame' || id === 'speedlab'
         const width = isPageCard
           ? Math.min(540, typeof innerWidth === 'number' ? Math.max(310, innerWidth - 28) : 480)
-          : isExpandedNeck ? 440 : id === 'band' || id === 'book' || id === 'licks' ? 350 : id === 'drummer' || id === 'circle' || id === 'video' || id === 'hand' ? 320 : id === 'neck' ? 300 : id === 'note' || id === 'mixer' ? 280 : 230
+          : isExpandedNeck ? 440 : id === 'band' || id === 'book' || id === 'licks' || id === 'songbeat' ? 350 : id === 'drummer' || id === 'circle' || id === 'video' || id === 'hand' ? 320 : id === 'neck' ? 300 : id === 'note' || id === 'mixer' ? 280 : 230
         const minW = isPageCard
           ? 280
-          : isExpandedNeck ? 280 : id === 'hand' ? 286 : id === 'band' || id === 'book' || id === 'licks' || id === 'drummer' ? 250 : id === 'video' || id === 'circle' ? 220 : 160
+          : isExpandedNeck ? 280 : id === 'hand' ? 286 : id === 'band' || id === 'book' || id === 'licks' || id === 'drummer' || id === 'songbeat' ? 250 : id === 'video' || id === 'circle' ? 220 : 160
         return (
           <FloatCard
             key={`${screen}:${inst.uid}`}
@@ -559,6 +560,7 @@ function LiveHandFloatBody({ ctx }: { ctx: FloatCtx }) {
 
 function Body({ uid, id, ctx: c, neck5Layer, onToggle5Layer, onHide }: { uid: string; id: CardId; ctx: FloatCtx; neck5Layer: boolean; onToggle5Layer: () => void; onHide: () => void }) {
   switch (id) {
+    case 'songbeat': return <SongBeatBody ctx={c} />
     case 'voice-studio': return <VoiceStudioFloatBody />
     case 'improv-gym': return <ImprovGymFloatBody />
     case 'fretgame': return <FretGameFloatBody onClose={onHide} />

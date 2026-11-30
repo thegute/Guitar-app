@@ -6783,3 +6783,10 @@ html:not([data-arrange]) .win-zoom { display: none; }
 @media (max-width: 420px) {
   .nav:not(.drawer) > button { font-size: 11px; letter-spacing: -0.2px; }
 }
+
+/* "A beat for my song" card (float/SongBeatCard.tsx): long chord lists never widen the card */
+.sbeat { min-width: 0; max-width: 100%; }
+.sbeat select, .sbeat input.input { width: 100%; max-width: 100%; min-width: 0; text-overflow: ellipsis; }
+.sbeat .row > select { width: auto; flex: 1 1 120px; }
+.sbeat .sbeat-chords { display: flex; flex-wrap: wrap; gap: 4px; }
+.sbeat .sbeat-chords .chip.on { background: var(--accent); color: var(--accent-ink); }

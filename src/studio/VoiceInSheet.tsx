@@ -10,6 +10,7 @@ import { audio, keepAwake } from '../audio/engine'
 import { openInput, type OpenedInput } from '../audio/input'
 import { playDrum, type Voice } from '../audio/drums'
 import { Ico } from '../components/Icon'
+import { FloatCard } from '../components/FloatCard'
 import { VocalTracker } from '../sing/vocalEngine'
 import { midiName, pc } from '../theory/notes'
 import { totalSteps, type Beat } from './beat'
@@ -214,12 +215,9 @@ export function VoiceInSheet({ kind, beat, setBeat, t, play, stop, bassInst, onC
     ? ['Teach my voice', 'Record one loop', 'Listen, fix, keep']
     : ['', 'Record one loop', 'Listen, fix, keep']
   return (
-    <div className="vin-backdrop" role="dialog" aria-label={kind === 'beatbox' ? 'Beatbox it in' : 'Hum a bass line'} data-testid="voice-in">
+    <FloatCard id={`voicein-${kind}`} where="studio" title={kind === 'beatbox' ? 'Beatbox it in' : 'Hum a bass line'} icon={kind === 'beatbox' ? 'mic' : 'music'}
+      bubble={kind === 'beatbox' ? 'Beatbox' : 'Hum bass'} onHide={() => onClose()} width={420} minW={260} openNarrow testId="voice-in">
       <div className="vin-card">
-        <div className="vin-head">
-          <b>{kind === 'beatbox' ? 'Beatbox it in' : 'Hum a bass line'}</b>
-          <button type="button" className="gb-hw-btn" onClick={() => onClose()} aria-label="Close" data-testid="vin-close"><Ico n="x" /></button>
-        </div>
         <ol className="vin-steps">
           {steps.map((s, i) => s && <li key={s} className={i + 1 === stepNo ? 'on' : i + 1 < stepNo ? 'done' : ''}>{s}</li>)}
         </ol>
@@ -317,6 +315,6 @@ export function VoiceInSheet({ kind, beat, setBeat, t, play, stop, bassInst, onC
           </div>
         )}
       </div>
-    </div>
+    </FloatCard>
   )
 }

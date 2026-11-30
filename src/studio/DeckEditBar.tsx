@@ -12,6 +12,7 @@ import { clearEverything, clearTracks, clearVoices, eraseAt, tighten, TIGHTEN_LA
 import { findLaneTrack, laneTrackId, type GrooveDeckState, type GrooveLaneId } from './groovebox'
 import type { StudioTransport } from './transport'
 import { VoiceInSheet } from './VoiceInSheet'
+import { station, stationMade } from '../looper/station'
 
 type SetBeat = (next: Beat | ((b: Beat) => Beat), remember?: boolean) => void
 type MelodicLane = Exclude<GrooveLaneId, 'drums'>
@@ -62,6 +63,8 @@ export function useDeckEdit(o: {
   const [justRec, setJustRec] = useState(false)
   const [msg, setMsg] = useState('')
   const [voiceIn, setVoiceIn] = useState<null | 'beatbox' | 'hum'>(null)
+  /** recorded loops (the guitar / 4-track looper) that still play after Clear all: they're kept, but can be muted */
+  const [loopsLeft, setLoopsLeft] = useState<number[]>([])
   useEffect(() => { t.click = click }, [t, click])
   // after a tap-in take: offer Tighten until something else happens
   const wasRec = useRef(recording)
@@ -101,6 +104,11 @@ export function useDeckEdit(o: {
   }
   const clearAll = () => {
     commit(clearEverything(beat, scope), clearClips(deck, { all: true }, scope))
+    // owner 2026-11-29: after Clear all "a weird sound was still playing": cut the notes already ringing, and say
+    // which recorded loops still play (they're recordings, so they're kept; one tap mutes them)
+    t.hush()
+    const st = stationMade() ? station() : null
+    setLoopsLeft(st ? [0, 1, 2, 3].filter(i => st.loopOf(i) && !st.s.tracks[i].mute) : [])
     setMsg(scope === 'song' ? 'Cleared everything in every part. Undo brings it back.' : 'Cleared this loop. Undo brings it back.')
     setSelected(new Set())
   }
@@ -221,6 +229,14 @@ export function useDeckEdit(o: {
           <button type="button" className="gb-hw-btn" onClick={clearAll} data-testid="gb-clear-all"
             data-tip="Clear all: drums and notes go; tempo, key and sounds stay. Undo brings it back.">Clear all</button>
           <button type="button" className="gb-hw-btn" onClick={done} data-testid="gb-clear-done">Done</button>
+        </div>
+      )}
+      {loopsLeft.length > 0 && (
+        <div className="gb-edit-row gb-edit-panel" data-testid="gb-loops-left">
+          <span className="gb-edit-hint">Your recorded loop{loopsLeft.length > 1 ? 's' : ''} still play{loopsLeft.length > 1 ? '' : 's'} (track {loopsLeft.map(i => i + 1).join(', ')}). They're kept.</span>
+          <button type="button" className="gb-hw-btn accent-on" data-testid="gb-mute-loops"
+            onClick={() => { const st = station(); loopsLeft.forEach(i => st.setTrack(i, { mute: true })); setLoopsLeft([]); setMsg('Loops muted. Turn them back on in the Looper.') }}>Mute them</button>
+          <button type="button" className="gb-hw-btn" onClick={() => setLoopsLeft([])}>Keep playing</button>
         </div>
       )}
       {tool === 'erase' && (

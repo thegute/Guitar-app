@@ -19,6 +19,7 @@ import { accepted, bendAlso } from '../tabs/bends'
 import { useCoach } from '../coach/useCoach'
 import { CoachCard, type CoachAct } from '../coach/CoachCard'
 import { skillsInSong } from '../link/courseLinks'
+import { songOrder } from '../float/songBeat'
 import { UseThisInMenu } from '../link/UseThisInMenu'
 import { coachPrefs, saveCoachPrefs, stringName, barsText as coachBars } from '../coach/advice'
 import { COACH_RAMP, DRILL_ID, easierSpot, makeDrill } from '../coach/drill'
@@ -69,7 +70,7 @@ import { ArrangeSwitch, LayoutHint } from '../components/Win'
 import { onLeavePage } from '../audio/stopAll'
 import { FingerBox } from '../components/FingerBox'
 import { FloatPicker } from '../float/FloatLayer'
-import { clearFloat, publishFloat, shownCards, toggleCard, useShownCards } from '../float/bus'
+import { clearFloat, publishFloat, shownCards, toggleCard, useShownCards, openFloatingCard } from '../float/bus'
 import { groupAt, handGroups, liveHandState } from '../play/handShape'
 import { easierTrack, editKey, fixedFingers, otherSpots, withMoves } from '../hand/edits'
 import { adaptTrack } from '../hand/adapt'
@@ -483,6 +484,9 @@ export function PlayScreen() {
   }, [doc?.chords, shapeShift, flats])
   const guesses = useMemo(() => (track ? guessBarChords(track, key, flats) : []), [track, key, flats])
   const timeline = useMemo(() => (track ? chordTimeline(track, activeChords, guesses) : { spans: [], at: new Int32Array(0) }), [track, activeChords, guesses])
+  // the song's chords in order, for the "A beat for my song" card (float/SongBeatCard.tsx)
+  const songChordOrder = useMemo(() => songOrder(timeline.spans.map(x => x.name)), [timeline])
+  const songKeyFC = useMemo(() => ({ root: key.root, minor: key.minor }), [key.root, key.minor])
   const progDiagrams = useMemo(() => (track ? progressionFromTrack(track, inst, timeline.spans) : []), [track, inst, timeline.spans])
   // song check: what this song asks of you (shown the first time you open a song, and from the title)
   const check = useMemo(() => (doc && track ? checkSong(doc.song, track, inst, [...new Set(timeline.spans.map(s => s.name))], profile()?.level ?? 2) : null),
@@ -1289,7 +1293,7 @@ export function PlayScreen() {
     publishFloat('play', {
       title: doc.title, video: doc.youtube, tuning: track.tuning, flats,
       chordNow: sNow?.name || undefined, chordNext: sNext?.name || undefined, beatsToChange: beatsToNextChord < 99 ? beatsToNextChord : undefined,
-      keyPcs: keyScalePcs(key), keyName: key.label,
+      keyPcs: keyScalePcs(key), keyName: key.label, songChords: songChordOrder, songKey: songKeyFC, songId: doc.id,
       bar: flat[at] ? flat[at].bar + 1 : undefined, bars: track.bars.length,
       loop: loop ? (loop.from === loop.to ? `bar ${loop.from + 1}` : `bars ${loop.from + 1}–${loop.to + 1}`) : undefined,
       bpm: songBpm, speed, setSpeed,
@@ -1561,6 +1565,9 @@ export function PlayScreen() {
 
         <section className="opt-group" aria-label="Playback">
           <h3>Playback</h3>
+          <div className="opt-row" data-find="songbeat"><span className="opt-name">Jam</span>
+            <button className="btn sm" data-testid="open-songbeat" onClick={() => { setOpts(false); openFloatingCard('songbeat', 'play') }}><Ico n="drum" /> A beat for my song</button>
+          </div>
           <div className="opt-row" data-find="speed"><span className="opt-name">Speed</span>
             <Chips label="Playback speed" items={[{ id: 0.5, label: '½' }, { id: 0.75, label: '¾' }, { id: 1, label: `1× · ${Math.round(songBpm)} bpm` }]} value={speed} onChange={v => { setSpeed(v); if (playAt >= 0) { stopPreview() } }} />
           </div>

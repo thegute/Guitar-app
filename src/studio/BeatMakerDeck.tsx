@@ -52,6 +52,7 @@ import {
 import { INSTR_GROUPS, allInstrs, loadInstr } from './sounds'
 import type { StudioTransport } from './transport'
 import { useMotionFx } from './useMotionFx'
+import { FloatCard } from '../components/FloatCard'
 import { DeckEditBar, useDeckEdit, useHoldTips } from './DeckEditBar'
 import './groovebox.css'
 
@@ -1344,31 +1345,28 @@ export function BeatMakerDeck({
 
       {/* ── Floating Tool Window (opened cleanly from top dropdown menus) ── */}
       {toolPopup && (
-        <div className="gb-tool-backdrop" onClick={() => setToolPopup(null)} data-testid="gb-tool-modal">
-          <div
-            className="gb-tool-win"
-            role="dialog"
-            aria-modal="true"
-            aria-label={TOOL_TITLES[toolPopup]}
-            onClick={e => e.stopPropagation()}
-          >
-            <div className="gb-tool-head">
-              <strong style={{ fontSize: 14, color: '#f8fafc' }}>{TOOL_TITLES[toolPopup]}</strong>
-              <button
-                type="button"
-                className="gb-hw-btn"
-                style={{ minHeight: 28, padding: '0 10px' }}
-                onClick={() => setToolPopup(null)}
-                data-testid="gb-tool-close"
-              >
-                ✕ Done
-              </button>
-            </div>
-            <div className="gb-tool-body">
-              {renderToolPopup(toolPopup, () => setToolPopup(null))}
-            </div>
+        // a floating window like every other one in the app (owner 2026-11-29): drag to move, corner to resize,
+        // opacity and size on its bar, – to shrink; Done / × closes it
+        <FloatCard
+          key={toolPopup}
+          id={`gbtool-${toolPopup}`}
+          where="studio"
+          title={TOOL_TITLES[toolPopup]}
+          bubble={TOOL_TITLES[toolPopup]}
+          icon="drum"
+          width={560}
+          minW={280}
+          openNarrow
+          testId="gb-tool-modal"
+          onHide={() => setToolPopup(null)}
+          headerExtra={
+            <button type="button" className="fc-btn" onClick={() => setToolPopup(null)} data-testid="gb-tool-close" aria-label="Done">Done</button>
+          }
+        >
+          <div className="gb-tool-body gb-tool-dark" role="dialog" aria-label={TOOL_TITLES[toolPopup]}>
+            {renderToolPopup(toolPopup, () => setToolPopup(null))}
           </div>
-        </div>
+        </FloatCard>
       )}
     </div>
   )
