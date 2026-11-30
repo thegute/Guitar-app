@@ -206,6 +206,8 @@ function FloatCardIn({ id, where, title, bubble, icon, children, onHide, width =
       const target = (e as CustomEvent<{ el?: Element }>).detail?.el
       const me = box.current
       if (!target || !me || !me.contains(target)) return
+      // another window on top of it: bring this one to the front
+      setZ(bringToFront())
       const H0 = innerHeight, a = me.getBoundingClientRect(), t = target.getBoundingClientRect()
       const bottomSafe0 = innerWidth < 600 ? 72 : 8
       if (t.top >= 8 && t.bottom <= H0 - bottomSafe0) return

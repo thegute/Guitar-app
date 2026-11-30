@@ -67,6 +67,7 @@ export function TourLayer() {
     const id = setInterval(tick, 250)
     // the ring follows its button every frame (windows get moved, scrolled and resized while you look)
     let raf = 0
+    let raisedAt = 0
     const follow = () => {
       if (!alive) return
       const tel = targetOf(step)
@@ -76,6 +77,8 @@ export function TourLayer() {
         const top = document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2).find(e => !e.closest('.tour-layer'))
         const c = !!top && !tel.contains(top) && !top.contains(tel)
         setCovered(prev => (prev === c ? prev : c))
+        // covered by another floating window: bring its own window to the front (once a second at most)
+        if (c && tel.closest('.float-card') && Date.now() - raisedAt > 1000) { raisedAt = Date.now(); dispatchEvent(new CustomEvent('kg-float-reveal', { detail: { el: tel } })) }
       } else setCovered(false)
       setRect(prev => (r && r.width > 0 && r.height > 0 ? (prev && prev.x === r.x && prev.y === r.y && prev.width === r.width && prev.height === r.height ? prev : r) : null))
       raf = requestAnimationFrame(follow)
