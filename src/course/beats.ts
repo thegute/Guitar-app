@@ -309,7 +309,7 @@ const U2: CourseLesson[] = [
     mistakes: [['Starting with the hi-hat.', 'Snare, then kick, then hats.'], ['Chasing the exact drum sound.', 'Get the placement right; sounds come later.']],
     practice: {
       intro: 'Three by ear this week, from easy to harder.',
-      goals: [['Mysteries', [open('Mystery 3', 'mystery3', 5, 'by ear, then check')]], ['A real song', [BM('rebuild 4 bars of a song you like in 15 minutes', 15)]], ['Speed', [BM('another song, 10 minutes this time', 10)]]],
+      goals: [['Train your ears', [{ label: 'Beat ear training: Where\'s the kick?, then Straight or swung?', go: { tool: 'beatear' }, minutes: 8, goal: '80% or more on both' }]], ['Mysteries', [open('Mystery 3', 'mystery3', 5, 'by ear, then check')]], ['A real song', [BM('rebuild 4 bars of a song you like in 15 minutes', 15)]], ['Speed', [BM('another song, 10 minutes this time', 10)]]],
       challenge: { ...BM('rebuild a beat from a song in a style you never play', 15, 'Stretch round'), why: 'Unfamiliar styles teach you the most (Roland\'s Tuesday drill).' },
     },
     use: [[p('Rebuild the drums of a song you play on guitar, then play your part over your rebuilt drums. You\'ll hear exactly where the guitar locks with the kick.')], [LOOP('your song\'s riff over your rebuilt drums')]],

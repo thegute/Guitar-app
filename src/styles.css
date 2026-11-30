@@ -6862,3 +6862,14 @@ body:has(.sheet-backdrop, .nav-scrim, .celebrate, .welcome, .art-viewer, .get-re
 .drum-mix-val { text-align: right; }
 .ref-row { display: grid; grid-template-columns: minmax(80px, auto) minmax(0, 1fr) auto; gap: 8px; align-items: center; }
 .ref-hear button { min-width: 90px; }
+/* Beat ear training */
+.be-row { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 6px; align-items: center; }
+.be-boxes { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 2px; }
+.be-box { min-height: 38px; border-radius: var(--r-sm); border: 1px solid var(--hairline); background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink-3); font-size: 10px; padding: 0; }
+.be-box.beat { background: color-mix(in srgb, var(--ink) 12%, transparent); color: var(--ink); font-weight: 700; }
+.be-box.on { background: var(--accent); color: var(--bg); }
+.be-box.good { background: var(--mint); color: #08210f; }
+.be-box.bad { background: var(--coral); color: #2a0606; }
+.be-box.miss { outline: 3px solid var(--gold); outline-offset: -3px; }
+.be-choices .btn.good { background: var(--mint); color: #08210f; }
+.be-choices .btn.bad { background: var(--coral); color: #2a0606; }
