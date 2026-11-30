@@ -56,6 +56,6 @@ for (const [lid, vids] of Object.entries(WATCH_BEATS)) {
   ok(lessonIds.has(lid), `videos for missing lesson ${lid}`)
   for (const v of vids) { ok(/^[\w-]{11}$/.test(v.id), `${lid}: bad video id`); for (const p of v.parts) ok(p.to > p.from && (p.step === '' || BEATS.find(l => l.id === lid)!.steps.some(s => s.title === p.step)), `${lid} ${v.id}: part ${p.from}-${p.to} on step "${p.step}"`) }
 }
-ok(BEATS.length === 27, `27 lessons (${BEATS.length})`)
+ok(BEATS.length === 28, `28 lessons (${BEATS.length})`)
 console.log(`beats course: ${checks - failed}/${checks} (${BEATS.length} lessons, ${RECIPES.length} beats)`)
 if (failed) process.exit(1)

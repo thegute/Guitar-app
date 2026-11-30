@@ -23,5 +23,11 @@
  "bt9-riff|31OPGM9Zkkw|334": "Moving one block in the drum grid changes what the guitar wants to play.",
  "bt9-styles|veUbnfi7fwk|251": "The hi-hat and cross-stick sounds that define the style.",
  "bt9-styles|dSDmzwQTXLo|184": "The finished groove seen from above: how hands and feet fit together.",
- "bt9-styles|XgKMzKCeoWw|26": "The foot camera shows the drop on beat one and the heavy hit on three."
+ "bt9-styles|XgKMzKCeoWw|26": "The foot camera shows the drop on beat one and the heavy hit on three.",
+ "_copy": {
+  "bt1-start": [
+   "bt1-grid|sOHl4VB5j6Y",
+   "bt1-grid|23qiThX93bE"
+  ]
+ }
 }

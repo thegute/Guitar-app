@@ -63,7 +63,49 @@ const SWING_KNOB = 'KGuitar\'s Swing knob shows 0–100, where 100 is a full tri
 // =====================================================================================================================
 const U1: CourseLesson[] = [
   L({
-    id: 'bt1-grid', unit: 1, n: 1, title: 'The grid: counting 1 e & a, and what each drum is for', minutes: 30,
+    id: 'bt1-start', unit: 1, n: 1, title: 'Start here: meet the beat maker', minutes: 20,
+    goal: 'Make your first beat in ten minutes, and know where everything in the beat maker is.',
+    topics: ['beats', 'beat maker', 'first beat', 'getting started'],
+    why: [
+      p('You\'ve never made a beat? Perfect: this lesson assumes nothing. By the end you\'ll have made a real rock beat, played it, changed it, fixed a mistake and saved it. Every other lesson builds on these few moves.'),
+      p('Each **Do it with me** below opens the beat maker as a floating window over this page and lights up the exact button to tap. It waits until you\'ve really done it. You can\'t get lost, and you can\'t break anything: **Undo** takes back anything.'),
+    ],
+    learn: [
+      ['1 · The window', [
+        p('The beat maker floats over the lesson like your other floating windows: drag its bar to move it, drag the corner (◢) to make it bigger, **◐** fades it so you can read the lesson underneath, **–** shrinks it to a bubble (it keeps playing), **↗** opens it full screen.'),
+        tip('On the Fold\'s cover screen, make the window as tall as you can, or tap ↗ for the full screen. On the inner screen and the tablet it fits beside the lesson.'),
+      ]],
+      ['2 · Your first beat', [
+        { tour: 'first-beat' },
+        p('What you just did: **Kick** on beats 1 and 3, **Snare** on 2 and 4, **Hi-hat** on every 8th. That\'s the most-used beat in the world. Everything else is a variation of it.'),
+      ]],
+      ['3 · Where things are', [
+        ul('**Top row**: ▶ Play, ● Rec (play the pads in live), the tempo (− 90 +) and the key.',
+          '**Sounds ▾ / Studio ▾ / AI & Band ▾ / FX & Export ▾**: menus that open tool windows (the step grid, the mixer, the song timeline, saving…).',
+          '**The edit row**: Undo, Redo, Clear, Erase, Count-in, Click, Beatbox it, Hum bass.',
+          '**Clips & Scenes** (left): the parts of a song. **Pads** (right): tap to hear and play.'),
+        p('Hold any button for a second and a one-line explanation pops up.'),
+      ]],
+      ['4 · Fix it, change it, keep it', [{ tour: 'edit-tools' }, { tour: 'tempo-key' }, { tour: 'save-export' }]],
+    ],
+    how: [p('Every lesson in this course has a **Do it with me** for its beat maker part, plus beats you can play right in the lesson and **Open in beat maker** to change them. Use the floating window for both.')],
+    hear: { blocks: [beat('backbeat', { label: 'The beat you made' }), beat('rock', { label: 'The same idea, played by a rock kit' })], drills: [open('Make it again from empty', 'backbeat', 4, 'from memory, no guide')] },
+    mistakes: [['Trying to learn every button first.', 'Make a beat first; learn the rest as you need it.'], ['Worrying about breaking it.', 'Undo takes back anything, as many steps as you like.'], ['Working in a tiny window.', 'Make the window big, or tap ↗ for the full screen.']],
+    practice: {
+      intro: 'Three short goals. Do them today; they take ten minutes.',
+      goals: [['Your first beat', [{ label: 'Do it with me: Your first beat (step 2 of this lesson)', go: { lesson: 'bt1-start' }, minutes: 5, goal: 'finish the guided tour', note: 'this lesson' }]], ['From memory', [open('Rock beat from empty', 'backbeat', 4, 'no guide this time')]], ['Make it yours', [BM('change one kick and one hi-hat, then save it with a name', 5)]]],
+      challenge: { ...BM('make the beat, change the tempo to 120, save it, all in under 3 minutes', 3, 'Speed round'), why: 'Doing it fast means you know it.' },
+    },
+    use: [[p('Put the beat on at 80 BPM and strum one chord on every beat (1 2 3 4), then on every 8th (1 & 2 &). That\'s your first jam over your own beat.')], [LOOP('strum over your first beat')]],
+    check: {
+      tasks: [{ skill: 'Apply', ...open('The rock beat from empty', 'backbeat', 3, 'kick 1 and 3, snare 2 and 4, hats on 8ths') }, { skill: 'Hear', ...open('Kick or snare?', 'roles-kick', 2, 'name what you hear') }, { skill: 'Play', ...BM('strum one chord on each beat over your beat', 4) }],
+      asks: '(1) where the kick and snare go in the most common beat, (2) how to take back a mistake, (3) how to save a beat',
+      points: ['kick on 1 and 3, snare on 2 and 4, hi-hat on the 8ths', 'Undo (as many steps as you like); Redo puts it back', 'FX & Export → Export WAV & Saved Beats → name it → Save'],
+    },
+    deeper: { blocks: [p('Next lesson: the grid in detail, counting 1 e & a and what each drum is for.')] },
+  }),
+  L({
+    id: 'bt1-grid', unit: 1, n: 2, builds: ['bt1-start'], title: 'The grid: counting 1 e & a, and what each drum is for', minutes: 30,
     goal: 'Count a bar in sixteen steps, name the job of the kick, snare and hi-hat, and place hits on the grid.',
     topics: ['beats', 'grid', 'counting', 'drum kit'],
     why: [
@@ -140,7 +182,7 @@ const U1: CourseLesson[] = [
     },
   }),
   L({
-    id: 'bt1-backbeat', unit: 1, n: 2, title: 'The backbeat and where the kick goes', minutes: 35, builds: ['bt1-grid'],
+    id: 'bt1-backbeat', unit: 1, n: 3, title: 'The backbeat and where the kick goes', minutes: 35, builds: ['bt1-grid'],
     goal: 'Write a backbeat (snare on 2 and 4) and move the kick to push, relax or pick up the groove.',
     topics: ['beats', 'backbeat', 'kick placement', 'rock'],
     why: [
@@ -197,7 +239,7 @@ const U1: CourseLesson[] = [
     deeper: { video: { id: 'iaXp19vp_6Q', title: 'How to Make a Rock Backbeat' }, blocks: [p('A drummer\'s view of the backbeat: the same counts, played on a kit.')] },
   }),
   L({
-    id: 'bt1-tempo', unit: 1, n: 3, title: 'Tempo and four-on-the-floor: speed sets the style', minutes: 30, builds: ['bt1-backbeat'],
+    id: 'bt1-tempo', unit: 1, n: 4, title: 'Tempo and four-on-the-floor: speed sets the style', minutes: 30, builds: ['bt1-backbeat'],
     goal: 'Choose a tempo that fits a style and write a four-on-the-floor dance beat.',
     topics: ['beats', 'tempo', 'four on the floor', 'house', 'disco'],
     why: [p('The same pattern at 70 BPM is a ballad and at 160 it\'s punk. Every style lives in a **tempo range**, and choosing the tempo is the first decision of every beat.')],

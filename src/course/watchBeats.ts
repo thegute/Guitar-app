@@ -906,5 +906,33 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
     }
    ]
   }
+ ],
+ "bt1-start": [
+  {
+   "id": "sOHl4VB5j6Y",
+   "title": "How to make your first drum beat (Soundation Beatmaker)",
+   "teacher": "Soundation",
+   "parts": [
+    {
+     "step": "",
+     "from": 145,
+     "to": 226,
+     "what": "The relationship between the 1-2-3-4 count and the 16-step grid layout."
+    }
+   ]
+  },
+  {
+   "id": "23qiThX93bE",
+   "title": "How To Program Drum Grooves",
+   "teacher": "Rick Beato",
+   "parts": [
+    {
+     "step": "",
+     "from": 140,
+     "to": 185,
+     "what": "The difference between robotic programming and musical feel using a real drum kit comparison."
+    }
+   ]
+  }
  ]
 }
