@@ -129,6 +129,8 @@ function FloatCardIn({ id, where, title, bubble, icon, children, onHide, width =
     return () => removeEventListener('resize', f)
   }, [id, where]) // eslint-disable-line react-hooks/exhaustive-deps
   const box = useRef<HTMLDivElement>(null)
+  const moves = useRef(0)
+  useEffect(() => { const f = () => { moves.current = 0 }; addEventListener('resize', f); return () => removeEventListener('resize', f) }, [])
   useEffect(() => {
     if (stored(id, where)) return
     const t = setTimeout(() => {
@@ -158,8 +160,11 @@ function FloatCardIn({ id, where, title, bubble, icon, children, onHide, width =
         return ix * iy >= 0.33 * b.width * b.height
       })
       if (!onCard && !onControl) return
+      // no free spot on a crowded screen (a tool window over the beat maker on a tablet): moving again and again only makes
+      // the window jump about, so it moves at most 3 times, then stays put until the screen size changes
+      if (moves.current >= 3) return
       const sp = autoPlace(me.offsetWidth, me.offsetHeight, order, me)
-      if (sp) setPlace(p => (Math.abs(p.x - sp.x) < 0.005 && Math.abs(p.y - sp.y) < 0.005 ? p : { ...p, ...sp }))
+      if (sp) setPlace(p => { if (Math.abs(p.x - sp.x) < 0.005 && Math.abs(p.y - sp.y) < 0.005) return p; moves.current++; return { ...p, ...sp } })
     }
     // at most one look every quarter second, however busy the page is (a playing tab changes it constantly)
     let t = 0
