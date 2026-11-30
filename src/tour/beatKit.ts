@@ -25,6 +25,9 @@ export function openBeatMaker() {
   // a fresh start: put away a tool left open by an earlier tour (Clear / Erase panels, a tool window)
   setTimeout(() => {
     for (const sel of ['[data-testid=gb-clear-done]', '[data-testid=gb-tool-close]']) (document.querySelector(sel) as HTMLElement | null)?.click()
+    // a Beatbox / Hum bass window left open
+    const vin = document.querySelector('[data-testid=voice-in]')?.closest('.float-card')?.querySelector('[aria-label="Hide this card"]') as HTMLElement | null
+    vin?.click()
     const erase = document.querySelector('[data-testid=gb-erase][aria-pressed=true]') as HTMLElement | null
     erase?.click()
   }, 400)

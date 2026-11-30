@@ -650,3 +650,6 @@
 
 /* the menu tools now open in a floating window (FloatCard); their own dark panel stays */
 .gb-tool-dark { background: #161922; color: #e2e8f0; border-radius: 10px; }
+
+/* the two left menus open to the right, so on a narrow window (Fold cover) they don't run off the left edge */
+.gb-menus > .gb-menu-wrap:nth-child(-n+2) .gb-menu-pop { right: auto; left: 0; }

@@ -131,7 +131,7 @@ async function openLesson(p, id) {
           const el = await p.evaluateHandle(([x, y]) => document.elementsFromPoint(x, y).find(e => !e.closest('.tour-layer')), [x, y])
           const tag = await el.evaluate(e => e && (e.tagName + ':' + (e.getAttribute('type') || '')))
           if (/^SELECT/.test(tag)) {
-            const want2 = /808/.test(s) ? '808' : /\bG\b/.test(s) ? 'G' : ''
+            const want2 = /808/.test(s) ? '808' : /\bG\b/.test(s) ? 'G' : /Hi-hat/.test(s) ? 'hat' : /pick \*?\*?Kick|Pick \*?\*?Kick|Kick\*?\*? in/.test(s) ? 'kick' : /Snare\*?\*? in|pick \*?\*?Snare/i.test(s) ? 'snare' : /Clap/.test(s) ? 'clap' : /triplets/.test(s) ? '4/4t' : ''
             await el.evaluate((e, v) => { const vals = [...e.options].map(o => o.value); e.value = vals.includes(v) ? v : vals.find(o => o && o !== e.value); e.dispatchEvent(new Event('change', { bubbles: true })) }, want2)
           } else if (/range/.test(tag)) {
             await el.evaluate(e => { const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(e, String(Number(e.max) * 0.5)); e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })) })
