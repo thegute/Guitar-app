@@ -104,6 +104,11 @@ export class StudioTransport {
   readonly loopBus: GainNode
   /** the beat itself (drums, instrument tracks, their reverb): the looper can switch it off and keep the loops */
   readonly beatBus: GainNode
+  /** song timeline moves (fade, filter build, drop) */
+  readonly autoGain: GainNode
+  readonly autoFilt: BiquadFilterNode
+  /** the next section of the song, swapped in exactly at the end of this loop */
+  private queued: { beat: Beat; onStart?: (t: number) => void } | null = null
   /** a part chosen live (the looper's A/B switch), from the step it starts on; overrides the song chain */
   livePart: { part: PartId; from: number } | null = null
   /** the looper keeps the beat going when you change page while it has loops (see stopAll) */
@@ -131,7 +136,13 @@ export class StudioTransport {
     this.reverbIn = ctx.createGain()
     this.reverbIn.gain.value = 0.8
     this.beatBus = ctx.createGain()
-    this.beatBus.connect(this.master)
+    // song automation (the timeline's moves): a volume and a filter on the whole beat
+    this.autoGain = ctx.createGain()
+    this.autoFilt = ctx.createBiquadFilter()
+    this.autoFilt.type = 'lowpass'
+    this.autoFilt.frequency.value = 20000
+    this.autoFilt.Q.value = 0.8
+    this.beatBus.connect(this.autoGain).connect(this.autoFilt).connect(this.master)
     this.reverbIn.connect(this.reverb).connect(this.beatBus)
 
     // Tempo-synced stereo-friendly echo bus for synth lanes & drums
@@ -356,9 +367,25 @@ export class StudioTransport {
   /** The absolute step (counting from the start) at audio time `t`. */
   stepAt(t: number) { return (t - this.t0) / this.stepDur }
 
+  /** Play this beat from the next time round (a song section): exactly on the loop line, counting starts again there. */
+  queueAtLoop(beat: Beat, onStart?: (t: number) => void) {
+    if (!this.playing) { this.setBeat(beat); onStart?.(audio().currentTime); return }
+    this.queued = { beat, onStart }
+  }
+  clearQueue() { this.queued = null }
+
   private schedule(horizon = audio().currentTime + 0.25) {
-    const n = totalSteps(this.beat)
+    let n = totalSteps(this.beat)
     while (this.nextT < horizon) {
+      if (this.queued && this.next > 0 && this.next % n === 0) {
+        const q = this.queued
+        this.queued = null
+        this.t0 = this.nextT
+        this.next = 0
+        this.setBeat(q.beat)
+        n = totalSteps(this.beat)
+        q.onStart?.(this.nextT)
+      }
       const s = this.next % n
       const t = this.nextT + this.swingOff(s)
       // which part plays this time round (the song chain), else the one you're editing

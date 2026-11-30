@@ -198,6 +198,24 @@ export const SCENES: Tour = {
   done: 'Scenes are your song\'s sections. Tap a single slot to change just one instrument; an empty slot with ✨ fills itself.',
 }
 
+export const SONG: Tour = {
+  id: 'song', title: 'Make it a song', minutes: 6, lesson: 'bt7-song',
+  goal: 'Put parts in order with a build and a gap before the chorus, and play the whole song.',
+  setup: startRock({ bpm: 100 }),
+  steps: [
+    { say: 'First, fill two parts: tap **▶ Verse** (the beat maker makes a verse in your key)…', target: '[data-testid=gb-scene-1]', tap: true },
+    { say: '…then **▶ Chorus**.', target: '[data-testid=gb-scene-3]', tap: true },
+    { say: 'And **▶ Build** and **▶ Intro** too, so every part has sound. Tap Next when they\'re all lit.', target: '[data-testid=gb-scene-2]', next: true },
+    ...menuStep('studio', 'Studio', 'Song timeline', 'your parts in order.'),
+    { say: 'Each row is a part, **×1 ×2 ×4** is how many times it plays, and the last list is its **move**: Fade in, Filter build, Gap before the next part, Fade out. The song is already laid out for you.', target: '[data-testid=song-timeline]', next: true },
+    { say: 'Look at part 3: **Filter build** opens the sound up into the chorus. Part 4 has a **Gap before the next part**: one beat of silence that makes the next part hit. Tap **▶ Play the song**.', target: '[data-testid=song-play]', tap: true },
+    { say: 'Listen for the fade in, the build, and the gap. When you\'ve heard enough, tap **Stop**.', target: '[data-testid=song-stop]', tap: true },
+    { say: 'Change anything: pick another part in a row, add a part, or move a row up. Your own beat goes in with **Keep my beat as** (pick a part, tap **Keep it there**). Tap Next when you\'re done.', target: '[data-testid=song-keep]', next: true },
+    done(),
+  ],
+  done: 'That\'s song form: the same few parts, in an order, with changes between them. Most songs are Intro, Verse, Chorus, Verse, Chorus, Bridge, Chorus, Outro.',
+}
+
 export const BASS_LANE: Tour = {
   id: 'bass-lane', title: 'Add a bass line', minutes: 5, lesson: 'bt8-lowend',
   goal: 'Play bass notes that fit the key, locked to your kick.',
@@ -318,7 +336,7 @@ export const HUM: Tour = {
 }
 
 /** every tour, by id */
-export const BEAT_TOURS: Tour[] = [FIRST_BEAT, LOUD_SOFT, TEMPO_KEY, EDIT_TOOLS, RECORD_PADS, SWING_TOUR, POCKET, ROLLS, BARS_COPY, SCENES, BASS_LANE, TUNE_STACK, SOUNDS, MIX, REFERENCE, SAVE_EXPORT, BEATBOX, HUM]
+export const BEAT_TOURS: Tour[] = [FIRST_BEAT, LOUD_SOFT, TEMPO_KEY, EDIT_TOOLS, RECORD_PADS, SWING_TOUR, POCKET, ROLLS, BARS_COPY, SCENES, SONG, BASS_LANE, TUNE_STACK, SOUNDS, MIX, REFERENCE, SAVE_EXPORT, BEATBOX, HUM]
 export const beatTour = (id: string) => BEAT_TOURS.find(t => t.id === id)
 
 /** for the lesson checks: does the live beat have these hits (steps from 1)? */

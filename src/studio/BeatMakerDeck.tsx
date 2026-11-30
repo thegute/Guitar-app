@@ -53,6 +53,7 @@ import { INSTR_GROUPS, allInstrs, loadInstr } from './sounds'
 import type { StudioTransport } from './transport'
 import { useMotionFx } from './useMotionFx'
 import { FloatCard } from '../components/FloatCard'
+import { SongTimeline } from './SongTimeline'
 import { DeckEditBar, useDeckEdit, useHoldTips } from './DeckEditBar'
 import './groovebox.css'
 
@@ -62,6 +63,7 @@ export type BeatToolPopupId =
   | 'keys'
   | 'steps'
   | 'reference'
+  | 'song'
   | 'roll'
   | 'layers'
   | 'voice'
@@ -109,6 +111,7 @@ const TOOL_TITLES: Record<Exclude<BeatToolPopupId, null>, string> = {
   keys: 'Full Piano Keyboard',
   steps: 'Step Sequencer Grid',
   reference: 'Reference track (compare with a song)',
+  song: 'Song timeline',
   roll: 'Full Piano Roll',
   layers: 'Drum Layers',
   voice: 'Voice Synth Studio (Hum-to-Synth)',
@@ -744,6 +747,9 @@ export function BeatMakerDeck({
                 <button type="button" className="gb-menu-item" onClick={() => openPopup('steps')}>
                   <span>Step Sequencer Grid</span><span className="gb-menu-sub">Ratchet · Prob</span>
                 </button>
+                <button type="button" className="gb-menu-item" onClick={() => openPopup('song')} data-testid="gb-open-song">
+                  <span>Song timeline</span><span className="gb-menu-sub">Parts in order · moves</span>
+                </button>
                 <button type="button" className="gb-menu-item" onClick={() => openPopup('roll')}>
                   <span>Full Piano Roll</span><span className="gb-menu-sub">Draw notes</span>
                 </button>
@@ -1370,7 +1376,9 @@ export function BeatMakerDeck({
           }
         >
           <div className="gb-tool-body gb-tool-dark" role="dialog" aria-label={TOOL_TITLES[toolPopup]}>
-            {renderToolPopup(toolPopup, () => setToolPopup(null))}
+            {toolPopup === 'song'
+              ? <SongTimeline t={t} beat={beat} setBeat={setBeat} deck={deck} setDeck={setDeck} play={play} stop={stop} />
+              : renderToolPopup(toolPopup, () => setToolPopup(null))}
           </div>
         </FloatCard>
       )}

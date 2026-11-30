@@ -6873,3 +6873,10 @@ body:has(.sheet-backdrop, .nav-scrim, .celebrate, .welcome, .art-viewer, .get-re
 .be-box.miss { outline: 3px solid var(--gold); outline-offset: -3px; }
 .be-choices .btn.good { background: var(--mint); color: #08210f; }
 .be-choices .btn.bad { background: var(--coral); color: #2a0606; }
+/* Song timeline */
+.song-sections { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.song-sec { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 8px; border-radius: var(--r-md); border: 1px solid var(--hairline); }
+.song-sec.now { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 12%, transparent); }
+.song-num { font-weight: 800; min-width: 18px; }
+.song-btns { display: inline-flex; gap: 2px; margin-left: auto; }
+.song-now { color: var(--gold); font-weight: 700; }
