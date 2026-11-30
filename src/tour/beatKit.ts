@@ -44,7 +44,7 @@ export function blankBeat(o: { voices?: DrumRow['voice'][]; bpm?: number; bars?:
     part: 'A', parts: undefined, chain: undefined, chainOn: false,
   }
 }
-export function loadStart(b: Beat) { pushBeat(b) }
+export function loadStart(b: Beat) { pushBeat(b); try { localStorage.removeItem('kg:beatSong') } catch { /* private */ } }
 
 /** the hits (step numbers from 0) a drum has in the live beat */
 export function hitsOf(voice: string, b: Beat = liveBeat()): number[] {

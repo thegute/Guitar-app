@@ -1568,6 +1568,17 @@ export function PlayScreen() {
           <div className="opt-row" data-find="band"><span className="opt-name">Jam</span>
             <button className="btn sm" data-testid="open-band" onClick={() => { setOpts(false); openFloatingCard('band', 'play') }}><Ico n="drum" /> Backing track (Pocket Band)</button>
           </div>
+          <div className="opt-row" data-find="beat"><span className="opt-name">Beat</span>
+            <button className="btn sm" data-testid="song-beat" onClick={() => {
+              setOpts(false)
+              void import('../link/beatLinks').then(m => {
+                const saved = m.beatForSong(doc.id)
+                const b = saved ?? m.beatForNewSong({ title: doc.title, bpm: songBpm, meter: doc.song.meter, key: { root: key.root, minor: key.minor } })
+                m.saveBeatForSong(doc.id, b, doc.title)
+                void m.openBeat(b)
+              })
+            }}><Ico n="drum" /> My beat for this song</button>
+          </div>
           <div className="opt-row" data-find="speed"><span className="opt-name">Speed</span>
             <Chips label="Playback speed" items={[{ id: 0.5, label: '½' }, { id: 0.75, label: '¾' }, { id: 1, label: `1× · ${Math.round(songBpm)} bpm` }]} value={speed} onChange={v => { setSpeed(v); if (playAt >= 0) { stopPreview() } }} />
           </div>

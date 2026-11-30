@@ -173,7 +173,9 @@ export function RefTrack({ t, beat, setBeat, playing, play }: { t: StudioTranspo
         {ref.bpm && ref.bpm !== beat.bpm && <button className="btn sm" onClick={() => setBeat(b => ({ ...b, bpm: ref.bpm! }))} data-testid="ref-use-tempo">Use {ref.bpm} BPM</button>}
         <span className="small">Key: <b>{ref.key ? `${ref.key.root} ${ref.key.minor ? 'minor' : 'major'}` : 'not sure'}</b></span>
         {ref.key && (ref.key.root !== beat.key || ref.key.minor !== beat.minor) && <button className="btn sm" onClick={() => setBeat(b => ({ ...b, key: ref.key!.root, minor: ref.key!.minor }))} data-testid="ref-use-key">Use this key</button>}
+        {ref.key && <button className="btn sm ghost" onClick={() => void import('../link/beatLinks').then(m => { m.beatToJam({ key: ref.key!.root, minor: ref.key!.minor, bpm: ref.bpm ?? beat.bpm }); setMsg(`Jam and Scales are now in ${ref.key!.root} ${ref.key!.minor ? 'minor' : 'major'}: solo over the song with the right scale.`) })} data-testid="ref-to-jam">Key to Jam & Scales</button>}
       </div>
+      {msg && <p className="small" role="status" style={{ margin: 0 }}>{msg}</p>}
       <p className="small muted" style={{ margin: 0 }}>Listen for: how loud the kick is next to the snare, how bright the hats are, how much low end, and how busy each bar is. Then change one thing in your beat and flip again.</p>
     </div>
   )

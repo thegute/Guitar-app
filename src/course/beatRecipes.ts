@@ -149,6 +149,7 @@ export async function openRecipe(id: string, o: { page?: boolean } = {}) {
   const rc = recipe(id)
   if (!rc) return
   pushBeat(recipeBeat(rc))
+  try { localStorage.removeItem('kg:beatSong') } catch { /* private */ }
   if (o.page) {
     try { localStorage.setItem('kg:studioStage', '"deck"') } catch { /* private */ }
     const { openJam } = await import('../nav')

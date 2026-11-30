@@ -61,6 +61,8 @@ import type { Handle } from '../audio/pluck'
 import { BeatGuideCoach, BeatHelperBar, FloatingBeatTransport, TrackStrip } from './BeatStudioUI'
 import { BeatStageView } from './BeatStageView'
 import { RefTrack } from './RefTrack'
+import { beatCommand } from './beatCommands'
+import { useScreenCommands } from '../assistant/screen'
 import { DrumMix } from './DrumMix'
 import { BeatMakerDeck, type BeatToolPopupId } from './BeatMakerDeck'
 import { AiSongCreatorModal } from './AiSongCreatorModal'
@@ -310,6 +312,21 @@ export function StudioScreen({ active, compact = false }: { active: boolean; com
     setMsg(`Imported "${chart.name}" (${barsToUse} bars, ${sState.bpm} BPM) into Beat Maker!`)
   }, [setBeat])
 
+  // the helper can change the beat by words ("snare a bit late", "more swing", "make it trap", "120 bpm" …)
+  const cmdRef = useRef({ beat, setBeat, play, stop, undo })
+  cmdRef.current = { beat, setBeat, play, stop, undo }
+  const runBeatCmd = useCallback((q: string) => {
+    const c = beatCommand(cmdRef.current.beat, q)
+    if (!c) return null
+    if (c.undo) cmdRef.current.undo()
+    if (c.beat) cmdRef.current.setBeat(c.beat)
+    if (c.stop) cmdRef.current.stop()
+    if (c.play && !tr().playing) cmdRef.current.play(0)
+    if (c.fill) { const x = tr(); x.fillOn = true; setTimeout(() => { x.fillOn = false }, Math.max(400, x.barDur * 1000)) }
+    return c.say
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useScreenCommands('beatmaker', runBeatCmd)
+
   const recBanner = recording ? (
     <div className="st-rec-banner row" role="status" data-testid="st-rec-banner">
       <span><b>● RECORDING PADS LIVE</b> — Tap Kick / Snare / Hat pads (hits appear right on the Step Grid!)</span>
@@ -509,6 +526,7 @@ export function StudioScreen({ active, compact = false }: { active: boolean; com
           <div className="stack" style={{ gap: 10 }}>
             <SaveRow beat={beat} setBeat={b => { setBeat(b); setMsg(`Opened "${b.name}".`) }} />
             <BounceSave t={tr()} beat={beat} setBeat={setBeat} loops={loops} play={play} stop={stop} />
+            <SongBeatSave beat={beat} />
             <div className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
               <button className="btn" data-testid="save-midi" onClick={() => { void import('./beatMidi').then(m => m.saveBeatMidi(beat)).then(n => setMsg(`Saved ${n}: open it in GarageBand, Logic, Ableton or Gig Performer.`)).catch(() => setMsg('Couldn\'t save the MIDI file.')) }}>
                 <Ico n="file" /> Save as MIDI
@@ -2318,6 +2336,22 @@ function SongSheet({ beat, setBeat }: { beat: Beat; setBeat: SetBeat }) {
         {chain.length > 0 && <button className="btn sm ghost" onClick={() => setBeat(b => ({ ...b, chain: [] }))}>Clear</button>}
       </div>
       <label className="ex-check"><input type="checkbox" checked={!!beat.chainOn} onChange={e => setBeat(b => ({ ...b, chainOn: e.target.checked }))} /> Play the song (off: ▶ loops the part you're editing)</label>
+    </div>
+  )
+}
+
+/** "Save with the song": a beat opened from Play (My beat for this song) goes back to that song */
+function SongBeatSave({ beat }: { beat: Beat }) {
+  const [song, setSong] = useState<{ id: string; title: string } | null>(null)
+  const [done, setDone] = useState(false)
+  useEffect(() => { void import('../link/beatLinks').then(m => { const id = m.beatSongNow(); setSong(id ? { id, title: m.beatSongTitle() } : null) }) }, [])
+  if (!song) return null
+  return (
+    <div className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+      <button className="btn primary" data-testid="save-song-beat" onClick={() => void import('../link/beatLinks').then(m => { m.saveBeatForSong(song.id, beat, song.title); setDone(true) })}>
+        <Ico n="file" /> Save with "{song.title}"
+      </button>
+      <span className="small muted">{done ? 'Saved: Play → Options → My beat for this song opens it.' : 'This beat belongs to that song in Play.'}</span>
     </div>
   )
 }

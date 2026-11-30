@@ -800,6 +800,12 @@ export function BeatMakerDeck({
                   <span>Chords & Scales Guide</span><span className="gb-menu-sub">Neck overlay</span>
                 </button>
                 <div className="gb-menu-div" />
+                <button type="button" className="gb-menu-item" data-testid="gb-from-jam" onClick={() => { setOpenMenu(null); void import('../link/beatLinks').then(async m => { const r = await m.jamOntoBeat(beat); if (r) { setBeat(r.beat); setLocalMsg(`Jam's chords on the bass and chords lanes: ${r.label}. Undo takes it back.`) } else setLocalMsg('Make a progression in Jam → Play with a band first.') }) }}>
+                  <span>← From Jam</span><span className="gb-menu-sub">Chords · key · tempo</span>
+                </button>
+                <button type="button" className="gb-menu-item" data-testid="gb-to-jam" onClick={() => { setOpenMenu(null); void import('../link/beatLinks').then(m => { m.beatToJam(beat); setLocalMsg(`Jam and Scales are now in ${beat.key} ${beat.minor ? 'minor' : 'major'} at ${beat.bpm} BPM.`) }) }}>
+                  <span>→ Key & tempo to Jam, Scales</span><span className="gb-menu-sub">{beat.key} · {beat.bpm}</span>
+                </button>
                 <button type="button" className="gb-menu-item" onClick={() => { setOpenMenu(null); importFromStrum() }}>
                   <span>← From Strum Machine</span><span className="gb-menu-sub">Import chart</span>
                 </button>
