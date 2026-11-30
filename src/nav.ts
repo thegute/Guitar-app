@@ -1,4 +1,5 @@
 // App-wide navigation: lets one screen send you to another (e.g. Learn → Play with a practice tab loaded).
+import { setLicksKey } from './float/licksKey'
 import type { SongDoc } from './tabs/library'
 import type { Go } from './learn/path'
 import type { PlayAction } from './search/types'
@@ -131,6 +132,8 @@ export function openLicksInKey(root: string, minor: boolean, opts?: { worksOver?
   const mustKey = hasNative ? keyId : 'all'
   const want = !hasNative && keyId !== 'all' ? { root, minor } : null
   const worksOver = opts?.worksOver ?? 'all'
+  // the floating Licks card stays in the key that was asked for (its key menu can change it)
+  if (root && root !== 'all') setLicksKey({ root, minor })
   try {
     localStorage.setItem('kg:mustStyle', JSON.stringify('all'))
     localStorage.setItem('kg:mustWorksOver', JSON.stringify(worksOver))

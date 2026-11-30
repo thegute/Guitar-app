@@ -3,6 +3,7 @@
 // - ◐ opacity meter (20%–100%), drag, resize, edge-snap, bubble shrink
 // - tiny + button to open ANY feature in a brand-new floating window alongside this one
 // - tiny ▾ dropdown menu to switch this card, expand 5-Layer Fretboard, or toggle cards
+import { getLicksKey } from './licksKey'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { FloatCard } from '../components/FloatCard'
 import { FingerNeck } from '../components/FingerBox'
@@ -80,7 +81,7 @@ function openCardFullPage(kind: CardId, screen: string, uid: string) {
     case 'looper': openJam('loop', { fullPage: true }); break
     case 'flow': openFlowCoach({ fullPage: true }); break
     case 'scanner': openScanner({ fullPage: true }); break
-    case 'licks': openLicksInKey('all', false, { fullPage: true }); break
+    case 'licks': { const k = getLicksKey(); openLicksInKey(k?.root ?? 'all', k?.minor ?? false, { fullPage: true }); break }
     case 'circle': openCircleMastery('masterclass', { fullPage: true }); break
     case 'playtab': {
       const doc = getFloatTabDoc<SongDoc>()

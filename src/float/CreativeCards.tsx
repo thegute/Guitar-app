@@ -25,6 +25,7 @@ import { songTabText } from '../scan/tabReadSong'
 import { stringNames } from '../tabs/importer'
 import { listBooks, bookPdf, type BookMeta } from '../books/store'
 import { openCircleMastery, openInPlay, openScanner } from '../nav'
+import { getLicksKey, KEY_ROOTS, LICKS_KEY_EVENT, setLicksKey, type LicksKey } from './licksKey'
 import { addCardInstance, emitBandAddChord, publishFloat, useFloatScreen, type FloatCtx } from './bus'
 import { explainCircleChord, generateCircleEtude } from '../circle/circleEngine'
 
@@ -51,7 +52,15 @@ export function LicksCardBody({ ctx }: { ctx: FloatCtx }) {
   const player = useRef<TabPlayer | null>(null)
   useEffect(() => () => player.current?.stop(), [])
 
-  const key = activeKeyOf(ctx)
+  // stays in the key it was opened in (or picked in its key menu); "Follow the song" uses the key of what's playing
+  const [chosen, setChosen] = useState<LicksKey | null>(() => getLicksKey())
+  useEffect(() => {
+    const f = () => { setChosen(getLicksKey()); setIdx(0) }
+    addEventListener(LICKS_KEY_EVENT, f)
+    return () => removeEventListener(LICKS_KEY_EVENT, f)
+  }, [])
+  const songKey = activeKeyOf(ctx)
+  const key = chosen ?? songKey
   const bpm = ctx.bpm ?? 92
   const activeChord = ctx.chordNow || `${key.root}${key.minor ? 'm' : ''}`
 
@@ -116,6 +125,18 @@ export function LicksCardBody({ ctx }: { ctx: FloatCtx }) {
           <button className="btn sm" aria-pressed={source === 'licks'} onClick={() => { setSource('licks'); setIdx(0) }}>Licks</button>
           <button className="btn sm" aria-pressed={source === 'fills'} onClick={() => { setSource('fills'); setIdx(0) }}>Fills</button>
         </div>
+        <select className="select sm" style={{ width: 'auto' }} aria-label="Key for the licks" data-testid="fc-licks-key"
+          value={chosen ? `${chosen.root}${chosen.minor ? 'm' : ''}` : 'follow'}
+          onChange={e => {
+            const v = e.target.value
+            if (v === 'follow') setLicksKey(null)
+            else setLicksKey({ root: v.replace(/m$/, ''), minor: v.endsWith('m') })
+            setScope('key')
+          }}>
+          <option value="follow">Song's key ({songKey.root}{songKey.minor ? 'm' : ''})</option>
+          <optgroup label="Major">{KEY_ROOTS.map(r => <option key={r} value={r}>{r} major</option>)}</optgroup>
+          <optgroup label="Minor">{KEY_ROOTS.map(r => <option key={`${r}m`} value={`${r}m`}>{r} minor</option>)}</optgroup>
+        </select>
         {source === 'licks' ? (
           <div className="seg" role="group" aria-label="Lick scope">
             <button className="btn sm" aria-pressed={scope === 'key'} onClick={() => { setScope('key'); setIdx(0) }}>Key ({key.root}{key.minor ? 'm' : ''})</button>
