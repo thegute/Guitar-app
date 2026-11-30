@@ -363,6 +363,12 @@ def main():
                 data[lesson] = vids
             else:
                 del data[lesson]
+        # lessons still short of 2 videos: whole videos from beats-videos-extra.tsv (checked with oEmbed, not yet watched by
+        # Gemini: its billing limit stopped that run). Replace with watched parts when the extra review runs.
+        for w in edits.get('_whole') or []:
+            if len(data.get(w['lesson'], [])) < 2 and not any(x['id'] == w['id'] for x in data.get(w['lesson'], [])):
+                data.setdefault(w['lesson'], []).append({'id': w['id'], 'title': w['title'], 'teacher': w['teacher'],
+                                                         'parts': [{'step': '', 'from': 0, 'to': w['to'], 'what': w['what']}]})
         # a video another lesson also needs (the Start here lesson borrows lesson 1's first-beat videos)
         for lesson, refs in (edits.get('_copy') or {}).items():
             for ref in refs:

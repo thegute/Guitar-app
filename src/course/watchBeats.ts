@@ -295,6 +295,19 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
      "what": "Where the open hi-hat goes, shown as notation and played."
     }
    ]
+  },
+  {
+   "id": "vyeaII1n6QI",
+   "title": "Groove Ideas: Adding Shaker & Mounted Tambourine To Drum Patterns/Grooves",
+   "teacher": "ESSENTIAL PERCUSSION FOR DRUMMERS",
+   "parts": [
+    {
+     "step": "",
+     "from": 0,
+     "to": 99,
+     "what": "The whole lesson: shaker and tambourine on top of a groove."
+    }
+   ]
   }
  ],
  "bt4-ghost": [
@@ -903,6 +916,202 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
      "from": 26,
      "to": 51,
      "what": "The foot camera shows the drop on beat one and the heavy hit on three."
+    }
+   ]
+  }
+ ],
+ "bt3-halftime": [
+  {
+   "id": "9Omcv2Gjl0Y",
+   "title": "How to Play an Easy Halftime Groove on Drum Set",
+   "teacher": "John Owens Drums",
+   "parts": [
+    {
+     "step": "",
+     "from": 0,
+     "to": 141,
+     "what": "The whole lesson: an easy half-time groove, step by step."
+    }
+   ]
+  },
+  {
+   "id": "4pPx868sq80",
+   "title": "Half Time & Double Time Grooves",
+   "teacher": "Drummer Connection",
+   "parts": [
+    {
+     "step": "",
+     "from": 0,
+     "to": 258,
+     "what": "The whole lesson: the same beat in half time and double time."
+    }
+   ]
+  }
+ ],
+ "bt6-sync": [
+  {
+   "id": "GHdwyjes8V8",
+   "title": "16th Note Syncopation Drum Lesson",
+   "teacher": "Drummer101",
+   "parts": [
+    {
+     "step": "",
+     "from": 0,
+     "to": 377,
+     "what": "The whole lesson: syncopated 16th-note kicks and snares."
+    }
+   ]
+  },
+  {
+   "id": "rUiCPofldAI",
+   "title": "5 Cool Syncopated Beats For Newbies!",
+   "teacher": "Rob Brown",
+   "parts": [
+    {
+     "step": "",
+     "from": 0,
+     "to": 681,
+     "what": "The whole lesson: five beginner syncopated beats."
+    }
+   ]
+  }
+ ],
+ "bt6-poly": [
+  {
+   "id": "ZDtGO0uk8Hc",
+   "title": "Programming Unique Drums Using a Polymeter (5/16 over 4/4)",
+   "teacher": "Hack Music Theory",
+   "parts": [
+    {
+     "step": "",
+     "from": 0,
+     "to": 268,
+     "what": "The whole lesson: a 5-step pattern over a 4/4 beat in a drum programmer."
+    }
+   ]
+  },
+  {
+   "id": "VKjfUt8a608",
+   "title": "This is a Basic Polyrhythm Lesson for the Drums",
+   "teacher": "Drum Tip Tuesday",
+   "parts": [
+    {
+     "step": "",
+     "from": 0,
+     "to": 495,
+     "what": "The whole lesson: a first polyrhythm, slowly."
+    }
+   ]
+  }
+ ],
+ "bt7-song": [
+  {
+   "id": "M1FgVdU9Eg0",
+   "title": "How to arrange your beats for better Song Structure",
+   "teacher": "MrDifferentTV",
+   "parts": [
+    {
+     "step": "",
+     "from": 0,
+     "to": 1454,
+     "what": "The whole lesson: turning a loop into a song with parts."
+    }
+   ]
+  },
+  {
+   "id": "4UlMRdniQZo",
+   "title": "The EASIEST way to ARRANGE/STRUCTURE beats",
+   "teacher": "ChrisPunsalanTV",
+   "parts": [
+    {
+     "step": "",
+     "from": 0,
+     "to": 644,
+     "what": "The whole lesson: a simple way to lay out a beat as a song."
+    }
+   ]
+  }
+ ],
+ "bt9-pro": [
+  {
+   "id": "4jpWL4qDOoo",
+   "title": "Using Reference Tracks Makes Production EASIER and FASTER!",
+   "teacher": "Music With Mike",
+   "parts": [
+    {
+     "step": "",
+     "from": 0,
+     "to": 936,
+     "what": "The whole lesson: comparing your beat with a song you love."
+    }
+   ]
+  },
+  {
+   "id": "M9HTO8RnbFs",
+   "title": "How I Use Reference Tracks - 5 Uses In Under 5 Minutes",
+   "teacher": "MPark Mixing & Mastering",
+   "parts": [
+    {
+     "step": "",
+     "from": 0,
+     "to": 272,
+     "what": "The whole lesson: five ways to use a reference track."
+    }
+   ]
+  }
+ ],
+ "bt2-ear": [
+  {
+   "id": "KXR1NYXk1KA",
+   "title": "How to transcribe any rhythm",
+   "teacher": "Shedthemusic",
+   "parts": [
+    {
+     "step": "",
+     "from": 0,
+     "to": 622,
+     "what": "The whole lesson: hearing a rhythm and writing it down."
+    }
+   ]
+  },
+  {
+   "id": "X5G3Pm3cHSQ",
+   "title": "5 must know EAR training exercises for drummers",
+   "teacher": "Stephen Clark",
+   "parts": [
+    {
+     "step": "",
+     "from": 0,
+     "to": 1442,
+     "what": "The whole lesson: ear training for beats and grooves."
+    }
+   ]
+  }
+ ],
+ "bt2-bars": [
+  {
+   "id": "AlzjGppSfgA",
+   "title": "How to Add More VARIATION to Your Grooves",
+   "teacher": "Zahand / LotusTunes",
+   "parts": [
+    {
+     "step": "",
+     "from": 0,
+     "to": 917,
+     "what": "The whole lesson: small changes that keep a loop moving."
+    }
+   ]
+  },
+  {
+   "id": "3U7DRukrl3Q",
+   "title": "How to create movement within your drums — 1-Minute Production Tip",
+   "teacher": "Stickz",
+   "parts": [
+    {
+     "step": "",
+     "from": 0,
+     "to": 54,
+     "what": "The whole tip: small changes that make a loop move."
     }
    ]
   }
