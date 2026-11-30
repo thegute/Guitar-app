@@ -54,7 +54,7 @@
   --coral: #e5385d;
   --mint: #0fa98a;
   --glow: rgba(107, 63, 224, 0.18);
-  --gold-text: #a26300;
+  --gold-text: #8a5400; /* darker for 4.5:1 on tinted Day cards (review item 9) */
   --mint-text: #087a63;
   --shadow: 0 1px 2px rgba(31, 24, 48, 0.06), 0 4px 14px rgba(31, 24, 48, 0.06);
   --hero: #25183f;
@@ -6760,3 +6760,26 @@ html:not([data-arrange]) .win-zoom { display: none; }
 .teacher-lists { display: grid; gap: 4px; }
 .teacher-list { margin: 4px 0 0; padding-left: 20px; display: grid; gap: 2px; }
 .teacher-list .link-btn.muted { color: var(--ink-3); margin-left: 6px; }
+
+/* Fix (owner 2026-11-29, review items 1–2): on narrow screens a window bar wraps instead of pushing the page wider than
+   the screen (Learn was cut off on the Fold cover; Songs' bar ran off the edge). Same buttons, same look. */
+.learn { grid-template-columns: minmax(0, 1fr); }
+.win { min-width: 0; }
+.win-grip, .win-btn { white-space: nowrap; }
+@media (max-width: 560px) {
+  .win-bar { flex-wrap: wrap; row-gap: 4px; }
+  .win-bar > .win-title { flex: 1 1 110px; }
+  .win-bar > .win-extra { flex-wrap: wrap; max-width: 100%; }
+}
+
+/* Fix (review item 3): the bottom menu has 7 buttons now (Songs, Learn, Jam, Sing, Tools, Ask, Settings): one column each,
+   and the ◐ / ⌄ pair stacks in the narrow last column instead of dropping below the screen. */
+@media (max-width: 759px) {
+  .nav:not(.drawer) { grid-template-columns: repeat(7, minmax(0, 1fr)) 28px; }
+  .nav:not(.drawer) > .nav-extra { flex-direction: column; gap: 0; justify-content: center; }
+  .nav:not(.drawer) > .nav-extra > .nav-hide { height: auto; min-height: 26px; font-size: 16px; }
+  .nav:not(.drawer) > button { white-space: nowrap; overflow: hidden; text-overflow: clip; }
+}
+@media (max-width: 420px) {
+  .nav:not(.drawer) > button { font-size: 11px; letter-spacing: -0.2px; }
+}

@@ -112,6 +112,10 @@ export function toScanner(i: number) {
   const snd = st.rawOf(i)
   if (!snd) return false
   setPendingSound({ x: snd.x.slice(), sr: snd.sr, title: `Looper track ${i + 1}` })
-  openJam('find')
+  // open the Riff Scanner on Listen, where the recording is read (it remembers its last page, often Scan a video)
+  try { localStorage.setItem('kg:scanMode', JSON.stringify('listen')) } catch { /* storage */ }
+  dispatchEvent(new CustomEvent('kg-open-scanner', { detail: { mode: 'listen' } }))
+  // the full page: the floating scanner card has no recording reader
+  openJam('find', { fullPage: true })
   return true
 }
