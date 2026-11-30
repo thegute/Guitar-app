@@ -165,6 +165,12 @@ def norm_row(g, bars):
     return (g * (n // len(g)))[:n] if len(g) < n else g[:n]
 
 
+# Claude's renames for teacher grooves (beats-edits.json "_names": id -> name), e.g. a name that quotes a song
+try:
+    NAMES = json.load(open(__file__.rsplit('/', 1)[0] + '/beats-edits.json')).get('_names') or {}
+except Exception:
+    NAMES = {}
+
 def grids_of(t, voices, bars):
     out = {}
     for v in voices:
@@ -308,10 +314,13 @@ def teacher_beats(grids, review, chan):
         sw = Counter(t.get('swing') for t in tries if t.get('swing') in SWING).most_common(1)
         swing = SWING[sw[0][0]] if sw else SWING.get(g.get('swing'), 0)
         lesson = r.get('lessonId') or (rv.get(vid) or {}).get('lessonId')
+        if lesson == 'beatbox':
+            lesson = 'bt1-backbeat'  # the lesson with the Beatbox it tour
         teacher = (chan.get(vid) or ('',))[0] or ((rv.get(vid) or {}).get('note') or {}).get('teacher') or 'A teacher'
         title = (chan.get(vid) or ('', ''))[1] or (rv.get(vid) or {}).get('title') or ''
         gfrom, gto = secs(g.get('from')), secs(g.get('to'))
         nice = name[:1].upper() + name[1:]
+        nice = NAMES.get(f'tb-{vid}-{a}', nice)
         out.append({
             'id': f'tb-{vid}-{a}', 'name': nice, 'bpm': bpm, 'swing': swing, 'kit': kit_for(g.get('style') or name),
             'bars': bars, 'rows': [{'v': v, 'g': rows[v]} for v in sorted(rows, key=lambda v: list(ROW.values()).index(v))],
