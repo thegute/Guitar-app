@@ -120,11 +120,26 @@ GENERIC = set('''basic simple standard classic main first second third full four
  human humanized quantized programmed realistic real live example exercise demo final new old school'''.split())
 
 
+# a groove named after a record, a famous break or a person's signature beat is left out (owner rule: no copyrighted songs);
+# style names ("boom bap", "Dilla-style swing" as a feel) are fine, a song or a band is not
+RECORDS = ['amen', 'rosanna', 'immigrant song', 'levee', 'superstition', 'purdie shuffle', 'bonham', 'billie jean',
+           'funky drummer', 'apache', 'impeach', 'cissy strut', 'cold sweat', 'walk this way', 'we will rock you', 'back in black',
+           'seven nation', 'pearl jam', 'zeppelin', 'toto', 'beatles', 'stones', 'nirvana', 'sabbath', 'metallica', 'in the air tonight',
+           'hendrix', 'james brown', 'stubblefield', 'the meters', 'think break', 'when the levee', 'sing sing sing']
+
+
 def generic(name):
-    if re.search(r'["“”\'‘’]', name or ''):
+    n = (name or '').strip()
+    if re.search(r'["“”‘’]', n) or re.search(r"\w'\w", n.replace("'s ", ' ')):
         return False
-    words = [w for w in re.split(r'[\s/:,()+-]+', (name or '').lower()) if w and not re.fullmatch(r'[\d.%]+(bpm)?', w)]
-    return all(w in GENERIC for w in words)
+    low = ' ' + re.sub(r'[^a-z0-9 ]+', ' ', n.lower()) + ' '
+    if any(f' {r} ' in low for r in RECORDS):
+        return False
+    # "<Something> Style" where Something is a proper name
+    m = re.search(r'([A-Z][a-z]+)\s+[Ss]tyle', n)
+    if m and m.group(1).lower() not in GENERIC:
+        return False
+    return True
 
 
 def kit_for(style):
@@ -150,17 +165,54 @@ def norm_row(g, bars):
     return (g * (n // len(g)))[:n] if len(g) < n else g[:n]
 
 
+def grids_of(t, voices, bars):
+    out = {}
+    for v in voices:
+        raw = next((g for k, g in (t.get('rows') or {}).items() if ROW.get(k) == v), None)
+        out[v] = norm_row(raw, bars) or '.' * 16 * bars
+    return out
+
+
+def same_cells(a, b, voices):
+    """how many lit boxes two tries share (by row)"""
+    return sum(1 for v in voices for x, y in zip(a[v], b[v]) if x != '.' and y != '.')
+
+
 def vote(tries):
-    """tries: Gemini's grid notes for one clip -> (rows {voice: grid}, bars, agree 0-1, details)"""
+    """tries: Gemini's grid notes for one clip -> (rows {voice: grid}, bars, agree 0-1). A try that wrote the bar starting
+    on a different 16th (or a two-bar groove whose bars are the same) is lined up with the others first."""
     bars = Counter(int(t.get('bars') or 1) if str(t.get('bars')) in ('1', '2') else 1 for t in tries).most_common(1)[0][0]
     need = 2 if len(tries) >= 2 else 1
     rows, agree_cells, any_cells = {}, 0, 0
     voices = sorted({ROW[k] for t in tries for k in (t.get('rows') or {}) if k in ROW})
+    n = 16 * bars
+    G = [grids_of(t, voices, bars) for t in tries]
+    # the reference: the try that agrees most with the others (ties: one with a kick on 1)
+    def score(i):
+        return sum(same_cells(G[i], G[j], voices) for j in range(len(G)) if j != i) + (0.5 if G[i].get('kick', '.')[0] != '.' else 0)
+    ref = max(range(len(G)), key=score) if G else 0
+    for i in range(len(G)):
+        if i == ref:
+            continue
+        best_k, best = 0, same_cells(G[ref], G[i], voices)
+        for k in range(1, n):
+            rot = {v: G[i][v][k:] + G[i][v][:k] for v in voices}
+            sc = same_cells(G[ref], rot, voices)
+            if sc > best + 1:  # only when it clearly lines up better
+                best_k, best = k, sc
+        if best_k:
+            G[i] = {v: G[i][v][best_k:] + G[i][v][:best_k] for v in voices}
+    # how sure: the two tries that agree most (a wild third try is out-voted anyway): shared lit boxes / all their lit boxes
+    def lit(g):
+        return {(v, i) for v in voices for i, c in enumerate(g[v]) if c != '.'}
+    pair = 0.0
+    for i in range(len(G)):
+        for j in range(i + 1, len(G)):
+            a, b = lit(G[i]), lit(G[j])
+            if a | b:
+                pair = max(pair, len(a & b) / len(a | b))
     for v in voices:
-        gs = []
-        for t in tries:
-            raw = next((g for k, g in (t.get('rows') or {}).items() if ROW.get(k) == v), None)
-            gs.append(norm_row(raw, bars) or '.' * 16 * bars)
+        gs = [g[v] for g in G]
         out = []
         for i in range(16 * bars):
             cs = [g[i] for g in gs]
@@ -177,7 +229,7 @@ def vote(tries):
         if g.strip('.'):
             # a two-bar row whose bars match is written once
             rows[v] = g[:16] if bars == 2 and g[:16] == g[16:] else g
-    return rows, bars, (agree_cells / any_cells if any_cells else 0.0)
+    return rows, bars, pair if len(G) >= 2 else (agree_cells / any_cells if any_cells else 0.0)
 
 
 def hits_check(tries, rows, bars, bpm):
@@ -242,9 +294,9 @@ def teacher_beats(grids, review, chan):
         bpm = round(bpm)
         sure = sorted(int(t.get('sure') or 0) for t in tries)[len(tries) // 2]
         hit = hits_check(tries, rows, bars, bpm)
-        if not ('kick' in rows or 'snare' in rows or 'clap' in rows):
-            why = 'no kick or snare'
-        elif agree < 0.7:
+        if sum(g.count(c) for g in rows.values() for c in 'xXo234') < 3:
+            why = 'almost empty'
+        elif agree < 0.75:
             why = f'tries disagree ({agree:.0%} the same)'
         elif sure < 3:
             why = f'Gemini unsure ({sure}/5)'
