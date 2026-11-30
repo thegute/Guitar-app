@@ -511,4 +511,247 @@ const U5: CourseLesson[] = [
   }),
 ]
 
-export const BEATS: CourseLesson[] = [...U1, ...U2, ...U3, ...U4, ...U5]
+
+// =====================================================================================================================
+// Unit 6 · Syncopation and rolls (intermediate)
+// =====================================================================================================================
+const U6: CourseLesson[] = [
+  L({
+    id: 'bt6-sync', unit: 6, n: 1, title: 'The syncopation sweet spot', minutes: 30, builds: ['bt5-swing'],
+    goal: 'Use off-beat hits to make a beat groove more, and stop before the pulse gets lost.',
+    topics: ['beats', 'syncopation', 'groove', 'anticipation'],
+    why: [p('Witek and colleagues (2014) played 50 funk breaks to 66 listeners: **medium syncopation** made people want to move most; too little or too much rated lower (an upside-down U). A 2019 study with 201 people found the same. It\'s the clearest rule in groove research.')],
+    learn: [
+      ['1 · Low, medium, high', [beat('sync-low'), beat('sync-mid'), beat('sync-high')]],
+      ['2 · How to add syncopation', [ul('A **kick anticipation**: a kick on the "a" just before a beat (step 8 or 16) pushes forward.', 'A kick on an "&" instead of the beat.', 'A ghost or open hat on an "e" or "a".', 'Leaving a strong beat **empty** (the one drop leaves beat 1 empty!).')]],
+      ['3 · When to stop', [p('If you can\'t clap the beat any more, you\'ve gone too far. Keep at least the backbeat (or the kick on 1) as an anchor.')]],
+    ],
+    how: [ul('Use the "chance to play" option (hold a step) for an off-beat kick that only plays sometimes: variety without clutter.', 'Make two versions in parts A and B and switch to hear which grooves more.')],
+    hear: { blocks: [beat('sync-mid', { vs: 'sync-high', label: 'Sweet spot vs too much' })], drills: [open('Pull the high one back', 'sync-high', 6, 'add an anchor until you can clap it')] },
+    mistakes: [['Syncopating everything.', 'Keep an anchor: the backbeat or the 1.'], ['Never leaving the beat.', 'One or two off-beat hits per bar wake it up.']],
+    practice: { intro: 'From boring to busy and back to the middle.', goals: [['Add', [open('Wake up the plain beat', 'sync-low', 6, 'two off-beat hits only')]], ['Pull back', [open('Calm the busy beat', 'sync-high', 6, 'until you can clap it')]], ['Chance', [BM('one kick with a 50% chance to play', 5)]]], challenge: { ...BM('the most syncopated beat you can still clap along to', 8, 'Edge round'), why: 'Finding the edge teaches you where the sweet spot is.' } },
+    use: [[p('Syncopate your riff instead: keep the drums simple and put your chord stabs on the "&"s. Guitar and drums share the syncopation budget.')], [open('Syncopated strums over a plain beat', 'sync-low', 6, 'stabs on the &s')]],
+    check: { tasks: [{ skill: 'Apply', ...open('Make it groove', 'sync-low', 4, 'two off-beat hits') }, { skill: 'Hear', ...open('Which is the sweet spot?', 'sync-mid', 2, 'listen') }, { skill: 'Play', ...open('Syncopate on guitar', 'sync-low', 4, 'stabs on the &s') }], asks: '(1) what the research found, (2) three ways to add syncopation, (3) how to know you went too far', points: ['medium syncopation grooves most', 'anticipations, kicks on &s, ghosts, leaving a beat empty', 'you can\'t clap it any more'] },
+    deeper: { blocks: [p('Read: Witek et al. 2014, "Syncopation, body-movement and pleasure in groove music" (PLoS ONE, free online).')] },
+  }),
+  L({
+    id: 'bt6-rolls', unit: 6, n: 2, title: 'Rolls, trap hats and the 808', minutes: 35, builds: ['bt6-sync'],
+    goal: 'Write trap: a half-time clap, hi-hat rolls in 32nds and triplets, and an 808 that follows the kick.',
+    topics: ['beats', 'trap', 'hi-hat rolls', '808', 'ratchet'],
+    why: [p('Trap is half-time (clap on beat 3) at 130–150 BPM, and its signature is the **hi-hat roll**: one hat turned into a quick burst. Native Instruments\' trap recipe: 8th-note hats where some become three-note 32nd rolls.')],
+    learn: [
+      ['1 · Rolls vs no rolls', [beat('trap-norolls', { vs: 'trap', label: 'No rolls vs rolls' }), p('The numbers in the grid (2, 3, 4) are rolls: that many hits squeezed into one step.')]],
+      ['2 · Kinds of roll', [ul('**×2 in a step** = 32nd notes: the classic trap roll.', '**×3 in a step** = a fast triplet burst.', '**×4** = a buzz.', 'Use them at the **end** of a phrase or before the clap, not everywhere.')]],
+      ['3 · The 808', [p('The 808 is a long, low bass-drum note with a pitch. It **follows the kick** and holds; give it notes in your key (the Bass lane). The original 808 kick is close to a **50 Hz** sine; on phone speakers add some grit (FX) so it\'s heard (iZotope).')]],
+    ],
+    how: [ul('Hold a hat step → **Roll ×2 / ×3 / ×4**.', 'Kit: **808** (Sounds ▾).', 'Bass lane: play or hum the 808 line (Hum bass on the edit row) and keep its notes on the kick steps.')],
+    hear: { blocks: [beat('trap', { mute: ['hat'], label: 'Trap without hats' }), beat('trap')], drills: [open('Add rolls', 'trap-norolls', 6, 'two rolls per two bars')] },
+    mistakes: [['Rolls on every beat.', 'One or two per phrase, leading into the clap or the next bar.'], ['An 808 that ignores the kick.', 'The 808 starts with the kick.']],
+    practice: { intro: 'Trap in three steps.', goals: [['Skeleton', [open('Half-time clap + kick', 'trap-norolls', 5, 'clap on 3')]], ['Rolls', [open('Rolls', 'trap', 6, 'move them, then try ×3')]], ['808', [open('808 with the kick', 'trap', 8, 'change the bass notes, keep them on kicks')]]], challenge: { ...BM('a trap beat from empty with rolls and an 808 line, in 10 minutes', 10, 'Trap round'), why: 'The full style from scratch.' } },
+    use: [[p('Over trap, guitar works best sparse: a clean arpeggio or a melody with space, high on the neck, so the 808 owns the low end.')], [open('Clean arpeggios over trap', 'trap', 8, 'high and sparse')]],
+    check: { tasks: [{ skill: 'Apply', ...open('Add two rolls', 'trap-norolls', 4, '×2 and ×3') }, { skill: 'Hear', ...open('Rolls or not?', 'trap', 2, 'count them') }, { skill: 'Play', ...open('Guitar over trap', 'trap', 4, 'high and sparse') }], asks: '(1) where the clap goes in trap, (2) what a ×2 roll is, (3) how the 808 relates to the kick', points: ['beat 3 (half-time)', 'two hits in one 16th step: 32nd notes', 'it starts with the kick and holds a note in the key'] },
+    deeper: { video: { id: 'jZ0rXewAKEg', title: 'Ultimate Trap Drum Tutorial in 4 minutes' }, blocks: [vid('Q2aK5LobRhc', 'How Southside does hi hats'), vid('d-fuAEu1-EE', '5 Tips: Working With 808s')] },
+  }),
+  L({
+    id: 'bt6-poly', unit: 6, n: 3, title: 'Cross-rhythms, polymeter and odd groupings', minutes: 35, builds: ['bt6-sync'],
+    goal: 'Hear and write groups of three over four, and a short loop running against a long one.',
+    topics: ['beats', 'polyrhythm', 'polymeter', 'odd meters', 'prog'],
+    why: [p('Prog, math rock, Afro-Cuban music and a lot of electronic music get their hypnotic pull from **cycles that don\'t line up**: a pattern of 3 over a beat of 4, or a 12-step loop over a 16-step loop that only meets again every few bars.')],
+    learn: [
+      ['1 · Three over four', [p('Accent every **third** 16th (steps 1, 4, 7, 10, 13, 16) while the backbeat keeps 4: a cross-rhythm.'), beat('poly3')]],
+      ['2 · Polymeter: different loop lengths', [p('Give one row its **own length**. A 12-step hat pattern over a 16-step beat comes back to line up every 48 steps (3 bars).'), beat('polymeter')]],
+      ['3 · Odd meters', [ul('**5/4** = 3 + 2 beats (20 steps).', '**7/8** = 2 + 2 + 3 eighths (14 steps).', 'Count the groups, not the numbers: "1-2-3 1-2".'), p('KGuitar\'s beat maker runs in 4/4 bars; for odd meters today use a row length (the polymeter trick). Full odd-meter bars are on the beat maker wish list.')]],
+    ],
+    how: [ul('Grid: a row\'s **length** setting makes it loop on its own (3, 5, 6, 7, 12 … steps).', 'Set bars to 4 so you can see the cycle come back round.')],
+    hear: { blocks: [beat('poly3', { mute: ['kick', 'hat'], label: 'Just the 3-group and the snare' })], drills: [open('Make your own cross-rhythm', 'poly3', 6, 'try groups of 5 instead')] },
+    mistakes: [['Everything in odd groups.', 'Keep one part steady (the backbeat) so the ear can feel the cross.'], ['Losing the 1.', 'Put a crash or a kick on the 1 so the cycle has a home.']],
+    practice: { intro: 'Three experiments.', goals: [['3 over 4', [open('Cross-rhythm', 'poly3', 5, 'cowbell in 3s')]], ['Polymeter', [open('12 over 16', 'polymeter', 6, 'change the hat row length to 10')]], ['5/4 feel', [RHYTHM('clap 3+2 groups over a steady click')]]], challenge: { ...BM('a beat with one row in groups of 5 that still grooves', 8, 'Odd round'), why: 'The pull of an odd cycle over a steady one.' } },
+    use: [[p('Play a riff in groups of three 16ths over a plain 4/4 beat: the classic prog/djent trick. The theory course\'s rhythm lessons have more.')], [open('A 3-group riff over 4', 'poly3', 8, 'accents every third 16th')]],
+    check: { tasks: [{ skill: 'Apply', ...open('A 3-over-4 accent row', 'poly3', 4, 'from empty') }, { skill: 'Hear', ...open('When does it line up?', 'polymeter', 3, 'count the bars') }, { skill: 'Play', ...open('3-group riff', 'poly3', 4, 'on guitar') }], asks: '(1) what a cross-rhythm is, (2) what polymeter means, (3) how to count 7/8', points: ['a pattern in 3s over a beat in 4', 'loops of different lengths that line up later', '2 + 2 + 3'] },
+    deeper: { blocks: [p('The prog course\'s rhythm unit uses the same ideas on guitar.')] },
+  }),
+]
+
+// =====================================================================================================================
+// Unit 7 · Fills and song form (advanced)
+// =====================================================================================================================
+const U7: CourseLesson[] = [
+  L({
+    id: 'bt7-fills', unit: 7, n: 1, title: 'Fills that fit: one beat, one bar, two bars', minutes: 35, builds: ['bt2-bars'],
+    goal: 'Write fills that match the size of the change, end with a crash on the 1, and sound like two hands.',
+    topics: ['beats', 'fills', 'crash', 'transitions'],
+    why: [p('Fills tell the listener "something is about to change". Every source agrees on the pattern: a **fill before the change**, a **crash on the 1** of the new section. The skill is making the fill the right **size**.')],
+    learn: [
+      ['1 · Scale the fill to the change', [ul('**End of bar 4**: a one-beat fill.', '**End of bar 8**: a one-bar fill.', '**Before the chorus**: a two-bar roll and maybe a moment of silence.'), beat('fill-beat'), beat('fill-bar')]],
+      ['2 · Sounding human', [ul('Alternate loud and soft hits like two hands (Splice).', 'No more than two hands and two feet per step.', 'Keep the **kick under the fill** in heavy styles so the bottom doesn\'t drop out (UJAM).', 'Stack the crash with a kick so it hits hard (MusicRadar).')]],
+    ],
+    how: [ul('Set 4 bars; write the fill in the last beat or bar of bar 4.', 'Or put the fill in **part D** and chain A A A D (Song mode).', 'The beat maker\'s **fills** (AI & Band ▾) can write one for you: then make it yours.', 'Toms: High, Mid and Low tom pads.')],
+    hear: { blocks: [beat('fill-bar', { hide: true, label: 'Where does the fill start?' })], drills: [open('Write a one-beat fill', 'rock', 6, 'set 4 bars, fill beat 4 of bar 4')] },
+    mistakes: [['A machine-gun fill (all hits the same loudness).', 'Alternate loud and soft.'], ['A huge fill before a tiny change.', 'Scale the fill to the change.'], ['No crash after the fill.', 'Crash (with a kick) on the 1.']],
+    practice: { intro: 'Three sizes.', goals: [['One beat', [open('Small fill', 'fill-beat', 5, 'change the notes, keep the size')]], ['One bar', [open('Tom fill', 'fill-bar', 6, 'high to low')]], ['Part D', [BM('put a fill in part D and chain A A A D', 8)]]], challenge: { ...BM('an 8-bar beat with a small fill at bar 4 and a bigger one at bar 8', 10, 'Fill round'), why: 'The 4/8-bar habit in action.' } },
+    use: [[p('Fills are for guitar too: a little lick at the end of bar 4, a bigger run at bar 8. Play yours where the drums fill, or in the space just before (call and response).')], [open('Guitar fills with the drums', 'fill-bar', 8, 'a lick in the fill bar'), { label: 'Fills between chords', go: { tool: 'fills' }, minutes: 10, note: 'the fills workshop' }]],
+    check: { tasks: [{ skill: 'Apply', ...BM('a one-bar fill into a crash', 5) }, { skill: 'Hear', ...open('Where is the fill?', 'fill-bar', 2, 'count bars') }, { skill: 'Play', ...open('A lick in the fill bar', 'fill-bar', 4, 'on guitar') }], asks: '(1) the fill-size rule, (2) how to make a fill sound human, (3) what lands on the 1 after a fill', points: ['one beat at bar 4, one bar at bar 8, two bars before big changes', 'alternate loud/soft, two hands two feet, kick under it', 'a crash stacked with a kick'] },
+    deeper: { video: { id: 'OnhcRnQHsIg', title: 'How to Make Drum Fills' }, blocks: [vid('KGVjwHMUjIk', 'A Drum Fill Recipe For Transitions And Pre-Drops')] },
+  }),
+  L({
+    id: 'bt7-energy', unit: 7, n: 2, title: 'Make it pop: builds, drops, breakdowns and silence', minutes: 40, builds: ['bt7-fills'],
+    goal: 'Control energy with builds, drops, breakdowns and stops, so the big moments hit hard.',
+    topics: ['beats', 'arrangement', 'build', 'drop', 'breakdown', 'wow factor'],
+    why: [p('The "wow factor" is mostly **contrast**: a beat sounds huge because of what came just before it. Beat Kitchen: a drop after a **16-bar build** hits much harder than one after 8 bars at full power. And the strongest transition trick is **silence**.')],
+    learn: [
+      ['1 · The build', [p('A snare roll that speeds up (quarters → 8ths → 16ths), gets a little louder, maybe rises in pitch; filter opening; the kick drops out at the end.'), beat('roll-build')]],
+      ['2 · The drop and the crash', [beat('drop'), p('Everything back at once, with a crash (and an impact) on the 1. Make drop 2 different from drop 1 (new hats, a ride, a percussion layer).')]],
+      ['3 · Breakdowns and subtraction', [beat('breakdown'), ul('Strip to **one or two parts** for around 16 bars.', 'Drop the hats **one bar before** the breakdown, or the bass for the last two beats (Beat Kitchen).', 'A **fake build** that falls into a breakdown is a great surprise.')]],
+      ['4 · Silence before the 1', [beat('stop'), p('MusicRadar\'s "anacrusis" trick: mute everything for about **two beats** before the downbeat, then hit the 1 with everything. Or mute the drums for the first beat of the new section instead.')]],
+    ],
+    how: [ul('Parts: **A** = verse, **B** = chorus/drop, **C** = breakdown, **D** = build or fill. Song mode chains them.', 'FX pad (FX & Export ▾): **filter** sweep for builds, **echo/reverb** throw on the last snare, **stutter** for glitchy transitions.', 'Erase while it plays: rub out hits live to make a breakdown on the fly.')],
+    hear: { blocks: [p('Play the build, then the drop, back to back.'), beat('roll-build'), beat('drop')], drills: [open('Make a stop', 'rock', 6, 'silence the last two beats of bar 4')] },
+    mistakes: [['Everything at full power all the time.', 'Contrast: take things away so the return hits.'], ['A short build before the big drop.', 'Longer builds (up to 16 bars) for bigger drops.'], ['Drop 2 = drop 1.', 'Change something.']],
+    practice: { intro: 'Build an energy curve.', goals: [['Build', [open('Snare roll build', 'roll-build', 6, 'make it 8 bars')]], ['Drop', [open('The drop', 'drop', 5, 'add one new layer for drop 2')]], ['Silence', [open('The stop', 'stop', 5, 'try one beat, then two')]]], challenge: { ...BM('a 3-minute arrangement: intro, build, drop, breakdown, build, bigger drop, changing something every 8 bars', 20, 'Arrangement round'), why: 'The research\'s signature drill: an arrangement from very little.' } },
+    use: [[p('Do it on guitar: palm-muted 8ths in the verse, let chords ring in the breakdown, stop dead for the two silent beats, then hit the chorus chord on the 1 with the crash.')], [open('Guitar stop and hit', 'stop', 6, 'stop with the drums, hit the 1'), LOOP('verse–build–drop with your guitar')]],
+    check: { tasks: [{ skill: 'Apply', ...BM('a build into a drop with a crash', 8) }, { skill: 'Hear', ...open('Where is the silence?', 'stop', 2, 'count it') }, { skill: 'Play', ...open('Stop and hit with the band', 'stop', 4, 'on guitar') }], asks: '(1) why contrast makes the wow, (2) how a build works, (3) the silence trick', points: ['a part sounds big next to something smaller', 'faster snare, louder, filter opening, the kick drops out', 'about two beats of silence before the 1'] },
+    deeper: { video: { id: 'xeWaObx2qHk', title: '7 Tips for Build-Ups, Fills, & Transitions' }, blocks: [vid('LoAX_G0RjJI', 'Beat Transitions and Hard Drops')] },
+  }),
+  L({
+    id: 'bt7-song', unit: 7, n: 3, title: 'From loop to song: parts A–D and the 8-bar rule', minutes: 40, builds: ['bt7-energy'],
+    goal: 'Turn a loop into a song with verse, chorus, bridge and fills, changing something every 8 bars.',
+    topics: ['beats', 'arrangement', 'song form', 'parts'],
+    why: [p('Loop fatigue is a classic beginner problem (MusicRadar). The cure: think in **sections**. iZotope says to make verses darker and quieter, write the **chorus first**, and remember that "mixing can\'t save an unfinished song".')],
+    learn: [
+      ['1 · A plan for a guitar song', [ul('**A · Verse**: the main beat, a little thinner (closed hats, fewer kicks).', '**B · Chorus**: bigger (open hats or ride, a crash on the 1, maybe four-on-the-floor or a busier kick).', '**C · Bridge/breakdown**: half-time or stripped down.', '**D · Fill/turnaround**: the bar that leads back.'), p('This A–D mapping is KGuitar\'s own way to use the parts.')]],
+      ['2 · The 8-bar rule', [p('Beat Kitchen: build in **8-bar blocks** and add, remove or change something at each boundary. Small variations every 4–8 bars keep a loop alive (iZotope).')]],
+      ['3 · Finishing', [p('Soundfly\'s advice for getting fast: finish ideas, even rough ones. Aim for a 1-minute song before a perfect 8-bar loop.')]],
+    ],
+    how: [ul('**Parts A–D**: make B a copy of A, then change it; C empty or half-time; D a fill.', '**Song mode**: set the chain, e.g. A A B A A B C B D.', 'Clear (This loop / Whole song) and Undo make experimenting safe.', 'Bounce & Save (FX & Export ▾) makes a WAV of the whole song; send it to My recordings.')],
+    hear: { blocks: [p('Hear verse vs chorus density: thin vs full.'), beat('hats-8', { vs: 'drop', label: 'Verse vs chorus' })], drills: [BM('make parts A and B and switch between them live', 8)] },
+    mistakes: [['One loop for the whole song.', 'Sections, and a change every 8 bars.'], ['Chorus no bigger than the verse.', 'More energy in B: open hats, crash, more kicks.']],
+    practice: { intro: 'One song in four parts.', goals: [['Parts', [BM('A verse, B chorus, C breakdown, D fill', 15)]], ['Chain', [BM('chain A A B A A B C B and play it through', 5)]], ['Save', [REC('bounce it and listen on your phone speaker')]]], challenge: { ...BM('a full 1-minute song in 20 minutes', 20, 'Finish round'), why: 'Finishing fast is the mark of a working beat maker (Soundfly).' } },
+    use: [[p('Write your guitar part per section: verse riff over A, chorus chords over B, something different over C. Record it with the looper or My recordings.')], [LOOP('your guitar over your A–D song'), REC('your first beat + guitar song')]],
+    check: { tasks: [{ skill: 'Apply', ...BM('a chained A–D song', 15) }, { skill: 'Recall', label: 'Say what each part A–D is for', go: { lesson: 'bt7-song' }, minutes: 2, note: 'this lesson' }, { skill: 'Play', ...LOOP('guitar over your song') }], asks: '(1) what A–D can be used for, (2) the 8-bar rule, (3) how to beat loop fatigue', points: ['verse, chorus, bridge/breakdown, fill', 'change something at each 8-bar boundary', 'sections, small changes, finish ideas'] },
+    deeper: { blocks: [p('Pocket Band\'s "Make me a backing track" shows a style\'s whole band; open it in the beat maker and pull it apart into parts.')] },
+  }),
+]
+
+// =====================================================================================================================
+// Unit 8 · Sound and low end (advanced)
+// =====================================================================================================================
+const U8: CourseLesson[] = [
+  L({
+    id: 'bt8-sounds', unit: 8, n: 1, title: 'Choosing sounds and layering them', minutes: 35, builds: ['bt4-colour'],
+    goal: 'Pick drum sounds that fit the song and layer two sounds only when there\'s a reason.',
+    topics: ['beats', 'sound selection', 'layering', 'kits', 'samples'],
+    why: [p('A great pattern with the wrong sounds still sounds wrong. Pros pick sounds **in context** (with the rest of the music playing) and design their own layered drums instead of living on presets (Production Expert). Attack Magazine\'s rule for layering: "**only layer when there is a good reason**".')],
+    learn: [
+      ['1 · Pick in context', [ul('Choose the kit with the bass and guitar playing, not soloed.', 'Match the style: tight and dry for funk, big and roomy for rock, 808 for trap, dusty for lo-fi.', 'A sound that\'s perfect alone can be too big in the mix.')]],
+      ['2 · Layering: snare + clap', [beat('layer-snare', { mute: ['clap'], label: 'Snare alone' }), beat('layer-snare', { label: 'Snare + soft clap' }),
+        p('Attack Magazine\'s recipe: line the clap up with the snare, shorten its tail, **turn the clap down about 8 dB and tune it down a semitone**, a little reverb. Each layer gets its own job (one brings the crack, one the body).')]],
+      ['3 · Tune your drums', [p('A semitone or two up or down often makes a drum sit better (MusicRadar). Kicks and 808s especially should fit the song\'s key (next lesson).')]],
+    ],
+    how: [ul('**Sounds ▾** → kit: Studio, Big rock, Metal, Jazz, Vintage, Lo-fi, 808, 909.', '**Your pads** → Edit a pad: pitch (semitones), volume, fades, reverse, choke.', '**Get a sound**: record your own (a knock on the guitar body makes a great percussion layer), or take one from a file.', 'Layer = two pads on the same steps (e.g. Snare + Clap, the clap on Soft).')],
+    hear: { blocks: [beat('layer-snare', { mute: ['clap'], vs: 'layer-snare', label: 'Alone vs layered' })], drills: [BM('try one beat on four kits and pick the one that fits your guitar sound', 8)] },
+    mistakes: [['Layering everything "to make it bigger".', 'Layer only with a reason; give each layer a job.'], ['Choosing sounds soloed.', 'Choose them with the music playing.'], ['The clap as loud as the snare.', 'Clap well under the snare.']],
+    practice: { intro: 'Sounds, then layers.', goals: [['Kits', [open('Four kits, one beat', 'rock', 8, 'which fits your guitar tone?')]], ['Layer', [open('Snare + clap', 'layer-snare', 6, 'clap soft and a semitone down')]], ['Your sound', [go('Record a pad sound', { jam: 'beats' }, 8, 'Your pads → hold a pad (Sample mode)', 'knock on your guitar and use it as percussion')]]], challenge: { ...BM('a beat where one sound is something you recorded yourself', 10, 'Signature sound'), why: 'Your own sounds are the start of a personal style.' } },
+    use: [[p('Match the drums to your guitar tone: clean acoustic → brushes or a soft kit; crunch → studio or rock; high gain → metal kit with a tight kick.')], [BM('pick the kit for your clean tone and your dirty tone', 6)]],
+    check: { tasks: [{ skill: 'Apply', ...open('Layer a clap under the snare', 'layer-snare', 4, 'soft, a semitone down') }, { skill: 'Hear', ...open('Alone or layered?', 'layer-snare', 2, 'listen') }, { skill: 'Play', ...BM('play over two kits and choose', 4) }], asks: '(1) how to choose sounds, (2) the clap-and-snare recipe, (3) when to layer', points: ['in context, matching the style', 'clap lined up, shorter, about 8 dB down and a semitone lower', 'only with a reason; each layer has a job'] },
+    deeper: { video: { id: 'MISOo6Nt6U0', title: 'How to Pick the RIGHT Drum Samples (5 Rules)' }, blocks: [vid('2JnaEZ9Z6a8', 'Drum Layering, Beginner to Pro'), vid('U1p52sNsG7Q', 'Beefing up Your Snare')] },
+  }),
+  L({
+    id: 'bt8-lowend', unit: 8, n: 2, title: 'Kick and bass: one low end, not two', minutes: 35, builds: ['bt8-sounds'],
+    goal: 'Lock the bass to the kick, tune the kick to the key, and keep the low end clear.',
+    topics: ['beats', 'kick', 'bass', '808', 'tuning', 'sidechain'],
+    why: [p('The kick and the bass share the bottom of the sound. When they fight, a beat sounds muddy and weak; when they lock, it hits. The arrangement fixes this first: **bass notes land with the kick**.')],
+    learn: [
+      ['1 · Lock the rhythm', [beat('kickbass-lock', { vs: 'kickbass-clash', label: 'Locked vs fighting' }), p('In the locked version every bass note starts with a kick. Funk, rock and reggae bass players think the same way.')]],
+      ['2 · Tune the kick (and the 808)', [p('Move the kick by semitones against the bass until it sounds like part of the chord, then fine-tune (Attack Magazine). Trick: tune it an octave or two up where you can hear the pitch, then bring it back down. Long 808s need it most.')]],
+      ['3 · Make room', [ul('Sound On Sound\'s kick/bass tips: kick body around **70–90 Hz**, the bass\'s character around **220–300 Hz**.', '**Duck** the bass about 3 dB on each kick (sidechain), more in harder styles.', 'Move keys or chords **up an octave** out of the kick and bass\'s space before reaching for EQ (iZotope).')]],
+    ],
+    how: [ul('**Bass lane**: put bass notes on the kick steps (or Hum bass, then move notes onto the kicks).', '**Your pads → Edit** the kick: pitch in semitones.', '**Mix** (Track Mixer): bass and drums levels; keys an octave up via the keyboard.', 'Ducking the bass under the kick isn\'t a button yet: it\'s on the beat maker wish list.')],
+    hear: { blocks: [beat('kickbass-clash', { mute: ['snare', 'hat'], label: 'Fighting, kick + bass only' }), beat('kickbass-lock', { mute: ['snare', 'hat'], label: 'Locked, kick + bass only' })], drills: [open('Lock the clashing bass', 'kickbass-clash', 8, 'move each bass note onto a kick')] },
+    mistakes: [['Bass notes in every gap between kicks.', 'Start bass notes with the kick.'], ['An untuned kick under a bass line.', 'Tune it to the key by semitones.'], ['Chords in the same low range as the bass.', 'Move them up an octave.']],
+    practice: { intro: 'Low end three ways.', goals: [['Lock', [open('Lock it', 'kickbass-clash', 8, 'every bass note with a kick')]], ['Tune', [BM('tune the kick pad up and down by semitones until it fits the bass', 6)]], ['Room', [BM('move the chords lane up an octave and listen to the low end clear', 5)]]], challenge: { ...open('A bass line of your own, locked to the kick', 'kickbass-lock', 10, 'hum it, then lock it'), why: 'The kick–bass lock is what makes beats hit.' } },
+    use: [[p('Your guitar\'s low strings live near the bass. Over a full beat with bass, play chords higher on the neck or palm-muted, and let the bass own the bottom.')], [open('Guitar above the bass', 'kickbass-lock', 6, 'chords on the top four strings')]],
+    check: { tasks: [{ skill: 'Apply', ...open('Lock the bass', 'kickbass-clash', 5, 'onto the kicks') }, { skill: 'Hear', ...open('Locked or fighting?', 'kickbass-lock', 2, 'listen') }, { skill: 'Play', ...open('Chords above the bass', 'kickbass-lock', 4, 'on guitar') }], asks: '(1) the kick–bass rhythm rule, (2) how to tune a kick, (3) two ways to make room in the low end', points: ['bass notes start with the kick', 'by semitones against the bass (tune it up an octave to hear it)', 'duck the bass on the kick; move other parts up an octave'] },
+    deeper: { video: { id: 'WzNA8UTR_uI', title: 'How To Tune Your Kicks and 808s' }, blocks: [vid('fmrNSZRVJKY', 'Your Kick Drum Matters'), vid('h__5XDowL_4', 'Choose The Perfect Kick in 60 Seconds')] },
+  }),
+  L({
+    id: 'bt8-mix', unit: 8, n: 3, title: 'Mixing drums: levels, space and punch', minutes: 35, builds: ['bt8-lowend'],
+    goal: 'Balance the kit, keep it punchy and leave room for your guitar.',
+    topics: ['beats', 'mixing', 'compression', 'eq', 'panning', 'headroom'],
+    why: [p('Good mixes start with **levels** and **arrangement**, not plug-ins. A few starting numbers help, and one guitarist-friendly rule: keep the drums **fairly narrow so the guitars sound wide** (Sound On Sound).')],
+    learn: [
+      ['1 · Levels first', [ul('Kick and snare the loudest drums; hats and percussion well under them.', 'Leave about **6 dB of headroom** (iZotope): the meter shouldn\'t hit the top.', 'Check on your phone speaker too: if the kick vanishes, it needs grit or a higher click (iZotope on 808s).')]],
+      ['2 · Punch', [p('"Punch comes from shaping the transient" (iZotope). Starting points: snare body 150–300 Hz, cut "box" 300–700 Hz, attack 2–4 kHz; gentle bus compression around 2:1 with a few dB of reduction for glue (MusicRadar). Parallel compression thickens without killing the hit.')]],
+      ['3 · Space for the guitar', [ul('Drums fairly narrow, guitars wider.', 'Hats and rides can crowd a melody; a soft shaker usually won\'t (iZotope).', 'On the Pocket Master rig KGuitar plays mono: narrow drums still work there.')]],
+    ],
+    how: [ul('**🎚 Volumes** / **Mix** (Track Mixer): a level per drum sound and per lane.', '**FX pad**: filter and reverb by feel.', '**Bounce & Save** → WAV, then listen on the phone speaker and in headphones.', 'Per-drum EQ, compression and panning aren\'t in the beat maker yet: on the wish list.')],
+    hear: { blocks: [beat('perc-layers', { label: 'Listen: can you hear every part?' })], drills: [BM('balance a beat: kick and snare loudest, hats and percussion under', 8)] },
+    mistakes: [['Turning everything up.', 'Turn things down; leave headroom.'], ['Hats as loud as the snare.', 'Hats well under kick and snare.'], ['Mixing on headphones only.', 'Check on the phone speaker too.']],
+    practice: { intro: 'A quick mix routine for every beat.', goals: [['Levels', [BM('set kick, snare, hats, percussion levels with the guitar playing', 8)]], ['Check', [REC('bounce it, listen on speaker and headphones')]]], challenge: { ...BM('mix a beat so your guitar sits on top without turning the guitar up', 10, 'Room round'), why: 'Making space is better than fighting for volume.' } },
+    use: [[p('Play your guitar through the Pocket Band or beat maker and set the drums so you can hear every note you play. Use the floating Mixer for the band.')], [BAND('balance the band under your playing')]],
+    check: { tasks: [{ skill: 'Apply', ...BM('balance a beat with headroom', 6) }, { skill: 'Recall', label: 'Say three mixing starting points', go: { lesson: 'bt8-mix' }, minutes: 2, note: 'this lesson' }, { skill: 'Play', ...BAND('guitar on top of the drums') }], asks: '(1) what to fix first in a mix, (2) how much headroom, (3) how to make room for guitar', points: ['levels and arrangement', 'about 6 dB', 'narrow drums, softer hats, guitars wider'] },
+    deeper: { video: { id: 'VFGGX1iCgrc', title: 'Punchier Drums with EQ' }, blocks: [vid('rvN3jLANPrE', 'Punch and Depth with Parallel Compression'), vid('MLsp9irTZu8', 'Drum Compression Mixing Tutorial')] },
+  }),
+]
+
+// =====================================================================================================================
+// Unit 9 · Beats for your guitar (advanced → pro)
+// =====================================================================================================================
+const U9: CourseLesson[] = [
+  L({
+    id: 'bt9-riff', unit: 9, n: 1, title: 'Write a beat for your riff', minutes: 40, builds: ['bt7-song', 'bt8-lowend'],
+    goal: 'Start from your riff and build drums that serve it: find the 1, kick the accents, snare on 2 and 4.',
+    topics: ['beats', 'guitar', 'riff', 'songwriting', 'metal'],
+    why: [p('Most beat courses end with a track. For a guitarist the goal is **a beat that serves your riff**. Clutch\'s drummer Jean-Paul Gaster: find the 1, then the pulse, decide 2-3 or 3-2, and treat the **riff as the lead**, staying "out of the way".')],
+    learn: [
+      ['1 · The recipe', [ul('**Loop the riff** (the looper or My recordings).', '**Find the 1** and the tempo (tap along; Match a song\'s vibe can detect it).', '**Mark the accents**: where does the riff hit hardest?', '**Kicks on 2–3 of those accents per bar**, not on every note (UJAM).', '**Snare on 2 and 4** (on 3 for reggae, half-time for heavy parts).', '**Hats fill the gaps**; add **one kick a 16th before a snare** for "pop" (UJAM).', '**Start simple**, get busier as the song builds.')]],
+      ['2 · Kicks on accents', [beat('metal-accents'), beat('metal-dbl'), beat('metal-gallop'), p('Metal shows it clearly: the kick follows the riff\'s accents (or doubles a gallop), the snare stays on 2 and 4.')]],
+      ['3 · Drums first, riff second', [p('The other way round is a great songwriting drill: write a beat, then a riff that fits it (Devyriffs, Jacob Martin\'s videos below).')]],
+    ],
+    how: [ul('**Looper** (Jam → Looper or the strip): record your riff in time with the beat clock.', '**Beatbox it** or ● Rec: tap the kick on your riff\'s accents while the riff loops.', 'Tighten → Straight, then fix hits in the grid.', 'Parts A–D for riff sections; Song mode to chain them.')],
+    hear: { blocks: [p('Mute the kick and hum a riff on the accents you hear in the snare and hats: that\'s where your guitar wants to hit.'), beat('metal-accents', { mute: ['kick'] })], drills: [LOOP('loop your riff and tap kicks on its accents')] },
+    mistakes: [['A kick on every riff note.', 'Two or three of the strongest accents per bar.'], ['Drums busier than the riff.', 'The riff leads; the drums support.'], ['Losing the 1.', 'Find it first; crash on it at section starts.']],
+    practice: { intro: 'One riff, three beats.', goals: [['Recipe', [LOOP('your riff → kicks on accents → snare 2 and 4 → hats')]], ['Versions', [BM('the same riff with a simple, a medium and a busy beat (parts A, B, C)', 15)]], ['Reverse', [BM('write a beat first, then a riff for it', 15)]]], challenge: { ...BM('a full beat for a riff of yours in 10 minutes', 10, '10-minute beat'), why: 'Speed of finishing is the pro mark (Soundfly).' } },
+    use: [[p('Record the riff and your beat together, then play the riff live over the beat until it locks.')], [REC('riff + beat, then listen back')]],
+    check: { tasks: [{ skill: 'Apply', ...LOOP('kicks on your riff\'s accents') }, { skill: 'Play', ...BM('play your riff over your beat', 5) }, { skill: 'Recall', label: 'Say the seven steps of the recipe', go: { lesson: 'bt9-riff' }, minutes: 2, note: 'this lesson' }], asks: '(1) the beat-for-a-riff recipe, (2) where the kicks go, (3) who leads, drums or riff', points: ['loop, find the 1, mark accents, kicks on accents, snare 2 and 4, hats, one pickup kick', 'on 2–3 of the riff\'s accents per bar', 'the riff leads'] },
+    deeper: { video: { id: 'MkV6SCRzmH4', title: 'How to program drums. For guitar players!' }, blocks: [vid('Q_h2abLM4iw', 'Program Drums to Metal Guitars'), vid('31OPGM9Zkkw', 'How to Write Guitar Riffs Using Drums'), vid('_mUwjMQTP2k', 'When the drums are written first'), vid('cYzfCX2Siy8', 'How to Program Metal Drums'), vid('ekhd1-GYPDo', 'Introduction To Double Bass')] },
+  }),
+  L({
+    id: 'bt9-styles', unit: 9, n: 2, title: 'Drums and guitar in your styles: reggae, country, ska, funk, metal', minutes: 40, builds: ['bt9-riff'],
+    goal: 'Know how the drums and guitar share the job in the styles you play, starting with reggae\'s one drop.',
+    topics: ['beats', 'guitar', 'reggae', 'one drop', 'country', 'ska', 'funk', 'metal'],
+    why: [p('In every style the drums and guitar divide the work. The clearest case: the reggae **one drop** exists because a snare on 2 and 4 would **collide with the skank** guitar on those beats, so the drums move their accent to beat 3 (MusicRadar).')],
+    learn: [
+      ['1 · Reggae: one drop, steppers', [beat('reggae-backbeat', { vs: 'onedrop', label: 'Backbeat (fights the skank) vs one drop' }), beat('steppers'),
+        p('One drop: beat 1 **empty**, kick and rim together on 3, hats with a little swing and an open hat at the end. Steppers: four-on-the-floor under the skank. (Sources disagree on "rockers": some say a kick on every beat, some say 1 and 3.)')]],
+      ['2 · Country train beat and ska', [beat('train'), beat('ska'), p('The train beat is snare 16ths with accents on 2 and 4 (try brushes). Ska puts the hats on the off-beats, right with the skank.')]],
+      ['3 · Funk and metal', [p('Funk: guitar scratches are the hi-hat\'s partner; keep the guitar\'s 16ths and the drums\' 16ths in the same swing. Metal: the kick doubles the riff\'s accents or gallop; the snare holds 2 and 4.'), beat('funk'), beat('metal-gallop')]],
+    ],
+    how: [ul('Jam → Pocket Band → Make me a backing track: "reggae one drop", "country train", "ska" — then Open in beat maker to see how it\'s built.', 'Style starters in the beat maker (Studio ▾).')],
+    hear: { blocks: [p('One drop or backbeat?'), beat('onedrop', { hide: true })], drills: [open('Rebuild the one drop', 'onedrop', 5, 'beat 1 empty!')] },
+    mistakes: [['A 2-and-4 snare under a reggae skank.', 'The one drop: accent on 3.'], ['Guitar and drums both busy in funk.', 'Share the 16ths; leave each other gaps.']],
+    practice: { intro: 'Your styles, drums and guitar together.', goals: [['Reggae', [open('One drop + skank', 'onedrop', 8, 'skank on 2 and 4'), { label: 'The reggae course', go: { lesson: 'r1-skank' }, minutes: 10, note: 'skank and one drop on guitar' }]], ['Country/ska', [open('Train beat', 'train', 6, 'boom-chick on guitar'), open('Ska', 'ska', 6, 'skank on the off-beats')]], ['Funk/metal', [open('Funk', 'funk', 6, 'scratch with the ghosts'), open('Gallop', 'metal-gallop', 6, 'gallop riff with the kick')]]], challenge: { ...BM('your own one drop with a fill every 4 bars (side-stick → snare, laid-back triplet hats)', 10, 'Reggae round'), why: 'MusicRadar\'s reggae turnaround, in your own beat.' } },
+    use: [[p('Play each style\'s guitar part over its beat: skank over the one drop, boom-chick over the train beat, scratches over funk, gallop over metal.')], [BAND('your favourite style, guitar and band together')]],
+    check: { tasks: [{ skill: 'Apply', ...open('Build the one drop', 'onedrop', 4, 'from memory') }, { skill: 'Hear', ...open('One drop or backbeat?', 'reggae-backbeat', 2, 'listen') }, { skill: 'Play', ...open('Skank over the one drop', 'onedrop', 5, 'on guitar') }], asks: '(1) why the one drop exists, (2) the one-drop pattern, (3) how funk drums and guitar share the 16ths', points: ['a 2-and-4 snare collides with the skank', 'beat 1 empty, kick and rim on 3', 'they share them and leave each other gaps'] },
+    deeper: { video: { id: 'veUbnfi7fwk', title: 'One Drop, 6 Variations' }, blocks: [vid('9vkgG13ooMY', 'Creating REALISTIC Reggae Drums, One Drop')] },
+  }),
+  L({
+    id: 'bt9-pro', unit: 9, n: 3, title: 'Going pro: remakes, finishing fast and your own sound', minutes: 40, builds: ['bt9-styles'],
+    goal: 'Build a weekly practice routine that turns you into a fast, personal beat maker.',
+    topics: ['beats', 'practice', 'remakes', 'workflow', 'style'],
+    why: [p('What separates a pro, according to the teachers: a **personal feel and sound palette**, rebuilding any groove by ear, arrangements that serve the song, and **finishing ideas in 10–20 minutes** (Soundfly). The way there is short, timed, regular practice.')],
+    learn: [
+      ['1 · A weekly routine', [ul('**Monday · Remake**: 4–8 bars of a song\'s drums in 10–15 minutes (Roland).', '**Tuesday · New style**: a beat in a genre you don\'t play.', '**Wednesday · Feel**: one beat, five swings and loudness shapes.', '**Thursday · Band**: add bass (hum it) and chords over Tuesday\'s beat.', '**Friday · Finish**: a full A–D song with your guitar, then save it.'), p('Soundfly: cut idea time from 20 to 15 to 10 minutes, use limits (one kit, three sounds), and finish what you start. EDMProd: remake songs just past your level and save what you learn as templates.')]],
+      ['2 · Your sound', [ul('Record your own pad sounds (guitar knocks, your voice, Get a sound).', 'Keep favourite beats as templates (Saved beats).', 'Choose your feel on purpose: your swing amount, your ghost habits.')]],
+      ['3 · The checklist (catches beginner mistakes)', [ul('Are all hits the same loudness?', 'More than four sounds on one step?', 'Eight identical bars with no fill or change?', 'Boom bap or lo-fi with no swing?', 'Snare in the wrong place for the style?', 'Tempo outside the style\'s range?')]],
+    ],
+    how: [ul('Count-in + Click + ● Rec for quick ideas; Beatbox it for ideas away from the pads.', 'Saved beats (FX & Export ▾) for templates; Bounce for finished songs; My recordings to compare week to week.', 'The Pocket Band → Open in beat maker gives you a style\'s band to remake.')],
+    hear: { blocks: [p('Remake drill: rebuild these by ear, timed.'), beat('mystery1', { hide: true }), beat('boombap', { hide: true }), beat('afrobeats', { hide: true })], drills: [open('Timed remake', 'boombap', 10, 'by ear in 10 minutes')] },
+    mistakes: [['Endless tweaking of one loop.', 'Finish ideas; time-box them.'], ['Only making beats in your favourite style.', 'One new style a week.']],
+    practice: { intro: 'Run the weekly routine for a month.', goals: [['This week', [BM('Monday remake (15 min)', 15), BM('Tuesday new style (10 min)', 10)]], ['Finish', [BM('Friday: a finished A–D song with guitar', 30), REC('keep it in My recordings')]]], challenge: { ...BM('ten beats this week, ten minutes each', 100, 'Ten in a week'), why: 'Volume with limits builds speed and taste (Soundfly).' } },
+    use: [[p('Make a beat for a song you\'re learning on guitar every week, and play the song over it. Your guitar practice and beat practice become one habit.')], [LOOP('this week\'s song over your own beat')]],
+    check: { tasks: [{ skill: 'Apply', ...BM('a finished A–D song in 20 minutes', 20) }, { skill: 'Hear', ...open('Timed remake', 'afrobeats', 10, 'by ear') }, { skill: 'Play', ...LOOP('your guitar over your finished song') }], asks: '(1) what marks a pro beat maker, (2) the weekly routine, (3) the beginner-mistake checklist', points: ['personal feel and sounds, remakes by ear, finishing fast', 'remake, new style, feel, band, finish', 'flat loudness, too many hits per step, no changes, no swing where needed, wrong snare, wrong tempo'] },
+    deeper: { blocks: [p('Keep going: every course lesson comes back for short reviews on its review days (Learn → Today), and the beat maker\'s Helper can coach a beat you\'re working on.')] },
+  }),
+]
+
+export const BEATS: CourseLesson[] = [...U1, ...U2, ...U3, ...U4, ...U5, ...U6, ...U7, ...U8, ...U9]
