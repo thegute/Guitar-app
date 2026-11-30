@@ -19,3 +19,18 @@ Checked: tsc, full npm test (pass), a crawl of every menu tab + sub-page at 360 
 10. Out-of-date browser tests (screens moved: Learn Course tab merged into Today, beat maker cockpit, circle levels, lesson tab
     drawer, Ask bubble): windows, cockpit, vibe, circle-link, lessontab, batch-h2-h3, tips, course-studio, game, build14 tour,
     ui-scan. They need updating so they catch real bugs again.
+
+## Done 2026-11-29 (owner: "fix 1, 2, 3, 8, 9, 10 ONLY")
+- 1–3 fixed in styles.css (window bars wrap ≤560 px, `.learn` minmax(0,1fr), 7-column bottom menu with ◐/⌄ stacked).
+- 8 fixed (looper → Riff Scanner on Listen, full page). 9: Day --gold-text #8a5400; the other two were test timing (no app bug).
+- 10: tests updated (commit b0d48c3). Now they run to the end and show REAL problems, reported to the owner, NOT fixed:
+  a. "Practise this on the Circle (Ch 5)" opens the small Circle card in G: not chapter 5, not the lesson's key
+     (openCircleMastery now defaults to a floating card; links.ts openCircleForLesson needs { fullPage: true }).
+  b. Lesson tab floating window opens taller than the screen: "Scan this page" sits below the bottom edge (cover + inner).
+  c. On Play, a floating window (3D Hand Coach / tip) can cover the ✨ Ask button.
+  d. Fretboard Game mode buttons run off the right edge (cover + inner); Jam choice cards' text cut on the cover screen.
+  e. 21 low-contrast labels, mostly Gemini's new beat maker / Jam (4-Count, On, Jam Stage, Flow chips), Chords "Open · C", Play "Hand".
+  f. Play toolbar now has 7 buttons (owner wanted it kept as it was; Gemini added Hand).
+  g. Floating Licks card "↗ full page" opens the library on All keys (loses the song's key).
+  h. Game Mode In time right after a finished run can end at once / score 0 (maybe starts from the end) — needs a phone check.
+  i. Lick chainer / Chords: a few long lick names squashed into 3–4 lines.
