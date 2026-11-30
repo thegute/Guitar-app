@@ -2,7 +2,7 @@
 """The Making-beats course's videos and the teachers' beats, from what Gemini wrote on the Mac (run-mac.js --beats / --grids).
 
   python3 beats-to-ts.py videos <review-review-7-beats.json> <video_lessons.md> src/course/watchBeats.ts
-  python3 beats-to-ts.py grids  <grids-7-beats.json> <review-review-7-beats.json> <video_lessons.md> src/course/teacherBeats.ts
+  python3 beats-to-ts.py grids  <grids-7-beats.json> <review-review-7-beats.json> <video_lessons.md> src/course/teacherBeatsData.ts
 
 videos: 2-3 videos per lesson (best fit + teaching), each with its best part on the lesson's first Learn step and its
 before/after moments on the "Hear it" step. Teacher = the channel name from the research notes (checked with YouTube

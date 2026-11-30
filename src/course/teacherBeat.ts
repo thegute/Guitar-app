@@ -1,9 +1,9 @@
 // A teacher's beat from a Making-beats video: the groove the teacher shows on screen or plays, written out by Gemini three
 // times from the clip alone and kept only where the tries agree and land on the hits it heard (tools/video-notes/beats-to-ts.py
-// makes teacherBeats.ts). It plays and opens like the course's own beats (BeatBlock); you check it by ear and say
+// makes teacherBeatsData.ts). It plays and opens like the course's own beats (BeatBlock); you check it by ear and say
 // "Sounds right" or "Sounds wrong" (kept on this phone: kg:teacherBeatVotes), and a beat you marked wrong folds away.
 import type { BeatRecipe } from './beatRecipes'
-import { TEACHER_BEATS } from './teacherBeats'
+import { TEACHER_BEATS } from './teacherBeatsData'
 
 export interface TeacherBeat extends BeatRecipe {
   lesson: string

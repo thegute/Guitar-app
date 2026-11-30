@@ -9,7 +9,7 @@ import { audio } from '../audio/engine'
 import { playInstr } from '../studio/sounds'
 import { loadBeat, saveBeat, type Beat, type DrumRow } from '../studio/beat'
 import { pc } from '../theory/notes'
-import { TEACHER_BEATS } from './teacherBeats'
+import { TEACHER_BEATS } from './teacherBeatsData'
 
 export interface RecipeRow { v: Voice; g: string; /** the row's own length in steps (polyrhythm) */ len?: number }
 export interface BeatRecipe {
