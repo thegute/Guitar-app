@@ -45,7 +45,9 @@ const rockRows = (b: ReturnType<typeof blankBeat>) => ({ ...b, rows: b.rows.map(
 const startRock = (o: Parameters<typeof blankBeat>[0] = {}) => () => { loadStart(rockRows(blankBeat({ bpm: 96, ...o }))); openBeatMaker() }
 const menuStep = (menu: 'sounds' | 'studio' | 'ai' | 'fx', label: string, item: string, why: string): TourStep[] => [
   { say: `Tap **${label} ▾** at the top of the beat maker.`, target: `[data-testid=gb-menu-${menu}]`, tap: true, hint: `Look for ${label} ▾ in the top row of the beat maker.` },
-  { say: `Tap **${item}**: ${why}`, target: menuItem(item), tap: true, hint: `In the little menu that opened, tap ${item}.` },
+  { say: `Tap **${item}**: ${why}`, target: menuItem(item), tap: true, hint: `In the little menu that opened, tap ${item}.`,
+    // the menu closed again (a tap elsewhere, the beat starting): open it again so the item is there to tap
+    enter: () => { let n = 0; const id = setInterval(() => { if (++n > 6 || menuItem(item)()) { clearInterval(id); if (!menuItem(item)()) (document.querySelector(`[data-testid=gb-menu-${menu}]`) as HTMLElement | null)?.click() } }, 250) } },
 ]
 const done = (say = 'Tap **Done** on that window to put it away (your beat stays).'): TourStep => ({ say, target: '[data-testid=gb-tool-close]', tap: true })
 const press = (say: string): TourStep => ({ say, target: PLAY, tap: true, check: isPlaying, hint: 'The Play button is top left in the beat maker.' })
