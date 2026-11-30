@@ -18,6 +18,10 @@ export interface LyriaLiveConfig {
   density: number      // 0..1
   brightness: number   // 0..1
   guidance: number     // 0..6 (default 4.0)
+  /** less bass / less drums / only bass and drums (Lyria RealTime config; added for the Backing track window) */
+  muteBass?: boolean
+  muteDrums?: boolean
+  onlyBassAndDrums?: boolean
 }
 
 export function getGeminiApiKey(): string {
@@ -218,8 +222,16 @@ export class LyriaRealTimeSession {
         density: Number(Math.max(0, Math.min(1, cfg.density)).toFixed(2)),
         brightness: Number(Math.max(0, Math.min(1, cfg.brightness)).toFixed(2)),
         guidance: Number(Math.max(0.5, Math.min(6, cfg.guidance)).toFixed(2)),
+        ...(cfg.muteBass ? { muteBass: true } : {}),
+        ...(cfg.muteDrums ? { muteDrums: true } : {}),
+        ...(cfg.onlyBassAndDrums ? { onlyBassAndDrums: true } : {}),
       },
     }))
+  }
+
+  /** a new tempo or key only takes effect after the model's context is reset (Google's docs): a hard change, no stop */
+  resetContext() {
+    if (this.ws && this.ready && this.ws.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify({ playbackControl: 'RESET_CONTEXT' }))
   }
 
   setVolume(v: number) {
