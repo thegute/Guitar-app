@@ -2,6 +2,7 @@
 // who has never made a beat (owner 2026-11-29). Each lesson of the Making beats course links the tours it uses.
 import type { Tour, TourStep } from './tour'
 import { byText } from './tour'
+import { refSong } from '../studio/refStore'
 import { PLAY, blankBeat, cell, firstMissing, hitsOf, isPlaying, liveBeat, loadStart, menuItem, openBeatMaker, pad } from './beatKit'
 
 const EIGHTHS = [1, 3, 5, 7, 9, 11, 13, 15]
@@ -265,6 +266,22 @@ export const TUNE_STACK: Tour = {
   done: 'Tuned kicks and 808s are why pro low end sounds clean. Bonus: on the Bass lane, the "808 sub (slides)" sound glides between notes that overlap: make a note long enough to touch the next one and it slides.',
 }
 
+export const REFERENCE: Tour = {
+  id: 'reference', title: 'Compare with a song you love', minutes: 6, lesson: 'bt9-pro',
+  goal: 'Bring in a YouTube song, loop a part, flip between it and your beat, and take its tempo.',
+  setup: startRock({ bpm: 96 }),
+  steps: [
+    ...menuStep('ai', 'AI & Band', 'Reference track', 'the song you compare with.'),
+    { say: 'Paste a **YouTube link** of a song with a beat you like (or tap **Or pick a song file**). Play the part you want, tap **Record it**, then **Stop** after 10–30 seconds. I\'ll wait.', target: '[data-testid=ref-track]', check: () => !!refSong(), hint: 'Paste a link in the box, then Record it while the video plays.' },
+    { say: 'Tap **My beat**: your beat plays. Then **The song**. Flip a few times: which kick is bigger? Which hats are brighter?', target: '[data-testid=ref-hear-beat]', tap: true },
+    { say: 'Now **The song**.', target: '[data-testid=ref-hear-song]', tap: true },
+    { say: 'If the tempo it found looks right, tap **Use … BPM** so your beat matches the song. (Not sure? Tap Next.)', target: '[data-testid=ref-facts]', next: true },
+    { say: 'Move **Loop from** to the part you want to match (a chorus, say). Then change one thing in your beat and flip again. Tap Next when you\'re done.', target: '[data-testid=ref-from]', next: true },
+    done(),
+  ],
+  done: 'Pros check against a reference every few minutes: your ears get used to your own beat fast. The song stays on this phone while the app is open.',
+}
+
 export const SAVE_EXPORT: Tour = {
   id: 'save-export', title: 'Save your beat', minutes: 3, lesson: 'bt9-pro',
   goal: 'Name and save a beat, and make a WAV of it.',
@@ -301,7 +318,7 @@ export const HUM: Tour = {
 }
 
 /** every tour, by id */
-export const BEAT_TOURS: Tour[] = [FIRST_BEAT, LOUD_SOFT, TEMPO_KEY, EDIT_TOOLS, RECORD_PADS, SWING_TOUR, POCKET, ROLLS, BARS_COPY, SCENES, BASS_LANE, TUNE_STACK, SOUNDS, MIX, SAVE_EXPORT, BEATBOX, HUM]
+export const BEAT_TOURS: Tour[] = [FIRST_BEAT, LOUD_SOFT, TEMPO_KEY, EDIT_TOOLS, RECORD_PADS, SWING_TOUR, POCKET, ROLLS, BARS_COPY, SCENES, BASS_LANE, TUNE_STACK, SOUNDS, MIX, REFERENCE, SAVE_EXPORT, BEATBOX, HUM]
 export const beatTour = (id: string) => BEAT_TOURS.find(t => t.id === id)
 
 /** for the lesson checks: does the live beat have these hits (steps from 1)? */

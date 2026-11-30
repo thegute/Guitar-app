@@ -3,6 +3,7 @@ import './test-env'
 import { beatToMidi, GM_DRUM } from '../src/studio/beatMidi'
 import type { Beat } from '../src/studio/beat'
 import { tuneToKey } from '../src/studio/DrumMix'
+import { makeRef, matchGain } from '../src/studio/RefTrack'
 
 let checks = 0, failed = 0
 const ok = (c: boolean, m: string) => { checks++; if (!c) { failed++; console.log('FAIL', m) } }
@@ -59,5 +60,17 @@ ok(sw[0].t === 0 && sw[1].t === 240, 'even 8ths stay on the 8th (swing moves odd
 const nudged = read(beatToMidi({ ...beat, nudge: { snare: 20 } } as Beat)).tracks[1].filter(e => e.s === 0x99 && e.d2 > 0 && e.d1 === GM_DRUM.snare)
 ok(nudged[0].t === 480 + Math.round(0.02 * 2 * 480), `late snare: 20 ms at 120 BPM = 19 ticks late (${nudged[0].t})`)
 ok(tuneToKey(55, 'A') === 0 && tuneToKey(55, 'C') === 3 && tuneToKey(55, 'G') === -2 && tuneToKey(61.7, 'A') === -2, 'tune to the key')
+// reference track: a 100 BPM click track in A minor (A, C, E tones) -> tempo found, loudness matched
+{
+  const sr = 22050, secs = 12, x = new Float32Array(sr * secs)
+  for (let b = 0; b < secs * 100 / 60; b++) { const a = Math.floor(b * 0.6 * sr); for (let i = 0; i < 2000 && a + i < x.length; i++) x[a + i] += Math.exp(-i / 300) * (Math.random() * 2 - 1) * 0.8 }
+  const notes = [220, 261.63, 329.63]
+  for (let i = 0; i < x.length; i++) x[i] += 0.05 * notes.reduce((acc, f) => acc + Math.sin((2 * Math.PI * f * i) / sr), 0)
+  const r = makeRef(x, sr, 'test')
+  ok(r.bpm !== null && Math.abs(r.bpm - 100) <= 2, `reference tempo ~100 (${r.bpm})`)
+  ok(!!r.key && (r.key.root === 'A' && r.key.minor || r.key.root === 'C' && !r.key.minor), `reference key A minor / C major (${JSON.stringify(r.key)})`)
+  const g = matchGain(x, 0, 4, sr)
+  ok(g > 0.05 && g < 6, `match gain ${g}`)
+}
 console.log(`beat midi: ${checks - failed}/${checks}`)
 if (failed) process.exit(1)

@@ -6860,3 +6860,5 @@ body:has(.sheet-backdrop, .nav-scrim, .celebrate, .welcome, .art-viewer, .get-re
 .drum-mix { display: grid; gap: 6px; padding: 8px 10px; border-radius: var(--r-md); border: 1px solid var(--hairline); }
 .drum-mix-row { display: grid; grid-template-columns: minmax(90px, auto) minmax(0, 1fr) 82px; gap: 8px; align-items: center; }
 .drum-mix-val { text-align: right; }
+.ref-row { display: grid; grid-template-columns: minmax(80px, auto) minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.ref-hear button { min-width: 90px; }

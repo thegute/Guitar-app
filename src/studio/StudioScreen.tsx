@@ -60,6 +60,7 @@ import { BounceSave } from './BounceSave'
 import type { Handle } from '../audio/pluck'
 import { BeatGuideCoach, BeatHelperBar, FloatingBeatTransport, TrackStrip } from './BeatStudioUI'
 import { BeatStageView } from './BeatStageView'
+import { RefTrack } from './RefTrack'
 import { DrumMix } from './DrumMix'
 import { BeatMakerDeck, type BeatToolPopupId } from './BeatMakerDeck'
 import { AiSongCreatorModal } from './AiSongCreatorModal'
@@ -493,6 +494,8 @@ export function StudioScreen({ active, compact = false }: { active: boolean; com
         return <Practice t={tr()} beat={beat} flats={flats} />
       case 'fxpad':
         return <Effects t={tr()} playing={playing} play={play} />
+      case 'reference':
+        return <RefTrack t={tr()} beat={beat} setBeat={setBeat} playing={playing} play={play} />
       case 'mix':
         return (
           <div className="stack" style={{ gap: 10 }}>

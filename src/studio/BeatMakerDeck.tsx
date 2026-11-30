@@ -61,6 +61,7 @@ export type BeatToolPopupId =
   | 'pads16'
   | 'keys'
   | 'steps'
+  | 'reference'
   | 'roll'
   | 'layers'
   | 'voice'
@@ -107,6 +108,7 @@ const TOOL_TITLES: Record<Exclude<BeatToolPopupId, null>, string> = {
   pads16: '16-Pad Sampler & Mic Record',
   keys: 'Full Piano Keyboard',
   steps: 'Step Sequencer Grid',
+  reference: 'Reference track (compare with a song)',
   roll: 'Full Piano Roll',
   layers: 'Drum Layers',
   voice: 'Voice Synth Studio (Hum-to-Synth)',
@@ -781,6 +783,9 @@ export function BeatMakerDeck({
                 </button>
                 <button type="button" className="gb-menu-item" onClick={() => openPopup('stage')}>
                   <span>AI Jam Stage (53 Styles)</span><span className="gb-menu-sub">Prompt · Roles</span>
+                </button>
+                <button type="button" className="gb-menu-item" onClick={() => openPopup('reference')} data-testid="gb-open-reference">
+                  <span>Reference track</span><span className="gb-menu-sub">Compare · YouTube</span>
                 </button>
                 <button type="button" className="gb-menu-item" onClick={() => openPopup('vibe')}>
                   <span>Match a Song's Vibe</span><span className="gb-menu-sub">Auto-groove</span>
