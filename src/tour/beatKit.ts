@@ -42,6 +42,8 @@ export function blankBeat(o: { voices?: DrumRow['voice'][]; bpm?: number; bars?:
     ...loadBeat(), name: 'My first beat', bpm: o.bpm ?? 90, bars, swing: o.swing ?? 0, kit: o.kit ?? 'studio',
     rows: (o.voices ?? ['kick', 'snare', 'hat']).map(v => row(v, n)), layers: [], tracks: [],
     part: 'A', parts: undefined, chain: undefined, chainOn: false,
+    // a fresh start: none of the last tour's time signature, push/pull, drum mix, tuning or stacks
+    time: '4/4', nudge: undefined, strip: undefined, duck: 0, tune: undefined, stack: undefined,
   }
 }
 export function loadStart(b: Beat) { pushBeat(b); try { localStorage.removeItem('kg:beatSong') } catch { /* private */ } }
