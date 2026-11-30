@@ -1,4 +1,5 @@
 // Theory lessons: the chapter list and the lesson reader with playable examples.
+import { TourButton } from '../tour/TourButton'
 import { BeatBlock } from '../course/BeatBlock'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Fretboard } from '../components/Fretboard'
@@ -124,6 +125,7 @@ export function BlockView({ b, inst, onGo }: { b: Block; inst: Instrument; onGo:
   if ('prog' in b) return <button className="btn sm lesson-play" onClick={() => playProg(b.prog.chords.map(c => c.map(m => m + k)), b.prog.gap)}>▶ {b.prog.label}{moved}</button>
   if ('rhythm' in b) return <RhythmBlock {...b.rhythm} />
   if ('beat' in b) return <BeatBlock {...b.beat} onGo={onGo} />
+  if ('tour' in b) return <TourButton id={b.tour} />
   if ('video' in b) return <div className="stack" style={{ gap: 4 }}>{b.video.note && <p className="small muted" style={{ margin: 0 }}>{rich(b.video.note)}</p>}<LessonVideoCard video={b.video} /></div>
   if ('circle' in b) {
     return (

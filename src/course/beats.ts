@@ -92,7 +92,8 @@ const U1: CourseLesson[] = [
       ]],
     ],
     how: [
-      p('Open **Jam → Beat maker**. The big buttons are the **pads**: tap one to hear it. The **Grid** tab shows the 16 steps per bar as rows (one per drum): tap a box to put a hit there, tap again to take it out.'),
+      { tour: 'first-beat' },
+      p('The beat maker opens as a floating window over this lesson (move it, resize it from the corner, fade it with ◐, or shrink it to a bubble). The big buttons are the **pads**: tap one to hear it. **Studio ▾ → Step Sequencer Grid** shows the 16 steps per bar as rows (one per drum): tap a box to put a hit there, tap again to take it out.'),
       ul('**Play** plays the loop; **Count-in** (on the edit row) gives you clicks first.',
         '**Click** adds a metronome tick so you can hear the beats.',
         '**Undo** takes back the last thing you did, as many times as you like; **Redo** puts it back.',

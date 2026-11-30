@@ -6831,3 +6831,24 @@ body:has(.sheet-backdrop, .nav-scrim, .celebrate, .welcome, .art-viewer, .get-re
 .teacher-beat.right { border-color: color-mix(in srgb, var(--mint) 60%, var(--hairline)); }
 .teacher-beat.wrong { opacity: 0.85; }
 .teacher-beat .beat-block { margin: 0; }
+/* Guided tours ("Do it with me"): the glowing ring round the button to tap and the coach card (tour/TourLayer.tsx) */
+.tour-layer { position: fixed; inset: 0; pointer-events: none; z-index: 2147483000; }
+.tour-ring { position: fixed; border-radius: var(--r-md); border: 3px solid var(--gold); box-shadow: 0 0 0 4px color-mix(in srgb, var(--gold) 35%, transparent), 0 0 22px 6px color-mix(in srgb, var(--gold) 55%, transparent); animation: tour-pulse 1.2s ease-in-out infinite; transition: left .15s, top .15s, width .15s, height .15s; }
+@keyframes tour-pulse { 50% { box-shadow: 0 0 0 9px color-mix(in srgb, var(--gold) 12%, transparent), 0 0 30px 10px color-mix(in srgb, var(--gold) 40%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .tour-ring { animation: none; } }
+.tour-card { position: fixed; pointer-events: auto; background: var(--surface); color: var(--ink); border: 2px solid var(--gold); border-radius: var(--r-lg); box-shadow: 0 10px 34px rgba(0,0,0,.45); overflow: hidden; }
+.tour-bar { display: flex; align-items: center; gap: 6px; padding: 6px 8px; background: color-mix(in srgb, var(--gold) 18%, var(--surface)); cursor: grab; touch-action: none; user-select: none; }
+.tour-grip { color: var(--ink-3); }
+.tour-spacer { flex: 1; }
+.tour-x { border: 0; background: transparent; color: var(--ink); min-width: 32px; min-height: 32px; border-radius: var(--r-sm); }
+.tour-body { display: grid; gap: 8px; padding: 10px 12px 12px; }
+.tour-say { margin: 0; font-size: 16px; line-height: 1.35; }
+.tour-hint { margin: 0; font-size: 14px; color: var(--coral); font-weight: 600; }
+.tour-btns { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.tour-dots { display: flex; gap: 4px; flex-wrap: wrap; }
+.tour-dots i { width: 8px; height: 8px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 20%, transparent); }
+.tour-dots i.done { background: var(--mint); }
+.tour-dots i.on { background: var(--gold); }
+.tour-pill { position: fixed; pointer-events: auto; border: 2px solid var(--gold); background: var(--surface); color: var(--ink); border-radius: var(--r-pill); padding: 6px 12px; font-weight: 700; display: inline-flex; gap: 6px; align-items: center; }
+.tour-start { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: var(--r-md); border: 2px solid var(--gold); background: color-mix(in srgb, var(--gold) 10%, var(--surface)); margin: 8px 0; flex-wrap: wrap; }
+.tour-start.done { border-color: color-mix(in srgb, var(--mint) 70%, var(--hairline)); background: var(--surface); }

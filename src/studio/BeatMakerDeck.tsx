@@ -1357,6 +1357,7 @@ export function BeatMakerDeck({
           width={560}
           minW={280}
           openNarrow
+          wide
           testId="gb-tool-modal"
           onHide={() => setToolPopup(null)}
           headerExtra={

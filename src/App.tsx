@@ -21,6 +21,7 @@ import { CourseReturnBar } from './link/CourseReturnBar'
 import { AskBubble } from './assistant/AskBubble'
 import { FloatingLooper } from './looper/FloatingLooper'
 import { FloatLayer } from './float/FloatLayer'
+import { TourLayer } from './tour/TourLayer'
 import { SoundPill } from './components/SoundPill'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { GlobalChordPeek } from './components/ChordPeek'
@@ -205,6 +206,7 @@ function MainApp() {
         <SessionBar />
         <CourseReturnBar activeTab={tab} />
         <FloatLayer />
+        <TourLayer />
         <StrumFloatNeck />
         <GlobalChordPeek inst={inst} />
         <RigNotice />

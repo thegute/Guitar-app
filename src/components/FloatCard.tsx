@@ -108,15 +108,17 @@ interface Props {
   noOpacity?: boolean
   /** hide content zoom controls on pure menu/tool bars */
   noZoom?: boolean
+  /** start nearly as wide as the screen on a phone (a tool window with a grid, not a small helper card) */
+  wide?: boolean
 }
 
 export function FloatCard(p: Props) {
   return createPortal(<FloatCardIn {...p} />, document.body)
 }
 
-function FloatCardIn({ id, where, title, bubble, icon, children, onHide, width = 240, minW = 160, alert, dodgeCursor, label, testId, bubbleTestId, order = 0, openNarrow, headerExtra, bubbleExtra, noOpacity, noZoom }: Props) {
+function FloatCardIn({ id, where, title, bubble, icon, children, onHide, width = 240, minW = 160, alert, dodgeCursor, label, testId, bubbleTestId, order = 0, openNarrow, headerExtra, bubbleExtra, noOpacity, noZoom, wide }: Props) {
   // on a narrow screen (the Fold's cover, a phone) a card you haven't opened yourself starts as a small bubble, so it never covers the tab
-  const fresh = (): Place => stored(id, where) ?? { x: 0.98, y: Math.min(0.85, 0.3 + order * 0.14), w: Math.min(width, Math.round((typeof innerWidth === 'number' ? innerWidth : 400) * 0.6)), min: sizeClass() === 'narrow' && !openNarrow, opacity: 1 }
+  const fresh = (): Place => stored(id, where) ?? { x: 0.98, y: Math.min(0.85, 0.3 + order * 0.14), w: Math.min(width, Math.round((typeof innerWidth === 'number' ? innerWidth : 400) * (wide ? 0.97 : 0.6))), min: sizeClass() === 'narrow' && !openNarrow, opacity: 1 }
   const [place, setPlace] = useState<Place>(fresh)
   const [opacityOpen, setOpacityOpen] = useState(false)
   const [z, setZ] = useState(() => bringToFront())
@@ -198,7 +200,24 @@ function FloatCardIn({ id, where, title, bubble, icon, children, onHide, width =
     }
     addEventListener('kg-float-arrange', onArrange)
     addEventListener('kg-float-minall', onMinAll)
-    return () => { removeEventListener('kg-float-arrange', onArrange); removeEventListener('kg-float-minall', onMinAll) }
+    // a guided tour points at something inside this card that's off the screen (or the card is a bubble): open it and move
+    // it so that thing shows (tour/TourLayer.tsx)
+    const onReveal = (e: Event) => {
+      const target = (e as CustomEvent<{ el?: Element }>).detail?.el
+      const me = box.current
+      if (!target || !me || !me.contains(target)) return
+      const H0 = innerHeight, a = me.getBoundingClientRect(), t = target.getBoundingClientRect()
+      const bottomSafe0 = innerWidth < 600 ? 72 : 8
+      if (t.top >= 8 && t.bottom <= H0 - bottomSafe0) return
+      // move the card up (or down) so the target sits in the middle of what's left of the screen
+      const want = Math.max(8, Math.min(H0 - bottomSafe0 - t.height, H0 * 0.35))
+      const newTop = Math.max(4, Math.min(H0 - 80, a.top + (want - t.top)))
+      save({ ...place, min: false, y: newTop / H0 })
+      // still off the bottom (a tall card): scroll inside it
+      setTimeout(() => { try { target.scrollIntoView({ block: 'center', behavior: 'smooth' }) } catch { /* old browsers */ } }, 60)
+    }
+    addEventListener('kg-float-reveal', onReveal)
+    return () => { removeEventListener('kg-float-arrange', onArrange); removeEventListener('kg-float-minall', onMinAll); removeEventListener('kg-float-reveal', onReveal) }
   }, [id, where, order, width, minW, place]) // eslint-disable-line react-hooks/exhaustive-deps
   // a two-finger pinch on the card zooms what's under it (the tab, a neck): one finger still moves and taps the card
   useEffect(() => {

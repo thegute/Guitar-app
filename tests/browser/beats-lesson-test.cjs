@@ -1,5 +1,5 @@
 // Making beats lessons + the floating beat maker (owner 2026-11-29: the beat maker opens as a floating window over the lesson).
-// node tests/browser/beats-lesson-test.cjs [float]   (vite preview on :4173)
+// node tests/browser/beats-lesson-test.cjs [float] [tour]   (vite preview on :4173)
 const { chromium } = require('playwright')
 const only = process.argv.slice(2)
 const want = k => !only.length || only.includes(k)
@@ -58,6 +58,48 @@ async function openLesson(p, id) {
       if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) fail(`${n}: sideways scroll`)
       await p.screenshot({ path: `tests/browser/out/beats-float-${n}.png` })
     } catch (e) { fail(`${n}: ${e.message.split('\n')[0]}`) }
+    if (p.errs.length) fail(`${n}: page errors ${p.errs.slice(0, 2).join(' | ')}`)
+    await p.close()
+  }
+
+  // "Do it with me: Your first beat": every step done by really tapping, the guide moves on by itself, a wrong tap gets a hint
+  if (want('tour')) for (const [w, h, n, theme] of [[412, 915, 'cover', 'psy'], [840, 757, 'inner', 'night']]) {
+    const p = await page(b, w, h, theme)
+    try {
+      await openLesson(p, 'bt1-grid')
+      for (let i = 0; i < await p.locator('.deep-rail-step').count(); i++) {
+        await p.locator('.deep-rail-step').nth(i).click(); await p.waitForTimeout(120)
+        if (await p.locator('[data-testid=tour-start-first-beat]').count()) break
+      }
+      await p.click('[data-testid=tour-start-first-beat] [data-testid=tour-go]')
+      await p.waitForSelector('[data-testid=tour-card]'); await p.waitForSelector('[data-testid=fc-beats] [data-testid=gb-play-btn]', { timeout: 12000 })
+      const say = async () => (await p.locator('[data-testid=tour-say]').innerText().catch(() => '')).slice(0, 60)
+      await p.click('[data-testid=tour-next]')
+      // a wrong tap first
+      await p.locator('[data-testid=gb-menu-sounds]').first().click(); await p.waitForTimeout(300)
+      if (!await p.locator('[data-testid=tour-hint]').count()) fail(`${n}: no hint after a wrong tap`)
+      await p.locator('[data-testid=gb-menu-sounds]').first().click(); await p.waitForTimeout(200)
+      for (let k = 0; k < 30; k++) {
+        if (await p.locator('[data-testid=tour-finished]').count()) break
+        const s = await say()
+        let ring = null
+        for (let k2 = 0; k2 < 12; k2++) { const a = await p.locator('[data-testid=tour-ring]').boundingBox().catch(() => null); await p.waitForTimeout(250); const b2 = await p.locator('[data-testid=tour-ring]').boundingBox().catch(() => null); if (a && b2 && Math.abs(a.y - b2.y) < 1 && Math.abs(a.x - b2.x) < 1) { ring = b2; break } }
+        if (!ring) { fail(`${n}: no glowing ring at "${s}"`); await p.screenshot({ path: `tests/browser/out/tour-noring-${n}.png` }); break }
+        if (await p.locator('[data-testid=tour-next]').count()) { await p.click('[data-testid=tour-next]'); continue }
+        // tap the middle of the ring (what a person would do)
+        await p.mouse.click(ring.x + ring.width / 2, ring.y + ring.height / 2)
+        await p.waitForTimeout(/Play/.test(s) ? 1600 : 700)
+        const moved = async () => { const r2 = await p.locator('[data-testid=tour-ring]').boundingBox().catch(() => null); return r2 && (Math.abs(r2.x - ring.x) > 2 || Math.abs(r2.y - ring.y) > 2) }
+        if ((await say()) === s && !await p.locator('[data-testid=tour-finished]').count() && !await moved()) { await p.waitForTimeout(800); if ((await say()) === s && !await moved()) { fail(`${n}: stuck at "${s}"`); await p.screenshot({ path: `tests/browser/out/tour-stuck-${n}.png` }); break } }
+      }
+      if (!await p.locator('[data-testid=tour-finished]').count()) fail(`${n}: the tour didn't finish`)
+      const beat = await p.evaluate(() => JSON.parse(localStorage.getItem('kg:studioBeat') || '{}'))
+      const hits = v => (beat.rows || []).find(r => r.voice === v)?.steps.map((x, i) => (x > 0 ? i : -1)).filter(i => i >= 0) ?? []
+      if (hits('kick').join() !== '0,8' || hits('snare').join() !== '4,12' || hits('hat').length !== 8) fail(`${n}: the beat isn't the rock beat: ${hits('kick')} / ${hits('snare')} / ${hits('hat')}`)
+      if (!(await p.evaluate(() => JSON.parse(localStorage.getItem('kg:toursDone') || '{}')['first-beat']))) fail(`${n}: tour not marked done`)
+      await p.screenshot({ path: `tests/browser/out/tour-done-${n}.png` })
+      await p.click('[data-testid=tour-close]')
+    } catch (e) { fail(`${n} tour: ${e.message.split('\n')[0]}`); await p.screenshot({ path: `tests/browser/out/tour-err-${n}.png` }) }
     if (p.errs.length) fail(`${n}: page errors ${p.errs.slice(0, 2).join(' | ')}`)
     await p.close()
   }
