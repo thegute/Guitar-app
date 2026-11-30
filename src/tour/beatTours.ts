@@ -132,6 +132,25 @@ export const SWING_TOUR: Tour = {
   done: 'Swing is what makes boom bap, funk, blues and lo-fi feel good. On an MPC, 54% ≈ 25 here, 58% ≈ 50, 62% ≈ 75, 66% ≈ 100.',
 }
 
+export const TIME_SIG: Tour = {
+  id: 'time', title: 'Triplets and odd times', minutes: 6, lesson: 'bt5-shuffle',
+  goal: 'Switch the grid to triplets and write a real shuffle, then try 3/4 and 7/8.',
+  setup: () => { loadStart(blankBeat({ bpm: 80 })); openBeatMaker() },
+  steps: [
+    ...menuStep('fx', 'FX & Export', 'Settings & Quantize', 'where the time signature is.'),
+    { say: 'Under **Time**, pick **4/4 in triplets (12/8 feel)**: every beat now splits in **three** instead of four.', target: '[data-testid=gb-time]', check: () => liveBeat().time === '4/4t', hint: 'Open the Time list and pick "4/4 in triplets".' },
+    done(),
+    ...menuStep('studio', 'Studio', 'Step Sequencer Grid', 'the boxes, now counted "1 trip let 2 trip let…".'),
+    { say: 'Kick on **1** and **3**: boxes **1** and **7**.', target: () => document.querySelector(cell('kick', hitsOf('kick').includes(0) ? 7 : 1)), check: () => hitsOf('kick').includes(0) && hitsOf('kick').includes(6) },
+    { say: 'Snare on **2** and **4**: boxes **4** and **10**.', target: () => document.querySelector(cell('snare', hitsOf('snare').includes(3) ? 10 : 4)), check: () => hitsOf('snare').includes(3) && hitsOf('snare').includes(9) },
+    { say: 'Now the shuffle: hi-hat on each beat and its **"let"**: boxes **1, 3, 4, 6, 7, 9, 10, 12** (long-short, long-short).', target: firstMissing('hat', [1, 3, 4, 6, 7, 9, 10, 12]), check: () => [1, 3, 4, 6, 7, 9, 10, 12].every(k => hitsOf('hat').includes(k - 1)) },
+    done(),
+    playedThenStopped('Press **▶ Play**: a true shuffle, the blues feel. Swing fakes this; triplets are the real thing. **■ Stop** when you\'re ready.'),
+    { say: 'Other times live in the same list: **3/4** (waltz), **6/8** (two big beats of three), **5/4** and **7/8** (prog). Each has its own count above the grid. Tap Next.', next: true },
+  ],
+  done: 'Triplets for shuffles, slow blues and trap triplet rolls; 3/4 and 6/8 for ballads and folk; 5/4 and 7/8 for prog. Your guitar riff decides which one.',
+}
+
 export const ROLLS: Tour = {
   id: 'rolls', title: 'Hi-hat rolls and maybe-hits', minutes: 4, lesson: 'bt6-rolls',
   goal: 'Put a trap hi-hat roll in, and a kick that only plays sometimes.',
@@ -336,7 +355,7 @@ export const HUM: Tour = {
 }
 
 /** every tour, by id */
-export const BEAT_TOURS: Tour[] = [FIRST_BEAT, LOUD_SOFT, TEMPO_KEY, EDIT_TOOLS, RECORD_PADS, SWING_TOUR, POCKET, ROLLS, BARS_COPY, SCENES, SONG, BASS_LANE, TUNE_STACK, SOUNDS, MIX, REFERENCE, SAVE_EXPORT, BEATBOX, HUM]
+export const BEAT_TOURS: Tour[] = [FIRST_BEAT, LOUD_SOFT, TEMPO_KEY, EDIT_TOOLS, RECORD_PADS, SWING_TOUR, TIME_SIG, POCKET, ROLLS, BARS_COPY, SCENES, SONG, BASS_LANE, TUNE_STACK, SOUNDS, MIX, REFERENCE, SAVE_EXPORT, BEATBOX, HUM]
 export const beatTour = (id: string) => BEAT_TOURS.find(t => t.id === id)
 
 /** for the lesson checks: does the live beat have these hits (steps from 1)? */

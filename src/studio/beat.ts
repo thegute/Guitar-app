@@ -35,6 +35,8 @@ export interface Beat {
   drumVol: number
   /** push / pull: each drum a few milliseconds early (−) or late (+), the drummer's "pocket" (owner 2026-11-29, gap 2) */
   nudge?: Partial<Record<string, number>>
+  /** time signature / grid (TIMES id); missing = 4/4 in 16ths */
+  time?: string
   /** each drum's mix strip (gap 3): pan −1..1, tone low / mid / high in dB (−12..12), punch 0..1 (a compressor) */
   strip?: Partial<Record<string, DrumStrip>>
   /** duck to the kick 0..1: the bass and chords dip for a moment on every kick (sidechain) */
@@ -62,7 +64,21 @@ export type PartId = 'A' | 'B' | 'C' | 'D'
 export const PART_IDS: PartId[] = ['A', 'B', 'C', 'D']
 export interface PartContent { rows: DrumRow[]; layers?: DrumLayer[]; tracks: Track[] }
 export interface DrumLayer { id: string; label: string; rows: DrumRow[]; mute?: boolean; vol?: number }
-export const totalSteps = (b: Beat) => b.bars * STEPS_PER_BAR
+/** Time signatures and grids (owner 2026-11-29, gap 1): steps in a bar, steps per counted beat (the click and the
+ *  tempo's beat) and where the count's groups start (the bold columns). 4/4 in 16ths is the default. */
+export interface TimeSig { id: string; label: string; hint: string; steps: number; perBeat: number; groups: number[]; counts: string[]; /** for MIDI files: numerator, denominator */ sig: [number, number] }
+const c16 = (beats: number) => Array.from({ length: beats }, (_, b) => [String(b + 1), 'e', '&', 'a']).flat()
+export const TIMES: TimeSig[] = [
+  { id: '4/4', label: '4/4 (16ths)', hint: 'Almost every rock, pop, hip hop and dance beat.', steps: 16, perBeat: 4, groups: [0, 4, 8, 12], counts: c16(4), sig: [4, 4] },
+  { id: '4/4t', label: '4/4 in triplets (12/8 feel)', hint: 'Every beat split in three: shuffles, slow blues, doo-wop, trap triplet rolls.', steps: 12, perBeat: 3, groups: [0, 3, 6, 9], counts: [1, 2, 3, 4].flatMap(b => [String(b), 'trip', 'let']), sig: [12, 8] },
+  { id: '3/4', label: '3/4 (waltz)', hint: 'Three beats in a bar: waltzes, some ballads and folk songs.', steps: 12, perBeat: 4, groups: [0, 4, 8], counts: c16(3), sig: [3, 4] },
+  { id: '6/8', label: '6/8', hint: 'Two big beats, each split in three: ballads, folk, Irish jigs, some reggae and metal.', steps: 12, perBeat: 6, groups: [0, 6], counts: ['1', 'e', '&', 'a', '&', 'a', '2', 'e', '&', 'a', '&', 'a'], sig: [6, 8] },
+  { id: '5/4', label: '5/4', hint: 'Five beats: prog, film music, jazz.', steps: 20, perBeat: 4, groups: [0, 4, 8, 12, 16], counts: c16(5), sig: [5, 4] },
+  { id: '7/8', label: '7/8 (2+2+3)', hint: 'Seven eighth notes, counted 1-2, 1-2, 1-2-3: prog and Balkan music.', steps: 14, perBeat: 4, groups: [0, 4, 8], counts: ['1', 'e', '&', 'a', '2', 'e', '&', 'a', '3', 'e', '&', 'a', '&', 'a'], sig: [7, 8] },
+]
+export const timeOf = (b: Pick<Beat, 'time'>): TimeSig => TIMES.find(t => t.id === b.time) ?? TIMES[0]
+export const stepsPerBar = (b: Pick<Beat, 'time'>) => timeOf(b).steps
+export const totalSteps = (b: Beat) => b.bars * stepsPerBar(b)
 export const newId = () => Math.random().toString(36).slice(2, 9)
 
 /** The 16 pads for each kit (the beat's drum rows come from these). */
@@ -218,7 +234,7 @@ export function deleteStored(name: string) { try { localStorage.setItem(SAVED, J
 
 /** Change the number of bars, repeating what's there (or cutting it), in every part. */
 export function setBars(b: Beat, bars: Beat['bars']): Beat {
-  const n = bars * 16, old = totalSteps(b)
+  const n = bars * stepsPerBar(b), old = totalSteps(b)
   const fit = (c: PartContent): PartContent => ({
     rows: c.rows.map(r => ({ ...r, steps: Array.from({ length: n }, (_, i) => r.steps[i % old] ?? 0), ...(r.rat ? { rat: Array.from({ length: n }, (_, i) => r.rat![i % old] ?? 1) } : {}), ...(r.prob ? { prob: Array.from({ length: n }, (_, i) => r.prob![i % old] ?? 1) } : {}), ...(r.len && r.len > n ? { len: n } : {}) })),
     layers: (c.layers ?? []).map(L => ({ ...L, rows: L.rows.map(r => ({ ...r, steps: Array.from({ length: n }, (_, i) => r.steps[i % old] ?? 0) })) })),
@@ -347,4 +363,15 @@ export function buildSong(b0: Beat): Beat {
   D.layers = (D.layers ?? []).map(l => ({ ...l, rows: l.rows.map(cut) }))
   D.tracks = D.tracks.map(t => ({ ...t, notes: t.notes.filter(x => x.s <= last) }))
   return { ...b, part: 'A', parts: { B, C, D }, chain: ['A', 'A', 'B', 'A', 'B', 'C', 'B', 'D'], chainOn: true }
+}
+
+/** Change the time signature: every row gets the new length (what was there is kept where it still fits). */
+export function setTime(b: Beat, id: string): Beat {
+  const nt = TIMES.find(t => t.id === id) ?? TIMES[0]
+  if (nt.id === timeOf(b).id) return b
+  const oldSpb = stepsPerBar(b), n = b.bars * nt.steps
+  const map = (arr: number[] | undefined, fill: number) => arr ? Array.from({ length: n }, (_, i) => { const bar = Math.floor(i / nt.steps), k = i % nt.steps; return k < oldSpb ? arr[bar * oldSpb + k] ?? fill : fill }) : undefined
+  const fixRow = (r: DrumRow): DrumRow => ({ ...r, steps: map(r.steps, 0)!, ...(r.rat ? { rat: map(r.rat, 1) } : {}), ...(r.prob ? { prob: map(r.prob, 1) } : {}), len: undefined })
+  const fixTrack = (t: Track): Track => ({ ...t, len: undefined, notes: t.notes.map(x => { const bar = Math.floor(x.s / oldSpb), k = x.s % oldSpb; return k < nt.steps ? { ...x, s: bar * nt.steps + k } : null }).filter((x): x is PNote => !!x) })
+  return { ...b, time: nt.id === '4/4' ? undefined : nt.id, swing: nt.perBeat === 3 || nt.perBeat === 6 ? 0 : b.swing, rows: b.rows.map(fixRow), layers: (b.layers ?? []).map(L => ({ ...L, rows: L.rows.map(fixRow) })), tracks: b.tracks.map(fixTrack), parts: undefined, chain: undefined, chainOn: false }
 }

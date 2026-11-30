@@ -3,7 +3,7 @@
 // track 0 = tempo + time signature, track 1 = drums on channel 10 (General MIDI drum notes), then one track per instrument
 // part (bass, chords, keys …). Swing, loudness, quick repeats (rolls), per-drum timing (push/pull) and the bar length are kept.
 import type { Beat, DrumRow, Track } from './beat'
-import { STEPS_PER_BAR } from './beat'
+import { timeOf } from './beat'
 
 const PPQ = 480
 /** General MIDI drum notes for the kit's voices (anything else falls back to a close relative) */
@@ -45,21 +45,24 @@ const nameEv = (name: string): Ev => ({ t: 0, d: [0xff, 0x03, ...vlq(name.length
 
 /** ticks of a 16th step, with swing (every second 16th late) and a per-drum nudge in ms */
 function stepTick(i: number, beat: Beat, nudgeMs = 0): number {
-  const sixteenth = PPQ / 4
-  const swing = i % 2 === 1 ? (beat.swing ?? 0) * sixteenth * 2 : 0
+  const ts = timeOf(beat)
+  const sixteenth = PPQ / ts.perBeat
+  const swing = i % 2 === 1 && ts.perBeat === 4 ? (beat.swing ?? 0) * sixteenth * 2 : 0
   const msTicks = (nudgeMs / 1000) * (beat.bpm / 60) * PPQ
   return Math.max(0, i * sixteenth + swing + msTicks)
 }
 
 export function beatToMidi(beat: Beat, o: { loops?: number } = {}): Uint8Array {
   const loops = Math.max(1, o.loops ?? 1)
-  const n = beat.bars * STEPS_PER_BAR
-  const loopTicks = n * (PPQ / 4)
+  const ts = timeOf(beat)
+  const n = beat.bars * ts.steps
+  const step = PPQ / ts.perBeat
+  const loopTicks = n * step
   const usPerQ = Math.round(60_000_000 / beat.bpm)
   const meta: Ev[] = [
     nameEv(beat.name || 'KGuitar beat'),
     { t: 0, d: [0xff, 0x51, 0x03, (usPerQ >> 16) & 0xff, (usPerQ >> 8) & 0xff, usPerQ & 0xff], order: -1 },
-    { t: 0, d: [0xff, 0x58, 0x04, 4, 2, 24, 8], order: -1 },
+    { t: 0, d: [0xff, 0x58, 0x04, ts.sig[0], Math.round(Math.log2(ts.sig[1])), 24, 8], order: -1 },
   ]
   // drums: every row, every layer
   const rows: DrumRow[] = [...beat.rows.filter(r => !r.mute), ...(beat.layers ?? []).filter(l => !l.mute).flatMap(l => l.rows)]
@@ -74,7 +77,7 @@ export function beatToMidi(beat: Beat, o: { loops?: number } = {}): Uint8Array {
         if (lv <= 0) continue
         const rat = Math.max(1, r.rat?.[i % len] ?? 1)
         const t0 = L * loopTicks + stepTick(i, beat, nudge[r.voice] ?? 0)
-        const sub = (PPQ / 4) / rat
+        const sub = step / rat
         for (let k = 0; k < rat; k++) {
           const t = Math.round(t0 + k * sub)
           drums.push({ t, d: [0x99, note, vel(lv * (k ? 0.85 : 1))], order: 1 }, { t: t + Math.max(10, Math.round(sub * 0.5)), d: [0x89, note, 0], order: 0 })
@@ -94,7 +97,7 @@ export function beatToMidi(beat: Beat, o: { loops?: number } = {}): Uint8Array {
           const s = nt.s + rep * tlen
           if (s >= n) continue
           const on = Math.round(L * loopTicks + stepTick(s, beat))
-          const off = Math.round(on + Math.max(1, nt.l) * (PPQ / 4) * 0.95)
+          const off = Math.round(on + Math.max(1, nt.l) * step * 0.95)
           ev.push({ t: on, d: [0x90 | ch, Math.max(0, Math.min(127, nt.m)), vel(nt.v)], order: 1 }, { t: off, d: [0x80 | ch, Math.max(0, Math.min(127, nt.m)), 0], order: 0 })
         }
       }

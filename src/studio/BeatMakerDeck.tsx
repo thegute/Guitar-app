@@ -1190,7 +1190,8 @@ export function BeatMakerDeck({
                   </button>
                 </div>
               </div>
-              {[0, 8].map(offset => (
+              {(beat.time && beat.time !== '4/4') && <p className="small" style={{ margin: 0, color: '#fbbf24' }}>This beat is in {beat.time}: use Studio ▾ → Step Sequencer Grid to edit it.</p>}
+              {!(beat.time && beat.time !== '4/4') && [0, 8].map(offset => (
                 <div key={offset} className="gb-step-row">
                   {Array.from({ length: 8 }, (_, i) => {
                     const idx = offset + i

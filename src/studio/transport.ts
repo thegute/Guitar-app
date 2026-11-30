@@ -5,7 +5,7 @@ import { audio, masterInput, setDelayTempo } from '../audio/engine'
 import { playDrum, prepareKit, type Voice } from '../audio/drums'
 import { playClick, scheduleCountIn } from '../audio/metronome'
 import type { Handle } from '../audio/pluck'
-import { STEPS_PER_BAR, allRows, stripIsFlat, beatInPart, curPart, partsMade, playOrder, totalSteps, type Beat, type PartId } from './beat'
+import { allRows, stepsPerBar, timeOf, stripIsFlat, beatInPart, curPart, partsMade, playOrder, totalSteps, type Beat, type PartId } from './beat'
 import { instr, loadInstr, playInstr } from './sounds'
 import { isPlain, isUserPad, type PadDef } from './pads'
 import { playPad } from './padPlay'
@@ -180,9 +180,9 @@ export class StudioTransport {
     this.setBeat(beat)
   }
 
-  get stepDur() { return 60 / this.beat.bpm / 4 }
+  get stepDur() { return 60 / this.beat.bpm / timeOf(this.beat).perBeat }
   get loopDur() { return totalSteps(this.beat) * this.stepDur }
-  get barDur() { return STEPS_PER_BAR * this.stepDur }
+  get barDur() { return stepsPerBar(this.beat) * this.stepDur }
 
   /** A track's bus (volume + real-time lowpass filter + delay send + reverb send). */
   bus(trackId: string) {
@@ -304,7 +304,7 @@ export class StudioTransport {
     return ((s % n) + n) % n
   }
 
-  private swingOff(step: number) { return step % 2 === 1 ? this.beat.swing * this.stepDur : 0 }
+  private swingOff(step: number) { return step % 2 === 1 && timeOf(this.beat).perBeat === 4 ? this.beat.swing * this.stepDur : 0 }
 
   /** Start playing (after `countIn` beats of click). Returns the audio time of the first beat. */
   start(countIn = 0): number {
@@ -407,11 +407,11 @@ export class StudioTransport {
       }
       // Fill (held): a snare roll rising into toms over the last beat; let go and the next bar starts with a crash
       if (this.fillOn) {
-        const q = s % 16
-        const voice = q < 12 ? 'snare' : (['tom1', 'tom1', 'tom2', 'tom3'] as const)[q - 12]
-        this.drum(voice, t, 0.45 + 0.5 * (q / 15))
+        const spb = stepsPerBar(b), q = s % spb, tail = Math.min(4, spb)
+        const voice = q < spb - tail ? 'snare' : (['tom1', 'tom1', 'tom2', 'tom3'] as const)[Math.min(3, q - (spb - tail))]
+        this.drum(voice, t, 0.45 + 0.5 * (q / Math.max(1, spb - 1)))
         this.crashNext = true
-      } else if (this.crashNext && s % 16 === 0) { this.drum('crash', t, 0.95); this.crashNext = false }
+      } else if (this.crashNext && s % stepsPerBar(b) === 0) { this.drum('crash', t, 0.95); this.crashNext = false }
       for (const tr of b.tracks) {
         if (tr.mute) continue
         const ts = tr.len && tr.len > 0 && tr.len < n ? this.next % tr.len : s
@@ -438,8 +438,12 @@ export class StudioTransport {
           this.lastNote.set(tr.id, note.m)
         }
       }
-      const clickBar = b.rows.length > 0 && b.rows.every(r => r.len === b.bars * 12) ? 12 : 16
-      if (this.click && this.next % 4 === 0) playClick(t, 'wood', this.next % clickBar === 0 ? 'accent' : 'beat', 0.6)
+      // the click on every counted beat (the groups of the time signature; the old waltz rows of 12 count in 3)
+      const ts = timeOf(b)
+      const waltzRows = !b.time && b.rows.length > 0 && b.rows.every(r => r.len === b.bars * 12)
+      const spbC = waltzRows ? 12 : ts.steps, inBar = s % spbC
+      const onBeat = waltzRows ? inBar % 4 === 0 : ts.groups.includes(inBar)
+      if (this.click && onBeat) playClick(t, 'wood', inBar === 0 ? 'accent' : 'beat', 0.6)
       // the loop layers restart at the top of each pass
       if (s === 0 && this.next > 0) this.restartLayers(this.nextT)
       this.queue.push({ t, s, part })

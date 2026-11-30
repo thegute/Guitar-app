@@ -130,7 +130,7 @@ export function TourLayer() {
   }
   const n = st.tour.steps.length
   return createPortal(
-    <div className="tour-layer" data-testid="tour-layer">
+    <div className="tour-layer" data-testid="tour-layer" data-self>
       {rect && !st.finished && (
         <div className="tour-ring" aria-hidden="true" data-testid="tour-ring"
           style={{ left: rect.left - 6, top: rect.top - 6, width: rect.width + 12, height: rect.height + 12 }} />

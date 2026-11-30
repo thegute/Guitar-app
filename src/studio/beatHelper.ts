@@ -4,7 +4,7 @@ import type { Voice } from '../audio/drums'
 import type { PadId } from './pads'
 import {
   type Beat, type DrumRow, type PNote, type Track,
-  STEPS_PER_BAR, STARTERS, buildSong, chordNotesFor, newId, setBars, totalSteps,
+  STEPS_PER_BAR, stepsPerBar, STARTERS, buildSong, chordNotesFor, newId, setBars, totalSteps,
 } from './beat'
 import { pc } from '../theory/notes'
 
@@ -564,18 +564,19 @@ export function applyGuideStep(beat: Beat, stepIndex: 0 | 1 | 2 | 3 | 4): Helper
 export function copyBar1ToRest(beat: Beat): HelperResult {
   const target = beat.bars === 1 ? setBars(beat, 2) : beat
   const n = totalSteps(target)
+  const spb = stepsPerBar(target)
   const rows = target.rows.map(r => ({
     ...r,
-    steps: Array.from({ length: n }, (_, i) => r.steps[i % 16] ?? 0),
-    ...(r.rat ? { rat: Array.from({ length: n }, (_, i) => r.rat![i % 16] ?? 1) } : {}),
-    ...(r.prob ? { prob: Array.from({ length: n }, (_, i) => r.prob![i % 16] ?? 1) } : {}),
+    steps: Array.from({ length: n }, (_, i) => r.steps[i % spb] ?? 0),
+    ...(r.rat ? { rat: Array.from({ length: n }, (_, i) => r.rat![i % spb] ?? 1) } : {}),
+    ...(r.prob ? { prob: Array.from({ length: n }, (_, i) => r.prob![i % spb] ?? 1) } : {}),
   }))
   const tracks = target.tracks.map(tr => {
-    const bar1 = tr.notes.filter(x => x.s < 16)
+    const bar1 = tr.notes.filter(x => x.s < spb)
     if (bar1.length === 0) return tr
     const notes: PNote[] = []
     for (let bar = 0; bar < target.bars; bar++) {
-      for (const note of bar1) notes.push({ ...note, s: note.s + bar * 16 })
+      for (const note of bar1) notes.push({ ...note, s: note.s + bar * spb })
     }
     return { ...tr, notes }
   })

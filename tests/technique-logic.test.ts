@@ -1,5 +1,6 @@
 // The technique course: every lesson complete, every exercise code in the library, every songbook tune real,
 // ids from the planned outline (notes/COURSES-PLAN.md), and the course reachable through courseLesson / lessonsOf.
+import { WATCH_BEATS } from '../src/course/watchBeats'
 import './test-env'
 import { TECHNIQUE } from '../src/course/technique'
 import { PATHS, courseLesson, lessonPlace, lessonsOf } from '../src/course'
@@ -75,7 +76,7 @@ for (let i = 1; i < TECHNIQUE.length; i++) {
 }
 
 // the other pathway courses (bluegrass, acoustic, prog, fingerstyle, slack key): the same lesson checks; their videos come later
-const PREFIX: Record<string, string> = { bluegrass: 'b', acoustic: 'a', prog: 'p', fingerstyle: 'f', slackkey: 's', funk: 'k', neosoul: 'n', reggae: 'r', improv: 'i' }
+const PREFIX: Record<string, string> = { bluegrass: 'b', acoustic: 'a', prog: 'p', fingerstyle: 'f', slackkey: 's', funk: 'k', neosoul: 'n', reggae: 'r', improv: 'i', beats: 'bt' }
 let others = 0
 for (const [course, list] of Object.entries(PATHS)) {
   if (course === 'technique') continue
@@ -113,7 +114,7 @@ for (const [course, list] of Object.entries(PATHS)) {
 for (const [c, list] of Object.entries(PATHS)) {
   if (c === 'technique' || !PATH_READY[c]) continue
   for (const l of list) {
-    const v = WATCH_PATHS[l.id] ?? []
+    const v = WATCH_PATHS[l.id] ?? WATCH_BEATS[l.id] ?? []
     ok(v.length >= 2, `${l.id}: 2+ videos (course is on)`)
     const titles = new Set(l.steps.map(s => s.title))
     for (const x of v) for (const p of x.parts) ok(!p.step || titles.has(p.step), `${l.id} ${x.id}: step "${p.step}" exists`)

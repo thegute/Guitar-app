@@ -40,7 +40,7 @@ import { askAssistant } from '../assistant/bus'
 import {
   PADS, STARTERS, deleteStored, loadBeat, newId, onBeatChange, padLabel, padsFor, saveBeat, savedBeats, setBars, storeBeat, totalSteps, voiceLabel,
   PATTERNS, patternLayer, type Beat, type DrumLayer, type PNote, type Pattern, type Track,
-  PART_IDS, beatInPart, buildSong, curPart, deletePart, partsMade, switchPart, type DrumRow, type PartId,
+  PART_IDS, timeOf, TIMES, setTime, beatInPart, buildSong, curPart, deletePart, partsMade, switchPart, type DrumRow, type PartId,
 } from './beat'
 import { CHORD_TYPES, INSTR_GROUPS, allInstrs, chordNotes, instr, keyChord, loadInstr, type Voicing } from './sounds'
 import type { StudioTransport } from './transport'
@@ -526,7 +526,12 @@ export function StudioScreen({ active, compact = false }: { active: boolean; com
                   {([1, 2, 4, 8] as const).map(n => <button key={n} aria-pressed={beat.bars === n} onClick={() => setBeat(b => setBars(b, n))}>{n}</button>)}
                 </span>
               </label>
-              <label className="field st-field st-swing"><span>Swing {Math.round((beat.swing / 0.33) * 100)}</span>
+              <label className="field st-field" title={timeOf(beat).hint}><span>Time</span>
+                <select className="select" value={timeOf(beat).id} onChange={e => setBeat(b => setTime(b, e.target.value))} aria-label="Time signature" data-testid="gb-time">
+                  {TIMES.map(x => <option key={x.id} value={x.id}>{x.label}</option>)}
+                </select>
+              </label>
+              <label className="field st-field st-swing"><span>Swing {Math.round((beat.swing / 0.33) * 100)}{timeOf(beat).perBeat !== 4 ? ' (16ths only)' : ''}</span>
                 <input type="range" min={0} max={0.33} step={0.01} value={beat.swing} aria-label="Swing" data-testid="gb-swing"
                   onChange={e => setBeat(b => ({ ...b, swing: Number(e.target.value) }), false)} />
               </label>
@@ -1144,7 +1149,11 @@ function Steps({ beat, setBeat, t, compact = false, onTip }: { beat: Beat; setBe
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
-  const perPage = wide ? Math.min(n, 32) : 16
+  const ts = timeOf(beat), spb = ts.steps
+  const lab = (i: number) => ts.counts[i % spb] ?? ''
+  const isBeat = (i: number) => ts.groups.includes(i % spb)
+  const grpOdd = (i: number) => { const k = i % spb; let g = 0; ts.groups.forEach((st, j) => { if (k >= st) g = j }); return g % 2 === 1 }
+  const perPage = wide ? Math.min(n, spb * 2) : spb
   const pages = Math.ceil(n / perPage)
   // half-folded: the grid follows the playhead
   const shown = compact && step >= 0 ? Math.floor(step / perPage) : Math.min(page, pages - 1)
@@ -1168,7 +1177,7 @@ function Steps({ beat, setBeat, t, compact = false, onTip }: { beat: Beat; setBe
           <button className="btn sm" aria-pressed={feel} onClick={() => setFeel(!feel)} data-testid="st-feel" data-tip="Push / pull: play a drum a little early (urgent) or late (laid back), like a real drummer's pocket.">Push / pull</button>
           {pages > 1 && (
             <div className="seg" role="group" aria-label="Which bars">
-              {Array.from({ length: pages }, (_, k) => <button key={k} aria-pressed={shown === k} onClick={() => setPage(k)}>{perPage === 16 ? `Bar ${k + 1}` : `Bars ${k * 2 + 1}–${k * 2 + 2}`}</button>)}
+              {Array.from({ length: pages }, (_, k) => <button key={k} aria-pressed={shown === k} onClick={() => setPage(k)}>{perPage === spb ? `Bar ${k + 1}` : `Bars ${k * 2 + 1}–${k * 2 + 2}`}</button>)}
             </div>
           )}
           <span className="st-spacer" />
@@ -1197,8 +1206,8 @@ function Steps({ beat, setBeat, t, compact = false, onTip }: { beat: Beat; setBe
             <span className="st-rlabel-gap">Count</span>
             <div className="st-cells">
               {cells.map(i => (
-                <span key={i} className={`st-rtick${i % 4 === 0 ? ' beat' : ''}${Math.floor((i % 16) / 4) % 2 === 1 ? ' beat-alt' : ''}${i === step ? ' now' : ''}`}>
-                  {stepRulerLabel(i)}
+                <span key={i} className={`st-rtick${isBeat(i) ? ' beat' : ''}${grpOdd(i) ? ' beat-alt' : ''}${i === step ? ' now' : ''}`}>
+                  {lab(i)}
                 </span>
               ))}
             </div>
@@ -1211,12 +1220,12 @@ function Steps({ beat, setBeat, t, compact = false, onTip }: { beat: Beat; setBe
             <div className="st-cells">
               {cells.map(i => {
                 const isOn = r.steps[i] > 0
-                const beatAlt = Math.floor((i % 16) / 4) % 2 === 1
+                const beatAlt = grpOdd(i)
                 const rat = r.rat?.[i] ?? 1
                 return (
                   <button
                     key={i}
-                    className={`st-cell${isOn ? ' on' : ''}${i === step ? ' now' : ''}${i % 4 === 0 ? ' beat' : ''}${beatAlt ? ' beat-alt' : ''}`}
+                    className={`st-cell${isOn ? ' on' : ''}${i === step ? ' now' : ''}${isBeat(i) ? ' beat' : ''}${beatAlt ? ' beat-alt' : ''}`}
                     style={isOn ? { opacity: 0.45 + r.steps[i] * 0.55 } : undefined}
                     onPointerDown={e => {
                       e.preventDefault()
@@ -1241,7 +1250,7 @@ function Steps({ beat, setBeat, t, compact = false, onTip }: { beat: Beat; setBe
                       if (!sw || sw.voice !== r.voice) return
                       if (Math.abs((r.steps[i] ?? 0) - sw.val) > 0.01) setCell(r.voice, i, sw.val)
                     }}
-                    aria-label={`${voiceLabel(r.voice)} step ${i + 1} (${stepRulerLabel(i)})${isOn && rat > 1 ? `, ×${rat}` : ''}${isOn && (r.prob?.[i] ?? 1) < 1 ? `, ${Math.round((r.prob?.[i] ?? 1) * 100)}% chance` : ''}`}
+                    aria-label={`${voiceLabel(r.voice)} step ${i + 1} (${lab(i)})${isOn && rat > 1 ? `, ×${rat}` : ''}${isOn && (r.prob?.[i] ?? 1) < 1 ? `, ${Math.round((r.prob?.[i] ?? 1) * 100)}% chance` : ''}`}
                     aria-pressed={isOn}
                     data-maybe={isOn && (r.prob?.[i] ?? 1) < 1 ? '' : undefined}
                   >
@@ -1289,7 +1298,7 @@ function Steps({ beat, setBeat, t, compact = false, onTip }: { beat: Beat; setBe
         const rat = r.rat?.[opts.i] ?? 1, prob = r.prob?.[opts.i] ?? 1
         return (
           <div className="st-hold-opts" data-testid="st-hold-opts">
-            <b className="small">{voiceLabel(opts.voice)}, box {opts.i + 1} ({stepRulerLabel(opts.i)})</b>
+            <b className="small">{voiceLabel(opts.voice)}, box {opts.i + 1} ({lab(opts.i)})</b>
             <span className="row" style={{ gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
               <span className="small muted">Quick repeats</span>
               <span className="seg" role="group" aria-label="Quick repeats">
