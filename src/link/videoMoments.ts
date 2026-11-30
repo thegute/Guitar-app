@@ -11,6 +11,7 @@ import { useEffect, useState } from 'react'
 import { COURSE, PATHS, PATH_NAMES, courseLesson } from '../course'
 import { WATCH, type WatchVideo } from '../course/watch'
 import { WATCH_TECH } from '../course/watchTechnique'
+import { WATCH_BEATS } from '../course/watchBeats'
 import { WATCH_PATHS } from '../course/watchPaths'
 import type { TroubleKind } from '../coach/trouble'
 import type { CourseKey } from './courseLinks'
@@ -55,7 +56,7 @@ export function liveCourseKeys(): CourseKey[] {
   for (const [k, list] of Object.entries(PATHS) as [keyof typeof PATHS, (typeof COURSE)[number][]][]) {
     if (k === 'technique') {
       if (list.some(l => (WATCH_TECH[l.id]?.length ?? 0) > 0)) live.push(k)
-    } else if (list.some(l => (WATCH_PATHS[l.id]?.length ?? 0) > 0)) {
+    } else if (list.some(l => (WATCH_PATHS[l.id]?.length ?? WATCH_BEATS[l.id]?.length ?? 0) > 0)) {
       live.push(k)
     }
   }
@@ -101,6 +102,7 @@ function buildIndex() {
   pushMap(WATCH)
   pushMap(WATCH_TECH)
   pushMap(WATCH_PATHS)
+  pushMap(WATCH_BEATS)
   cachedMoments = out
   return cachedMoments
 }

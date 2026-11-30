@@ -6825,3 +6825,9 @@ body:has(.sheet-backdrop, .nav-scrim, .celebrate, .welcome, .art-viewer, .get-re
 .beat-cell i { width: 80%; height: 80%; border-radius: 3px; background: var(--accent); font-style: normal; font-size: 9px; font-weight: 800; color: var(--accent-ink); display: grid; place-items: center; }
 .beat-cell.bass i { background: var(--gold); }
 .beat-cell.off i { background: var(--ink-3); }
+/* The teachers' beats (Making beats lessons, from the video grooves) */
+.teacher-beats { display: grid; gap: var(--sp-2); margin: var(--sp-3) 0; min-width: 0; }
+.teacher-beat { display: grid; gap: 4px; padding: 8px; border-radius: var(--r-md); border: 1px solid var(--hairline); background: var(--surface); min-width: 0; }
+.teacher-beat.right { border-color: color-mix(in srgb, var(--mint) 60%, var(--hairline)); }
+.teacher-beat.wrong { opacity: 0.85; }
+.teacher-beat .beat-block { margin: 0; }

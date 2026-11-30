@@ -12,11 +12,12 @@ import { WATCH, type WatchVideo } from './watch'
 import { WATCH_EXTRAS } from './watchExtras'
 import { WATCH_PATHS } from './watchPaths'
 import { WATCH_TECH } from './watchTechnique'
+import { WATCH_BEATS } from './watchBeats'
 
 export type CourseId = 'theory' | keyof typeof PATHS
 export const courseName = (c: CourseId) => (c === 'theory' ? 'Theory' : PATH_NAMES[c])
 export const lessonsFor = (c: CourseId): CourseLesson[] => (c === 'theory' ? COURSE : PATHS[c])
-export const videosFor = (id: string): WatchVideo[] => WATCH[id] ?? WATCH_TECH[id] ?? WATCH_PATHS[id] ?? []
+export const videosFor = (id: string): WatchVideo[] => WATCH[id] ?? WATCH_TECH[id] ?? WATCH_PATHS[id] ?? WATCH_BEATS[id] ?? []
 
 type Prog = (id: string) => { done?: number; steps: string[]; reviews: number[] }
 const defaultProg: Prog = id => lessonProgress(id)

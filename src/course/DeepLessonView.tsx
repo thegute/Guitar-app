@@ -22,6 +22,7 @@ import { playNote } from '../audio/pluck'
 import { InYourBooks } from '../books/InYourBooks'
 import { lessonPlace, lessonsOf } from './index'
 import { useBooks } from '../books/useBooks'
+import { TeacherBeats } from './TeacherBeats'
 import { WatchHere } from './WatchHere'
 import { LessonSongs } from './LessonSongs'
 import { openExercise } from '../nav'
@@ -339,7 +340,8 @@ function DeepLessonBody({ lesson, inst, onExit, onGo, onExercise }: DeepProps) {
           <p className="deep-eyebrow"><Ico n={KIND_ICON[step.kind]} /> {STEP_LABEL[step.kind]} · step {at + 1} of {lesson.steps.length}</p>
           <h2>{step.title}</h2>
           <StepBody step={step} inst={inst} lesson={lesson} onGo={goAndRemember} onExercise={exerciseAndRemember} />
-          <WatchHere lesson={lesson} step={step} guitar={inst.id === 'guitar'}
+          {lesson.course === 'beats' && step.title === 'In the beat maker' && <TeacherBeats lesson={lesson} onGo={goAndRemember} />}
+          <WatchHere lesson={lesson} step={step} guitar={inst.id === 'guitar' || lesson.course === 'beats'}
             runTask={t => { if ('ex' in t) exerciseAndRemember(t.ex); else if ('exercise' in t) openLessonExercise(t.exercise); else { const g = taskGo(t); if (g) goAndRemember(g) } }} />
           {step.kind === 'use' && <LessonSongs lesson={lesson} inst={inst} onGo={goAndRemember} />}
           <footer className="deep-nav">

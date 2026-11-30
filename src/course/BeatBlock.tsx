@@ -14,7 +14,7 @@ const NAME: Record<string, string> = {
 }
 const COUNT = ['1', 'e', '&', 'a', '2', 'e', '&', 'a', '3', 'e', '&', 'a', '4', 'e', '&', 'a']
 
-export function BeatBlock({ recipe: id, label, vs, mute: startMute, hide, onGo }: { recipe: string; label?: string; vs?: string; mute?: string[]; hide?: boolean; onGo: (g: Go) => void }) {
+export function BeatBlock({ recipe: id, label, vs, mute: startMute, hide, onGo, openLabel }: { recipe: string; label?: string; vs?: string; mute?: string[]; hide?: boolean; onGo: (g: Go) => void; openLabel?: string }) {
   const a = recipe(id), b = vs ? recipe(vs) : undefined
   const [which, setWhich] = useState<'a' | 'b'>('a')
   const rc = (which === 'b' && b) || a
@@ -52,7 +52,7 @@ export function BeatBlock({ recipe: id, label, vs, mute: startMute, hide, onGo }
           </span>
         )}
         <span className="small muted">{rc.bpm} BPM{rc.swing ? ` · swing ${Math.round((rc.swing / 0.33) * 100)}%` : ''}{rc.bass && rc.key ? ` · ${keyName(rc)}` : ''}</span>
-        {shown && <button className="btn sm ghost" onClick={() => { stop(); onGo({ beat: rc.id }) }} data-testid="beat-block-open"><Ico n="drum" /> Open in beat maker</button>}
+        {shown && <button className="btn sm ghost" onClick={() => { stop(); onGo({ beat: rc.id }) }} data-testid="beat-block-open"><Ico n="drum" /> {openLabel ?? 'Open in beat maker'}</button>}
       </div>
       <div className="small muted beat-block-name">{shown ? rc.name : 'Listen and count: where are the kicks and snares? Then build it in the beat maker.'}</div>
       {!shown && <button className="btn sm" onClick={() => setShown(true)} data-testid="beat-block-show">Show me the grid</button>}

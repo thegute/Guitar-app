@@ -15,6 +15,7 @@ import { WatchThenPlay, bestTaskFor, practiceTasks } from './WatchThenPlay'
 import { WATCH, type WatchPart, type WatchVideo } from './watch'
 import { WATCH_PATHS } from './watchPaths'
 import { WATCH_TECH } from './watchTechnique'
+import { WATCH_BEATS } from './watchBeats'
 import { formatTimeRange, setActiveWatchClip } from '../link/videoMoments'
 import { addToPracticeQueue } from '../link/sessionContext'
 
@@ -25,7 +26,7 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, 
 export function watchFor(lesson: CourseLesson, step: Step): WatchVideo[] {
   const firstLearn = lesson.steps.find(s => s.kind === 'learn')
   const here = (p: WatchPart) => p.step === step.title || (p.step === '' && step === firstLearn)
-  return (WATCH[lesson.id] ?? WATCH_TECH[lesson.id] ?? WATCH_PATHS[lesson.id] ?? []).map(v => ({ ...v, parts: v.parts.filter(here) })).filter(v => v.parts.length)
+  return (WATCH[lesson.id] ?? WATCH_TECH[lesson.id] ?? WATCH_PATHS[lesson.id] ?? WATCH_BEATS[lesson.id] ?? []).map(v => ({ ...v, parts: v.parts.filter(here) })).filter(v => v.parts.length)
 }
 
 export function WatchHere({ lesson, step, guitar, runTask }: { lesson: CourseLesson; step: Step; guitar: boolean; runTask?: (t: Task) => void }) {

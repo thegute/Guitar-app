@@ -9,6 +9,7 @@ import { audio } from '../audio/engine'
 import { playInstr } from '../studio/sounds'
 import { loadBeat, saveBeat, type Beat, type DrumRow } from '../studio/beat'
 import { pc } from '../theory/notes'
+import { TEACHER_BEATS } from './teacherBeats'
 
 export interface RecipeRow { v: Voice; g: string; /** the row's own length in steps (polyrhythm) */ len?: number }
 export interface BeatRecipe {
@@ -121,7 +122,8 @@ export const RECIPES: BeatRecipe[] = [
   R('ska', 'Ska: the off-beat drive', 160, 'studio', [r('kick', 'x.......x.......'), r('snare', '....x.......x...'), r('hat', '..x...x...x...x.')]),
 ]
 
-export const recipe = (id: string) => RECIPES.find(x => x.id === id)
+/** a course beat, or a teacher's beat from the videos (ids tb-…) */
+export const recipe = (id: string): BeatRecipe | undefined => RECIPES.find(x => x.id === id) ?? TEACHER_BEATS.find(x => x.id === id)
 
 /** a recipe's row as numbers (levels per step) for the whole beat */
 export function rowSteps(row: RecipeRow, bars: number): { steps: number[]; rat?: number[] } {
