@@ -191,7 +191,7 @@ Rules: every time must be a real time in this video. Never guess a tab: when you
     const want = norm(name)
     for (const d of [job.dir, ...otherDirs(job)]) {
       try {
-        const all = sh(`find ${q(d)} -type f \\( -iname '*.mp4' -o -iname '*.mov' -o -iname '*.m4v' \\) 2>/dev/null`).split('\n').filter(Boolean)
+        const all = sh(`find ${q(d)} -type f \\( -iname '*.mp4' -o -iname '*.mov' -o -iname '*.m4v' \\) 2>/dev/null`).split(/[\r\n]+/).filter(Boolean)  // do shell script hands back \r line ends
         const f = all.find(x => norm(x) === want)
         if (f) return f
       } catch (e) { /* none */ }
