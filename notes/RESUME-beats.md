@@ -23,3 +23,18 @@ Work queue (tasks 70-78):
 5. Integrations: ideas 1-5 and 7-12 from the chat (NOT 6 = Practice button/Today plan).
 6. Full test pass (cover 412, inner 840, tablet; day/night/psy), guide + manual + HANDOFF + Project doc, then test APK + rundown.
 Don't change Gemini's KEEP work; push only to gemini-week.
+
+## Progress log
+- 2026-11-30 ~00:40 HST: done + pushed: floating beat maker from lessons (fixed StudioScreen compact switching float screen),
+  tour engine (src/tour/: tour.ts, TourLayer.tsx, TourButton.tsx, beatKit.ts, beatTours.ts; lesson Block `{ tour: id }`),
+  FloatCard `wide` + 'kg-float-reveal' event, tour "first-beat" in bt1-grid (tests/browser/beats-lesson-test.cjs float|tour pass
+  on cover + inner). Teacher beats converter improved (align tries, pair agreement >= 0.75, hit check); partial run kept 44.
+- Gemini Pro models are NOT available on his key ("no model"): grids ran on gemini-3-flash-preview (cheaper, less exact; the
+  voting filters it). Grid run ~465 clips, ~$9-10 of his $12 monthly brake.
+- Deck facts for the tours: swing is NOT in the deck (only the classic header): add a Swing slider to FX & Export → Settings &
+  Quantize. The deck's sections are Clips & Scenes (8 scenes x 4 lanes), not Parts A–D: the song timeline (gap 7) should
+  arrange scenes. The Grid tab's quick grid edits only the first drum row (beat.rows[0]); tours use Studio ▾ → Step Sequencer Grid.
+- Next tours to write (src/tour/beatTours.ts), then put `{ tour: id }` blocks in each lesson's "In the beat maker" step and fix
+  the lessons' "how" text to match the deck: loud-soft (Soft/Normal/Accent paint), tempo+key, undo/clear/erase, record pads
+  (Rec, count-in, click, Tighten), swing, rolls + chance (Row tools?), bars + Copy Bar 1→All, scenes, bass/chord lanes,
+  sounds/kits/layers, mixer, FX pad, export/save, beatbox, hum, Pocket Band.
