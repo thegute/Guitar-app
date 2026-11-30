@@ -45,3 +45,11 @@ Don't change Gemini's KEEP work; push only to gemini-week.
   Video parts in 20 lessons (watchBeats.ts, beats-edits.json). LEFT: gap 1 triplets + meters, gap 7 song timeline + automation,
   teacher beats data when the grids run ends, guide/search/manual for all of it, the "Start here" unit, integrations,
   full test pass, then the APK. Tests: tests/browser/beats-lesson-test.cjs [float] [tour] [tours], beat-midi, beat-ear.
+- 2026-11-30 ~06:00 HST: grids run finished (465 clips, ~$9.97 of $12): 70 teacher beats kept (teacherBeatsData.ts; renames +
+  beatbox → bt1-backbeat in beats-edits.json `_names` / converter). The extra-videos run ("Start beat videos extra.command")
+  STOPPED at once: Gemini billing limit / prepaid balance (HTTP 429). So the 8 lessons it was for got whole videos from
+  beats-videos-extra.tsv instead (`_whole` in beats-edits.json: oEmbed author + length from the Mac VM's curl), 2 per lesson.
+  When the owner adds credit: run the extra command again, then `beats-to-ts.py videos` with the merged reviews
+  (the watched parts replace the whole videos automatically, since `_whole` only fills lessons with < 2).
+  Also done: Start here lesson topics, beats course lessons get the beat maker as a lesson tool (courseLinks: c === 'beats'),
+  Tempo → "Make my own beat at N", fills → "Make a beat for it" (beatLinks.beatForChords), tour guitar-loop (Guitar Loop strip).

@@ -19,6 +19,15 @@ automatically), then `notes/next-build.md` (every change waiting for "ship it", 
   Keep everything gathered from the books for that.
 - Stage 2 is not finished until he hears so; NO test APK and NO Gemini handoff until he says.
 
+## Beat maker big job (2026-11-29/30, on `gemini-week`) — see notes/RESUME-beats.md for the full log
+- Making beats course (28 lessons, src/course/beats.ts) now has: a "Start here" lesson, "Do it with me" guided tours for every
+  beat-maker function (src/tour/, 21 tours, the beat maker floats over the lesson), videos in every lesson (watchBeats.ts) and 70
+  teachers' beats Gemini wrote out from the videos (teacherBeatsData.ts). Gaps 1–8 done: time signatures + triplets, push/pull,
+  drum mix + duck, tune/stack/808 glide, Reference track (YouTube or file), Beat ear training (Learn → Explore), Song timeline,
+  Save as MIDI. Links: Jam ↔ beat, song ↔ beat (Play Options), Tempo → own beat, fills → beat, helper commands, coach drills.
+- Gemini's prepaid balance ran out (HTTP 429) right after the grids run: the extra review of 22 videos did not run. 15 whole
+  videos fill those lessons for now. When he adds credit: run "Start beat videos extra.command" (Finder, Documents/KGuitar).
+
 ## Where things stand
 - Repo github.com/thegute/Guitar-app, local clone /home/claude/guitar-app. Work branch **`big-update`** (everything since build-31).
   `main` = build-31 (what's installed as the normal release). **Never push to `main` until the owner says "ship it".**
