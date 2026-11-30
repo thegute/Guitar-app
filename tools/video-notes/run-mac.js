@@ -186,6 +186,16 @@ Rules: every time must be a real time in this video. Never guess a tab: when you
         try { const f = sh(`find ${q(d)} -type f -name ${q(pat)} 2>/dev/null | head -1`).trim(); if (f) return f } catch (e) { /* none */ }
       }
     }
+    // last try: compare tidied names (curly vs straight apostrophes, &#39;, double spaces, [brackets], repeated .mp4)
+    const norm = s => String(s).split('/').pop().toLowerCase().replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, '&').replace(/[\u2018\u2019`\u00b4]/g, "'").replace(/(\.(mp4|mov|m4v))+$/i, '').replace(/\s+/g, ' ').trim()
+    const want = norm(name)
+    for (const d of [job.dir, ...otherDirs(job)]) {
+      try {
+        const all = sh(`find ${q(d)} -type f \\( -iname '*.mp4' -o -iname '*.mov' -o -iname '*.m4v' \\) 2>/dev/null`).split('\n').filter(Boolean)
+        const f = all.find(x => norm(x) === want)
+        if (f) return f
+      } catch (e) { /* none */ }
+    }
     return ''
   }
   const altDirs = {}
