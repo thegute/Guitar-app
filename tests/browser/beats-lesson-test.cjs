@@ -110,7 +110,7 @@ async function openLesson(p, id) {
     const p = await page(b, w, h, theme)
     await openLesson(p, 'bt1-grid')
     const ids = await p.evaluate(() => import('/src/tour/beatTours.ts').then(m => m.BEAT_TOURS.map(t => t.id)).catch(() => null))
-    const list = ids ?? ['first-beat', 'loud-soft', 'tempo-key', 'edit-tools', 'record-pads', 'swing', 'rolls', 'bars-copy', 'scenes', 'bass-lane', 'sounds', 'mix', 'save-export', 'beatbox', 'hum']
+    const list = ids ?? ['first-beat', 'loud-soft', 'tempo-key', 'edit-tools', 'record-pads', 'swing', 'time', 'pocket', 'rolls', 'bars-copy', 'scenes', 'song', 'bass-lane', 'tune-stack', 'sounds', 'mix', 'save-export', 'beatbox', 'hum']
     for (const id of list) {
       if (only.length > 1 && !only.includes(id)) continue
       try {

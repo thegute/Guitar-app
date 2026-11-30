@@ -64,14 +64,14 @@ export function ruleAdvice(t: Trouble, o: { tuning: number[]; mode: 'wait' | 'ti
     case 'rush': {
       const ms = Math.abs(t.facts.meanErr ?? 0)
       fix = `${bar}: you're ahead of the beat (about ${ms} ms early). Let each note ring its full length before the next.`
-      drill = `Loop ${loop}${at} with the click on, and count it out loud.`
+      drill = `Loop ${loop}${at} with the click on, and count it out loud. To hear what "ahead of the beat" sounds like, try the Push / pull drill in Making beats → The pocket.`
       say = `${good} In bar ${t.bar + 1} you're rushing, a little ahead of the beat. Let each note ring out. Try it slower with the click.`
       break
     }
     case 'drag': {
       const ms = Math.abs(t.facts.meanErr ?? 0)
       fix = `${bar}: you're behind the beat (about ${ms} ms late). Keep your fingers close to the strings so the next note is ready.`
-      drill = `Loop ${loop}${at}, then bring the speed back up a little at a time.`
+      drill = `Loop ${loop}${at}, then bring the speed back up a little at a time. Making beats → The pocket lets you hear late on purpose, so you can tell it apart.`
       say = `${good} In bar ${t.bar + 1} you're falling behind the beat. Keep your fingers close to the strings. Loop it slower, then speed it up bit by bit.`
       break
     }
