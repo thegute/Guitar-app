@@ -106,7 +106,7 @@ async function openLesson(p, id) {
 
   // every tour, run start to finish by doing what it says (ring taps, holds, sliders, lists); tours that need the mic
   // (beatbox, hum) just open their window
-  if (want('tours')) for (const [w, h, n, theme] of [[412, 915, 'cover', 'psy'], [1100, 820, 'tablet', 'day']]) {
+  if (want('tours')) for (const [w, h, n, theme] of (process.env.SIZES === 'all' ? [[412, 915, 'cover', 'psy'], [1100, 820, 'tablet', 'day']] : process.env.SIZES === 'tablet' ? [[1100, 820, 'tablet', 'day']] : [[412, 915, 'cover', 'psy']])) {
     const p = await page(b, w, h, theme)
     await openLesson(p, 'bt1-grid')
     const ids = await p.evaluate(() => import('/src/tour/beatTours.ts').then(m => m.BEAT_TOURS.map(t => t.id)).catch(() => null))
@@ -148,7 +148,7 @@ async function openLesson(p, id) {
           await p.waitForTimeout(/Play/.test(s) ? 3600 : 700)
         }
         if (!await p.locator('[data-testid=tour-finished]').count()) fail(`${n} ${id}: didn't finish`)
-        else await p.click('[data-testid=tour-close]')
+        else { await p.click('[data-testid=tour-close]'); console.log(`  ok ${n} ${id}`) }
         // tidy: close any tool window and dialogs, stop
         await p.locator('[data-testid=gb-tool-close]').first().click({ timeout: 800 }).catch(() => {})
         await p.locator('[data-testid=tour-stop]').first().click({ timeout: 300 }).catch(() => {})
