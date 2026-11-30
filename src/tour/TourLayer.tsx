@@ -35,6 +35,18 @@ export function TourLayer() {
       if (el) {
         const r = el.getBoundingClientRect()
         const off = r.top < 8 || r.bottom > innerHeight - (innerWidth < 600 ? 76 : 8)
+        // hidden inside a scrolled box (a floating window's body): scroll that box to it
+        let clipped = false
+        for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+          const cs = getComputedStyle(a)
+          if (!/(auto|scroll|hidden)/.test(cs.overflowY + cs.overflowX)) continue
+          const b = a.getBoundingClientRect()
+          if (r.top < b.top - 1 || r.bottom > b.bottom + 1 || r.left < b.left - 1 || r.right > b.right + 1) { clipped = true; break }
+        }
+        if (clipped && !off && Date.now() - revealedAt.current > 900) {
+          revealedAt.current = Date.now()
+          try { el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }) } catch { /* old browsers */ }
+        }
         if (scrolledFor.current !== key || off) {
           if (off && Date.now() - revealedAt.current > 900) {
             revealedAt.current = Date.now()

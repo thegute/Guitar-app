@@ -19,3 +19,8 @@ export function TourButton({ id }: { id: string }) {
     </div>
   )
 }
+
+// browser tests start any tour directly
+if (typeof window !== 'undefined' && (window as unknown as { __kgTest?: boolean }).__kgTest) {
+  (window as unknown as { __kgStartTour?: (id: string) => void }).__kgStartTour = id => { const t = beatTour(id); if (t) void startTour(t) }
+}

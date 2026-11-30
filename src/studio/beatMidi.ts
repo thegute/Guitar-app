@@ -64,7 +64,7 @@ export function beatToMidi(beat: Beat, o: { loops?: number } = {}): Uint8Array {
   // drums: every row, every layer
   const rows: DrumRow[] = [...beat.rows.filter(r => !r.mute), ...(beat.layers ?? []).filter(l => !l.mute).flatMap(l => l.rows)]
   const drums: Ev[] = [nameEv('Drums')]
-  const nudge = (beat as Beat & { nudge?: Partial<Record<string, number>> }).nudge ?? {}
+  const nudge = beat.nudge ?? {}
   for (let L = 0; L < loops; L++) {
     for (const r of rows) {
       const note = GM_DRUM[r.voice] ?? 38

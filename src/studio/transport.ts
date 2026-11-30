@@ -362,7 +362,10 @@ export class StudioTransport {
         const chance = r.prob?.[i]
         if (chance !== undefined && chance < 1 && Math.random() >= chance) continue
         const k = Math.max(1, Math.min(4, Math.round(r.rat?.[i] ?? 1)))
-        for (let j = 0; j < k; j++) this.drum(r.voice, t + (j * this.stepDur) / k, Math.min(1.5, v * r.gain * (j ? 0.82 : 1)))
+        // push / pull: this drum a few ms early or late (never before now)
+        const nd = Math.max(-0.06, Math.min(0.06, (this.beat.nudge?.[r.voice] ?? 0) / 1000))
+        const tv = Math.max(audio().currentTime + 0.005, t + nd)
+        for (let j = 0; j < k; j++) this.drum(r.voice, tv + (j * this.stepDur) / k, Math.min(1.5, v * r.gain * (j ? 0.82 : 1)))
       }
       // Fill (held): a snare roll rising into toms over the last beat; let go and the next bar starts with a crash
       if (this.fillOn) {

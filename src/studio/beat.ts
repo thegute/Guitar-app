@@ -33,6 +33,8 @@ export interface Beat {
   key: string
   minor: boolean
   drumVol: number
+  /** push / pull: each drum a few milliseconds early (−) or late (+), the drummer's "pocket" (owner 2026-11-29, gap 2) */
+  nudge?: Partial<Record<string, number>>
   /** drum layers stacked on the grid: one-tap patterns and each pass you record on the pads */
   layers?: DrumLayer[]
   /** volume of each drum sound (kick, snare…), 1 = normal */

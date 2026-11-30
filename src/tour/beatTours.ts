@@ -1,7 +1,8 @@
 // The beat maker's guided tours ("Do it with me"): every function, taught by doing it in the real beat maker, for someone
 // who has never made a beat (owner 2026-11-29). Each lesson of the Making beats course links the tours it uses.
 import type { Tour, TourStep } from './tour'
-import { PLAY, blankBeat, cell, firstMissing, hitsOf, isPlaying, liveBeat, loadStart, menuItem, openBeatMaker } from './beatKit'
+import { byText } from './tour'
+import { PLAY, blankBeat, cell, firstMissing, hitsOf, isPlaying, liveBeat, loadStart, menuItem, openBeatMaker, pad } from './beatKit'
 
 const EIGHTHS = [1, 3, 5, 7, 9, 11, 13, 15]
 /** a step that's done once the beat has played and you've stopped it (the count-in doesn't count as stopped) */
@@ -36,8 +37,249 @@ export const FIRST_BEAT: Tour = {
   done: 'You made your first beat! It\'s saved in the beat maker. Next: try moving one kick and hear how the feel changes.',
 }
 
+
+// ---- shared bits
+const ROCK = () => blankBeat({ bpm: 96 })
+const rockRows = (b: ReturnType<typeof blankBeat>) => ({ ...b, rows: b.rows.map(r => ({ ...r, steps: r.steps.map((_, i) => (r.voice === 'kick' ? (i % 16 === 0 || i % 16 === 8 ? 0.8 : 0) : r.voice === 'snare' ? (i % 16 === 4 || i % 16 === 12 ? 0.8 : 0) : i % 2 === 0 ? 0.8 : 0)) })) })
+const startRock = (o: Parameters<typeof blankBeat>[0] = {}) => () => { loadStart(rockRows(blankBeat({ bpm: 96, ...o }))); openBeatMaker() }
+const menuStep = (menu: 'sounds' | 'studio' | 'ai' | 'fx', label: string, item: string, why: string): TourStep[] => [
+  { say: `Tap **${label} ▾** at the top of the beat maker.`, target: `[data-testid=gb-menu-${menu}]`, tap: true, hint: `Look for ${label} ▾ in the top row of the beat maker.` },
+  { say: `Tap **${item}**: ${why}`, target: menuItem(item), tap: true, hint: `In the little menu that opened, tap ${item}.` },
+]
+const done = (say = 'Tap **Done** on that window to put it away (your beat stays).'): TourStep => ({ say, target: '[data-testid=gb-tool-close]', tap: true })
+const press = (say: string): TourStep => ({ say, target: PLAY, tap: true, check: isPlaying, hint: 'The Play button is top left in the beat maker.' })
+const lv = (voice: string, step1: number) => liveBeat().rows.find(r => r.voice === voice)?.steps[step1 - 1] ?? 0
+const paintBtn = (label: string) => byText('.seg[aria-label="Tap paints"] button', label)
+
+export const LOUD_SOFT: Tour = {
+  id: 'loud-soft', title: 'Loud and soft hits', minutes: 5, lesson: 'bt4-velocity',
+  goal: 'Make the hi-hat breathe: strong on the beat, soft in between.',
+  setup: startRock(),
+  steps: [
+    { say: 'Real drummers never hit every note the same. In the beat maker each box can be **Soft**, **Normal** or **Accent** (loud). Let\'s make the hi-hat breathe.', next: true },
+    ...menuStep('studio', 'Studio', 'Step Sequencer Grid', 'the boxes.'),
+    { say: 'Above the grid: **Soft · Normal · Accent**. That\'s what your next tap paints. Tap **Accent**.', target: paintBtn('Accent'), tap: true },
+    { say: 'Tap the Hi-hat on the beats: boxes **1, 5, 9, 13** (1 2 3 4). They get louder (brighter).', target: () => { const s = [1, 5, 9, 13].find(k => lv('hat', k) < 0.99); return s ? document.querySelector(cell('hat', s)) : null }, check: () => [1, 5, 9, 13].every(k => lv('hat', k) >= 0.99) },
+    { say: 'Now tap **Soft**.', target: paintBtn('Soft'), tap: true },
+    { say: 'Tap the Hi-hat on the "&"s: boxes **3, 7, 11, 15**. They go quiet.', target: () => { const s = [3, 7, 11, 15].find(k => Math.abs(lv('hat', k) - 0.45) > 0.02); return s ? document.querySelector(cell('hat', s)) : null }, check: () => [3, 7, 11, 15].every(k => Math.abs(lv('hat', k) - 0.45) < 0.02) },
+    done(),
+    press('Press **▶ Play**: hear the hats go **loud**-soft-**loud**-soft. That swing in volume is called **dynamics**.'),
+    playedThenStopped('Compare it in your head with a flat hi-hat: this one sounds like a person. Tap **■ Stop** when you\'re ready.'),
+  ],
+  done: 'Your hats now have dynamics. Use Accent for the beat you want felt, Soft for the notes in between, and Soft on the snare for ghost notes.',
+}
+
+export const TEMPO_KEY: Tour = {
+  id: 'tempo-key', title: 'Tempo and key', minutes: 3, lesson: 'bt1-tempo',
+  goal: 'Speed the beat up and down and set the song\'s key.',
+  setup: startRock(),
+  steps: [
+    { say: 'The number next to Play is the **tempo** in BPM (beats per minute). 96 is a relaxed rock beat.', target: '[data-testid=gb-led-bar]', next: true },
+    { say: 'Tap **+** until it reads **120** or more (each tap adds 2). Faster = more energy.', target: '[aria-label="Faster BPM"]', check: () => liveBeat().bpm >= 120 },
+    press('Press **▶ Play** and listen to it at 120.'),
+    { say: 'While it plays, tap **−** until it\'s **80** or less. Same beat, a different mood: slow = heavy or chilled.', target: '[aria-label="Slower BPM"]', check: () => liveBeat().bpm <= 80 },
+    { say: 'Tap **■ Stop**.', target: PLAY, check: () => !isPlaying() },
+    { say: 'Next to the tempo is the **key** (C). It decides which notes the bass, chords and lead pads play. Change it to the key of a song you play (try **G**).', target: '[data-testid=gb-key-select]', check: () => liveBeat().key !== 'C' },
+  ],
+  done: 'Tempo sets the style (70 ballad, 90 hip hop, 120 rock and pop, 140 trap, 170 drum and bass); the key makes the bass and chords fit your guitar.',
+}
+
+export const EDIT_TOOLS: Tour = {
+  id: 'edit-tools', title: 'Undo, Clear and Erase', minutes: 4, lesson: 'bt2-hats',
+  goal: 'Fix mistakes without fear: undo, clear a sound, erase while it plays.',
+  setup: startRock(),
+  steps: [
+    { say: 'The row under the top bar is for fixing things. Nothing you do here is final: **Undo** takes it back.', target: '[data-testid=gb-editbar]', next: true },
+    { say: 'Tap **Clear**.', target: '[data-testid=gb-clear]', tap: true },
+    { say: 'Now tap the **Hi-hat** pad: it glows (picked to clear).', target: pad('hat'), tap: true, hint: 'Tap the Hi-hat pad in the pads area.' },
+    { say: 'Tap **Clear these**: the hi-hat is gone from the loop.', target: '[data-testid=gb-clear-these]', check: () => hitsOf('hat').length === 0 },
+    { say: 'Oops? Tap **Undo**: it comes back.', target: '[data-testid=gb-undo]', check: () => hitsOf('hat').length > 0 },
+    { say: '**Redo** (next to it) does the opposite: it puts back what Undo took away. You can Undo many steps back.', target: '[data-testid=gb-redo]', next: true },
+    { say: 'Tap **Done** to close Clear.', target: '[data-testid=gb-clear-done]', tap: true },
+  ],
+  done: 'Undo and Redo work on everything you do in the beat maker, as many steps back as you like. Clear picks sounds to empty; Erase (next to it) rubs out hits while the beat plays.',
+}
+
+export const RECORD_PADS: Tour = {
+  id: 'record-pads', title: 'Play it in on the pads', minutes: 5, lesson: 'bt2-ear',
+  goal: 'Record a kick and snare by tapping the pads in time, then tighten it.',
+  setup: () => { loadStart({ ...blankBeat({ bpm: 80 }) }); openBeatMaker() },
+  steps: [
+    { say: 'You can also **play** a beat in, like a drummer. First tap the **Kick** pad and the **Snare** pad to hear them.', target: pad('kick'), tap: true },
+    { say: 'Now the **Snare** pad.', target: pad('snare'), tap: true },
+    { say: '**Count-in 4** means 4 clicks before recording, so you come in on time. **Click** gives a tick on every beat. Turn **Click** on.', target: '[data-testid=gb-click]', tap: true },
+    { say: 'Tap **● Rec**. After 4 clicks, tap **Kick** on 1 and 3 and **Snare** on 2 and 4 ("boom - crack - boom - crack"). Keep going for a couple of loops.', target: '[data-testid=gb-rec-btn]', check: () => hitsOf('kick').length + hitsOf('snare').length >= 3, hint: 'Tap ● Rec first, then the Kick and Snare pads in time.' },
+    { say: 'Nice! Tap **● Rec** again to stop recording.', target: '[data-testid=gb-rec-btn]', tap: true },
+    { say: 'Your taps are a little early or late (everyone\'s are). **Tighten** lines them up: tap **Straight**.', target: '[data-testid=gb-tighten-straight]', tap: true, hint: 'The Tighten row appears under the edit row after recording.' },
+    playedThenStopped('Press **▶ Play** to hear it, then **■ Stop**.'),
+  ],
+  done: 'Recording on the pads is how producers keep a human feel. Straight snaps to the grid, Swing gives it a shuffle, Human keeps a little looseness.',
+}
+
+export const SWING_TOUR: Tour = {
+  id: 'swing', title: 'Add swing', minutes: 3, lesson: 'bt5-swing',
+  goal: 'Turn a straight beat into a swung one.',
+  setup: startRock({ bpm: 90 }),
+  steps: [
+    press('Press **▶ Play**: this is **straight**: every hi-hat exactly even.'),
+    ...menuStep('fx', 'FX & Export', 'Settings & Quantize', 'tempo-wide settings, swing among them.'),
+    { say: 'Drag the **Swing** slider to about **50** while it plays. Hear the hats start to bounce: every second one lands a little late.', target: '[data-testid=gb-swing]', check: () => liveBeat().swing >= 0.14 },
+    { say: 'Try all the way (**100** = a full shuffle, like blues) and back to about 30 (a light hip hop swing). Then tap Next.', target: '[data-testid=gb-swing]', next: true },
+    done(),
+    { say: 'Tap **■ Stop**.', target: PLAY, check: () => !isPlaying() },
+  ],
+  done: 'Swing is what makes boom bap, funk, blues and lo-fi feel good. On an MPC, 54% ≈ 25 here, 58% ≈ 50, 62% ≈ 75, 66% ≈ 100.',
+}
+
+export const ROLLS: Tour = {
+  id: 'rolls', title: 'Hi-hat rolls and maybe-hits', minutes: 4, lesson: 'bt6-rolls',
+  goal: 'Put a trap hi-hat roll in, and a kick that only plays sometimes.',
+  setup: startRock({ bpm: 140 }),
+  steps: [
+    ...menuStep('studio', 'Studio', 'Step Sequencer Grid', 'the boxes.'),
+    { say: '**Hold** the Hi-hat box **15** for a second (don\'t just tap): a panel opens under the grid.', target: cell('hat', 15), check: () => !!document.querySelector('[data-testid=st-hold-opts]') },
+    { say: 'Tap **×3**: that box now plays 3 quick hits: a **roll**, the trap hi-hat sound.', target: '[data-testid=st-rat-3]', check: () => (liveBeat().rows.find(r => r.voice === 'hat')?.rat?.[14] ?? 1) === 3 },
+    { say: 'Tap **Done** on that panel.', target: '[data-testid=st-hold-done]', tap: true },
+    { say: 'Now **hold** the Kick box **12**.', target: cell('kick', 12), check: () => !!document.querySelector('[data-testid=st-hold-opts]') },
+    { say: 'Tap **50%**: that kick plays only about half the times round, so the loop never sounds exactly the same.', target: '[data-testid=st-prob-50]', check: () => Math.abs((liveBeat().rows.find(r => r.voice === 'kick')?.prob?.[11] ?? 1) - 0.5) < 0.01 },
+    { say: 'Tap **Done**.', target: '[data-testid=st-hold-done]', tap: true },
+    done(),
+    playedThenStopped('Press **▶ Play** and listen for the roll at the end of each bar and the kick that comes and goes. **■ Stop** when you\'re ready.'),
+  ],
+  done: 'Rolls (×2 ×3 ×4) are the trap hi-hat trick; a chance below 100% keeps a loop alive. Use both sparingly: one roll per bar or two is plenty.',
+}
+
+export const POCKET: Tour = {
+  id: 'pocket', title: 'Push and pull: the pocket', minutes: 4, lesson: 'bt5-pocket',
+  goal: 'Make the snare a little late so the beat sits back and feels heavy.',
+  setup: startRock({ bpm: 86 }),
+  steps: [
+    ...menuStep('studio', 'Studio', 'Step Sequencer Grid', 'the boxes.'),
+    { say: 'Tap **Push / pull**: a slider for each drum appears under the grid.', target: '[data-testid=st-feel]', check: () => !!document.querySelector('[data-testid=st-feel-panel]') },
+    press('Press **▶ Play** first, so you hear the change happen.'),
+    { say: 'Slide the **Snare** to the right, to about **20 ms late**. Listen: the beat leans back and gets heavier. That\'s the **pocket**.', target: '[data-testid=st-nudge-snare]', check: () => (liveBeat().nudge?.snare ?? 0) >= 12 },
+    { say: 'Now try the **Hi-hat** a little **early** (left): it feels more urgent. Then put it back to the middle. Tap Next when you\'ve heard both.', target: '[data-testid=st-nudge-hat]', next: true },
+    done(),
+    { say: 'Tap **■ Stop**.', target: PLAY, check: () => !isPlaying() },
+  ],
+  done: 'A late snare is the secret of laid-back hip hop, neo-soul and slow rock; early hats push punk and drum and bass. Small amounts: 10–25 ms.',
+}
+
+export const BARS_COPY: Tour = {
+  id: 'bars-copy', title: 'Two bars: a call and an answer', minutes: 5, lesson: 'bt2-bars',
+  goal: 'Make the loop two bars long and change the second bar.',
+  setup: startRock({ bars: 1 }),
+  steps: [
+    ...menuStep('fx', 'FX & Export', 'Settings & Quantize', 'where the loop length is.'),
+    { say: 'Under **Bars**, tap **2**: the loop is now two bars long.', target: byText('.st-bars button', '2'), check: () => liveBeat().bars === 2 },
+    done(),
+    ...menuStep('studio', 'Studio', 'Step Sequencer Grid', 'the boxes.'),
+    { say: 'Tap **Copy Bar 1→All** so bar 2 starts as a copy of bar 1.', target: '[data-testid=st-copy-bar1]', check: () => hitsOf('kick').includes(16) },
+    { say: 'Tap **Bar 2** to see the second bar.', target: byText('.seg[aria-label="Which bars"] button', 'Bar 2'), tap: true },
+    { say: 'Make bar 2 answer bar 1: add a Kick on box **15** (the "&" of 4), a little push into the next loop.', target: cell('kick', 31), check: () => hitsOf('kick').includes(30) },
+    done(),
+    playedThenStopped('Press **▶ Play**: bar 1 asks, bar 2 answers. **■ Stop** when you\'re ready.'),
+  ],
+  done: 'Most grooves are two bars: the same idea twice, with a small change at the end of the second. That change is what makes people nod.',
+}
+
+export const SCENES: Tour = {
+  id: 'scenes', title: 'Song parts with scenes', minutes: 5, lesson: 'bt7-song',
+  goal: 'Make a verse and a chorus and switch between them.',
+  setup: startRock({ bpm: 100 }),
+  steps: [
+    { say: 'On the left are **Clips & Scenes**: each row is a part of a song (Intro, Verse, Build, Chorus…), each column an instrument (Drums, Bass, Chords, Lead).', target: '[data-testid=gb-clip-matrix]', next: true },
+    { say: 'Tap **▶ Verse**: the beat maker fills the Verse row with drums, bass and chords in your key, and plays it.', target: '[data-testid=gb-scene-1]', tap: true },
+    { say: 'Now tap **▶ Chorus**: a bigger part. It switches on the next loop.', target: '[data-testid=gb-scene-3]', tap: true },
+    { say: 'Go back and forth: **▶ Verse**, then **▶ Chorus**. That\'s how a song moves. Tap Next when you\'ve tried it.', target: '[data-testid=gb-scene-1]', next: true },
+    { say: 'Tap **■ Stop**.', target: PLAY, check: () => !isPlaying() },
+  ],
+  done: 'Scenes are your song\'s sections. Tap a single slot to change just one instrument; an empty slot with ✨ fills itself.',
+}
+
+export const BASS_LANE: Tour = {
+  id: 'bass-lane', title: 'Add a bass line', minutes: 5, lesson: 'bt8-lowend',
+  goal: 'Play bass notes that fit the key, locked to your kick.',
+  setup: startRock({ bpm: 92 }),
+  steps: [
+    { say: 'Above the clips are the instruments. Tap **Bass**.', target: '[data-testid=gb-lane-bass]', tap: true },
+    { say: 'The pads now play **bass notes in the key**: every pad fits, no wrong notes. The one marked **ROOT** is home.', target: '[data-testid=gb-scale-pads]', next: true },
+    press('Press **▶ Play**.'),
+    { say: 'Tap the **ROOT** pad every time you hear the kick ("boom"). Bass + kick together = the low end that makes a beat feel heavy.', target: '[data-testid=gb-scale-pad-0]', tap: true },
+    { say: 'Keep playing along; try the other pads too. Tap Next when you\'re done.', target: '[data-testid=gb-scale-pads]', next: true },
+    { say: 'Tap **Drums** to go back to the drum pads.', target: '[data-testid=gb-lane-drums]', tap: true },
+    { say: 'Tap **■ Stop**.', target: PLAY, check: () => !isPlaying() },
+  ],
+  done: 'The bass lane follows the key you set (top bar). Put the bass on the same steps as the kick and they sound like one big instrument. Hum bass (edit row) turns your humming into a bass line.',
+}
+
+export const SOUNDS: Tour = {
+  id: 'sounds', title: 'Change the drum sounds', minutes: 4, lesson: 'bt8-sounds',
+  goal: 'Hear the same beat on different kits and add a ready-made layer.',
+  setup: startRock({ bpm: 96 }),
+  steps: [
+    press('Press **▶ Play**.'),
+    { say: 'Above the pads is the **kit**. Pick **808** while it plays: the same beat, a hip hop / trap sound.', target: '[data-testid=gb-sound-select]', check: () => liveBeat().kit === '808' },
+    { say: 'Now pick **Big rock kit** (or any other): same notes, a totally different song. Then tap Next.', target: '[data-testid=gb-sound-select]', next: true },
+    ...menuStep('sounds', 'Sounds', 'Drum Layers', 'ready-made patterns you add on top.'),
+    { say: 'Tap **+ Shaker 16ths**: a layer on top of your beat (tap again to take it off).', target: byText('button', 'Shaker 16ths'), check: () => (liveBeat().layers ?? []).length > 0 },
+    done(),
+    { say: 'Tap **■ Stop**.', target: PLAY, check: () => !isPlaying() },
+  ],
+  done: 'Sound choice changes the style more than the pattern does: 808 for trap and hip hop, 909 for house, studio and rock kits for bands.',
+}
+
+export const MIX: Tour = {
+  id: 'mix', title: 'Balance the drums', minutes: 4, lesson: 'bt8-mix',
+  goal: 'Set each drum\'s volume so the kick and snare lead and the hats sit back.',
+  setup: startRock({ bpm: 96 }),
+  steps: [
+    press('Press **▶ Play**.'),
+    ...menuStep('fx', 'FX & Export', 'Track Mixer & Volumes', 'a volume for every part.'),
+    { say: 'Under **Drums**, pull the **Hi-hat** slider down a bit while it plays. The beat gets fatter: kick and snare come forward. Tap Next when it sounds balanced.', target: byText('.gb-tool-body label, .gb-tool-body .row, .gb-tool-body div', 'Hi-hat'), next: true },
+    done(),
+    { say: 'Tap **■ Stop**.', target: PLAY, check: () => !isPlaying() },
+  ],
+  done: 'A good starting balance: kick and snare loudest, hats and percussion lower, the bass as loud as the kick. Your guitar needs room on top too.',
+}
+
+export const SAVE_EXPORT: Tour = {
+  id: 'save-export', title: 'Save your beat', minutes: 3, lesson: 'bt9-pro',
+  goal: 'Name and save a beat, and make a WAV of it.',
+  setup: startRock(),
+  steps: [
+    ...menuStep('fx', 'FX & Export', 'Export WAV & Saved Beats', 'saving and exporting.'),
+    { say: 'Type a **name** for your beat and tap **Save**. Saved beats stay on your phone and open from here.', target: byText('.gb-tool-body button', 'Save'), tap: true },
+    { say: '**Save as audio (WAV)** makes a sound file you can share or play over in another app. **Bounce into one loop** squashes everything into one sound. Tap Next.', next: true },
+    done(),
+  ],
+  done: 'Save often: Undo only lasts while the beat maker is open, saved beats last for good.',
+}
+
+export const BEATBOX: Tour = {
+  id: 'beatbox', title: 'Beatbox a beat in', minutes: 4, lesson: 'bt1-backbeat',
+  goal: 'Say the beat (Boom, Ka, Tss) and turn it into drums.',
+  setup: () => { loadStart(blankBeat({ bpm: 90 })); openBeatMaker() },
+  steps: [
+    { say: 'You can **say** a beat: **Boom** = kick, **Ka** = snare, **Tss** = hi-hat. Tap **Beatbox it**.', target: '[data-testid=gb-beatbox]', tap: true },
+    { say: 'It learns your voice first: say each sound when it asks. Then **Record one loop**, check it, and **Keep**. I\'ll wait: tap Next when your beat is in.', next: true },
+  ],
+  done: 'Beatboxing is the fastest way to get an idea down before it\'s gone. Fix single hits by tapping them in the review.',
+}
+
+export const HUM: Tour = {
+  id: 'hum', title: 'Hum a bass line', minutes: 4, lesson: 'bt9-riff',
+  goal: 'Hum a bass line over the beat and keep it.',
+  setup: startRock({ bpm: 90 }),
+  steps: [
+    { say: 'Tap **Hum bass**.', target: '[data-testid=gb-hum]', tap: true },
+    { say: 'Tap **Record one loop**, wait for the 4 clicks, then hum low and simple, one note at a time. Check it, then **Keep**. Tap Next when it\'s in.', next: true },
+  ],
+  done: 'Your hum becomes bass notes snapped to the key, moved down to bass range. Tap a note in the review to move it up or down.',
+}
+
 /** every tour, by id */
-export const BEAT_TOURS: Tour[] = [FIRST_BEAT]
+export const BEAT_TOURS: Tour[] = [FIRST_BEAT, LOUD_SOFT, TEMPO_KEY, EDIT_TOOLS, RECORD_PADS, SWING_TOUR, POCKET, ROLLS, BARS_COPY, SCENES, BASS_LANE, SOUNDS, MIX, SAVE_EXPORT, BEATBOX, HUM]
 export const beatTour = (id: string) => BEAT_TOURS.find(t => t.id === id)
 
 /** for the lesson checks: does the live beat have these hits (steps from 1)? */

@@ -6855,3 +6855,5 @@ body:has(.sheet-backdrop, .nav-scrim, .celebrate, .welcome, .art-viewer, .get-re
 /* Step grid: hold a box for its quick repeats and the chance it plays */
 .st-hold-opts { display: grid; gap: 6px; padding: 8px 10px; border-radius: var(--r-md); border: 1px solid var(--gold); background: color-mix(in srgb, var(--gold) 10%, var(--surface)); }
 .st-cell[data-maybe] { outline: 2px dashed color-mix(in srgb, var(--ink) 45%, transparent); outline-offset: -3px; }
+.st-feel { display: grid; gap: 6px; padding: 8px 10px; border-radius: var(--r-md); border: 1px solid var(--hairline); background: var(--surface); }
+.st-feel-row { display: grid; grid-template-columns: minmax(64px, auto) minmax(0, 1fr) auto; gap: 8px; align-items: center; }

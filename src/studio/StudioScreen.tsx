@@ -1122,6 +1122,7 @@ function Steps({ beat, setBeat, t, compact = false, onTip }: { beat: Beat; setBe
   const swipeRef = useRef<{ voice: string; val: number } | null>(null)
   // hold a box: quick repeats (×2 ×3 ×4, hi-hat rolls) and the chance it plays
   const [opts, setOpts] = useState<{ voice: string; i: number } | null>(null)
+  const [feel, setFeel] = useState(false)
   const holdRef = useRef<number>(0)
   const cancelHold = () => { if (holdRef.current) { clearTimeout(holdRef.current); holdRef.current = 0 } }
   const editRow = (voice: string, f: (r: DrumRow) => DrumRow) => setBeat(b => ({ ...b, rows: b.rows.map(r => (r.voice === voice ? f({ ...r, steps: [...r.steps], ...(r.rat ? { rat: [...r.rat] } : {}), ...(r.prob ? { prob: [...r.prob] } : {}) }) : r)) }))
@@ -1159,6 +1160,7 @@ function Steps({ beat, setBeat, t, compact = false, onTip }: { beat: Beat; setBe
             {PAINT.map(p => <button key={p.v} aria-pressed={paint === p.v} onClick={() => setPaint(p.v)}>{p.label}</button>)}
           </div>
           {!wide && <button className="btn sm" aria-pressed={tools} onClick={() => setTools(!tools)}>{tools ? 'Done' : 'Row tools'}</button>}
+          <button className="btn sm" aria-pressed={feel} onClick={() => setFeel(!feel)} data-testid="st-feel" data-tip="Push / pull: play a drum a little early (urgent) or late (laid back), like a real drummer's pocket.">Push / pull</button>
           {pages > 1 && (
             <div className="seg" role="group" aria-label="Which bars">
               {Array.from({ length: pages }, (_, k) => <button key={k} aria-pressed={shown === k} onClick={() => setPage(k)}>{perPage === 16 ? `Bar ${k + 1}` : `Bars ${k * 2 + 1}–${k * 2 + 2}`}</button>)}
@@ -1259,6 +1261,23 @@ function Steps({ beat, setBeat, t, compact = false, onTip }: { beat: Beat; setBe
           </div>
         ))}
       </div>
+      {feel && (
+        <div className="st-feel" data-testid="st-feel-panel">
+          <p className="small muted" style={{ margin: 0 }}>Slide a drum left to play it a little <b>early</b> (pushes, urgent) or right for <b>late</b> (laid back, heavy). A late snare is the classic "pocket". 10–25 ms is plenty.</p>
+          {beat.rows.map(r => {
+            const v = beat.nudge?.[r.voice] ?? 0
+            return (
+              <label key={r.voice} className="st-feel-row">
+                <span className="small">{voiceLabel(r.voice)}</span>
+                <input type="range" min={-40} max={40} step={1} value={v} aria-label={`${voiceLabel(r.voice)} early or late`} data-testid={`st-nudge-${r.voice}`}
+                  onChange={e => { const x = Number(e.target.value); setBeat(b => ({ ...b, nudge: { ...(b.nudge ?? {}), [r.voice]: Math.abs(x) < 2 ? 0 : x } }), false) }} />
+                <span className="small tabular" style={{ minWidth: 70, textAlign: 'right' }}>{v === 0 ? 'on the grid' : v < 0 ? `${-v} ms early` : `${v} ms late`}</span>
+              </label>
+            )
+          })}
+          <button className="btn sm ghost" onClick={() => setBeat(b => ({ ...b, nudge: {} }))}>All back on the grid</button>
+        </div>
+      )}
       {opts && (() => {
         const r = beat.rows.find(x => x.voice === opts.voice)
         if (!r) return null

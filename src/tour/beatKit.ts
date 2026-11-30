@@ -22,6 +22,12 @@ export function openBeatMaker() {
     }
   } catch { /* private window */ }
   openFloatingCard('beats')
+  // a fresh start: put away a tool left open by an earlier tour (Clear / Erase panels, a tool window)
+  setTimeout(() => {
+    for (const sel of ['[data-testid=gb-clear-done]', '[data-testid=gb-tool-close]']) (document.querySelector(sel) as HTMLElement | null)?.click()
+    const erase = document.querySelector('[data-testid=gb-erase][aria-pressed=true]') as HTMLElement | null
+    erase?.click()
+  }, 400)
 }
 
 const row = (voice: DrumRow['voice'], n: number): DrumRow => ({ voice, steps: Array(n).fill(0) })
