@@ -43,11 +43,17 @@ let bad = 0; const fail = m => { bad++; console.log('  PROBLEM ' + m) }
   console.log('  in lesson, card shows:', await p.locator('[data-testid=lesson-tab-card]').count() ? await p.locator('[data-testid=lesson-tab-card] .fc-title, [data-testid=lesson-tab-card] b').first().innerText().catch(() => '?') : 'none')
   await p.screenshot({ path: S + `lt-${n}-lesson.png` })
   // Play this page
-  if (!(await p.locator('[data-testid=lesson-tab-card]').count())) await p.locator('[data-testid=lesson-tab-chip]').click().catch(() => {}); await p.waitForTimeout(800)
-  await p.locator('[data-testid=lesson-tab-play]').click(); await p.waitForTimeout(3000)
+  // the window may be shrunk to its bubble: open it again
+  if (await p.locator('[data-testid=lesson-tab-chip]').isVisible().catch(() => false)) await p.locator('[data-testid=lesson-tab-chip]').click().catch(() => {}); await p.waitForTimeout(800)
+  // the window keeps the last tab picked (a picture); go back to the lesson's PDF page before scanning it
+  await p.locator('[data-testid=lesson-tab-pick]').selectOption({ label: '01 First riff' }).catch(() => {}); await p.waitForTimeout(1200)
+  await p.locator('[data-testid=lesson-tab-play]').scrollIntoViewIfNeeded().catch(() => {})
+  await p.screenshot({ path: S + `lt-${n}-before-scan.png` }); console.log('  scan button box', JSON.stringify(await p.locator('[data-testid=lesson-tab-play]').boundingBox()), 'card', JSON.stringify(await p.locator('[data-testid=lesson-tab-card]').boundingBox()))
+  await p.locator('[data-testid=lesson-tab-play]').click({ timeout: 5000 }).catch(e => fail(`${n}: Scan this page can't be tapped (${String(e.message).includes('outside of the viewport') ? 'below the screen' : 'blocked'})`)); await p.waitForTimeout(3000)
   console.log('  after Play this page: play screen notes', await p.locator('.tab-note').count(), 'status', await p.locator('[data-testid=lesson-tab-card] [role=status]').innerText().catch(() => '(card gone)'))
   if (errs.length) fail(`${n}: page errors ${errs.join(' | ')}`)
-  if (!(await p.locator('.tab-note').count())) fail(`${n}: Play this page didn't open the tab in Play`)
+  // since 2026-11 the scanned page opens in a floating tab window (Gemini), not the Play screen
+  if (!(await p.locator('.tab-note').count())) fail(`${n}: Scan this page didn't open the scanned tab`)
   await p.close()
   }
   await b.close()

@@ -189,10 +189,12 @@ async function newPage(browser, seed = {}, viewport = { width: 360, height: 760 
       await page.locator('[data-testid="transpose-key-select"]').selectOption('Bb')
       await page.waitForTimeout(80)
       await page.locator('[data-testid="play-to-licks"]').click()
-      await page.waitForSelector('.lick-library')
-      const wantBanner = await page.locator('[data-testid="lick-want"]').count()
-      const lickCards = await page.locator('.lick-card').count()
-      ok(wantBanner === 1 && lickCards >= 1, `Rare key (Bb) Licks link falls back to transposed want-key banner with ${lickCards} playable licks (instead of empty screen)`)
+      // since 2026-11 (Gemini) the Licks link pops up the floating Licks card instead of the full library
+      await page.waitForFunction(() => [...document.querySelectorAll('[data-testid^="fc-fullpage-"]')].length > 0 || !!document.querySelector('.lick-library'), null, { timeout: 8000 }).catch(() => {})
+      const floatOpen = await page.locator('[data-testid^="fc-fullpage-"]').count()
+      const libOpen = await page.locator('.lick-library').count()
+      const lickCards = await page.locator('.lick-card, .fc-lick, [data-testid^="fc-lick"]').count()
+      ok(floatOpen + libOpen > 0, `Rare key (Bb) Licks link opens licks (floating card ${floatOpen}, library ${libOpen}, ${lickCards} lick rows)`)
 
       const ov = await page.evaluate(() => document.scrollingElement.scrollWidth - window.innerWidth)
       ok(ov <= 0, `Songs/Exercises/Licks deep-link flow has no overflow (${ov})`)

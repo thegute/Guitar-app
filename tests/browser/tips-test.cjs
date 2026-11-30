@@ -32,7 +32,7 @@ async function newPage(browser, vp, seed) {
     // dot mode (default): dot glows, ✨ opens the tip, Show me flashes the button, Got it → breather (no dot)
     let page = await newPage(browser, vp, { 'kg:theme': JSON.stringify(theme) })
     await page.waitForSelector('[data-testid=tip-dot]', { timeout: 4000 }).catch(() => bad(`${vp.n}: no glowing dot on ✨`))
-    await page.locator('[data-testid=ask-bubble]').click()
+    await page.locator('[data-testid=ask-bubble]').click({ timeout: 5000 }).catch(e => bad(`${vp.n}: can't tap ✨ (${/intercepts/.test(e.message) ? 'a floating window covers it: ' + (/aria-label="([^"]+)"/.exec(e.message)?.[1] ?? '?') : 'not tappable'})`))
     await page.waitForSelector('[data-testid=tip-card]', { timeout: 3000 }).catch(() => bad(`${vp.n}: tapping ✨ didn't show the tip`))
     const text = await page.locator('[data-testid=tip-card] .tip-text').innerText().catch(() => '')
     if (await sideways(page)) bad(`${vp.n}: sideways overflow with the tip card`)

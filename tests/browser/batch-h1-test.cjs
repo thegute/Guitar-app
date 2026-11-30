@@ -168,7 +168,8 @@ async function newPage(browser, seed = {}, viewport = { width: 360, height: 760 
 
       // Save chain to My Songs -> verify in Songs -> Library -> Mine with key badge
       await page.locator('[data-testid="chain-save-song"]').click()
-      await page.waitForTimeout(250)
+      // saving to the phone's song store can take a moment
+      await page.waitForFunction(() => /Saved to My Songs/.test(document.querySelector('[data-testid="chain-save-song"]')?.textContent || ''), null, { timeout: 4000 }).catch(() => {})
       const savedTxt = await page.locator('[data-testid="chain-save-song"]').textContent()
       ok(/Saved to My Songs/.test(savedTxt), `Save button confirms save (${savedTxt})`)
 

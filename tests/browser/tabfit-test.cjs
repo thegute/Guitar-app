@@ -75,6 +75,10 @@ const rowGaps = page => page.evaluate(() => {
     if (!(s1 > s0 && s2 < s0)) bad(`${vp.n}: game zoom − / + didn't change the view (${s0} → ${s1} → ${s2})`)
     const saved = await page.evaluate(() => localStorage.getItem('kg:gameSecs'))
     if (Math.abs(+saved - s2) > 0.05) bad(`${vp.n}: game zoom not remembered (${saved})`)
+    // on a short screen the highway can sit under the bottom menu: bring it into view before dragging
+    await page.locator('[data-testid=game-highway] canvas').scrollIntoViewIfNeeded()
+    await page.evaluate(() => document.querySelector('[data-testid=game-highway]')?.scrollIntoView({ block: 'center' }))
+    await page.waitForTimeout(300)
     const cv = await page.locator('[data-testid=game-highway] canvas').boundingBox()
     const y = cv.y + cv.height / 2
     await page.mouse.move(cv.x + cv.width * 0.8, y); await page.mouse.down()

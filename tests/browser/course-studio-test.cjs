@@ -241,7 +241,7 @@ const TINY_PNG_B64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42m
 
   // Advance to Lesson 2 -> verify automatic sync to Tab Image + Study Guide p.3-4 + Backing Track + Drop D badge!
   await page.locator('button:has-text("Next ›")').click()
-  const l2Title = await page.locator('.lesson-player h1').textContent()
+  const l2Title = await page.locator('.lesson-player b').first().textContent()
   if (l2Title !== '3. Drop D Fingerpicking Level 1') bad(`Expected Lesson 2 title, got ${l2Title}`)
   await page.waitForSelector('[data-testid="course-tab-image"]')
   await page.waitForSelector('[data-testid="lesson-backing-audio"]')

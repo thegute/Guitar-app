@@ -48,11 +48,12 @@ async function newPage(browser, seed = {}, viewport = SIZES.cover) {
 // Play has no menu button any more (songs open in the song player): the Now playing bar goes back to it
 const nav = (page, label) => label === 'Play' ? page.locator('[data-testid=now-playing]').count().then(c => (c ? page.locator('[data-testid=now-playing]').click() : null)) : page.locator(`nav.nav button:has-text("${label}")`).first().click()
 // Jam's pages are three big choices now (+ the Riff Scanner link); old names still work here
-const JAM_ALIAS = { 'Jam': 'Play with a band', 'Looper': 'Loop myself', 'Beat maker': 'Make a beat' }
+const JAM_ALIAS = { 'Jam': 'Play with a band', 'Looper': 'Loop myself', 'Beat maker': 'AI Beat Maker' }
 // Songs is one Library now: "My songs" and "Songbook" are its Mine / Songbook chips
 const LIB_CHIP = { 'My songs': 'mine', 'Songbook': 'songbook' }
 const sub = async (page, label) => {
-  if (label === 'Riff Scanner') return page.locator('[data-testid=jam-scan-link]').click()
+  // Songs has its own Riff Scanner tab now; Jam keeps the small link
+  if (label === 'Riff Scanner' && !(await page.locator('.subtabs [role=tab]:has-text("Riff Scanner")').count())) return page.locator('[data-testid=jam-scan-link]').click()
   if (LIB_CHIP[label]) { await page.locator('.subtabs [role=tab]:has-text("Library")').first().click(); return page.locator(`[data-testid=lib-${LIB_CHIP[label]}]`).click() }
   return page.locator(`.subtabs [role=tab]:has-text("${JAM_ALIAS[label] ?? label}")`).first().click()
 }
@@ -164,13 +165,13 @@ async function tour(browser, theme, sizeName, { contrastCheck = true } = {}) {
   await nav(page, 'Songs')
   for (const s of ['My songs', 'Songbook', 'Add a song']) { await sub(page, s); await check(page, `${tag}-songs-${s.split(' ')[0].toLowerCase()}`, { contrastCheck }) }
   await nav(page, 'Learn')
-  for (const s of ['Today', 'Course', 'Explore', 'Exercises']) { await sub(page, s); await check(page, `${tag}-learn-${s.toLowerCase()}`, { contrastCheck }) }
+  for (const s of ['Today', 'Explore', 'Exercises']) { await sub(page, s); await check(page, `${tag}-learn-${s.toLowerCase()}`, { contrastCheck }) }
   await sub(page, 'Today')
-  await page.locator('button[aria-label=Settings]').click()
+  await page.locator('[data-testid=nav-gear]').first().click()
   for (const s of ['You', 'Sound', 'Look', 'Backup']) { await sub(page, s); await check(page, `${tag}-settings-${s.toLowerCase()}`, { contrastCheck }) }
   await nav(page, 'Jam')
   await page.waitForTimeout(300)
-  for (const s of ['Play with a band', 'Make a beat', 'Loop myself', 'Riff Scanner']) { await sub(page, s); await check(page, `${tag}-jam-${s.split(' ')[0].toLowerCase()}`, { contrastCheck }); if (s === 'Riff Scanner') await page.locator('[data-testid=jam-scan-back]').click() }
+  for (const s of ['Play with a band', 'AI Strum Machine', 'Melodic Improv Gym', 'Flow Coach', 'AI Beat Maker', 'Loop myself', 'Riff Scanner']) { await sub(page, s); await check(page, `${tag}-jam-${s.split(' ')[0].toLowerCase()}`, { contrastCheck }); if (s === 'Riff Scanner') await page.locator('[data-testid=jam-scan-back]').click() }
   await nav(page, 'Tools')
   for (const s of ['Tuner', 'Tempo', 'Chords', 'Scales']) { await sub(page, s); await check(page, `${tag}-tools-${s.toLowerCase()}`, { contrastCheck }) }
   await page.context().close()
@@ -276,7 +277,7 @@ async function psySection(browser) {
   await fresh.context().close()
   // motion off
   await nav(page, 'Learn'); await sub(page, 'Today')
-  await page.locator('button[aria-label=Settings]').click()
+  await page.locator('[data-testid=nav-gear]').first().click()
   await sub(page, 'Look')
   await page.locator('label:has-text("Moving colours"), label:has-text("moving")').first().click()
   const off = await page.evaluate(() => ({ m: document.documentElement.dataset.motion, a: getComputedStyle(document.querySelector('.psy-liquid')).animationName }))
@@ -294,7 +295,7 @@ async function psySection(browser) {
   if (broken.length) bad('psy: pictures that did not load: ' + broken.join(', '))
   await page.screenshot({ path: `${DIR}/b14-psy-chosen-boxer.png` })
   await nav(page, 'Learn'); await sub(page, 'Today')
-  await page.locator('button[aria-label=Settings]').click()
+  await page.locator('[data-testid=nav-gear]').first().click()
   await sub(page, 'Look')
   // the art gallery: every picture loads, opens full screen, steps to the next
   const tiles = await page.locator('.art-tile').count()
@@ -324,6 +325,11 @@ async function psySection(browser) {
 async function guideSection(browser) {
   const page = await newPage(browser, { 'kg:tab2': 'learn' }, SIZES.cover)
   const openGuide = async () => {
+    // close any floating windows a Show me opened (since 2026-11 Jam tools open as floating windows over the screen)
+    if (await page.locator('.float-card').count()) {
+      await page.evaluate(() => { for (const k of Object.keys(localStorage)) if (k.startsWith('kg:floatCards:')) localStorage.removeItem(k) })
+      await page.reload(); await page.waitForTimeout(1200)
+    }
     await nav(page, 'Learn'); await page.waitForSelector('.learn-head')
     await sub(page, 'Explore')
     await page.locator('.tool:has-text("How to use KGuitar")').click()
@@ -341,10 +347,12 @@ async function guideSection(browser) {
       if (k > 0) { await openGuide(); const h = page.locator('.guide-head').nth(si); if ((await h.getAttribute('aria-expanded')) !== 'true') await h.click() }
       const btn = page.locator('.guide-sec.open .guide-items button:has-text("Show me")').nth(k)
       const title = (await btn.locator('xpath=ancestor::li').locator('b').first().textContent().catch(() => '?')).trim()
+      const floats0 = await page.locator('.float-card').count()
       await btn.click()
       try {
         // the manual's own sections (not any '.guide' class: the fretboard's guide-tone arrowheads use that name)
-        await page.waitForFunction(() => !document.querySelector('.guide-sec'), null, { timeout: 4000 })
+        // it worked when the manual closed, or a floating window opened over it
+        await page.waitForFunction(n => !document.querySelector('.guide-sec') || document.querySelectorAll('.float-card').length > n, floats0, { timeout: 4000 })
         const where = await page.evaluate(() => document.querySelector('nav.nav button[aria-current=page]')?.textContent.trim() + ' / ' + (document.querySelector('.subtabs [aria-selected=true]')?.textContent.trim() ?? '') + ' / ' + (document.querySelector('h1, h2')?.textContent.trim().slice(0, 30) ?? ''))
         console.log(`  ${title} → ${where}`)
         links++

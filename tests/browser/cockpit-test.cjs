@@ -9,7 +9,7 @@ const beat = p => p.evaluate(() => JSON.parse(localStorage.getItem('kg:studioBea
   for (const [w, h, n] of [[412, 915, 'cover'], [840, 757, 'inner'], [1280, 800, 'tablet']]) {
     const p = await b.newPage({ viewport: { width: w, height: h }, hasTouch: true })
     const errs = []; p.on('pageerror', e => errs.push(e.message))
-    await p.addInitScript(() => { if (sessionStorage.getItem('s')) return; localStorage.clear(); for (const [k, v] of Object.entries({ 'kg:welcomed': '1', 'kg:psyDefault': '1', 'kg:navHidden': '0', 'kg:getReady': '0', 'kg:askBubble': 'false', 'kg:looperBubble': 'false', 'kg:tipsMode': '"off"', 'kg:tab2': '"progressions"', 'kg:sub:jam': '"beats"' })) localStorage.setItem(k, v); sessionStorage.setItem('s', '1') })
+    await p.addInitScript(() => { if (sessionStorage.getItem('s')) return; localStorage.clear(); for (const [k, v] of Object.entries({ 'kg:welcomed': '1', 'kg:psyDefault': '1', 'kg:navHidden': '0', 'kg:getReady': '0', 'kg:askBubble': 'false', 'kg:looperBubble': 'false', 'kg:tipsMode': '"off"', 'kg:tab2': '"progressions"', 'kg:sub:jam': '"beats"', 'kg:studioStage': '"studio"' })) localStorage.setItem(k, v); sessionStorage.setItem('s', '1') })
     await p.goto('http://localhost:4173/'); await p.waitForSelector('[data-testid=cockpit]', { timeout: 10000 })
     const tapPad = async v => { const el = p.locator(`[data-testid=cockpit] .st-pad[data-voice=${v}]`).first(); await el.dispatchEvent('pointerdown', { pointerId: 3, isPrimary: true }); await el.dispatchEvent('pointerup', { pointerId: 3 }) }
     await tapPad('rim')

@@ -34,7 +34,7 @@ const beatOf = p => p.evaluate(() => JSON.parse(localStorage.getItem('kg:studioB
   for (const [w, h, n, ck] of [[412, 915, 'cover', true], [1280, 800, 'tablet', true], [840, 757, 'windows', false]]) {
     const p = await b.newPage({ viewport: { width: w, height: h }, hasTouch: true })
     const errs = []; p.on('pageerror', e => errs.push(e.message))
-    await p.addInitScript(c => { if (sessionStorage.getItem('s')) return; localStorage.clear(); for (const [k, v] of Object.entries({ 'kg:welcomed': '1', 'kg:psyDefault': '1', 'kg:navHidden': '0', 'kg:getReady': '0', 'kg:askBubble': 'false', 'kg:looperBubble': 'false', 'kg:tipsMode': '"off"', 'kg:tab2': '"progressions"', 'kg:sub:jam': '"beats"', 'kg:studioCockpit': String(c) })) localStorage.setItem(k, v); sessionStorage.setItem('s', '1') }, ck)
+    await p.addInitScript(c => { if (sessionStorage.getItem('s')) return; localStorage.clear(); for (const [k, v] of Object.entries({ 'kg:welcomed': '1', 'kg:psyDefault': '1', 'kg:navHidden': '0', 'kg:getReady': '0', 'kg:askBubble': 'false', 'kg:looperBubble': 'false', 'kg:tipsMode': '"off"', 'kg:tab2': '"progressions"', 'kg:sub:jam': '"beats"', 'kg:studioStage': '"studio"', 'kg:studioCockpit': String(c) })) localStorage.setItem(k, v); sessionStorage.setItem('s', '1') }, ck)
     await p.goto('http://localhost:4173/')
     await p.waitForSelector(ck ? '[data-testid=cockpit]' : '[data-testid=st-vibe]', { timeout: 10000 })
     await p.waitForTimeout(600)

@@ -226,7 +226,7 @@ Rules: every time must be a real time in this video. Never guess a tab: when you
     if (!m) return { status: -1, error: 'Google gave no upload address' }
     log(`  uploading ${(size / 1048576).toFixed(0)} MB from Google Drive...`)
     try {
-      code = sh(`curl -s --max-time 5400 -o ${q(tmp + '/up.json')} -w '%{http_code}' -X POST -H 'Content-Length: ${size}' -H 'X-Goog-Upload-Offset: 0' -H 'X-Goog-Upload-Command: upload, finalize' -T ${q(path)} ${q(m[1])}`)
+      code = sh(`curl -s --max-time 5400 -o ${q(tmp + '/up.json')} -w '%{http_code}' -g -X POST -H 'Content-Length: ${size}' -H 'X-Goog-Upload-Offset: 0' -H 'X-Goog-Upload-Command: upload, finalize' -T ${q(path)} ${q(m[1])}`)
     } catch (e) { return { status: 0, error: String(e) } }
     let f = {}
     try { f = (JSON.parse(readText(`${tmp}/up.json`) || '{}').file) || {} } catch (e) { f = {} }

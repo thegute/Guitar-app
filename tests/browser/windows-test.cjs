@@ -25,11 +25,12 @@ async function newPage(browser, viewport, seed = {}) {
 // Play has no menu button any more (songs open in the song player): the Now playing bar goes back to it
 const nav = (page, l) => l === 'Play' ? page.locator('[data-testid=now-playing]').count().then(c => (c ? page.locator('[data-testid=now-playing]').click() : null)) : page.locator(`nav.nav button:has-text("${l}")`).first().click()
 // Jam's pages are three big choices now (+ the Riff Scanner link); old names still work here
-const JAM_ALIAS = { 'Jam': 'Play with a band', 'Looper': 'Loop myself', 'Beat maker': 'Make a beat' }
+const JAM_ALIAS = { 'Jam': 'Play with a band', 'Looper': 'Loop myself', 'Beat maker': 'AI Beat Maker' }
 // Songs is one Library now: "My songs" and "Songbook" are its Mine / Songbook chips
 const LIB_CHIP = { 'My songs': 'mine', 'Songbook': 'songbook' }
 const sub = async (page, label) => {
-  if (label === 'Riff Scanner') return page.locator('[data-testid=jam-scan-link]').click()
+  // Songs has its own Riff Scanner tab now; Jam keeps the small link
+  if (label === 'Riff Scanner' && !(await page.locator('.subtabs [role=tab]:has-text("Riff Scanner")').count())) return page.locator('[data-testid=jam-scan-link]').click()
   if (LIB_CHIP[label]) { await page.locator('.subtabs [role=tab]:has-text("Library")').first().click(); return page.locator(`[data-testid=lib-${LIB_CHIP[label]}]`).click() }
   return page.locator(`.subtabs [role=tab]:has-text("${JAM_ALIAS[label] ?? label}")`).first().click()
 }
@@ -48,7 +49,7 @@ async function drag(page, from, toX, toY) {
   const SCREENS = [
     ['Tools', 'Tuner', 3], ['Tools', 'Tempo', 3], ['Tools', 'Chords', 4], ['Tools', 'Scales', 2],
     ['Songs', 'My songs', 3], ['Songs', 'Songbook', 4], ['Learn', 'Exercises', 3], ['Songs', 'Add a song', 2],
-    ['Learn', 'Today', 3], ['Learn', 'Course', 2], ['Learn', 'Explore', 3],
+    ['Learn', 'Today', 3], ['Learn', 'Explore', 3],
     ['Jam', 'Jam', 2], ['Jam', 'Riff Scanner', 2],
     ['Settings', 'You', 6], ['Settings', 'Sound', 4], ['Settings', 'Look', 1], ['Settings', 'Backup', 2],
   ]
