@@ -13,7 +13,7 @@ const fake: Record<string, { done?: number; steps: string[]; reviews: number[] }
 }
 const prog = (id: string) => fake[id] ?? { steps: [], reviews: [] }
 const map = skillMap(prog)
-ok(map.length === 11 && map[0].id === 'theory', 'theory + 10 courses')
+ok(map.length === 12 && map[0].id === 'theory', 'theory + 11 courses (Making beats too)')
 const tech = map.find(c => c.id === 'technique')!
 ok(tech.units.length === 10 && tech.units[0].name === 'Picking' && tech.done === 1, 'technique units named, 1 done')
 ok(tech.units[0].lessons.find(l => l.id === 't1-alt1')!.started, 'started lesson marked')
