@@ -1268,6 +1268,11 @@ function Steps({ beat, setBeat, t, compact = false, onTip }: { beat: Beat; setBe
                   <option value="">Fill…</option><option value="16:0">Bar starts</option><option value="4:0">Every beat</option><option value="8:4">Beats 2 and 4</option>
                   <option value="2:0">Every 8th</option><option value="4:2">Off-beats</option><option value="1:0">Every 16th</option><option value="1:99">Clear</option>
                 </select>
+                <select className="select sm" value={r.len ?? ''} aria-label={`${voiceLabel(r.voice)} loop length`} title="Loop this row on its own (a polymeter: 3 against 4 …)" data-testid={`st-len-${r.voice}`}
+                  onChange={e => { const v = Number(e.target.value); setBeat(b => ({ ...b, rows: b.rows.map(x => (x.voice === r.voice ? { ...x, len: v > 0 ? v : undefined } : x)) })) }}>
+                  <option value="">Loop: all</option>
+                  {[3, 4, 5, 6, 7, 9, 12].filter(k => k < n).map(k => <option key={k} value={k}>Loop: {k}</option>)}
+                </select>
                 <button className="btn sm ghost" onClick={() => setBeat(b => clearDrumRow(b, r.voice))} title={`Clear ${voiceLabel(r.voice)}`}>Clr</button>
                 <button className="btn sm ghost" onClick={() => setBeat(b => ({ ...b, rows: b.rows.filter(x => x.voice !== r.voice) }))} aria-label={`Remove ${voiceLabel(r.voice)}`}>✕</button>
               </span>
