@@ -53,7 +53,7 @@ import { INSTR_GROUPS, allInstrs, loadInstr } from './sounds'
 import type { StudioTransport } from './transport'
 import { useMotionFx } from './useMotionFx'
 import { FloatCard } from '../components/FloatCard'
-import { SongTimeline } from './SongTimeline'
+import { SongTimeline } from './SongTimelineWin'
 import { DeckEditBar, useDeckEdit, useHoldTips } from './DeckEditBar'
 import './groovebox.css'
 

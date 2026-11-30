@@ -35,7 +35,8 @@ import { FretboardGameView } from './FretboardGameView'
 import { TargetNotes } from './TargetNotes'
 import { CallResponse } from './CallResponse'
 import { EarPath } from './EarPath'
-import { BeatEar } from './BeatEar'
+import { BeatEar } from './BeatEarGames'
+import type { BeatGame } from './beatEar'
 import { FillsWorkshop } from '../fills/FillsWorkshop'
 import { TechniqueList, TechniqueView } from './TechniqueLessons'
 import { TECHNIQUES, drillSong, techniquesDone, type Technique } from './techniques'
@@ -71,7 +72,7 @@ import { ago } from '../components/BackupPanel'
 type Route =
   | { k: 'home' } | { k: 'quiz'; id: string } | { k: 'lesson'; id: string } | { k: 'deep'; id: string } | { k: 'books'; id?: string; page?: number; q?: string } | { k: 'lessons' } | { k: 'ear' } | { k: 'caged' }
   | { k: 'changes' } | { k: 'rhythm' } | { k: 'circle' } | { k: 'progress' } | { k: 'settings'; n?: number } | { k: 'guide'; sec?: string }
-  | { k: 'techniques' } | { k: 'technique'; id: string } | { k: 'bends' } | { k: 'targets' } | { k: 'cr' } | { k: 'earpath' } | { k: 'beatear' } | { k: 'fills' } | { k: 'licks'; sel?: string } | { k: 'videos' } | { k: 'recordings' } | { k: 'chainer' } | { k: 'fretgame' }
+  | { k: 'techniques' } | { k: 'technique'; id: string } | { k: 'bends' } | { k: 'targets' } | { k: 'cr' } | { k: 'earpath' } | { k: 'beatear'; game?: BeatGame } | { k: 'fills' } | { k: 'licks'; sel?: string } | { k: 'videos' } | { k: 'recordings' } | { k: 'chainer' } | { k: 'fretgame' }
 
 const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 
@@ -240,10 +241,11 @@ export function LearnScreen() {
   if (route.k === 'targets') return <TargetNotes inst={inst} onExit={back} />
   if (route.k === 'fills') return <FillsWorkshop inst={inst} onExit={back} />
   if (route.k === 'cr') return <CallResponse inst={inst} onExit={back} />
-  if (route.k === 'beatear') return <BeatEar onExit={back} />
+  if (route.k === 'beatear') return <BeatEar onExit={back} start={route.game} />
   if (route.k === 'earpath') return <EarPath onExit={back} onOpen={it => {
     if ('quiz' in it) push({ k: 'quiz', id: it.quiz })
     else if ('drone' in it) { try { localStorage.setItem('kg:earLevel', JSON.stringify(it.drone)) } catch { /* storage */ } push({ k: 'ear' }) }
+    else if ('beat' in it) push({ k: 'beatear', game: it.beat })
     else { try { localStorage.setItem('kg:cr:level', JSON.stringify(it.cr)) } catch { /* storage */ } push({ k: 'cr' }) }
   }} />
   if (route.k === 'techniques') return <TechniqueList onExit={back} onOpen={id => push({ k: 'technique', id })} />
