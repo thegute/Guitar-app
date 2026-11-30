@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Ico } from '../components/Icon'
 import type { Beat } from './beat'
-import { NUM_SCENES, SCENE_LABELS, type GrooveDeckState, type GrooveLaneId } from './groovebox'
+import { NUM_SCENES, SCENE_LABELS, generateLaneClip, type GrooveDeckState, type GrooveLaneId } from './groovebox'
 import { MOVES, loadSong, playSong, saveSong, sceneHasSound, songSeconds, type Move, type Song } from './songTimeline'
 import type { StudioTransport } from './transport'
 
@@ -24,11 +24,20 @@ export function SongTimeline({ t, beat, setBeat, deck, setDeck, play, stop }: {
   useEffect(() => () => { stopRef.current?.() }, [])
 
   const start = () => {
-    const missing = song.sections.filter(s => !sceneHasSound(deck, s.scene)).map(s => SCENE_LABELS[s.scene])
-    if (missing.length) { setMsg(`Empty: ${[...new Set(missing)].join(', ')}. Fill those scenes first (tap ✨ in their row, or keep your beat there).`); return }
-    setMsg('')
+    // empty parts get made for you (drums, bass and chords in your key), the same as ▶ on an empty scene row
+    const missing = [...new Set(song.sections.filter(s => !sceneHasSound(deck, s.scene)).map(s => s.scene))]
+    let d = deck
+    if (missing.length) {
+      const clips = { ...deck.clips }
+      for (const sc of missing) for (const lane of ['drums', 'bass', 'chords'] as GrooveLaneId[]) {
+        const row = [...clips[lane]]; row[sc] = generateLaneClip(lane, beat, deck.scale, sc, lane === 'drums' ? beat.kit : deck.laneInst[lane]); clips[lane] = row
+      }
+      d = { ...deck, clips }
+      setDeck(() => d)
+      setMsg(`Made the empty parts for you: ${missing.map(sc => SCENE_LABELS[sc]).join(', ')}. Change them any time in Clips & Scenes.`)
+    } else setMsg('')
     base.current = beat
-    stopRef.current = playSong(t, song, beat, deck, play, () => { stop(); setNow(null); setBeat(base.current, false) }, (i, pass) => setNow(i < 0 ? null : { i, pass }))
+    stopRef.current = playSong(t, song, beat, d, play, () => { stop(); setNow(null); setBeat(base.current, false) }, (i, pass) => setNow(i < 0 ? null : { i, pass }))
   }
   const halt = () => { stopRef.current?.(); stopRef.current = null; stop(); setNow(null); setBeat(base.current, false) }
   const keep = () => {

@@ -224,7 +224,7 @@ export const SONG: Tour = {
   steps: [
     { say: 'First, fill two parts: tap **▶ Verse** (the beat maker makes a verse in your key)…', target: '[data-testid=gb-scene-1]', tap: true },
     { say: '…then **▶ Chorus**.', target: '[data-testid=gb-scene-3]', tap: true },
-    { say: 'And **▶ Build** and **▶ Intro** too, so every part has sound. Tap Next when they\'re all lit.', target: '[data-testid=gb-scene-2]', next: true },
+    { say: 'And **▶ Build** and **▶ Intro** too, if you like. (Any part you leave empty gets made for you when the song plays.) Tap Next.', target: '[data-testid=gb-scene-2]', next: true },
     ...menuStep('studio', 'Studio', 'Song timeline', 'your parts in order.'),
     { say: 'Each row is a part, **×1 ×2 ×4** is how many times it plays, and the last list is its **move**: Fade in, Filter build, Gap before the next part, Fade out. The song is already laid out for you.', target: '[data-testid=song-timeline]', next: true },
     { say: 'Look at part 3: **Filter build** opens the sound up into the chorus. Part 4 has a **Gap before the next part**: one beat of silence that makes the next part hit. Tap **▶ Play the song**.', target: '[data-testid=song-play]', tap: true },
