@@ -22,7 +22,7 @@ function run(argv) {
   const folder = (argv.find(a => !a.startsWith('--')) || '.').replace(/^~/, $.NSHomeDirectory().js)
   const opt = (n, d) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : d }
   // each model has its own free allowance (about 20 videos a day): when one is used up, the next one carries on
-  const MODELS = [...new Set([opt('--model', 'gemini-3-flash-preview'), 'gemini-3-flash-preview', 'gemini-3.1-flash-lite-preview', 'gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.5-flash-lite'])]
+  const MODELS = argv.includes('--grids') ? [...new Set([opt('--model', 'gemini-3-pro-preview'), 'gemini-3-pro-preview', 'gemini-2.5-pro', 'gemini-3-flash-preview'])] : [...new Set([opt('--model', 'gemini-3-flash-preview'), 'gemini-3-flash-preview', 'gemini-3.1-flash-lite-preview', 'gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.5-flash-lite'])]
   const only = opt('--only', '')
   const retryFailed = argv.includes('--retry-failed')
   const maxDollars = Math.max(0, Number(opt('--max-dollars', '0')) || 0)
@@ -39,10 +39,18 @@ function run(argv) {
   // --review: each line is a candidate video for a course lesson (id, title, seconds, lesson id, lesson title). Gemini judges
   // the teaching and writes down every drill with its times and the tab shown on screen, so Claude can pick the best videos
   // and build the lesson's practice from them.
-  const review = argv.includes('--review')
+  const review = argv.includes('--review') || argv.includes('--beats')
+  // --beats: the review is for the Making beats course (owner 2026-11-29): drum grooves instead of guitar tabs, with where each
+  // groove is shown or played so --grids can write it out exactly.
+  const beatsMode = argv.includes('--beats')
+  // --grids <review-beats file>: for every groove a --beats review found, Gemini's strongest model writes the groove as a
+  // 16-step grid from just that clip, --tries times (default 3), so Claude keeps only the hits the tries agree on.
+  const gridsArg = opt('--grids', '')
+  const gridsFile = gridsArg ? gridsArg.replace(/^~/, $.NSHomeDirectory().js) : ''
+  const tries = Math.max(1, Math.min(5, Number(opt('--tries', '3')) || 3))
   const paidArg = opt('--paid', '')
   const paidFile = paidArg ? paidArg.replace(/^~/, $.NSHomeDirectory().js) : ''
-  const notesFile = paidFile ? `${out}/paid-courses.json` : videosFile ? `${out}/${review ? 'review' : 'match'}-${base}.json` : `${out}/notes.json`, logFile = `${out}/log.txt`, tmp = `${out}/.tmp`
+  const notesFile = gridsFile ? `${out}/grids-${gridsFile.split('/').pop().replace(/^review-/, '').replace(/\.[a-z]+$/i, '')}.json` : paidFile ? `${out}/paid-courses.json` : videosFile ? `${out}/${review ? 'review' : 'match'}-${base}.json` : `${out}/notes.json`, logFile = `${out}/log.txt`, tmp = `${out}/.tmp`
   sh(`mkdir -p ${q(tmp)}`)
   const log = m => { const line = `${new Date().toISOString()} ${m}`; console.log(line); sh(`printf '%s\\n' ${q(line)} >> ${q(logFile)}`) }
   const reviewPrompt = (lessonTitle, course) => `You are helping a guitar teacher build a lesson called "${lessonTitle}" for a ${course || 'guitar technique'} course for one student: a late-beginner / early-intermediate guitarist (open chords, barre chords, minor pentatonic) who wants to get really good. The lesson will be built AROUND the best YouTube videos on the topic, using the drills the videos teach. Watch this video and judge it as a candidate.
@@ -69,6 +77,40 @@ Answer with ONE JSON object only, no other text:
  "verdict": "one sentence: use it as the main video, a second video, only for one part, or skip it, and why"
 }
 Rules: every time must be a real time in this video. Never guess a tab: when you can't read or hear the exact notes, set "tab" to null. Copy tabs exactly as shown on screen.`
+  const beatsPrompt = (lessonTitle) => `You are helping build a beat-making (drum programming) course inside a guitarist's practice app. The app has a 16-step drum grid (16 steps per 4/4 bar, counted 1 e & a 2 e & a 3 e & a 4 e & a), pads, per-hit loudness (accent / normal / soft), swing (straight to full triplet), hi-hat rolls (2–4 hits in one step), the chance a hit plays, parts A–D chained into a song, fills, bass and chord lanes, Clear / Erase / Undo, Count-in, and a beatbox input (Boom = kick, Ka = snare, Tss = hi-hat). This video is a candidate for the lesson "${lessonTitle}". The student is a guitarist and a beginner at beat making.
+
+Answer with ONE JSON object only, no other text:
+{
+ "videoTitle": "...", "teacher": "channel or person", "lengthSec": 0,
+ "fit": 1-5 (how well it teaches this lesson's topic), "teaching": 1-5 (clear WHY and HOW, slow demonstrations), "practice": 1-5 (things the student can do right after),
+ "level": "beginner" | "intermediate" | "advanced",
+ "daw": "the software shown (FL Studio, Ableton, drum kit, none …)", "dawFree": 1-5 (5 = the ideas work in any beat maker, 1 = only button presses in one program),
+ "summary": "2-3 sentences: what it teaches and how",
+ "keyPoints": ["the 3-6 most important ideas, each one short sentence in plain words"],
+ "mistakes": ["mistakes it warns about"],
+ "parts": [ { "from": "m:ss", "to": "m:ss", "what": "what this part teaches, one short sentence" } ],
+ "grooves": [ { "from": "m:ss", "to": "m:ss", "name": "short name, e.g. 'basic boom bap'", "source": "screen" (a step grid / piano roll / drum chart is clearly visible) | "played" (a drummer plays it slowly and clearly) | "heard" (only heard in a mix), "bpm": number or null, "swing": "straight" | "light" | "medium" | "triplet" | null, "style": "rock, house, trap …" } ],
+ "beforeAfter": [ { "before": "m:ss", "after": "m:ss", "what": "what changes, e.g. 'flat hats vs varied velocity'" } ],
+ "tools": ["which app tools the tips use, from: velocity, ghost notes, swing, rolls, chance, open/closed hat, choke, parts, fills, song form, layering, tuning, bass lane, mix, effects, beatbox, sampling"],
+ "challenge": "one short 'try this' task the student can do in the app after watching, or null",
+ "bestPart": { "from": "m:ss", "to": "m:ss", "why": "the part to watch if only one" },
+ "skip": "off-topic parts as m:ss-m:ss ranges, or null",
+ "verdict": "one sentence: main video, second video, one part only, or skip, and why"
+}
+Rules: every time must be a real time in this video. List a groove only when it is shown or played clearly enough to write out; do not write the grid here.`
+  const gridPrompt = g => `Watch only this clip. It shows or plays a drum groove ("${g.name || 'groove'}"${g.style ? `, ${g.style}` : ''}). Write it out exactly as a 16-step grid per 4/4 bar (steps counted 1 e & a 2 e & a 3 e & a 4 e & a).
+
+Answer with ONE JSON object only:
+{
+ "source": "screen" | "played" | "heard",
+ "bpm": number or null, "swing": "straight" | "light" | "medium" | "triplet",
+ "bars": 1 or 2,
+ "rows": { "kick": "16 or 32 characters", "snare": "...", "hat": "...", "open": "...", "clap": "...", "rim": "...", "ride": "...", "crash": "...", "tom1": "...", "tom2": "...", "tom3": "...", "shaker": "...", "perc": "..." },
+ "hits": [ { "t": "m:ss.s", "drum": "kick" | "snare" | "clap" } ],
+ "sure": 1-5,
+ "notes": "anything unclear"
+}
+Grid characters: "." rest, "x" normal hit, "X" accent, "o" soft or ghost, "2"/"3" a roll of that many hits inside one step. Leave out rows that are empty. In "hits" list the exact time in the video of every kick and snare/clap in the first bar you wrote (used to check the grid against the sound). Rules: write only what you can clearly see or hear; if a row is unclear set sure lower and say so in notes. Never copy a famous record's beat from memory: write what this clip shows.`
   const pack = JSON.parse(readText(`${here}/jobs.json`))
   let jobs = pack.jobs
   // paid courses: find the KGuitar-Courses folder in Google Drive, then each course's own folder in it
@@ -105,7 +147,7 @@ Rules: every time must be a real time in this video. Never guess a tab: when you
       const secs = Number(rest[1]) || 0
       if (!m) return null
       const one = review
-        ? { key: `review|${rest[2] || base}|${m[1]}`, id: m[1], title: rest[0] || m[1], secs, lessonId: rest[2] || base, where: 'review', prompt: reviewPrompt(rest[3] || rest[2] || '', rest[4] || '') }
+        ? { key: `review|${rest[2] || base}|${m[1]}`, id: m[1], title: rest[0] || m[1], secs, lessonId: rest[2] || base, where: 'review', prompt: beatsMode ? beatsPrompt(rest[3] || rest[2] || '') : reviewPrompt(rest[3] || rest[2] || '', rest[4] || '') }
         : { key: `match|${m[1]}`, id: m[1], title: rest[0] || m[1], secs, lessonId: base, where: 'creator', prompt: pack.matchPrompt }
       // longer than 50 minutes: watched in 40-minute parts (times in the answers stay times in the whole video)
       if (secs <= 3000) return [one]
@@ -117,6 +159,21 @@ Rules: every time must be a real time in this video. Never guess a tab: when you
       }
       return parts
     }).filter(Boolean).reduce((a, b) => a.concat(b), [])
+  }
+  if (gridsFile) {
+    const rv = JSON.parse(readText(gridsFile) || '{"notes":{}}')
+    const secsOf = t => { const p = String(t || '').split(':').map(Number); return p.some(isNaN) ? null : p.reduce((a, b) => a * 60 + b, 0) }
+    jobs = []
+    for (const r of Object.values(rv.notes || {})) {
+      const n = r.note
+      if (!n || !Array.isArray(n.grooves) || (n.fit || 0) < 3) continue
+      n.grooves.filter(g => g.source !== 'heard').slice(0, 3).forEach(g => {
+        const from = secsOf(g.from), to = secsOf(g.to)
+        if (from === null || to === null || to <= from) return
+        const a = Math.max(0, Math.floor(from) - 2), b = Math.min(Math.ceil(to) + 2, a + 90)
+        for (let t = 1; t <= tries; t++) jobs.push({ key: `grid|${r.id}|${a}|${t}`, id: r.id, title: `${r.title} · ${g.name || 'groove'} (try ${t})`, secs: b - a, from: a, to: b, lessonId: r.lessonId, where: 'grid', groove: g, prompt: gridPrompt(g) })
+      })
+    }
   }
   const state = exists(notesFile) ? JSON.parse(readText(notesFile)) : { notes: {}, failed: {} }
   const save = () => writeText(notesFile, JSON.stringify(state, null, 1))
@@ -151,6 +208,7 @@ Rules: every time must be a real time in this video. Never guess a tab: when you
   }
   // rough paid-tier rates ($ per 1M input / output+thinking tokens) for progress logging and --max-dollars safety brake
   const rateFor = model => {
+    if (/-pro/i.test(model)) return [2.00, 12.00]
     if (/2\.5-flash-lite/i.test(model)) return [0.10, 0.40]
     if (/3\.1-flash-lite/i.test(model)) return [0.25, 1.50]
     if (/3\.5-flash-lite/i.test(model)) return [0.30, 1.50]
@@ -255,7 +313,10 @@ Rules: every time must be a real time in this video. Never guess a tab: when you
     const body = {
       // low resolution (and fewer frames for long ones) keeps every video ~3x cheaper and inside free limits
       contents: [{ role: 'user', parts: [Object.assign(video, (job.secs > 1500 || job.from !== undefined) ? { video_metadata: Object.assign(job.secs > 1500 ? { fps: job.secs > 3000 ? 0.25 : 0.5 } : {}, job.from !== undefined ? { start_offset: `${job.from}s`, end_offset: `${job.to}s` } : {}) } : {}), { text: job.prompt }] }],
-      generationConfig: Object.assign({ maxOutputTokens: (videosFile || paidFile) ? 24000 : 8000, responseMimeType: 'application/json', temperature: 0.2, mediaResolution: 'MEDIA_RESOLUTION_LOW' }, thinkingFor(model)),
+      // grids: a sharper picture to read the step grid on screen, a little randomness so the tries are independent, full thinking
+      generationConfig: job.where === 'grid'
+        ? { maxOutputTokens: 12000, responseMimeType: 'application/json', temperature: 0.6, mediaResolution: 'MEDIA_RESOLUTION_MEDIUM' }
+        : Object.assign({ maxOutputTokens: (videosFile || paidFile) ? 24000 : 8000, responseMimeType: 'application/json', temperature: 0.2, mediaResolution: 'MEDIA_RESOLUTION_LOW' }, thinkingFor(model)),
     }
     writeText(`${tmp}/body.json`, JSON.stringify(body))
     let code = '0'
@@ -287,7 +348,7 @@ Rules: every time must be a real time in this video. Never guess a tab: when you
   const spendFile = `${out}/spend-${monthKey}.json`
   const spend = (maxDollars > 0 && exists(spendFile)) ? JSON.parse(readText(spendFile)) : { month: monthKey, dollars: 0, videos: 0 }
   const saveSpend = () => { if (maxDollars > 0) writeText(spendFile, JSON.stringify(spend, null, 1)) }
-  const todo = jobs.filter(j => (!only || j.lessonId.indexOf(only) === 0) && !(state.notes[j.key] && state.notes[j.key].note) && (retryFailed || !state.failed[j.key]))
+  const todo = jobs.filter(j => (!only || String(j.lessonId).indexOf(only) === 0) && !(state.notes[j.key] && state.notes[j.key].note) && (retryFailed || !state.failed[j.key]))
   log(`${todo.length} videos to watch (${Object.keys(state.notes).length} done already, ${jobs.length} in the course)${maxDollars > 0 ? ` [monthly safety brake: $${spend.dollars.toFixed(2)} / $${maxDollars.toFixed(2)}]` : ''}`)
   let mi = 0, limitHits = 0, netWaits = 0, runCost = 0
   for (const job of todo) {
@@ -311,7 +372,7 @@ Rules: every time must be a real time in this video. Never guess a tab: when you
         state.notes[job.key] = rec
         delete state.failed[job.key]; save(); limitHits = 0
         const tokInfo = r.usage ? `, ${r.usage.promptTokenCount} tokens (est. $${cost.toFixed(3)}, ${maxDollars > 0 ? `month ~$${spend.dollars.toFixed(2)}/$${maxDollars.toFixed(2)}` : `run ~$${runCost.toFixed(2)}`})` : ''
-        log(`  done${note ? (paidFile ? `: ${(note.matches || []).length} matches, ${(note.drills || []).length} drills` : review ? `: fit ${note.fit}/5, teaching ${note.teaching}/5, ${(note.drills || []).length} drills` : videosFile ? `: ${(note.matches || []).length} matches` : `: fit ${note.fit}/5, ${(note.parts || []).length} parts`) : ' (answer was not JSON, kept as text)'}${tokInfo}`)
+        log(`  done${note ? (gridsFile ? `: grid sure ${note.sure}/5 (${note.source})` : paidFile ? `: ${(note.matches || []).length} matches, ${(note.drills || []).length} drills` : review ? `: fit ${note.fit}/5, teaching ${note.teaching}/5, ${(note.drills || []).length} drills` : videosFile ? `: ${(note.matches || []).length} matches` : `: fit ${note.fit}/5, ${(note.parts || []).length} parts`) : ' (answer was not JSON, kept as text)'}${tokInfo}`)
         delay(waitSec)
         break
       }
