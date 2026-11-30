@@ -215,8 +215,9 @@ function SoftWorkshop({ inst, onExit, style, chips }: { inst: Instrument; onExit
         <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
           <button className="btn" data-testid="fills-jam" onClick={jamOver}>Jam over {chords.join(' ')}</button>
           <button className="btn" data-testid="fills-loop" onClick={() => { countUse('fills:loop'); void loopOver({ chords, key: wkey, minor: false, bpm, groove: 'halftime' }) }}>Loop your own rhythm</button>
+          <button className="btn" data-testid="fills-beat" onClick={() => { countUse('fills:beat'); void import('../link/beatLinks').then(m => m.beatForChords({ chords, key: wkey, minor: false, bpm, title: `Fills in ${wkey}` })) }}>Make a beat for it</button>
         </div>
-        <p className="small muted" style={{ margin: 0 }}>Loop your own rhythm: the looper gets these chords as a beat. Record yourself strumming them on track 1 (one bar of lights counts you in), then practise the fills over your own playing, and record them on track 2.</p>
+        <p className="small muted" style={{ margin: 0 }}>Loop your own rhythm: the looper gets these chords as a beat. Record yourself strumming them on track 1 (one bar of lights counts you in), then practise the fills over your own playing, and record them on track 2. Make a beat for it: the beat maker opens over this page with drums, bass and these chords, ready to change.</p>
       </Win>
       </WinArea>
       <p className="small muted">Learned at 90% or better in the song player.</p>

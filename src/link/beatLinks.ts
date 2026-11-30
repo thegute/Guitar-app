@@ -11,19 +11,34 @@ import { loadBeat, pushBeat, setTime, STARTERS, type Beat } from '../studio/beat
 const set = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { /* private */ } }
 const get = <T>(k: string, d: T): T => { try { const r = localStorage.getItem(k); return r ? (JSON.parse(r) as T) : d } catch { return d } }
 
+/** chords (symbols) onto this beat's bass and chord lanes, with that key and tempo; your drums stay */
+export async function chordsOntoBeat(o: { chords: { symbol: string; root: string; beats?: number }[]; key: string; minor: boolean; bpm: number; groove?: string }, base: Beat = loadBeat()): Promise<Beat> {
+  const { beatFromJam } = await import('../studio/practice')
+  const chords = o.chords.map(c => { const ci = chordInfo(c.symbol); const root = ci ? ci.root : pc(c.root); return { root: c.root, ivs: ci ? [...new Set(ci.pcs.map(p => (p - root + 12) % 12))].sort((a, b) => a - b) : [0, 4, 7], beats: c.beats ?? 4 } })
+  const made = beatFromJam({ chords, bpm: o.bpm, key: o.key, minor: o.minor, groove: o.groove ?? 'rock', kit: base.kit })
+  // keep your drums; the lanes get the chords (ids the beat maker's lanes know)
+  const tracks = made.tracks.map((t, i) => ({ ...t, id: /bass/i.test(t.inst) ? 'gb-bass' : i === 0 ? 'gb-chords' : t.id }))
+  return { ...base, bpm: o.bpm, key: o.key, minor: o.minor, bars: made.bars, tracks: [...base.tracks.filter(t => t.id !== 'gb-bass' && t.id !== 'gb-chords'), ...tracks],
+    rows: base.rows.map(r => ({ ...r, steps: Array.from({ length: made.bars * 16 }, (_, i) => r.steps[i % r.steps.length] ?? 0) })) }
+}
+
 /** the Jam progression on this beat's bass and chord lanes, with Jam's key and tempo; null when Jam has no progression */
 export async function jamOntoBeat(base: Beat = loadBeat()): Promise<{ beat: Beat; label: string } | null> {
   const jp = jamProgression()
   if (!jp) return null
-  const { beatFromJam } = await import('../studio/practice')
-  const chords = jp.chords.map(c => { const ci = chordInfo(c.symbol); const root = ci ? ci.root : pc(c.root); return { root: c.root, ivs: ci ? [...new Set(ci.pcs.map(p => (p - root + 12) % 12))].sort((a, b) => a - b) : [0, 4, 7], beats: c.beats ?? 4 } })
   const minor = /minor|aeolian|dorian|phrygian|harmonic/i.test(jp.mode)
-  const made = beatFromJam({ chords, bpm: jp.bpm, key: jp.tonic, minor, groove: 'rock', kit: base.kit })
-  // keep your drums; the lanes get Jam's chords (ids the beat maker's lanes know)
-  const tracks = made.tracks.map((t, i) => ({ ...t, id: /bass/i.test(t.inst) ? 'gb-bass' : i === 0 ? 'gb-chords' : t.id }))
-  const beat: Beat = { ...base, bpm: jp.bpm, key: jp.tonic, minor, bars: made.bars, tracks: [...base.tracks.filter(t => t.id !== 'gb-bass' && t.id !== 'gb-chords'), ...tracks],
-    rows: base.rows.map(r => ({ ...r, steps: Array.from({ length: made.bars * 16 }, (_, i) => r.steps[i % r.steps.length] ?? 0) })) }
+  const beat = await chordsOntoBeat({ chords: jp.chords, key: jp.tonic, minor, bpm: jp.bpm }, base)
   return { beat, label: jp.chords.map(c => c.symbol).join(' ') }
+}
+
+/** a beat for a chord progression from anywhere (fills workshop, Tempo …): a style's starter drums + the chords on the lanes, opened floating */
+export async function beatForChords(o: { chords: string[]; key: string; minor: boolean; bpm: number; style?: string; title?: string }) {
+  const start = beatForNewSong({ title: o.title ?? o.chords.join(' '), bpm: o.bpm, key: { root: o.key, minor: o.minor }, style: o.style })
+  const rootOf = (sym: string) => /^[A-G][#b]?/.exec(sym)?.[0] ?? o.key
+  const b = await chordsOntoBeat({ chords: o.chords.map(s => ({ symbol: s, root: rootOf(s) })), key: o.key, minor: o.minor, bpm: o.bpm }, start)
+  clearBeatSong()
+  await openBeat(b)
+  return b
 }
 
 /** the beat's key and tempo for Jam (next time it opens) and the Scales page */

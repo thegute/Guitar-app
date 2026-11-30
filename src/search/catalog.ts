@@ -582,6 +582,8 @@ export const FEATURES: Entry[] = [
     text: 'Mix each drum; tune the kick to the key; sidechain duck.', keys: 'pan eq tone compression punch sidechain duck pump tune kick 808 key layer stack clap snare mix drums' }),
   f({ id: 'reftrack', title: 'Reference track (compare with a song)', where: 'Beat maker → AI & Band', guide: 'Reference track', target: { go: { jam: 'beats' } },
     text: 'Compare your beat with a YouTube song or a file.', keys: 'reference track compare song youtube a/b loudness match tempo key' }),
+  f({ id: 'beatanywhere', title: 'Make my own beat (from Tempo or fills)', where: 'Tools → Tempo, fills workshop', guide: 'Your beat from anywhere', target: { tool: 'metronome' },
+    text: 'Open the beat maker at this tempo or with these chords.', keys: 'own beat drum beat metronome tempo fills chords make a beat backing' }),
   f({ id: 'songtl', title: 'Song timeline', where: 'Beat maker → Studio', guide: 'Song timeline', target: { go: { jam: 'beats' } },
     text: 'Parts in order with moves: fade, build, gap.', keys: 'song timeline arrangement arrange structure intro verse chorus outro sections automation fade filter build drop' }),
   f({ id: 'midiexp', title: 'Save the beat as MIDI', where: 'Beat maker → Export', guide: 'Save as MIDI', target: { go: { jam: 'beats' } },

@@ -143,6 +143,8 @@ export function MetronomeScreen() {
           </select>
         </Field>
         <p className="small muted" style={{ margin: 0 }}>{beats === 4 ? 'A real drummer at any tempo instead of the click, with a fill every 8 bars. The speed trainer works with it too.' : 'Drum beats are in 4/4.'}</p>
+        <button className="btn" data-testid="tempo-own-beat" onClick={() => void openOwnBeat(bpm, sig)}>Make my own beat at {bpm}</button>
+        <p className="small muted" style={{ margin: 0 }}>Opens the beat maker over this page at this tempo and time, so you can build the drum beat you practise with.</p>
       </Win>
 
       <Win id="trainer" title="Speed trainer" className="panel" bodyClass="stack">
@@ -164,4 +166,14 @@ export function MetronomeScreen() {
       </WinArea>
     </div>
   )
+}
+
+/** the beat maker (floating) with your beat at this tempo and time signature */
+async function openOwnBeat(bpm: number, sig: string) {
+  const [{ loadBeat, setTime }, { openBeat }] = await Promise.all([import('../studio/beat'), import('../link/beatLinks')])
+  const t = ['3/4', '6/8', '5/4', '7/8'].includes(sig) ? sig : sig === '12/8' ? '4/4t' : '4/4'
+  const b = loadBeat()
+  // a 4/4 beat stays as it is (straight or triplet) when the click is in 4/4
+  const keep = t === '4/4' && (b.time ?? '4/4').startsWith('4/4')
+  await openBeat(keep ? { ...b, bpm } : setTime({ ...b, bpm }, t))
 }
