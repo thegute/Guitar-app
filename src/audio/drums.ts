@@ -30,7 +30,7 @@ export const KITS: { id: KitId; label: string; hint: string; synth?: boolean; pr
 ]
 export const kitInfo = (id: string) => KITS.find(k => k.id === id) ?? KITS[0]
 /** A kit, with recorded pieces swapped if asked. */
-export interface KitSel { kit?: KitId; pieces?: Partial<Pieces> }
+export interface KitSel { kit?: KitId; pieces?: Partial<Pieces>; /** tune the hit up or down, semitones (tune the kick / 808 to the key) */ semis?: number }
 
 // ---------- synthesized fallback ----------
 let noise: AudioBuffer | null = null
@@ -429,7 +429,7 @@ export function playDrum(voice: Voice, when: number, level = 1, dest?: AudioNode
   if (layers.length > 2 && Math.random() < 0.3) li = Math.max(0, Math.min(layers.length - 1, li + (Math.random() < 0.5 ? -1 : 1)))
   const L = layers[li]
   const ctx = audio()
-  const rate = info.synth && !isPerc ? 1 : 1 + (Math.random() - 0.5) * 0.016
+  const rate = (info.synth && !isPerc ? 1 : 1 + (Math.random() - 0.5) * 0.016) * Math.pow(2, (s.semis ?? 0) / 12)
   const hitGain = (VOICE_GAIN[voice] ?? 0.7) * Math.pow(lv, 0.9) * (info.synth ? 1 : 0.94 + Math.random() * 0.12) * mix * (info.synth && !isPerc ? 0.9 : 1)
   const t = Math.max(when, ctx.currentTime)
   if ((voice === 'hat' || voice === 'pedal') && openHat && openHat.t < t) {
@@ -569,3 +569,31 @@ export function playGrooveBar(id: string, when: number, spb: number, level: numb
   }
 }
 
+
+
+/** the main pitch of a drum in a kit (Hz), from its recording: the kick's or 808's body, found by autocorrelation of
+ *  50–250 ms after the hit (null until the kit is loaded, or when it has no clear pitch) */
+export function drumPitch(voice: Voice, kit: KitId): number | null {
+  const bank = PERC.has(voice) ? perc : banks.get(kit)
+  if (!bank) return null
+  const info = kitInfo(kit)
+  const k = { ...PIECES, ...info.pieces }
+  const piece = PERC.has(voice) || info.synth ? voice : voice === 'kick' ? k.kick : voice === 'snare' ? k.snare : voice
+  const layers = bank.get(piece)
+  if (!layers?.length) return null
+  const L = layers[Math.floor(layers.length / 2)]
+  const sr = L.buf.sampleRate, x = L.buf.getChannelData(0)
+  const a = Math.floor((L.off + 0.05) * sr), b = Math.min(x.length, a + Math.floor(0.2 * sr))
+  if (b - a < sr * 0.05) return null
+  const seg = x.subarray(a, b)
+  let best = 0, bestLag = 0
+  for (let lag = Math.floor(sr / 220); lag <= Math.floor(sr / 35); lag++) {
+    let c = 0
+    for (let i = 0; i + lag < seg.length; i += 2) c += seg[i] * seg[i + lag]
+    if (c > best) { best = c; bestLag = lag }
+  }
+  let e = 0
+  for (let i = 0; i < seg.length; i += 2) e += seg[i] * seg[i]
+  if (!bestLag || best < e * 0.3) return null
+  return sr / bestLag
+}

@@ -248,6 +248,23 @@ export const MIX: Tour = {
   done: 'A good starting balance: kick and snare loudest, hats and percussion lower, the bass as loud as the kick. Your guitar needs room on top too.',
 }
 
+export const TUNE_STACK: Tour = {
+  id: 'tune-stack', title: 'Tune the kick, stack the snare', minutes: 5, lesson: 'bt8-lowend',
+  goal: 'Put the kick on the song\'s key note and make a fatter snare from two sounds.',
+  setup: () => { loadStart({ ...rockRows(blankBeat({ bpm: 90, kit: '808' })), key: 'A', minor: true }); openBeatMaker() },
+  steps: [
+    press('Press **▶ Play**: an 808 kit, in the key of A.'),
+    ...menuStep('fx', 'FX & Export', 'Track Mixer & Volumes', 'the mix.'),
+    { say: 'In the **Drum mix**, pick **Kick**.', target: '[data-testid=mix-drum-pick]', check: () => (document.querySelector('[data-testid=mix-drum-pick]') as HTMLSelectElement | null)?.value === 'kick' },
+    { say: 'Tap **Tune to the key**: the kick moves to the note A, so it agrees with the bass instead of fighting it. (The − / + buttons move it by hand.)', target: '[data-testid=mix-tune-key]', check: () => (liveBeat().tune?.kick ?? 0) !== 0, hint: 'If you don\'t see Tune to the key, wait a second for the kit to load.' },
+    { say: 'Now pick **Snare** in the list.', target: '[data-testid=mix-drum-pick]', check: () => (document.querySelector('[data-testid=mix-drum-pick]') as HTMLSelectElement | null)?.value === 'snare' },
+    { say: 'Under **Layer with**, choose **Clap**: every snare now plays a clap with it. Wider and bigger: a classic trick.', target: '[data-testid=mix-stack]', check: () => (liveBeat().stack?.snare ?? []).includes('clap') },
+    done(),
+    { say: 'Tap **■ Stop**.', target: PLAY, check: () => !isPlaying() },
+  ],
+  done: 'Tuned kicks and 808s are why pro low end sounds clean. Bonus: on the Bass lane, the "808 sub (slides)" sound glides between notes that overlap: make a note long enough to touch the next one and it slides.',
+}
+
 export const SAVE_EXPORT: Tour = {
   id: 'save-export', title: 'Save your beat', minutes: 3, lesson: 'bt9-pro',
   goal: 'Name and save a beat, and make a WAV of it.',
@@ -284,7 +301,7 @@ export const HUM: Tour = {
 }
 
 /** every tour, by id */
-export const BEAT_TOURS: Tour[] = [FIRST_BEAT, LOUD_SOFT, TEMPO_KEY, EDIT_TOOLS, RECORD_PADS, SWING_TOUR, POCKET, ROLLS, BARS_COPY, SCENES, BASS_LANE, SOUNDS, MIX, SAVE_EXPORT, BEATBOX, HUM]
+export const BEAT_TOURS: Tour[] = [FIRST_BEAT, LOUD_SOFT, TEMPO_KEY, EDIT_TOOLS, RECORD_PADS, SWING_TOUR, POCKET, ROLLS, BARS_COPY, SCENES, BASS_LANE, TUNE_STACK, SOUNDS, MIX, SAVE_EXPORT, BEATBOX, HUM]
 export const beatTour = (id: string) => BEAT_TOURS.find(t => t.id === id)
 
 /** for the lesson checks: does the live beat have these hits (steps from 1)? */

@@ -89,6 +89,8 @@ export class StudioTransport {
   playPart: PartId = 'A'
   private held: Handle[] = []
   private lastNote = new Map<string, number>()
+  /** when each part's last note ends (808 glides only between overlapping notes) */
+  private lastEnd = new Map<string, number>()
   layers: LoopLayer[] = []
   private layerSrc: AudioBufferSourceNode[] = []
   readonly master: GainNode
@@ -388,8 +390,11 @@ export class StudioTransport {
         const ts = tr.len && tr.len > 0 && tr.len < n ? this.next % tr.len : s
         for (const note of tr.notes) {
           if (note.s !== ts) continue
-          const from = this.lastNote.get(tr.id)
+          // a slide from the last note only when the notes overlap (legato), the way 808 glides are written
+          const legato = (this.lastEnd.get(tr.id) ?? -1) >= t - 0.012
+          const from = tr.inst === 'sub808' || tr.inst.includes('808') ? (legato ? this.lastNote.get(tr.id) : undefined) : this.lastNote.get(tr.id)
           const dur = note.l * this.stepDur * 0.98
+          this.lastEnd.set(tr.id, t + note.l * this.stepDur * (note.l > 1 ? 1.02 : 0.98))
           if (tr.inst.startsWith('pad:')) { const h = this.padNote(tr.inst.slice(4), note.m, t, note.v, this.bus(tr.id).g, note.l); if (h) this.held.push(h) }
           else {
             let dest: AudioNode = this.bus(tr.id).g
@@ -484,7 +489,13 @@ export class StudioTransport {
     if (!isPlain(def)) return playPad(def!, voice, when, vel, { kit: this.beat.kit, files: this.files, stepDur: this.stepDur, dest: this.voiceOut(voice) }, seq)
     if (isUserPad(voice)) return null
     const buf = this.custom.get(voice as Voice)
-    if (!buf) { playDrum(voice as Voice, when, Math.min(1, vel), this.voiceOut(voice), { kit: this.beat.kit }, Math.max(1, vel)); this.duckFor(voice, when); return null }
+    if (!buf) {
+      playDrum(voice as Voice, when, Math.min(1, vel), this.voiceOut(voice), { kit: this.beat.kit, semis: this.beat.tune?.[voice] ?? 0 }, Math.max(1, vel))
+      // stacked sounds play with it (each through its own strip)
+      for (const extra of this.beat.stack?.[voice] ?? []) if (extra !== voice) playDrum(extra as Voice, when, Math.min(1, vel * 0.85), this.voiceOut(extra), { kit: this.beat.kit, semis: this.beat.tune?.[extra] ?? 0 }, Math.max(1, vel))
+      this.duckFor(voice, when)
+      return null
+    }
     const ctx = audio()
     const src = ctx.createBufferSource()
     src.buffer = buf
@@ -550,6 +561,7 @@ export class StudioTransport {
     this.held.forEach(h => h.stop(now))
     this.held = []
     this.lastNote.clear()
+    this.lastEnd.clear()
   }
   stop() {
     quietSound(this)

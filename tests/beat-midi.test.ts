@@ -2,6 +2,7 @@
 import './test-env'
 import { beatToMidi, GM_DRUM } from '../src/studio/beatMidi'
 import type { Beat } from '../src/studio/beat'
+import { tuneToKey } from '../src/studio/DrumMix'
 
 let checks = 0, failed = 0
 const ok = (c: boolean, m: string) => { checks++; if (!c) { failed++; console.log('FAIL', m) } }
@@ -54,5 +55,9 @@ ok(m.tracks[2].some(e => (e.s & 0xf0) === 0xc0 && e.d1 === 33), 'bass program')
 // swing moves the off-16ths later
 const sw = read(beatToMidi({ ...beat, swing: 0.33 } as Beat)).tracks[1].filter(e => e.s === 0x99 && e.d2 > 0 && e.d1 === GM_DRUM.hat)
 ok(sw[0].t === 0 && sw[1].t === 240, 'even 8ths stay on the 8th (swing moves odd 16ths only)')
+// push / pull lands in the file; Tune to the key
+const nudged = read(beatToMidi({ ...beat, nudge: { snare: 20 } } as Beat)).tracks[1].filter(e => e.s === 0x99 && e.d2 > 0 && e.d1 === GM_DRUM.snare)
+ok(nudged[0].t === 480 + Math.round(0.02 * 2 * 480), `late snare: 20 ms at 120 BPM = 19 ticks late (${nudged[0].t})`)
+ok(tuneToKey(55, 'A') === 0 && tuneToKey(55, 'C') === 3 && tuneToKey(55, 'G') === -2 && tuneToKey(61.7, 'A') === -2, 'tune to the key')
 console.log(`beat midi: ${checks - failed}/${checks}`)
 if (failed) process.exit(1)

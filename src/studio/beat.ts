@@ -39,6 +39,10 @@ export interface Beat {
   strip?: Partial<Record<string, DrumStrip>>
   /** duck to the kick 0..1: the bass and chords dip for a moment on every kick (sidechain) */
   duck?: number
+  /** a drum tuned up or down, semitones (Tune to the key: the kick or 808 on the song's root) (gap 4) */
+  tune?: Partial<Record<string, number>>
+  /** a drum stacked with others that play with it (clap on the snare, a sub under the kick) (gap 4) */
+  stack?: Partial<Record<string, string[]>>
   /** drum layers stacked on the grid: one-tap patterns and each pass you record on the pads */
   layers?: DrumLayer[]
   /** volume of each drum sound (kick, snare…), 1 = normal */
