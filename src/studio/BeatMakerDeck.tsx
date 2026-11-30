@@ -976,7 +976,7 @@ export function BeatMakerDeck({
           </div>
 
           {/* 5th Lane Strip: Beat-Locked Guitar Looper */}
-          <div className="gb-guitar-strip">
+          <div className="gb-guitar-strip" data-testid="gb-guitar-strip">
             <div className="row" style={{ gap: 6, alignItems: 'center' }}>
               <span style={{ color: '#fb7185', fontWeight: 800 }}>🎸 Guitar Loop</span>
               <span style={{ color: '#cbd5e1', fontSize: 11 }}>
@@ -988,6 +988,7 @@ export function BeatMakerDeck({
                 type="button"
                 className={`gb-hw-btn${st.rec ? ' rec-on' : ''}`}
                 style={{ minHeight: 26, fontSize: 11, padding: '0 8px' }}
+                data-testid="gb-guitar-loop"
                 onClick={() => void st.press()}
               >
                 {st.rec ? '■ Loop' : '● Loop'}
@@ -996,6 +997,7 @@ export function BeatMakerDeck({
                 type="button"
                 className="gb-hw-btn"
                 style={{ minHeight: 26, fontSize: 11, padding: '0 8px' }}
+                data-testid="gb-guitar-4track"
                 onClick={() => openPopup('looper')}
               >
                 4-Track

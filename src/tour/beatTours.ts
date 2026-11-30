@@ -354,8 +354,24 @@ export const HUM: Tour = {
   done: 'Your hum becomes bass notes snapped to the key, moved down to bass range. Tap a note in the review to move it up or down.',
 }
 
+export const GUITAR_LOOP: Tour = {
+  id: 'guitar-loop', title: 'Loop your guitar over the beat', minutes: 5, lesson: 'bt9-riff',
+  goal: 'Record a guitar loop that stays locked to the beat, then add a second part on top.',
+  setup: startRock({ bpm: 90 }),
+  steps: [
+    { say: 'The **Guitar Loop** strip records your guitar over the beat, locked to its bars: it always lands in time.', target: '[data-testid=gb-guitar-strip]', next: true },
+    press('Start the beat: tap **Play**.'),
+    { say: 'Have your guitar ready. Tap **● Loop**: recording starts on the next bar line. Play one or two bars of chords, then tap **■ Loop** to close it. (No guitar handy? Tap Skip.)', target: '[data-testid=gb-guitar-loop]', check: () => /locked/.test(document.querySelector('[data-testid=gb-guitar-strip]')?.textContent ?? ''), hint: 'The ● Loop button is on the Guitar Loop strip under the scenes.' },
+    { say: 'Your loop plays with the beat. Tap **4-Track**: four tracks, so you can add a lead, a bass line on the guitar, or a harmony.', target: '[data-testid=gb-guitar-4track]', tap: true },
+    { say: 'Each track has its own record button, volume and undo, and a pedal can run it hands-free. Record a lead over your chords, then tap Next.', next: true },
+    { say: 'Tap **Done** to put it away (your loops stay).', target: '[data-testid=gb-tool-close]', tap: true },
+    playedThenStopped('Stop the beat with **Stop** when you\'re finished.'),
+  ],
+  done: 'Change the beat (or swap scenes) while your loops play: they follow the tempo. Jam → Looper has the same loops, full size.',
+}
+
 /** every tour, by id */
-export const BEAT_TOURS: Tour[] = [FIRST_BEAT, LOUD_SOFT, TEMPO_KEY, EDIT_TOOLS, RECORD_PADS, SWING_TOUR, TIME_SIG, POCKET, ROLLS, BARS_COPY, SCENES, SONG, BASS_LANE, TUNE_STACK, SOUNDS, MIX, REFERENCE, SAVE_EXPORT, BEATBOX, HUM]
+export const BEAT_TOURS: Tour[] = [FIRST_BEAT, LOUD_SOFT, TEMPO_KEY, EDIT_TOOLS, RECORD_PADS, SWING_TOUR, TIME_SIG, POCKET, ROLLS, BARS_COPY, SCENES, SONG, BASS_LANE, TUNE_STACK, SOUNDS, MIX, REFERENCE, SAVE_EXPORT, BEATBOX, HUM, GUITAR_LOOP]
 export const beatTour = (id: string) => BEAT_TOURS.find(t => t.id === id)
 
 /** for the lesson checks: does the live beat have these hits (steps from 1)? */
