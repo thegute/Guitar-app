@@ -102,6 +102,8 @@ interface Props {
   openNarrow?: boolean
   /** optional extra compact controls placed in the card's title bar (e.g. feature dropdown menu) */
   headerExtra?: ReactNode
+  /** controls that sit next to the shrunk bubble (Pocket Band: Play/Stop and App / Google AI) */
+  bubbleExtra?: ReactNode
   /** hide the opacity button if a card manages its own */
   noOpacity?: boolean
   /** hide content zoom controls on pure menu/tool bars */
@@ -112,7 +114,7 @@ export function FloatCard(p: Props) {
   return createPortal(<FloatCardIn {...p} />, document.body)
 }
 
-function FloatCardIn({ id, where, title, bubble, icon, children, onHide, width = 240, minW = 160, alert, dodgeCursor, label, testId, bubbleTestId, order = 0, openNarrow, headerExtra, noOpacity, noZoom }: Props) {
+function FloatCardIn({ id, where, title, bubble, icon, children, onHide, width = 240, minW = 160, alert, dodgeCursor, label, testId, bubbleTestId, order = 0, openNarrow, headerExtra, bubbleExtra, noOpacity, noZoom }: Props) {
   // on a narrow screen (the Fold's cover, a phone) a card you haven't opened yourself starts as a small bubble, so it never covers the tab
   const fresh = (): Place => stored(id, where) ?? { x: 0.98, y: Math.min(0.85, 0.3 + order * 0.14), w: Math.min(width, Math.round((typeof innerWidth === 'number' ? innerWidth : 400) * 0.6)), min: sizeClass() === 'narrow' && !openNarrow, opacity: 1 }
   const [place, setPlace] = useState<Place>(fresh)
@@ -276,11 +278,17 @@ function FloatCardIn({ id, where, title, bubble, icon, children, onHide, width =
   const setCardZoom = (next: number) => save({ ...place, zoom: clampCardZoom(next) })
 
   if (place.min) {
-    return (
-      <button className="float-bubble" data-self style={{ left: left(130), top: top(40), zIndex: 65 + z }} onClick={() => { touch(); save({ ...place, min: false }) }}
+    const btn = (
+      <button className="float-bubble" data-self style={bubbleExtra ? undefined : { left: left(130), top: top(40), zIndex: 65 + z }} onClick={() => { touch(); save({ ...place, min: false }) }}
         aria-label={`Show ${typeof title === 'string' ? title : 'the card'}`} data-testid={bubbleTestId ?? `float-bubble-${id}`}>
         <Ico n={icon} /> {bubble}
       </button>
+    )
+    if (!bubbleExtra) return btn
+    return (
+      <span className="float-bubble-group" data-self style={{ left: left(260), top: top(40), zIndex: 65 + z }} data-testid={`float-bubble-group-${id}`}>
+        {btn}{bubbleExtra}
+      </span>
     )
   }
   return (

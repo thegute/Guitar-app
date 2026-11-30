@@ -6790,3 +6790,18 @@ html:not([data-arrange]) .win-zoom { display: none; }
 .sbeat .row > select { width: auto; flex: 1 1 120px; }
 .sbeat .sbeat-chords { display: flex; flex-wrap: wrap; gap: 4px; }
 .sbeat .sbeat-chords .chip.on { background: var(--accent); color: var(--accent-ink); }
+
+/* Pocket Band additions (float/BandWidgets.tsx): the bubble keeps Play/Stop and App / Google AI next to it */
+.float-bubble-group { position: fixed; display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 3px; border-radius: var(--r-pill);
+  border: 1px solid var(--line); background: var(--surface); box-shadow: 0 6px 18px rgb(0 0 0 / .3); }
+[data-theme='psy'] .float-bubble-group { background: #1c0641; }
+.float-bubble-group > .float-bubble { position: static; box-shadow: none; border: 0; background: transparent; padding: 0 6px; }
+body:has(.sheet-backdrop, .nav-scrim, .celebrate, .welcome, .art-viewer, .get-ready, .report-card) .float-bubble-group { visibility: hidden; }
+.band-box { padding: 6px; border-radius: var(--r-md); border: 1px solid var(--hairline); background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.band-note { font-size: 11px; margin-left: 4px; }
+.band-bubble-ctl .select { min-height: 30px; }
+/* narrow floating cards (phone): the card's own width wins; the bar's buttons wrap under the title instead of spilling out */
+.float-card { grid-template-columns: minmax(0, 1fr); }
+.fc-bar { flex-wrap: wrap; row-gap: 2px; }
+.fc-bar > b { flex: 1 1 90px; }
+.float-card select.select { max-width: 100%; }

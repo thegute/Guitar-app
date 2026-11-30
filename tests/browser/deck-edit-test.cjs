@@ -157,53 +157,78 @@ const tap = (page, sel) => page.locator(sel).first().click()
     if (page.errors.length) bad(`${kind} page errors: ${page.errors.join(' | ')}`)
     await br.close()
   }
-  // A beat for my song (floating card on Play)
+  // Pocket Band as the backing track (floating card on Play): follows the song, count-in, App / Google AI, Make me a
+  // backing track + quick changes, More menu, bubble keeps playing with Play/Stop, Open in beat maker, Save with the song
   {
     const br = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--autoplay-policy=no-user-gesture-required'] })
-    const ctx = await br.newContext({ viewport: { width: 840, height: 757 }, deviceScaleFactor: 1 })
-    const page = await ctx.newPage()
-    page.errors = []
-    page.on('pageerror', e => page.errors.push(e.message))
-    await page.addInitScript(() => {
-      if (sessionStorage.getItem('seeded')) return
-      localStorage.clear()
-      for (const [k, v] of Object.entries({ 'kg:welcomed': '1', 'kg:psyDefault': '1', 'kg:navHidden': '0', 'kg:askBubble': 'false', 'kg:looperBubble': 'false', 'kg:getReady': '0', 'kg:tab2': '"play"', 'kg:floatCards:play': '[{"uid":"songbeat","kind":"songbeat"}]' })) localStorage.setItem(k, v)
-      sessionStorage.setItem('seeded', '1')
-    })
-    await page.goto('http://localhost:4173/')
-    await page.waitForSelector('[data-testid=fc-songbeat]', { timeout: 15000 }).catch(() => {})
-    if (!(await page.locator('[data-testid=fc-songbeat]').count())) {
-      // a shrunk bubble on first show: open it
-      await page.locator('.float-bubble').first().click().catch(() => {})
-      await page.waitForSelector('[data-testid=fc-songbeat]', { timeout: 5000 }).catch(() => bad('song beat card did not open'))
-    }
-    if (await page.locator('[data-testid=fc-songbeat]').count()) {
-      const chords = await page.locator('[data-testid=sb-chords] .chip').allTextContents()
-      if (chords.length < 2) bad(`song beat: no chords (${chords})`)
-      const g0 = await page.locator('[data-testid=sb-groove]').textContent()
-      await page.click('[data-testid=sb-busier]')
-      await page.click('[data-testid=sb-different]')
-      const g1 = await page.locator('[data-testid=sb-groove]').textContent()
-      if (g0 === g1) bad('song beat: Busier / Different beat did not change the groove')
-      await page.selectOption('[data-testid=sb-source]', { index: (await page.locator('[data-testid=sb-source] option').count()) - 1 })
-      await page.fill('[data-testid=sb-own]', 'Am F C G')
-      const own = await page.locator('[data-testid=sb-chords] .chip').allTextContents()
-      if (own.join(' ') !== 'Am F C G') bad(`song beat: own chords not used (${own})`)
-      await page.click('[data-testid=sb-play]')
-      await page.waitForTimeout(300)
-      const lbl = await page.locator('[data-testid=sb-play]').textContent()
-      if (!/…/.test(lbl)) bad(`song beat: no count-in shown (${lbl})`)
+    for (const vp of [{ width: 840, height: 757 }, { width: 412, height: 915 }]) {
+      const tag = `@${vp.width}`
+      const ctx = await br.newContext({ viewport: vp, deviceScaleFactor: 1 })
+      const page = await ctx.newPage()
+      page.errors = []
+      page.on('pageerror', e => page.errors.push(e.message))
+      await page.addInitScript(() => {
+        if (sessionStorage.getItem('seeded')) return
+        localStorage.clear()
+        for (const [k, v] of Object.entries({ 'kg:welcomed': '1', 'kg:psyDefault': '1', 'kg:navHidden': '0', 'kg:askBubble': 'false', 'kg:looperBubble': 'false', 'kg:getReady': '0', 'kg:tab2': '"play"', 'kg:floatCards:play': '[{"uid":"band","kind":"band"}]' })) localStorage.setItem(k, v)
+        sessionStorage.setItem('seeded', '1')
+      })
+      await page.goto('http://localhost:4173/')
+      await page.waitForTimeout(2500)
+      if (!(await page.locator('[data-testid=fc-band]').count())) await page.locator('[data-testid=float-bubble-band]').click().catch(() => {})
+      await page.waitForSelector('[data-testid=fc-band]', { timeout: 8000 }).catch(() => bad(`band card did not open ${tag}`))
+      if (!(await page.locator('[data-testid=fc-band]').count())) { await ctx.close(); continue }
+      // follows the song (Ode to Joy: C and G)
+      const chips = await page.locator('[data-testid=fc-band] .chip b').allTextContents()
+      if (!chips.includes('C') || !chips.includes('G')) bad(`band does not follow the song's chords ${tag} (${chips})`)
+      const wide = await page.evaluate(() => { const c = document.querySelector('[data-testid=fc-band]')?.closest('.float-card'); return c ? c.scrollWidth - c.clientWidth : 0 })
+      if (wide > 2) bad(`band card content wider than the card ${tag} (${wide}px)`)
+      if (await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1)) bad(`sideways scroll ${tag}`)
+      await page.screenshot({ path: path.join(OUT, `band-${vp.width}.png`) })
+      // More menu
+      await page.click('[data-testid=band-more]')
+      for (const t of ['band-make', 'band-follow', 'band-countin', 'band-open-beatmaker', 'band-save']) if (!(await page.locator(`[data-testid=${t}]`).count())) bad(`More menu misses ${t} ${tag}`)
+      await page.screenshot({ path: path.join(OUT, `band-menu-${vp.width}.png`) })
+      await page.click('[data-testid=band-make]')
+      await page.waitForSelector('[data-testid=band-make-box]')
+      // Make me a backing track: count-in, then it plays
+      await page.click('[data-testid=band-make-go]')
+      await page.waitForTimeout(250)
+      const lbl = await page.locator('[data-testid=band-play]').textContent()
+      if (!/…/.test(lbl)) bad(`no count-in on the Play button ${tag} (${lbl})`)
       await page.waitForTimeout(3500)
-      if (!/Stop/.test(await page.locator('[data-testid=sb-play]').textContent())) bad('song beat: did not start after the count-in')
-      await page.screenshot({ path: path.join(OUT, 'songbeat-card.png') })
-      await page.click('[data-testid=sb-play]')
-      if (!(await page.locator('[data-testid=fc-opacity-btn-songbeat]').count())) bad('song beat card has no opacity control')
-      await page.click('[data-testid=sb-open-beatmaker]')
+      if (!/Stop/.test(await page.locator('[data-testid=band-play]').textContent())) bad(`band did not start ${tag}`)
+      const before = await page.evaluate(() => document.querySelector('[data-testid=fc-band]')?.textContent)
+      await page.click('[data-testid=band-tweak-style]')
+      await page.waitForTimeout(200)
+      await page.screenshot({ path: path.join(OUT, `band-make-${vp.width}.png`) })
+      // shrink to the bubble: still playing, and the bubble stops it
+      await page.locator('[data-testid=fc-band]').locator('xpath=ancestor::div[contains(@class,"float-card")]').locator('[aria-label="Shrink to a bubble"]').click()
+      await page.waitForSelector('[data-testid=band-bubble-play]', { timeout: 3000 }).catch(() => bad(`bubble has no Play/Stop ${tag}`))
+      if (await page.locator('[data-testid=band-bubble-play]').count()) {
+        if (!/Stop/.test(await page.locator('[data-testid=band-bubble-play]').textContent())) bad(`band stopped when shrunk ${tag}`)
+        await page.screenshot({ path: path.join(OUT, `band-bubble-${vp.width}.png`) })
+        await page.click('[data-testid=band-bubble-play]')
+        await page.waitForTimeout(200)
+        if (!/Play/.test(await page.locator('[data-testid=band-bubble-play]').textContent())) bad(`bubble did not stop it ${tag}`)
+        // switch to Google AI on the bubble, then open the window: the Google box shows
+        await page.selectOption('[data-testid=band-src-bubble]', 'google')
+        await page.click('[data-testid=float-bubble-band]')
+        await page.waitForSelector('[data-testid=band-google]', { timeout: 3000 }).catch(() => bad(`Google AI box missing ${tag}`))
+        await page.screenshot({ path: path.join(OUT, `band-google-${vp.width}.png`) })
+        await page.selectOption('[data-testid=band-src]', 'app')
+      }
+      // Save with the song, Open in beat maker
+      await page.click('[data-testid=band-more]'); await page.click('[data-testid=band-save]')
+      const saved = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('kg:bandBySong') || '{}')).length)
+      if (!saved) bad(`Save with the song did nothing ${tag}`)
+      await page.click('[data-testid=band-more]'); await page.click('[data-testid=band-open-beatmaker]')
       await page.waitForTimeout(1500)
       const b = await page.evaluate(() => JSON.parse(localStorage.getItem('kg:studioBeat') || '{}'))
-      if (!b.rows?.length || b.key !== 'A' || !b.minor) bad(`song beat: beat maker got ${JSON.stringify({ rows: b.rows?.length, key: b.key, minor: b.minor })}`)
+      if (!b.rows?.length || b.key !== 'C') bad(`beat maker got ${JSON.stringify({ rows: b.rows?.length, key: b.key })} ${tag}`)
+      if (page.errors.length) bad(`band page errors ${tag}: ${page.errors.join(' | ')}`)
+      await ctx.close()
     }
-    if (page.errors.length) bad(`song beat page errors: ${page.errors.join(' | ')}`)
     await br.close()
   }
   console.log(problems.length ? `deck-edit: ${problems.length} problem(s)` : 'deck-edit: all good')

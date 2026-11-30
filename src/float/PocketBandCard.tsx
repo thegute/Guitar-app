@@ -19,6 +19,8 @@ import { KEYS, pc, SHARPS } from '../theory/notes'
 import { chordInfo } from '../tabs/harmony'
 import { openJam } from '../nav'
 import { onBandAddChord, publishFloat, type FloatCtx } from './bus'
+import { applyFollow, jamChords, setExtras, songSeen } from './bandExtras'
+import { BandMakeBox, BandMoreMenu, BandPlayButton, GoogleBandBox, SourceSelect, useBandExtras } from './BandWidgets'
 import { askAiBassFill, askAiDrumFill, canUseAiFills, generateBassFill, generateDrumFill, type BassFillHit, type DrumFillHit, type DrumFillStyle } from './fillsAi'
 
 // ---------- Shared clock-locked Pocket Audio Engine ----------
@@ -526,8 +528,11 @@ export function PocketDrummerBody({ ctx }: { ctx: FloatCtx }) {
 }
 
 // ---------- #3: Pocket Band & Drone Floating Card ----------
-export function PocketBandBody() {
+export function PocketBandBody({ ctx }: { ctx?: FloatCtx } = {}) {
   const eng = usePocket()
+  // Claude's additions (owner 2026-11-29): follow the song, App / Google AI, Make me a backing track, More menu (BandWidgets.tsx)
+  const ex = useBandExtras(ctx)
+  const [makeOpen, setMakeOpen] = useState(false)
   const c = eng.cfg
   const { show: showGrips } = useChordGrips()
   const [mixerOpen, setMixerOpen] = useState(false)
@@ -542,11 +547,6 @@ export function PocketBandBody() {
   useEffect(() => onBandAddChord(ch => {
     eng.set({ mode: 'prog', chords: [...eng.cfg.chords.slice(-7), ch] })
   }), [eng])
-
-  const togglePlay = () => {
-    if (active) eng.stop()
-    else eng.start('band')
-  }
 
   const runAiDrum = async () => {
     setAiBusy('drum'); setAiNote('')
@@ -567,24 +567,27 @@ export function PocketBandBody() {
     <div className="stack small" style={{ gap: 7 }} data-testid="fc-band">
       {/* Top transport + Single Chord/Drone vs Progression mode */}
       <div className="row" style={{ gap: 6, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-        <button className={`btn sm${active ? ' on' : ' primary'}`} onClick={togglePlay} data-testid="band-play">
-          <Ico n={active ? 'stop' : 'play'} fill /> {active ? 'Stop' : 'Play'}
-        </button>
-        <div className="seg" role="group" aria-label="Band mode">
+        <BandPlayButton />
+        <SourceSelect />
+        {ex.source === 'app' && <div className="seg" role="group" aria-label="Band mode">
           <button className="btn sm" aria-pressed={c.mode === 'drone'} onClick={() => eng.set({ mode: 'drone' })} data-testid="band-mode-drone">Single / Drone</button>
           <button className="btn sm" aria-pressed={c.mode === 'prog'} onClick={() => eng.set({ mode: 'prog' })} data-testid="band-mode-prog">Progression</button>
-        </div>
+        </div>}
         <span className="row" style={{ gap: 3, alignItems: 'center' }}>
           <button className="btn sm ghost" onClick={() => eng.set({ bpm: Math.max(40, c.bpm - 5) })}>−</button>
           <b className="tabular">{c.bpm}</b>
           <button className="btn sm ghost" onClick={() => eng.set({ bpm: Math.min(220, c.bpm + 5) })}>+</button>
         </span>
+        <BandMoreMenu onMake={() => setMakeOpen(true)} />
       </div>
+      {makeOpen && <BandMakeBox onHide={() => setMakeOpen(false)} />}
+      {ex.source === 'google' ? <GoogleBandBox /> : <>
 
       {/* Key + Chord/Mode OR Progression chips */}
       <div className="row" style={{ gap: 5, alignItems: 'center', flexWrap: 'wrap' }}>
         <select className="select sm" style={{ width: 64 }} value={c.root} onChange={e => {
           const r = e.target.value
+          setExtras({ follow: false })
           const preset = PROG_PRESETS[0]
           eng.set({ root: r, ...(c.mode === 'prog' ? { chords: preset.build(r) } : {}) })
         }} aria-label="Key root">
@@ -595,8 +598,15 @@ export function PocketBandBody() {
             {QUALITIES.map(q => <option key={q.id} value={q.id}>{c.root} {q.label}</option>)}
           </select>
         ) : (
-          <select className="select sm" style={{ flex: 1 }} defaultValue="" onChange={e => { const p = PROG_PRESETS.find(x => x.id === e.target.value); if (p) eng.set({ chords: p.build(c.root) }) }} aria-label="Progression preset">
-            <option value="" disabled>Pick progression…</option>
+          <select className="select sm" style={{ flex: 1 }} value="" onChange={e => {
+            const v = e.target.value
+            if (v === 'song') { setExtras({ follow: true }); applyFollow(); return }
+            if (v === 'jam') { setExtras({ follow: false }); eng.set({ chords: jamChords() }); return }
+            const p = PROG_PRESETS.find(x => x.id === v); if (p) { setExtras({ follow: false }); eng.set({ chords: p.build(c.root) }) }
+          }} aria-label="Progression preset" data-testid="band-prog-pick">
+            <option value="" disabled>{ex.follow && songSeen().chords.length ? 'Following your song' : 'Pick progression…'}</option>
+            {songSeen().chords.length > 0 && <option value="song">This song: {songSeen().chords.slice(0, 5).join(' ')}{songSeen().chords.length > 5 ? ' …' : ''}</option>}
+            {jamChords().length > 0 && <option value="jam">Jam's chords: {jamChords().slice(0, 5).join(' ')}</option>}
             {PROG_PRESETS.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}
           </select>
         )}
@@ -715,6 +725,7 @@ export function PocketBandBody() {
           ))}
         </div>
       )}
+      </>}
     </div>
   )
 }

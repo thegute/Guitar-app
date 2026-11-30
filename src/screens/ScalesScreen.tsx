@@ -197,8 +197,8 @@ export function ScalesScreen({ initial }: { initial?: { root: string; scale: str
           >
             🎯 Melodic Improv Gym
           </button>
-          <button className="btn sm" onClick={() => { publishFloat('scales', { songKey: { root, minor: /minor|aeolian|dorian|phrygian|locrian|blues/i.test(scale) } }); openFloatingCard('songbeat') }} data-testid="scales-songbeat">
-            <Ico n="drum" /> A beat to jam over
+          <button className="btn sm" onClick={() => { publishFloat('scales', { songKey: { root, minor: /minor|aeolian|dorian|phrygian|locrian|blues/i.test(scale) } }); openFloatingCard('band') }} data-testid="scales-band">
+            <Ico n="drum" /> Backing track
           </button>
           <UseThisInMenu
             source="Scales"

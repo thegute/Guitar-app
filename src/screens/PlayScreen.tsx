@@ -484,7 +484,7 @@ export function PlayScreen() {
   }, [doc?.chords, shapeShift, flats])
   const guesses = useMemo(() => (track ? guessBarChords(track, key, flats) : []), [track, key, flats])
   const timeline = useMemo(() => (track ? chordTimeline(track, activeChords, guesses) : { spans: [], at: new Int32Array(0) }), [track, activeChords, guesses])
-  // the song's chords in order, for the "A beat for my song" card (float/SongBeatCard.tsx)
+  // the song's chords in order, for Pocket Band following the song (float/bandExtras.ts)
   const songChordOrder = useMemo(() => songOrder(timeline.spans.map(x => x.name)), [timeline])
   const songKeyFC = useMemo(() => ({ root: key.root, minor: key.minor }), [key.root, key.minor])
   const progDiagrams = useMemo(() => (track ? progressionFromTrack(track, inst, timeline.spans) : []), [track, inst, timeline.spans])
@@ -1565,8 +1565,8 @@ export function PlayScreen() {
 
         <section className="opt-group" aria-label="Playback">
           <h3>Playback</h3>
-          <div className="opt-row" data-find="songbeat"><span className="opt-name">Jam</span>
-            <button className="btn sm" data-testid="open-songbeat" onClick={() => { setOpts(false); openFloatingCard('songbeat', 'play') }}><Ico n="drum" /> A beat for my song</button>
+          <div className="opt-row" data-find="band"><span className="opt-name">Jam</span>
+            <button className="btn sm" data-testid="open-band" onClick={() => { setOpts(false); openFloatingCard('band', 'play') }}><Ico n="drum" /> Backing track (Pocket Band)</button>
           </div>
           <div className="opt-row" data-find="speed"><span className="opt-name">Speed</span>
             <Chips label="Playback speed" items={[{ id: 0.5, label: '½' }, { id: 0.75, label: '¾' }, { id: 1, label: `1× · ${Math.round(songBpm)} bpm` }]} value={speed} onChange={v => { setSpeed(v); if (playAt >= 0) { stopPreview() } }} />

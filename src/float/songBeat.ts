@@ -1,6 +1,5 @@
-// "A beat for my song" (owner 2026-11-29): a floating card that plays drums (and bass / chords if you like) that follow
-// your song's chords and key, so you can jam over a neck or a scale. Pure logic here; the card is SongBeatCard.tsx and
-// it plays through Gemini's Pocket Band engine (PocketBandCard.tsx), so it never clashes with the Pocket cards.
+// Backing-track helpers for Pocket Band (owner 2026-11-29): chords in a key, your own chords, the song's chord order,
+// Simpler / Busier / Different beat / style, and the band as a beat-maker beat. Used by float/bandExtras.ts.
 import { GROOVES, GROOVE_GROUPS, type Groove, type Voice } from '../audio/drums'
 import { chordInfo } from '../tabs/harmony'
 import { keyPrefersFlats, pc, pcName } from '../theory/notes'
@@ -85,21 +84,6 @@ export function groupFor(style?: string): string {
   if (/latin|bossa|samba|world|afro/.test(s)) return 'Latin and world'
   if (/acoustic|folk|country|bluegrass|fingerstyle|ballad/.test(s)) return 'Acoustic'
   return 'Rock and pop'
-}
-
-// ---- saved with the song
-export interface SongBeat { groove: string; chords: string[]; source: ChordSource; fill: boolean; bass: boolean; band: boolean; own?: string; root?: string; minor?: boolean }
-export type ChordSource = 'song' | 'jam' | 'suggest' | 'own'
-const SAVE_KEY = 'kg:songBeats'
-export function loadSongBeat(songId: string): SongBeat | null {
-  try { return (JSON.parse(localStorage.getItem(SAVE_KEY) ?? '{}') as Record<string, SongBeat>)[songId] ?? null } catch { return null }
-}
-export function saveSongBeat(songId: string, sb: SongBeat) {
-  try {
-    const all = JSON.parse(localStorage.getItem(SAVE_KEY) ?? '{}') as Record<string, SongBeat>
-    all[songId] = sb
-    localStorage.setItem(SAVE_KEY, JSON.stringify(all))
-  } catch { /* storage full */ }
 }
 
 /** the card's beat as a beat-maker beat: the groove's drums, a root-note bass per bar on the chords, key and tempo */
