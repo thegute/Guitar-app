@@ -515,6 +515,10 @@ export function StudioScreen({ active, compact = false }: { active: boolean; com
                   {([1, 2, 4, 8] as const).map(n => <button key={n} aria-pressed={beat.bars === n} onClick={() => setBeat(b => setBars(b, n))}>{n}</button>)}
                 </span>
               </label>
+              <label className="field st-field st-swing"><span>Swing {Math.round((beat.swing / 0.33) * 100)}</span>
+                <input type="range" min={0} max={0.33} step={0.01} value={beat.swing} aria-label="Swing" data-testid="gb-swing"
+                  onChange={e => setBeat(b => ({ ...b, swing: Number(e.target.value) }), false)} />
+              </label>
               <label className="field st-field"><span>Recording snaps to</span>
                 <select className="select" value={quant} onChange={e => setQuant(Number(e.target.value))}>
                   {QUANT.map(q => <option key={q.id} value={q.id}>{q.label}</option>)}
@@ -1110,8 +1114,13 @@ function Steps({ beat, setBeat, t, compact = false, onTip }: { beat: Beat; setBe
   const [tools, setTools] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   const swipeRef = useRef<{ voice: string; val: number } | null>(null)
+  // hold a box: quick repeats (×2 ×3 ×4, hi-hat rolls) and the chance it plays
+  const [opts, setOpts] = useState<{ voice: string; i: number } | null>(null)
+  const holdRef = useRef<number>(0)
+  const cancelHold = () => { if (holdRef.current) { clearTimeout(holdRef.current); holdRef.current = 0 } }
+  const editRow = (voice: string, f: (r: DrumRow) => DrumRow) => setBeat(b => ({ ...b, rows: b.rows.map(r => (r.voice === voice ? f({ ...r, steps: [...r.steps], ...(r.rat ? { rat: [...r.rat] } : {}), ...(r.prob ? { prob: [...r.prob] } : {}) }) : r)) }))
   useEffect(() => {
-    const clearSwipe = () => { swipeRef.current = null }
+    const clearSwipe = () => { swipeRef.current = null; cancelHold() }
     addEventListener('pointerup', clearSwipe)
     addEventListener('pointercancel', clearSwipe)
     return () => { removeEventListener('pointerup', clearSwipe); removeEventListener('pointercancel', clearSwipe) }
@@ -1203,14 +1212,25 @@ function Steps({ beat, setBeat, t, compact = false, onTip }: { beat: Beat; setBe
                       swipeRef.current = { voice: r.voice, val: nextVal }
                       setCell(r.voice, i, nextVal)
                       if (nextVal > 0) t.hit(r.voice, nextVal)
+                      cancelHold()
+                      const voice = r.voice
+                      holdRef.current = window.setTimeout(() => {
+                        holdRef.current = 0
+                        swipeRef.current = null
+                        // held: it stays on, and its repeats / chance open underneath
+                        editRow(voice, x => { if (!(x.steps[i] > 0)) x.steps[i] = paint; return x })
+                        setOpts({ voice, i })
+                      }, 500)
                     }}
                     onPointerEnter={() => {
+                      cancelHold()
                       const sw = swipeRef.current
                       if (!sw || sw.voice !== r.voice) return
                       if (Math.abs((r.steps[i] ?? 0) - sw.val) > 0.01) setCell(r.voice, i, sw.val)
                     }}
-                    aria-label={`${voiceLabel(r.voice)} step ${i + 1} (${stepRulerLabel(i)})`}
+                    aria-label={`${voiceLabel(r.voice)} step ${i + 1} (${stepRulerLabel(i)})${isOn && rat > 1 ? `, ×${rat}` : ''}${isOn && (r.prob?.[i] ?? 1) < 1 ? `, ${Math.round((r.prob?.[i] ?? 1) * 100)}% chance` : ''}`}
                     aria-pressed={isOn}
+                    data-maybe={isOn && (r.prob?.[i] ?? 1) < 1 ? '' : undefined}
                   >
                     {isOn && rat > 1 && <span className="st-cell-rat">×{rat}</span>}
                   </button>
@@ -1233,6 +1253,31 @@ function Steps({ beat, setBeat, t, compact = false, onTip }: { beat: Beat; setBe
           </div>
         ))}
       </div>
+      {opts && (() => {
+        const r = beat.rows.find(x => x.voice === opts.voice)
+        if (!r) return null
+        const rat = r.rat?.[opts.i] ?? 1, prob = r.prob?.[opts.i] ?? 1
+        return (
+          <div className="st-hold-opts" data-testid="st-hold-opts">
+            <b className="small">{voiceLabel(opts.voice)}, box {opts.i + 1} ({stepRulerLabel(opts.i)})</b>
+            <span className="row" style={{ gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+              <span className="small muted">Quick repeats</span>
+              <span className="seg" role="group" aria-label="Quick repeats">
+                {[1, 2, 3, 4].map(k => <button key={k} aria-pressed={rat === k} data-testid={`st-rat-${k}`}
+                  onClick={() => editRow(opts.voice, x => { x.rat = x.rat ?? Array(n).fill(1); x.rat[opts.i] = k; return x })}>×{k}</button>)}
+              </span>
+            </span>
+            <span className="row" style={{ gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+              <span className="small muted">Chance it plays</span>
+              <span className="seg" role="group" aria-label="Chance it plays">
+                {[1, 0.75, 0.5, 0.25].map(k => <button key={k} aria-pressed={Math.abs(prob - k) < 0.01} data-testid={`st-prob-${k * 100}`}
+                  onClick={() => editRow(opts.voice, x => { x.prob = x.prob ?? Array(n).fill(1); x.prob[opts.i] = k; return x })}>{k === 1 ? 'Always' : `${k * 100}%`}</button>)}
+              </span>
+            </span>
+            <button className="btn sm" onClick={() => setOpts(null)} data-testid="st-hold-done">Done</button>
+          </div>
+        )
+      })()}
       {!compact && (
         <label className="field st-field" style={{ maxWidth: 260 }}><span>Add a sound</span>
           <select className="select" value="" onChange={e => { const v = e.target.value as Voice; if (v) setBeat(b => ({ ...b, rows: [...b.rows, { voice: v, steps: Array(n).fill(0) }] })) }}>

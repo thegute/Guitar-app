@@ -1198,7 +1198,7 @@ export function BeatMakerDeck({
                 </div>
               ))}
               <p className="small" style={{ margin: 0, color: '#94a3b8', fontSize: 11 }}>
-                Tap squares to add/remove steps on bar 1, or open the floating Step Grid / Piano Roll for ratchets, probability, and multi-bar notes.
+                Tap squares to add/remove steps on bar 1, or open the floating Step Grid (hold a box there for quick repeats and the chance it plays) / Piano Roll for multi-bar notes.
               </p>
             </div>
           )}
