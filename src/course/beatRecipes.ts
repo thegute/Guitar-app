@@ -7,7 +7,7 @@ import type { KitId, Voice } from '../audio/drums'
 import { playDrum } from '../audio/drums'
 import { audio } from '../audio/engine'
 import { playInstr } from '../studio/sounds'
-import { loadBeat, saveBeat, type Beat, type DrumRow } from '../studio/beat'
+import { loadBeat, pushBeat, type Beat, type DrumRow } from '../studio/beat'
 import { pc } from '../theory/notes'
 import { TEACHER_BEATS } from './teacherBeatsData'
 
@@ -143,14 +143,20 @@ export function recipeBeat(rc: BeatRecipe, base: Beat = loadBeat()): Beat {
     rows, layers: [], tracks, part: 'A', parts: undefined, chain: undefined, chainOn: false }
 }
 
-/** put a recipe in the beat maker and open it (your beat before it stays one Undo away) */
-export async function openRecipe(id: string) {
+/** put a recipe in the beat maker and open it (your beat before it stays one Undo away). From a lesson (owner 2026-11-29: "2")
+ *  the beat maker opens as a floating window over the page, so the lesson stays right there; `page` opens the full beat maker. */
+export async function openRecipe(id: string, o: { page?: boolean } = {}) {
   const rc = recipe(id)
   if (!rc) return
-  saveBeat(recipeBeat(rc))
-  try { localStorage.setItem('kg:studioStage', '"deck"') } catch { /* private */ }
-  const { openJam } = await import('../nav')
-  openJam('beats', { fullPage: true })
+  pushBeat(recipeBeat(rc))
+  if (o.page) {
+    try { localStorage.setItem('kg:studioStage', '"deck"') } catch { /* private */ }
+    const { openJam } = await import('../nav')
+    openJam('beats', { fullPage: true })
+    return
+  }
+  const { openFloatingCard } = await import('../float/bus')
+  openFloatingCard('beats')
 }
 
 /** play a recipe here (in the lesson), `loops` times round (0 = until stopped), with parts muted; scheduled a little ahead
