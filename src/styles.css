@@ -6810,3 +6810,18 @@ body:has(.sheet-backdrop, .nav-scrim, .celebrate, .welcome, .art-viewer, .get-re
 .guide-steps { margin: 6px 0; padding-left: 20px; display: grid; gap: 8px; }
 .guide-steps li { display: grid; gap: 4px; }
 .guide-pic { width: min(240px, 100%); border-radius: var(--r-md); border: 1px solid var(--hairline); }
+
+/* Making beats course: a beat inside a lesson (course/BeatBlock.tsx) */
+.beat-block { display: grid; gap: 6px; padding: 8px; border-radius: var(--r-md); border: 1px solid var(--hairline); background: color-mix(in srgb, var(--ink) 4%, transparent); margin: 6px 0; min-width: 0; }
+.beat-block-name { font-weight: 600; }
+.beat-grid { display: grid; gap: 2px; align-items: center; min-width: 0; overflow-x: auto; }
+.beat-count { font-size: 10px; text-align: center; color: var(--ink-3); }
+.beat-count.beat { color: var(--ink); font-weight: 700; }
+.beat-row-name { font-size: 11px; font-weight: 700; text-align: left; padding: 2px 4px; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--ink); white-space: nowrap; }
+.beat-row-name.off { color: var(--ink-3); text-decoration: line-through; }
+.beat-cell { height: 18px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 8%, transparent); display: grid; place-items: center; }
+.beat-cell.beat { background: color-mix(in srgb, var(--ink) 15%, transparent); }
+.beat-cell.now { outline: 2px solid var(--accent); }
+.beat-cell i { width: 80%; height: 80%; border-radius: 3px; background: var(--accent); font-style: normal; font-size: 9px; font-weight: 800; color: var(--accent-ink); display: grid; place-items: center; }
+.beat-cell.bass i { background: var(--gold); }
+.beat-cell.off i { background: var(--ink-3); }

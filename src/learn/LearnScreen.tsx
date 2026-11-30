@@ -1,5 +1,6 @@
 // Learn: today's goal and streak, the away-from-guitar switch, today's plan, quests, the practice course,
 // the path to mastery, and the tools (ear training, theory, CAGED, circle of fifths, chord changes, rhythm).
+import { openRecipe } from '../course/beatRecipes'
 import { transposeSong } from '../tabs/transpose'
 import { Win, WinArea } from '../components/Win'
 import { ChromeBar } from '../components/ChromeBar'
@@ -202,6 +203,7 @@ export function LearnScreen() {
     else if ('books' in g) push({ k: 'books', ...g.books })
     else if ('guide' in g) push({ k: 'guide', sec: g.guide })
     else if ('licks' in g) push({ k: 'licks', sel: g.licks })
+    else if ('beat' in g) void openRecipe(g.beat)
     else if (g.exercise === 'spider' || g.exercise === 'penta1') void openExercise(g.exercise)
     else showExercise(g.exercise)
   }

@@ -19,6 +19,7 @@ function launchGo(g: Go) {
   if ('tab' in g) go(g.tab)
   else if ('songs' in g) openSongs(g.songs)
   else if ('jam' in g) openJam(g.jam)
+  else if ('beat' in g) void import('../course/beatRecipes').then(m => m.openRecipe(g.beat))
   else if ('song' in g) void getSong(g.song).then(doc => {
     if (!doc) { go('play'); return }
     openInPlay(g.loop === null ? { ...doc, loop: undefined } : g.loop ? { ...doc, loop: g.loop } : doc)

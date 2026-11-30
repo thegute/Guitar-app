@@ -24,6 +24,8 @@ export type Go =
   /** the must-know licks: a style or one lick */
   | { licks: string }
   | { guide: string }
+  /** a beat from the Making beats course, opened in the beat maker */
+  | { beat: string }
 
 export interface Goal { label: string; done: boolean; go: Go; guitar: boolean }
 export interface Stage { id: string; title: string; why: string; goals: Goal[] }
