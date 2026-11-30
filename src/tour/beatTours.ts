@@ -230,13 +230,18 @@ export const SOUNDS: Tour = {
 }
 
 export const MIX: Tour = {
-  id: 'mix', title: 'Balance the drums', minutes: 4, lesson: 'bt8-mix',
-  goal: 'Set each drum\'s volume so the kick and snare lead and the hats sit back.',
+  id: 'mix', title: 'Mix the drums', minutes: 6, lesson: 'bt8-mix',
+  goal: 'Balance the drums, spread them left and right, add punch, and duck the bass to the kick.',
   setup: startRock({ bpm: 96 }),
   steps: [
     press('Press **▶ Play**.'),
     ...menuStep('fx', 'FX & Export', 'Track Mixer & Volumes', 'a volume for every part.'),
     { say: 'Under **Drums**, pull the **Hi-hat** slider down a bit while it plays. The beat gets fatter: kick and snare come forward. Tap Next when it sounds balanced.', target: byText('.gb-tool-body label, .gb-tool-body .row, .gb-tool-body div', 'Hi-hat'), next: true },
+    { say: 'Further down is the **Drum mix**: one drum at a time. Pick **Hi-hat** in its list.', target: '[data-testid=mix-drum-pick]', check: () => (document.querySelector('[data-testid=mix-drum-pick]') as HTMLSelectElement | null)?.value === 'hat' },
+    { say: 'Slide **Left / right** a little to the right: the hats move to one side and the beat gets wider (listen on headphones).', target: '[data-testid=mix-pan]', check: () => (liveBeat().strip?.hat?.pan ?? 0) >= 0.15 },
+    { say: 'Now pick **Kick** in the list.', target: '[data-testid=mix-drum-pick]', check: () => (document.querySelector('[data-testid=mix-drum-pick]') as HTMLSelectElement | null)?.value === 'kick' },
+    { say: 'Turn up **Punch** to about half: the kick gets tighter and hits harder.', target: '[data-testid=mix-punch]', check: () => (liveBeat().strip?.kick?.punch ?? 0) >= 0.3 },
+    { say: 'Last: **Duck to the kick** to about 30%. The bass and chords now dip on every kick so it cuts through (add a bass line to really hear it).', target: '[data-testid=mix-duck]', check: () => (liveBeat().duck ?? 0) >= 0.2 },
     done(),
     { say: 'Tap **■ Stop**.', target: PLAY, check: () => !isPlaying() },
   ],

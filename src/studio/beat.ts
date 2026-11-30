@@ -35,6 +35,10 @@ export interface Beat {
   drumVol: number
   /** push / pull: each drum a few milliseconds early (−) or late (+), the drummer's "pocket" (owner 2026-11-29, gap 2) */
   nudge?: Partial<Record<string, number>>
+  /** each drum's mix strip (gap 3): pan −1..1, tone low / mid / high in dB (−12..12), punch 0..1 (a compressor) */
+  strip?: Partial<Record<string, DrumStrip>>
+  /** duck to the kick 0..1: the bass and chords dip for a moment on every kick (sidechain) */
+  duck?: number
   /** drum layers stacked on the grid: one-tap patterns and each pass you record on the pads */
   layers?: DrumLayer[]
   /** volume of each drum sound (kick, snare…), 1 = normal */
@@ -48,6 +52,8 @@ export interface Beat {
   chain?: PartId[]
   chainOn?: boolean
 }
+export interface DrumStrip { pan?: number; low?: number; mid?: number; high?: number; punch?: number }
+export const stripIsFlat = (x?: DrumStrip) => !x || (!x.pan && !x.low && !x.mid && !x.high && !x.punch)
 export type PartId = 'A' | 'B' | 'C' | 'D'
 export const PART_IDS: PartId[] = ['A', 'B', 'C', 'D']
 export interface PartContent { rows: DrumRow[]; layers?: DrumLayer[]; tracks: Track[] }

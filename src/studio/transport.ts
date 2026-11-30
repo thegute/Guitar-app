@@ -5,7 +5,7 @@ import { audio, masterInput, setDelayTempo } from '../audio/engine'
 import { playDrum, prepareKit, type Voice } from '../audio/drums'
 import { playClick, scheduleCountIn } from '../audio/metronome'
 import type { Handle } from '../audio/pluck'
-import { STEPS_PER_BAR, allRows, beatInPart, curPart, partsMade, playOrder, totalSteps, type Beat, type PartId } from './beat'
+import { STEPS_PER_BAR, allRows, stripIsFlat, beatInPart, curPart, partsMade, playOrder, totalSteps, type Beat, type PartId } from './beat'
 import { instr, loadInstr, playInstr } from './sounds'
 import { isPlain, isUserPad, type PadDef } from './pads'
 import { playPad } from './padPlay'
@@ -95,6 +95,10 @@ export class StudioTransport {
   /** performance effects over everything (Effects pad) */
   readonly fx: PerformFx
   readonly drumBus: GainNode
+  /** the bass, chords and other parts pass through here: it dips on each kick when Duck to the kick is on */
+  readonly duckNode: GainNode
+  /** each drum's own mix strip (pan, tone, punch), made when it's first used */
+  private strips = new Map<string, { input: GainNode; low: BiquadFilterNode; mid: BiquadFilterNode; high: BiquadFilterNode; comp: DynamicsCompressorNode; makeup: GainNode; pan: StereoPannerNode }>()
   readonly loopBus: GainNode
   /** the beat itself (drums, instrument tracks, their reverb): the looper can switch it off and keep the loops */
   readonly beatBus: GainNode
@@ -155,6 +159,9 @@ export class StudioTransport {
     this.drumFilt.connect(this.drumDelaySend).connect(this.delayIn)
     this.drumFilt.connect(this.drumRevSend).connect(this.reverbIn)
 
+    this.duckNode = ctx.createGain()
+    this.duckNode.connect(this.beatBus)
+
     this.loopBus = ctx.createGain()
     this.loopBus.connect(this.master)
     this.setBeat(beat)
@@ -178,7 +185,7 @@ export class StudioTransport {
       const dSend = ctx.createGain()
       dSend.gain.value = 0
       g.connect(filt)
-      filt.connect(this.beatBus)
+      filt.connect(this.duckNode)
       filt.connect(send).connect(this.reverbIn)
       filt.connect(dSend).connect(this.delayIn)
       b = { g, filt, send, dSend }
@@ -256,6 +263,8 @@ export class StudioTransport {
     }
     const now = audio().currentTime
     this.drumBus.gain.setTargetAtTime(beat.drumVol, now, 0.02)
+    this.strips.forEach((_, v) => this.applyStrip(v))
+    if (!(beat.duck ?? 0)) this.duckNode.gain.setTargetAtTime(1, now, 0.02)
     this.delayNode.delayTime.setTargetAtTime(Math.min(1.5, (60 / Math.max(40, beat.bpm)) * 0.75), now, 0.04)
     // every part's instruments (the song plays them all)
     for (const p of partsMade(beat)) for (const t of beatInPart(beat, p).tracks) {
@@ -472,18 +481,67 @@ export class StudioTransport {
   private drum(voice: string, when: number, vel: number, seq = true): Handle | null {
     // a pad with its own sound or settings
     const def: PadDef | undefined = this.beat.pads?.[voice]
-    if (!isPlain(def)) return playPad(def!, voice, when, vel, { kit: this.beat.kit, files: this.files, stepDur: this.stepDur, dest: this.drumBus }, seq)
+    if (!isPlain(def)) return playPad(def!, voice, when, vel, { kit: this.beat.kit, files: this.files, stepDur: this.stepDur, dest: this.voiceOut(voice) }, seq)
     if (isUserPad(voice)) return null
     const buf = this.custom.get(voice as Voice)
-    if (!buf) { playDrum(voice as Voice, when, Math.min(1, vel), this.drumBus, { kit: this.beat.kit }, Math.max(1, vel)); return null }
+    if (!buf) { playDrum(voice as Voice, when, Math.min(1, vel), this.voiceOut(voice), { kit: this.beat.kit }, Math.max(1, vel)); this.duckFor(voice, when); return null }
     const ctx = audio()
     const src = ctx.createBufferSource()
     src.buffer = buf
     const g = ctx.createGain()
     g.gain.value = 0.9 * vel * vel
-    src.connect(g).connect(this.drumBus)
+    src.connect(g).connect(this.voiceOut(voice))
     src.start(Math.max(when, ctx.currentTime))
+    this.duckFor(voice, when)
     return null
+  }
+
+  /** where a drum plays into: its own strip when it has settings, else straight into the drums */
+  private voiceOut(voice: string): AudioNode {
+    const st = this.beat.strip?.[voice]
+    if (stripIsFlat(st)) return this.drumBus
+    let c = this.strips.get(voice)
+    if (!c) {
+      const ctx = audio()
+      const input = ctx.createGain()
+      const low = ctx.createBiquadFilter(); low.type = 'lowshelf'; low.frequency.value = 120
+      const mid = ctx.createBiquadFilter(); mid.type = 'peaking'; mid.frequency.value = 1000; mid.Q.value = 0.9
+      const high = ctx.createBiquadFilter(); high.type = 'highshelf'; high.frequency.value = 6000
+      const comp = ctx.createDynamicsCompressor()
+      const makeup = ctx.createGain()
+      const pan = ctx.createStereoPanner()
+      input.connect(low).connect(mid).connect(high).connect(comp).connect(makeup).connect(pan).connect(this.drumBus)
+      c = { input, low, mid, high, comp, makeup, pan }
+      this.strips.set(voice, c)
+    }
+    this.applyStrip(voice)
+    return c.input
+  }
+  private applyStrip(voice: string) {
+    const c = this.strips.get(voice)
+    if (!c) return
+    const st = this.beat.strip?.[voice] ?? {}
+    const now = audio().currentTime
+    c.low.gain.setTargetAtTime(st.low ?? 0, now, 0.02)
+    c.mid.gain.setTargetAtTime(st.mid ?? 0, now, 0.02)
+    c.high.gain.setTargetAtTime(st.high ?? 0, now, 0.02)
+    c.pan.pan.setTargetAtTime(Math.max(-1, Math.min(1, st.pan ?? 0)), now, 0.02)
+    // punch: a fast-ish compressor that lets the attack through and evens the body, with make-up gain
+    const p = Math.max(0, Math.min(1, st.punch ?? 0))
+    c.comp.threshold.setTargetAtTime(-6 - 24 * p, now, 0.02)
+    c.comp.ratio.setTargetAtTime(1 + 5 * p, now, 0.02)
+    c.comp.attack.setTargetAtTime(0.012, now, 0.02)
+    c.comp.release.setTargetAtTime(0.12, now, 0.02)
+    c.makeup.gain.setTargetAtTime(1 + 0.9 * p, now, 0.02)
+  }
+  /** Duck to the kick: the other parts dip for a moment on every kick */
+  private duckFor(voice: string, when: number) {
+    const a = Math.max(0, Math.min(1, this.beat.duck ?? 0))
+    if (!a || voice !== 'kick') return
+    const g = this.duckNode.gain
+    const t = Math.max(when, audio().currentTime)
+    g.setTargetAtTime(1 - 0.75 * a, t, 0.004)
+    g.setTargetAtTime(1, t + 0.03, 0.06 + 0.1 * a)
   }
 
   /** Cut the notes that are ringing or already on their way (Clear all while it plays: nothing left hanging). */

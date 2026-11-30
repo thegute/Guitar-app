@@ -6857,3 +6857,6 @@ body:has(.sheet-backdrop, .nav-scrim, .celebrate, .welcome, .art-viewer, .get-re
 .st-cell[data-maybe] { outline: 2px dashed color-mix(in srgb, var(--ink) 45%, transparent); outline-offset: -3px; }
 .st-feel { display: grid; gap: 6px; padding: 8px 10px; border-radius: var(--r-md); border: 1px solid var(--hairline); background: var(--surface); }
 .st-feel-row { display: grid; grid-template-columns: minmax(64px, auto) minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.drum-mix { display: grid; gap: 6px; padding: 8px 10px; border-radius: var(--r-md); border: 1px solid var(--hairline); }
+.drum-mix-row { display: grid; grid-template-columns: minmax(90px, auto) minmax(0, 1fr) 82px; gap: 8px; align-items: center; }
+.drum-mix-val { text-align: right; }

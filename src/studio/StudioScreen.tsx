@@ -60,6 +60,7 @@ import { BounceSave } from './BounceSave'
 import type { Handle } from '../audio/pluck'
 import { BeatGuideCoach, BeatHelperBar, FloatingBeatTransport, TrackStrip } from './BeatStudioUI'
 import { BeatStageView } from './BeatStageView'
+import { DrumMix } from './DrumMix'
 import { BeatMakerDeck, type BeatToolPopupId } from './BeatMakerDeck'
 import { AiSongCreatorModal } from './AiSongCreatorModal'
 import { midiToGuitarHand } from './groovebox'
@@ -497,6 +498,7 @@ export function StudioScreen({ active, compact = false }: { active: boolean; com
           <div className="stack" style={{ gap: 10 }}>
             <BackingVolumeBar compact />
             <Mix t={tr()} beat={beat} setBeat={setBeat} />
+            <DrumMix beat={beat} setBeat={setBeat} />
           </div>
         )
       case 'export':
