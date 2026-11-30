@@ -107,10 +107,13 @@ export function StudioScreen({ active, compact = false }: { active: boolean; com
   useEffect(() => {
     if (!active) return
     tr().beatBus.gain.setTargetAtTime(1, audio().currentTime, 0.02)
+    // inside a floating window (compact) the page under it keeps its own floating cards: switching the float screen to
+    // 'studio' there swapped the window itself out (the beat maker card closed and other cards opened)
+    if (compact) return
     setFloatScreen('studio')
     setFloatResting('studio', false)
     return () => { setFloatScreen('jam'); clearFloat('studio') }
-  }, [active])
+  }, [active, compact])
   useEffect(() => {
     if (!active) return
     const chords = beatChords(beat)
