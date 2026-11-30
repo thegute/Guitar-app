@@ -66,7 +66,7 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
      "step": "",
      "from": 214,
      "to": 291,
-     "what": "To combine all elements and practice switching between 'verse' (hi-hat) and 'chorus' (ride) textures."
+     "what": "Putting it all together: switching between a hi-hat verse and a ride chorus."
     },
     {
      "step": "Hear it",
@@ -126,21 +126,6 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
      "from": 78,
      "to": 98,
      "what": "Before and after: 120 BPM vs 125 BPM energy."
-    }
-   ]
-  }
- ],
- "bt2-ear": [
-  {
-   "id": "rFnoHc-ZKRU",
-   "title": "The 'Amen' Break - How to Play, with Notation",
-   "teacher": "Ryan Alexander Bloom",
-   "parts": [
-    {
-     "step": "",
-     "from": 77,
-     "to": 107,
-     "what": "Historical context and closing remarks."
     }
    ]
   }
@@ -211,19 +196,6 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
   }
  ],
  "bt3-clave": [
-  {
-   "id": "nCv1Zu9Iocw",
-   "title": "Son and Rumba Clave: Learn the Rhythm!",
-   "teacher": "Dance Papi",
-   "parts": [
-    {
-     "step": "",
-     "from": 76,
-     "to": 192,
-     "what": "How to hold and strike the sticks for resonance."
-    }
-   ]
-  },
   {
    "id": "g_2uBHGty3s",
    "title": "Son Clave - Beyond the Beat",
@@ -320,25 +292,12 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
      "step": "",
      "from": 0,
      "to": 77,
-     "what": "The notation and demonstrates the most fundamental open hi-hat placement."
+     "what": "Where the open hi-hat goes, shown as notation and played."
     }
    ]
   }
  ],
  "bt4-ghost": [
-  {
-   "id": "47rP2Y5ve_Y",
-   "title": "Linear and Stepped Hi hat Ghost Note Grooves - Lesson 5 of The Fundamentals of Ghost Notes",
-   "teacher": "Shaun Ludlow - Drums",
-   "parts": [
-    {
-     "step": "",
-     "from": 49,
-     "to": 149,
-     "what": "Definition of linear drumming and famous examples."
-    }
-   ]
-  },
   {
    "id": "wT9TFgx7Ju8",
    "title": "MIDI Drum Programming Tip - Using Ghost Notes",
@@ -348,7 +307,7 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
      "step": "",
      "from": 154,
      "to": 182,
-     "what": "It provides a very clear side-by-side comparison of how ghost notes transform a boring beat."
+     "what": "Side by side: a plain beat, then the same beat with ghost notes."
     },
     {
      "step": "Hear it",
@@ -416,7 +375,7 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
      "step": "",
      "from": 97,
      "to": 117,
-     "what": "The slow-motion demonstration makes the micro-timing difference very easy to hear and see."
+     "what": "In slow motion: hear and see the tiny timing difference that makes the pocket."
     },
     {
      "step": "Hear it",
@@ -454,7 +413,7 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
      "step": "",
      "from": 116,
      "to": 159,
-     "what": "The 'don't quantize' philosophy and shows exactly where to move the kick and snare for the Dilla feel."
+     "what": "Why not to quantize, and exactly where to move the kick and snare for a laid-back feel."
     },
     {
      "step": "Hear it",
@@ -515,7 +474,7 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
      "step": "",
      "from": 122,
      "to": 184,
-     "what": "It clearly visualizes the math of quintuplet swing using the grid."
+     "what": "The maths of swing shown on the grid: straight, triplet and in between."
     },
     {
      "step": "Hear it",
@@ -535,12 +494,6 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
      "from": 134,
      "to": 190,
      "what": "The audible difference between straight and swung timing."
-    },
-    {
-     "step": "Hear it",
-     "from": 433,
-     "to": 450,
-     "what": "Before and after: Clean drums vs. bit-reduced lo-fi drums."
     }
    ]
   }
@@ -555,7 +508,7 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
      "step": "",
      "from": 119,
      "to": 169,
-     "what": "To switch to a triplet grid to create the essential trap roll sound."
+     "what": "Switching to a triplet grid for the classic trap hi-hat roll."
     },
     {
      "step": "Hear it",
@@ -572,19 +525,6 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
    ]
   },
   {
-   "id": "7OT1uLNHz-A",
-   "title": "The Secrets to Pyrex Whippa's 808s & Hi-Hat Rolls | FL Studio",
-   "teacher": "Lucent",
-   "parts": [
-    {
-     "step": "",
-     "from": 46,
-     "to": 182,
-     "what": "Creating dark, half-time orchestral melodies."
-    }
-   ]
-  },
-  {
    "id": "y1YUbCi5b30",
    "title": "How to Create 808 Basses & Trap Hi Hat Rolls in Ableton Live",
    "teacher": "MTTC",
@@ -593,7 +533,7 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
      "step": "",
      "from": 1006,
      "to": 1241,
-     "what": "A very clever way to program complex trap hi-hat rolls using different arpeggiator speeds mapped to different keys."
+     "what": "Programming fast trap hi-hat rolls at different speeds."
     },
     {
      "step": "Hear it",
@@ -639,7 +579,7 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
      "step": "",
      "from": 317,
      "to": 365,
-     "what": "The master volume automation tip is a professional 'secret' that instantly makes drops feel more powerful in any DAW."
+     "what": "A pro trick: a quick volume dip before the drop makes it hit harder."
     },
     {
      "step": "Hear it",
@@ -688,7 +628,7 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
      "step": "",
      "from": 170,
      "to": 210,
-     "what": "It clearly defines the three frequency components needed for a professional kick drum."
+     "what": "The three parts every good kick needs."
     },
     {
      "step": "Hear it",
@@ -707,7 +647,7 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
      "step": "",
      "from": 308,
      "to": 370,
-     "what": "The visual overlay of the red kick and blue bass perfectly illustrates why sound length matters for a clean low end."
+     "what": "Kick and bass drawn on top of each other: why the length of each sound matters."
     },
     {
      "step": "Hear it",
@@ -759,7 +699,7 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
      "step": "",
      "from": 92,
      "to": 229,
-     "what": "It provides a very clear, step-by-step breakdown of how attack and release times physically change the shape of a snare hit."
+     "what": "Step by step: how a compressor's attack and release change a drum."
     },
     {
      "step": "Hear it",
@@ -803,7 +743,7 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
      "step": "",
      "from": 446,
      "to": 472,
-     "what": "Excellent visual and verbal explanation of how compression shapes the 'poke' or transient of a drum hit."
+     "what": "How compression shapes the punch at the start of a drum hit."
     },
     {
      "step": "Hear it",
@@ -826,12 +766,6 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
    "title": "How to Pick the RIGHT Drum Samples for Your Track (5 Rules)",
    "teacher": "EDMProd",
    "parts": [
-    {
-     "step": "",
-     "from": 11,
-     "to": 84,
-     "what": "Stylistic preference vs genre functionality."
-    },
     {
      "step": "Hear it",
      "from": 311,
@@ -868,7 +802,7 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
      "step": "",
      "from": 176,
      "to": 223,
-     "what": "The 'sweet spot' philosophy of layering where the two sounds complement each other's weaknesses."
+     "what": "Layering two drum sounds so each covers the other's weak spot."
     }
    ]
   }
@@ -921,7 +855,7 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
      "step": "",
      "from": 334,
      "to": 460,
-     "what": "Moving a single block in the drum grid completely transforms the rhythmic inspiration for the guitarist."
+     "what": "Moving one block in the drum grid changes what the guitar wants to play."
     }
    ]
   }
@@ -936,7 +870,7 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
      "step": "",
      "from": 251,
      "to": 330,
-     "what": "Excellent technical breakdown of the hi-hat and cross-stick sounds that define the genre."
+     "what": "The hi-hat and cross-stick sounds that define the style."
     }
    ]
   },
@@ -949,7 +883,7 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
      "step": "",
      "from": 184,
      "to": 210,
-     "what": "Shows the final groove from an overhead view, making it very easy to see the coordination between all limbs."
+     "what": "The finished groove seen from above: how hands and feet fit together."
     },
     {
      "step": "Hear it",
@@ -968,7 +902,7 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
      "step": "",
      "from": 26,
      "to": 51,
-     "what": "The foot-cam clearly shows the 'drop' on the first beat and the heavy hit on the third beat."
+     "what": "The foot camera shows the drop on beat one and the heavy hit on three."
     }
    ]
   }
