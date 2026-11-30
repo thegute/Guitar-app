@@ -14,7 +14,7 @@ const SEED_BEAT = {
 }
 
 async function newPage(browser, viewport) {
-  const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1, hasTouch: true })
+  const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1, hasTouch: true, permissions: ['microphone'] })
   const page = await ctx.newPage()
   page.errors = []
   page.on('pageerror', e => page.errors.push(e.message))
@@ -98,6 +98,63 @@ const tap = (page, sel) => page.locator(sel).first().click()
     await page.context().close()
   }
   await browser.close()
+
+  // Beatbox it in + Hum a bass line, each with its own fake mic
+  for (const [kind, wav] of [['beatbox', 'beatbox.wav'], ['hum', 'hum.wav']]) {
+    const br = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined,
+      args: ['--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${OUT}/${wav}`] })
+    const page = await newPage(br, { width: 412, height: 915 })
+    await tap(page, kind === 'beatbox' ? '[data-testid=gb-beatbox]' : '[data-testid=gb-hum]')
+    await page.waitForSelector('[data-testid=voice-in]')
+    if (kind === 'beatbox') {
+      if (!(await page.locator('[data-testid=vin-teach]').count())) bad('beatbox should start by teaching the voice')
+      // the fake mic plays Boom / Ka / Tss: teaching fills up on its own
+      await page.waitForSelector('[data-testid=vin-record]', { timeout: 20000 }).catch(() => bad('teaching did not finish from the fake mic'))
+      const prof = await page.evaluate(() => JSON.parse(localStorage.getItem('kg:voiceStudioProfile') || '{}'))
+      if (!prof.triggers?.kick || !prof.triggers?.snare || !prof.triggers?.hat) bad('teaching should save Boom, Ka and Tss')
+    }
+    await page.screenshot({ path: path.join(OUT, `vin-${kind}-ready.png`) })
+    await tap(page, '[data-testid=vin-rec]')
+    await page.waitForSelector('[data-testid=vin-count]', { timeout: 3000 }).catch(() => bad(`${kind}: no count-in shown`))
+    await page.waitForTimeout(1500)
+    await page.screenshot({ path: path.join(OUT, `vin-${kind}-rec.png`) })
+    await page.waitForSelector('[data-testid=vin-review]', { timeout: 12000 }).catch(() => bad(`${kind}: the take did not finish by itself`))
+    await page.screenshot({ path: path.join(OUT, `vin-${kind}-review.png`) })
+    if (kind === 'beatbox') {
+      const n = await page.locator('[data-testid=vin-hit]').count()
+      if (n < 8) bad(`beatbox: only ${n} hits heard`)
+      const kinds = await page.evaluate(() => [...document.querySelectorAll('[data-testid=vin-hit]')].map(e => e.className.match(/v-(\w+)/)?.[1]))
+      if (new Set(kinds).size < 2) bad(`beatbox: every hit came out the same (${[...new Set(kinds)]})`)
+      // fix a hit: tapping changes it
+      const before = await page.locator('[data-testid=vin-hit]').first().getAttribute('aria-label')
+      await page.locator('[data-testid=vin-hit]').first().click()
+      const after = await page.locator('[data-testid=vin-hit]').first().getAttribute('aria-label')
+      if (before === after) bad('beatbox: tapping a hit did not change it')
+      await tap(page, '[data-testid=vin-hear-both]')
+      await tap(page, '[data-testid=vin-keep-replace]')
+      const b = await beat(page)
+      const total = (b.rows || []).reduce((k, r) => k + r.steps.filter(x => x > 0).length, 0)
+      if (total < 6 || total > 40) bad(`beatbox: replace gave ${total} hits`)
+      if (await page.locator('[data-testid=voice-in]').count()) bad('beatbox: sheet should close after Keep')
+      await tap(page, '[data-testid=gb-undo]')
+      const u = await beat(page)
+      if (hits(u, 'kick') !== 4) bad('beatbox: undo should bring the old drums back')
+    } else {
+      const n = await page.locator('[data-testid=vin-note]').count()
+      if (n < 3) bad(`hum: only ${n} notes heard`)
+      const names = await page.locator('[data-testid=vin-note]').allTextContents()
+      if (!names.some(x => /^(A|C|E|D)\d/.test(x))) bad(`hum: notes not in the key (${names})`)
+      await page.locator('[data-testid=vin-note]').first().click()
+      await page.getByRole('button', { name: /Up/ }).click()
+      await tap(page, '[data-testid=vin-keep-bass]')
+      const b = await beat(page)
+      const bass = (b.tracks || []).find(x => x.id === 'gb-bass')
+      if (!bass || bass.notes.length < 3) bad('hum: bass lane not filled')
+      else if (bass.notes.some(x => x.m < 28 || x.m > 64)) bad('hum: notes outside bass range')
+    }
+    if (page.errors.length) bad(`${kind} page errors: ${page.errors.join(' | ')}`)
+    await br.close()
+  }
   console.log(problems.length ? `deck-edit: ${problems.length} problem(s)` : 'deck-edit: all good')
   process.exit(problems.length ? 1 : 0)
 })()

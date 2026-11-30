@@ -11,6 +11,7 @@ import { totalSteps, type Beat } from './beat'
 import { clearEverything, clearTracks, clearVoices, eraseAt, tighten, TIGHTEN_LABEL, voicesWithHits, type ClearScope, type TightenMode } from './clearTools'
 import { findLaneTrack, laneTrackId, type GrooveDeckState, type GrooveLaneId } from './groovebox'
 import type { StudioTransport } from './transport'
+import { VoiceInSheet } from './VoiceInSheet'
 
 type SetBeat = (next: Beat | ((b: Beat) => Beat), remember?: boolean) => void
 type MelodicLane = Exclude<GrooveLaneId, 'drums'>
@@ -50,6 +51,7 @@ export function useDeckEdit(o: {
   beat: Beat; setBeat: SetBeat; deck: GrooveDeckState; setDeck: (d: GrooveDeckState | ((d: GrooveDeckState) => GrooveDeckState)) => void
   t: StudioTransport; playing: boolean; recording: boolean
   undo: () => void; redo?: () => void; canUndo: boolean; canRedo: boolean
+  play: (countIn?: number) => void; stop: () => void
 }): DeckEdit {
   const { beat, setBeat, deck, setDeck, t, playing, recording } = o
   const [tool, setTool] = useState<EditTool>(null)
@@ -59,6 +61,7 @@ export function useDeckEdit(o: {
   const [click, setClick] = usePersist<boolean>('deckClick', false)
   const [justRec, setJustRec] = useState(false)
   const [msg, setMsg] = useState('')
+  const [voiceIn, setVoiceIn] = useState<null | 'beatbox' | 'hum'>(null)
   useEffect(() => { t.click = click }, [t, click])
   // after a tap-in take: offer Tighten until something else happens
   const wasRec = useRef(recording)
@@ -184,7 +187,20 @@ export function useDeckEdit(o: {
           data-tip="Click: a metronome tick on every beat while it plays.">
           <Ico n="timer" /> Click
         </button>
+        <button type="button" className="gb-hw-btn" onClick={() => { o.stop(); setTool(null); setVoiceIn('beatbox') }} data-testid="gb-beatbox"
+          data-tip="Beatbox it in: make Boom, Ka, Tss with your mouth for one loop; they become drum hits.">
+          <Ico n="mic" /> Beatbox it
+        </button>
+        <button type="button" className="gb-hw-btn" onClick={() => { o.stop(); setTool(null); setVoiceIn('hum') }} data-testid="gb-hum"
+          data-tip="Hum a bass line: hum over the beat for one loop; it becomes bass notes in the key.">
+          <Ico n="music" /> Hum bass
+        </button>
       </div>
+
+      {voiceIn && (
+        <VoiceInSheet kind={voiceIn} beat={beat} setBeat={b => setBeat(b)} t={t} play={o.play} stop={o.stop}
+          bassInst={deck.laneInst.bass} onClose={said => { o.stop(); setVoiceIn(null); if (said) setMsg(said) }} />
+      )}
 
       {tool === 'select' && (
         <div className="gb-edit-row gb-edit-panel" data-testid="gb-clear-panel">

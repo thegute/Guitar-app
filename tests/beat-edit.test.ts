@@ -41,5 +41,36 @@ ok(t2.swing > 0.1 && t2.rows[0].steps[0] > t2.rows[2].steps[2], 'swing: offbeats
 ok(t3.swing > 0 && t3.rows[2].steps[2] !== t1.rows[2].steps[2] && JSON.stringify(tighten(b, 'human')) === JSON.stringify(t3), 'human is steady')
 ok(sum(t3.rows, 'kick') === 3, 'tighten keeps every hit')
 
+// ---- voice in (beatbox + hum)
+{
+  const { snapHits, placeBeatbox, humToNotes, moveInKey, placeBass, nextFix, OnsetPicker } = await import('../src/studio/voiceIn')
+  const sh = snapHits([{ voice: 'kick', t: 0.01, vel: 0.5 }, { voice: 'kick', t: 0.02, vel: 0.9 }, { voice: 'snare', t: 0.6, vel: 0.8 }, { voice: 'hat', t: 1.19, vel: 0.6 }], 100, 32)
+  ok(sh.length === 3 && sh[0].vel === 0.9 && sh[1].step === 4 && sh[2].step === 8, 'hits snap to 16ths, one per sound per step')
+  const pb = placeBeatbox(b, sh, 'add')
+  ok(sum(pb.rows, 'kick') === 3 && pb.rows[0].steps[0] === 0.9, 'add keeps the beat (kick 0 already there)')
+  ok(sum(pb.rows, 'snare') === 2 && sum(pb.rows, 'hat') === 4, 'add puts new hits in')
+  const pr = placeBeatbox(b, sh, 'replace')
+  ok(sum(pr.rows, 'kick') === 1 && sum(pr.rows, 'snare') === 1 && sum(pr.rows, 'hat') === 1, 'replace = only the take')
+  ok(nextFix('kick') === 'snare' && nextFix('hat') === null, 'fix cycles Boom → Ka → Tss → gone')
+  // hum: A3 for a beat then C4 for a beat at 100 bpm (frames every 20 ms), a little sharp
+  const fr: { t: number; midi: number | null; level: number }[] = []
+  for (let t = 0; t < 0.6; t += 0.02) fr.push({ t, midi: 57.2, level: 0.5 })
+  for (let t = 0.6; t < 1.2; t += 0.02) fr.push({ t, midi: 60.1, level: 0.5 })
+  fr.push({ t: 1.22, midi: 64, level: 0.5 }) // a blip
+  const hn = humToNotes(fr, { bpm: 100, nSteps: 32, rootPc: 9, minor: true })
+  ok(hn.length === 2 && hn[0].step === 0 && hn[0].len === 4 && hn[1].step === 4, `hum → two notes on the grid (${JSON.stringify(hn)})`)
+  ok(hn[0].midi === 45 && hn[1].midi === 48, 'moved to bass range, in the key (A2, C3)')
+  ok(moveInKey(45, 1, 9, true) === 47 && moveInKey(48, -1, 9, true) === 47, 'move a note up/down in A minor')
+  const bb = placeBass(b, hn, 'bass')
+  ok(bb.tracks.find(x => x.id === 'gb-bass')!.notes.length === 2, 'hum lands on the Bass lane')
+  // onset picker: quiet, then a loud jump → one onset after the next frame
+  const op = new OnsetPicker()
+  const z = new Float32Array(256), m = new Float32Array(128)
+  let got = 0
+  const rmsSeq = [0.001, 0.001, 0.2, 0.15, 0.05, 0.001, 0.001, 0.25, 0.1, 0.01]
+  rmsSeq.forEach((r, i) => { const o = op.feed(z, m, 44100, r, i * 0.02); if (o) got++ })
+  ok(got === 2, `two mouth sounds found (${got})`)
+}
+
 console.log(`beat-edit: ${checks - failed}/${checks}`)
 if (failed) process.exit(1)

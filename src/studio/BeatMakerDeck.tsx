@@ -166,7 +166,7 @@ export function BeatMakerDeck({
   const menuBarRef = useRef<HTMLDivElement>(null)
   // Clear / Select / Erase / Undo-Redo / Count-in / Click row + hold-for-help (owner 2026-11-29, DeckEditBar.tsx)
   const shellRef = useRef<HTMLDivElement>(null)
-  const edit = useDeckEdit({ beat, setBeat, deck, setDeck, t, playing, recording, undo, redo, canUndo, canRedo })
+  const edit = useDeckEdit({ beat, setBeat, deck, setDeck, t, playing, recording, undo, redo, canUndo, canRedo, play, stop })
   const holdTip = useHoldTips(shellRef)
   const anchorFretRef = useRef<number>(5)
   const activeVoicesRef = useRef<Map<string, { stop: () => void; midis: number[]; chordSym?: string }>>(new Map())
