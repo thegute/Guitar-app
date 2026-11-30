@@ -1,5 +1,5 @@
 // Making beats lessons + the floating beat maker (owner 2026-11-29: the beat maker opens as a floating window over the lesson).
-// node tests/browser/beats-lesson-test.cjs [float] [tour]   (vite preview on :4173)
+// node tests/browser/beats-lesson-test.cjs [float] [tour] [tours [id …]]   (vite preview on :4173)
 const { chromium } = require('playwright')
 const only = process.argv.slice(2)
 const want = k => !only.length || only.includes(k)
@@ -101,6 +101,62 @@ async function openLesson(p, id) {
       await p.click('[data-testid=tour-close]')
     } catch (e) { fail(`${n} tour: ${e.message.split('\n')[0]}`); await p.screenshot({ path: `tests/browser/out/tour-err-${n}.png` }) }
     if (p.errs.length) fail(`${n}: page errors ${p.errs.slice(0, 2).join(' | ')}`)
+    await p.close()
+  }
+
+  // every tour, run start to finish by doing what it says (ring taps, holds, sliders, lists); tours that need the mic
+  // (beatbox, hum) just open their window
+  if (want('tours')) for (const [w, h, n, theme] of [[412, 915, 'cover', 'psy'], [1100, 820, 'tablet', 'day']]) {
+    const p = await page(b, w, h, theme)
+    await openLesson(p, 'bt1-grid')
+    const ids = await p.evaluate(() => import('/src/tour/beatTours.ts').then(m => m.BEAT_TOURS.map(t => t.id)).catch(() => null))
+    const list = ids ?? ['first-beat', 'loud-soft', 'tempo-key', 'edit-tools', 'record-pads', 'swing', 'rolls', 'bars-copy', 'scenes', 'bass-lane', 'sounds', 'mix', 'save-export', 'beatbox', 'hum']
+    for (const id of list) {
+      if (only.length > 1 && !only.includes(id)) continue
+      try {
+        await p.evaluate(id => window.__kgStartTour(id), id)
+        await p.waitForSelector('[data-testid=tour-card]', { timeout: 5000 }); await p.waitForTimeout(1800)
+        const say = async () => (await p.locator('[data-testid=tour-say]').innerText().catch(() => '')).slice(0, 70)
+        let last = '', same = 0
+        for (let k = 0; k < 40; k++) {
+          if (await p.locator('[data-testid=tour-finished]').count()) break
+          const s = await say()
+          same = s === last ? same + 1 : 0; last = s
+          if (same > 11) { fail(`${n} ${id}: stuck at "${s}"`); await p.screenshot({ path: `tests/browser/out/tours-${id}-${n}.png` }); break }
+          if (await p.locator('[data-testid=tour-next]').count()) { await p.click('[data-testid=tour-next]'); await p.waitForTimeout(300); continue }
+          let ring = null
+          for (let k2 = 0; k2 < 12; k2++) { const a = await p.locator('[data-testid=tour-ring]').boundingBox().catch(() => null); await p.waitForTimeout(200); const b2 = await p.locator('[data-testid=tour-ring]').boundingBox().catch(() => null); if (a && b2 && Math.abs(a.y - b2.y) < 1 && Math.abs(a.x - b2.x) < 1) { ring = b2; break } }
+          if (!ring) { fail(`${n} ${id}: no ring at "${s}"`); await p.screenshot({ path: `tests/browser/out/tours-${id}-${n}.png` }); break }
+          const x = ring.x + ring.width / 2, y = ring.y + ring.height / 2
+          const el = await p.evaluateHandle(([x, y]) => document.elementsFromPoint(x, y).find(e => !e.closest('.tour-layer')), [x, y])
+          const tag = await el.evaluate(e => e && (e.tagName + ':' + (e.getAttribute('type') || '')))
+          if (/^SELECT/.test(tag)) {
+            const want2 = /808/.test(s) ? '808' : /\bG\b/.test(s) ? 'G' : ''
+            await el.evaluate((e, v) => { const vals = [...e.options].map(o => o.value); e.value = vals.includes(v) ? v : vals.find(o => o && o !== e.value); e.dispatchEvent(new Event('change', { bubbles: true })) }, want2)
+          } else if (/range/.test(tag)) {
+            await el.evaluate(e => { const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(e, String(Number(e.max) * 0.5)); e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })) })
+          } else if (/\*\*Hold\*\*/.test(await p.locator('[data-testid=tour-say]').innerHTML().catch(() => '')) || /^\*?\*?Hold|hold the|\bHold\b/i.test(s)) {
+            await p.mouse.move(x, y); await p.mouse.down(); await p.waitForTimeout(800); await p.mouse.up()
+          } else if (/Rec\*?\*?\. After 4 clicks|● Rec\*\*\. After/.test(s) || /After 4 clicks, tap/.test(s)) {
+            await p.mouse.click(x, y); await p.waitForTimeout(3200)
+            for (let q = 0; q < 6; q++) { await p.locator('.gb-pad[data-voice=kick]').first().dispatchEvent('pointerdown'); await p.waitForTimeout(300); await p.locator('.gb-pad[data-voice=snare]').first().dispatchEvent('pointerdown'); await p.waitForTimeout(300) }
+          } else if (/\+\*\*|tap \*\*\+\*\*|Tap \*\*−\*\*|tap \*\*−\*\*/.test(await p.locator('[data-testid=tour-say]').innerHTML().catch(() => '')) || /Tap \+ until|tap − until/.test(s)) {
+            for (let q = 0; q < 14; q++) { await p.mouse.click(x, y); await p.waitForTimeout(120) }
+          } else {
+            await p.mouse.click(x, y)
+          }
+          await p.waitForTimeout(/Play/.test(s) ? 3600 : 700)
+        }
+        if (!await p.locator('[data-testid=tour-finished]').count()) fail(`${n} ${id}: didn't finish`)
+        else await p.click('[data-testid=tour-close]')
+        // tidy: close any tool window and dialogs, stop
+        await p.locator('[data-testid=gb-tool-close]').first().click({ timeout: 800 }).catch(() => {})
+        await p.locator('[data-testid=tour-stop]').first().click({ timeout: 300 }).catch(() => {})
+        await p.keyboard.press('Escape').catch(() => {})
+        if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) fail(`${n} ${id}: sideways scroll`)
+      } catch (e) { fail(`${n} ${id}: ${e.message.split('\n')[0]}`); await p.screenshot({ path: `tests/browser/out/tours-${id}-${n}.png` }) }
+    }
+    if (p.errs.length) fail(`${n}: page errors ${p.errs.slice(0, 3).join(' | ')}`)
     await p.close()
   }
   await b.close()
