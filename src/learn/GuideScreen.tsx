@@ -51,6 +51,16 @@ export function GuideScreen({ onExit, onGo, initial, embedded }: { onExit: () =>
                     <b>{it.title}</b>
                     <p className="small">{it.text}</p>
                     {it.tip && <p className="small muted">{it.tip}</p>}
+                    {it.steps && (
+                      <ol className="guide-steps">
+                        {it.steps.map((st, k) => (
+                          <li key={k}>
+                            <span className="small">{st.text}</span>
+                            {st.pic && <img src={`./guide/${st.pic}.jpg`} alt="" loading="lazy" className="guide-pic" />}
+                          </li>
+                        ))}
+                      </ol>
+                    )}
                     {it.go && <button className="btn sm" onClick={() => onGo(it.go!)}>Show me</button>}
                   </li>
                 ))}

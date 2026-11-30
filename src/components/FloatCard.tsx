@@ -357,7 +357,10 @@ function FloatCardIn({ id, where, title, bubble, icon, children, onHide, width =
         className="fc-body"
         style={{
           ...(!noZoom && cardZoom !== 1 ? { zoom: cardZoom } : {}),
-          ...(place.h !== undefined ? { maxHeight: Math.max(80, place.h - 46), overflowY: 'auto' } : {}),
+          ...(place.h !== undefined ? { maxHeight: Math.max(80, place.h - 46), overflowY: 'auto' }
+            // owner 2026-11-29: a tall card never runs off the screen; it scrolls inside instead (drag ◢ to make it smaller still)
+            : { maxHeight: `max(120px, calc(100dvh - ${Math.round(top(estCardH)) + bottomSafe + 96}px))`, overflowY: 'auto' }),
+          overscrollBehavior: 'contain',
         }}
       >
         {children}

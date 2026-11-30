@@ -18,6 +18,8 @@ execSync(`npx -y esbuild@0.25 ${path.join(tmp, 'guide-entry.ts')} --bundle --pla
 const GUIDE = JSON.parse(execSync(`node ${path.join(tmp, 'guide.mjs')}`).toString())
 
 const VP = { width: 412, height: 915 }
+// step-by-step pictures from public/guide (tools/make-guide-shots.cjs)
+const guidePic = name => { const f = path.join(ROOT, 'public', 'guide', `${name}.jpg`); return fs.existsSync(f) ? `data:image/jpeg;base64,${fs.readFileSync(f).toString('base64')}` : '' }
 async function shot(browser, seed, act, name) {
   const ctx = await browser.newContext({ viewport: VP, deviceScaleFactor: 2, hasTouch: true })
   const page = await ctx.newPage()
@@ -78,6 +80,7 @@ const play = async page => { await page.waitForSelector('.tab-note', { timeout: 
     .qs { display: flex; gap: 8mm; align-items: flex-start; page-break-inside: avoid; margin: 0 0 7mm; }
     .qs img, .sec img { width: 46mm; border-radius: 3mm; border: 1px solid #ddd; flex: 0 0 auto; }
     .num { display: inline-block; width: 8mm; height: 8mm; border-radius: 50%; background: #7c4dff; color: #fff; text-align: center; line-height: 8mm; font-weight: 700; margin-right: 2mm; }
+    .steps li { page-break-inside: avoid; margin-bottom: 3mm; } .steps img { width: 46mm; border-radius: 3mm; border: 1px solid #ddd; }
     .sec { page-break-before: always; } .sec .top { display: flex; gap: 8mm; align-items: flex-start; }
     .ww { background: #f3efff; border-radius: 3mm; padding: 3mm 4mm; margin: 4mm 0; } .ww p { margin: 1mm 0; }
     .item { page-break-inside: avoid; } .item p { margin: 1mm 0 0; } .tip { color: #555; font-style: italic; }
@@ -88,7 +91,7 @@ const play = async page => { await page.waitForSelector('.tab-note', { timeout: 
   ${QUICK.map(([k, t, d], i) => `<div class="qs"><img src="${S[k]}"><div><h3><span class="num">${i + 1}</span>${md(t)}</h3><p>${md(d)}</p></div></div>`).join('\n')}
   ${GUIDE.map((sec, n) => `<div class="sec"><div class="top">${SEC_SHOT[sec.id] && S[SEC_SHOT[sec.id]] ? `<img src="${S[SEC_SHOT[sec.id]]}">` : ''}<div><h2>${n + 1}. ${md(sec.title)}</h2><p>${md(sec.intro)}</p>
     ${sec.why || sec.when ? `<div class="ww">${sec.why ? `<p><b>Why:</b> ${md(sec.why)}</p>` : ''}${sec.when ? `<p><b>When:</b> ${md(sec.when)}</p>` : ''}</div>` : ''}</div></div>
-    ${sec.items.map(it => `<div class="item"><h3>${md(it.title)}</h3><p>${md(it.text)}</p>${it.tip ? `<p class="tip">${md(it.tip)}</p>` : ''}</div>`).join('\n')}</div>`).join('\n')}
+    ${sec.items.map(it => `<div class="item"><h3>${md(it.title)}</h3><p>${md(it.text)}</p>${it.tip ? `<p class="tip">${md(it.tip)}</p>` : ''}${it.steps ? `<ol class="steps">${it.steps.map(st => `<li><p>${md(st.text)}</p>${st.pic && guidePic(st.pic) ? `<img src="${guidePic(st.pic)}">` : ''}</li>`).join('')}</ol>` : ''}</div>`).join('\n')}</div>`).join('\n')}
   </body></html>`
   fs.writeFileSync(path.join(tmp, 'manual.html'), html)
   const ctx = await browser.newContext()

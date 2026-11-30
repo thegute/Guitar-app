@@ -2,6 +2,7 @@
 // "More" menu next to Play; the Make-a-backing-track box and the Google AI box open only when asked for; the bubble
 // gets Play/Stop and the App/AI switch. Logic in bandExtras.ts.
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Ico } from '../components/Icon'
 import { openGear } from '../nav'
 import type { FloatCtx } from './bus'
@@ -47,9 +48,18 @@ export function BandMoreMenu({ onMake }: { onMake: () => void }) {
   const [open, setOpen] = useState(false)
   const [note, setNote] = useState('')
   const wrap = useRef<HTMLSpanElement>(null)
+  const pop = useRef<HTMLDivElement>(null)
+  // the menu sits on top of everything (outside the card, so the card's edge never cuts it off), kept on screen
+  const [at, setAt] = useState<{ left: number; top: number }>({ left: 0, top: 0 })
+  const place = () => {
+    const r = wrap.current?.getBoundingClientRect()
+    if (!r) return
+    const w = 240
+    setAt({ left: Math.max(8, Math.min(r.right - w, innerWidth - w - 8)), top: Math.min(r.bottom + 4, innerHeight - 260) })
+  }
   useEffect(() => {
     if (!open) return
-    const f = (e: PointerEvent) => { if (!wrap.current?.contains(e.target as Node)) setOpen(false) }
+    const f = (e: PointerEvent) => { if (!wrap.current?.contains(e.target as Node) && !pop.current?.contains(e.target as Node)) setOpen(false) }
     addEventListener('pointerdown', f)
     return () => removeEventListener('pointerdown', f)
   }, [open])
@@ -61,9 +71,10 @@ export function BandMoreMenu({ onMake }: { onMake: () => void }) {
   )
   return (
     <span className="fc-menu-wrap" ref={wrap} data-no-drag>
-      <button className="btn sm ghost" aria-expanded={open} onClick={() => setOpen(o => !o)} data-testid="band-more">More ▾</button>
-      {open && (
-        <div className="fc-menu-pop" role="menu" data-testid="band-more-pop" style={{ left: 0, right: 'auto', zIndex: 200 }}>
+      <button className="btn sm ghost" aria-expanded={open} onClick={() => { place(); setOpen(o => !o) }} data-testid="band-more">More ▾</button>
+      {open && createPortal(
+        <div className="fc-menu-pop" role="menu" data-testid="band-more-pop" ref={pop} data-no-drag
+          style={{ position: 'fixed', left: at.left, top: at.top, right: 'auto', width: 240, zIndex: 9500 }}>
           {item('Make me a backing track…', onMake, { testId: 'band-make' })}
           <div className="fc-menu-sep" />
           {item(song.chords.length ? `Follow my song (${song.title ?? 'its chords'})` : 'Follow my song (key and speed)', () => { setExtras({ follow: !ex.follow }); if (!ex.follow) applyFollow() }, { on: ex.follow, testId: 'band-follow' })}
@@ -71,8 +82,7 @@ export function BandMoreMenu({ onMake }: { onMake: () => void }) {
           <div className="fc-menu-sep" />
           {item('Open in beat maker', openInBeatMaker, { testId: 'band-open-beatmaker', disabled: ex.source === 'google' })}
           {item(song.id ? `Save with ${song.title ?? 'the song'}` : 'Save with the song (open a song in Play)', () => setNote(saveWithSong() ? 'Saved: it comes back when you open this song.' : ''), { testId: 'band-save', disabled: !song.id })}
-        </div>
-      )}
+        </div>, document.body)}
       {note && <span className="band-note" role="status">{note}</span>}
       {!note && song.id && hasSaved(song.id) && <span className="band-note muted" title="This song has its own band settings">saved</span>}
     </span>
