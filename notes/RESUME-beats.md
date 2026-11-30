@@ -38,3 +38,10 @@ Don't change Gemini's KEEP work; push only to gemini-week.
   the lessons' "how" text to match the deck: loud-soft (Soft/Normal/Accent paint), tempo+key, undo/clear/erase, record pads
   (Rec, count-in, click, Tighten), swing, rolls + chance (Row tools?), bars + Copy Bar 1→All, scenes, bass/chord lanes,
   sounds/kits/layers, mixer, FX pad, export/save, beatbox, hum, Pocket Band.
+- 2026-11-30 ~01:30 HST: gaps done + pushed: 2 push/pull (Beat.nudge), 3 Drum mix (Beat.strip, Beat.duck; DrumMix.tsx in the
+  Mixer window), 4 tune (Beat.tune, drumPitch, Tune to the key) + stack (Beat.stack) + 808 legato glide, 5 Reference track
+  (RefTrack.tsx, refStore.ts; AI & Band ▾ → Reference track), 6 Beat ear training (learn/beatEar.ts, BeatEar.tsx; Learn →
+  Explore), 8 Save as MIDI (studio/beatMidi.ts). Swing slider + hold-a-box repeats/chance added to the deck. 17 tours.
+  Video parts in 20 lessons (watchBeats.ts, beats-edits.json). LEFT: gap 1 triplets + meters, gap 7 song timeline + automation,
+  teacher beats data when the grids run ends, guide/search/manual for all of it, the "Start here" unit, integrations,
+  full test pass, then the APK. Tests: tests/browser/beats-lesson-test.cjs [float] [tour] [tours], beat-midi, beat-ear.
