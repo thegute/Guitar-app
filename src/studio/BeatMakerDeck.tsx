@@ -52,6 +52,7 @@ import {
 import { INSTR_GROUPS, allInstrs, loadInstr } from './sounds'
 import type { StudioTransport } from './transport'
 import { useMotionFx } from './useMotionFx'
+import { DeckEditBar, useDeckEdit, useHoldTips } from './DeckEditBar'
 import './groovebox.css'
 
 export type BeatToolPopupId =
@@ -89,6 +90,9 @@ export interface BeatMakerDeckProps {
   recordHit: (voice: PadId, vel: number) => void
   undo: () => void
   canUndo: boolean
+  /** take back an undo (owner 2026-11-29: Undo keeps undoing, Redo brings it back) */
+  redo?: () => void
+  canRedo?: boolean
   makeBlankBeat: () => void
   importFromStrum: () => void
   compact?: boolean
@@ -130,6 +134,8 @@ export function BeatMakerDeck({
   recordHit,
   undo,
   canUndo,
+  redo,
+  canRedo = false,
   makeBlankBeat,
   importFromStrum,
   compact = false,
@@ -158,6 +164,10 @@ export function BeatMakerDeck({
   const [recordedSongUrl, setRecordedSongUrl] = useState<string | null>(null)
 
   const menuBarRef = useRef<HTMLDivElement>(null)
+  // Clear / Select / Erase / Undo-Redo / Count-in / Click row + hold-for-help (owner 2026-11-29, DeckEditBar.tsx)
+  const shellRef = useRef<HTMLDivElement>(null)
+  const edit = useDeckEdit({ beat, setBeat, deck, setDeck, t, playing, recording, undo, redo, canUndo, canRedo })
+  const holdTip = useHoldTips(shellRef)
   const anchorFretRef = useRef<number>(5)
   const activeVoicesRef = useRef<Map<string, { stop: () => void; midis: number[]; chordSym?: string }>>(new Map())
   const arpStepRef = useRef(0)
@@ -333,6 +343,7 @@ export function BeatMakerDeck({
   }
 
   const handleDrumDown = (voice: PadId, e: React.PointerEvent) => {
+    if (edit.drumDown(voice, e)) return
     e.preventDefault()
     haptic('light')
     t.hit(voice, 0.92 * deck.tones.drums.punch)
@@ -345,6 +356,7 @@ export function BeatMakerDeck({
     e.preventDefault()
     if (deck.activeLane === 'drums') return
     const lane = deck.activeLane
+    if (edit.notesDown(lane, [midi])) return
     const key = `s:${padIdx}`
     haptic('light')
     markPadLit(key, true)
@@ -370,6 +382,7 @@ export function BeatMakerDeck({
 
   const handleChordPadDown = (pad: ChordPad, e: React.PointerEvent) => {
     e.preventDefault()
+    if (edit.notesDown('chords', pad.midis)) return
     const key = `c:${pad.index}`
     haptic('light')
     markPadLit(key, true)
@@ -610,14 +623,14 @@ export function BeatMakerDeck({
   const guitarLoopCount = [0, 1, 2, 3].filter(i => st.loopOf(i)).length
 
   return (
-    <div className={`gb-shell${compact ? ' compact' : ''}`} data-testid="beat-maker-deck">
+    <div className={`gb-shell${compact ? ' compact' : ''}${edit.tool ? ` tool-${edit.tool}` : ''}`} data-testid="beat-maker-deck" ref={shellRef}>
       {/* ── Top Matte-Charcoal Hardware Bar ── */}
       <div className="gb-topbar" ref={menuBarRef}>
         <div className="gb-transport">
           <button
             type="button"
             className={`gb-hw-btn${playing ? ' play-on' : ''}`}
-            onClick={() => (playing ? stop() : play(0))}
+            onClick={() => (playing ? stop() : play(edit.countIn))}
             aria-label={playing ? 'Stop beat' : 'Play beat'}
             data-testid="gb-play-btn"
           >
@@ -643,11 +656,6 @@ export function BeatMakerDeck({
           >
             {liveSongRec ? '■ Save Song' : '🎙 Live Song'}
           </button>
-          {canUndo && (
-            <button type="button" className="gb-hw-btn" onClick={undo} title="Undo last edit" aria-label="Undo">
-              ↶
-            </button>
-          )}
 
           {/* Recessed LED Readout: BPM + Key + 11 Scales */}
           <div className="gb-led-readout" data-testid="gb-led-bar">
@@ -819,6 +827,8 @@ export function BeatMakerDeck({
           </div>
         </div>
       </div>
+      <DeckEditBar edit={edit} />
+      {holdTip}
 
       {/* Status / Live Song Download Ribbon */}
       {(localMsg || statusMsg || recordedSongUrl || liveNoteHint) && (
@@ -1056,7 +1066,9 @@ export function BeatMakerDeck({
                     <button
                       key={v}
                       type="button"
-                      className={`gb-pad${litPads.has(`d:${v}`) ? ' lit' : ''}`}
+                      className={`gb-pad${litPads.has(`d:${v}`) ? ' lit' : ''}${edit.selected.has(v) ? ' sel' : ''}`}
+                      aria-pressed={edit.tool === 'select' ? edit.selected.has(v) : undefined}
+                      data-voice={v}
                       style={{ '--pad-color': '#22d3ee' } as React.CSSProperties}
                       onPointerDown={e => handleDrumDown(v, e)}
                     >
