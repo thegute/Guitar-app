@@ -504,6 +504,12 @@ export function StudioScreen({ active, compact = false }: { active: boolean; com
           <div className="stack" style={{ gap: 10 }}>
             <SaveRow beat={beat} setBeat={b => { setBeat(b); setMsg(`Opened "${b.name}".`) }} />
             <BounceSave t={tr()} beat={beat} setBeat={setBeat} loops={loops} play={play} stop={stop} />
+            <div className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+              <button className="btn" data-testid="save-midi" onClick={() => { void import('./beatMidi').then(m => m.saveBeatMidi(beat)).then(n => setMsg(`Saved ${n}: open it in GarageBand, Logic, Ableton or Gig Performer.`)).catch(() => setMsg('Couldn\'t save the MIDI file.')) }}>
+                <Ico n="file" /> Save as MIDI
+              </button>
+              <span className="small muted">The notes, not the sound: open it in another music app and keep editing (4 times round).</span>
+            </div>
           </div>
         )
       case 'settings':
