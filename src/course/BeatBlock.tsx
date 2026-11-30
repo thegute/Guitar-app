@@ -14,13 +14,15 @@ const NAME: Record<string, string> = {
 }
 const COUNT = ['1', 'e', '&', 'a', '2', 'e', '&', 'a', '3', 'e', '&', 'a', '4', 'e', '&', 'a']
 
-export function BeatBlock({ recipe: id, label, vs, mute: startMute, onGo }: { recipe: string; label?: string; vs?: string; mute?: string[]; onGo: (g: Go) => void }) {
+export function BeatBlock({ recipe: id, label, vs, mute: startMute, hide, onGo }: { recipe: string; label?: string; vs?: string; mute?: string[]; hide?: boolean; onGo: (g: Go) => void }) {
   const a = recipe(id), b = vs ? recipe(vs) : undefined
   const [which, setWhich] = useState<'a' | 'b'>('a')
   const rc = (which === 'b' && b) || a
   const [mute, setMute] = useState<string[]>(startMute ?? [])
   const [step, setStep] = useState(-1)
   const [playing, setPlaying] = useState(false)
+  // ear training: the grid stays hidden until you've tried to work it out
+  const [shown, setShown] = useState(!hide)
   const stopRef = useRef<(() => void) | null>(null)
   useEffect(() => () => stopRef.current?.(), [])
   if (!a || !rc) return null
@@ -50,10 +52,11 @@ export function BeatBlock({ recipe: id, label, vs, mute: startMute, onGo }: { re
           </span>
         )}
         <span className="small muted">{rc.bpm} BPM{rc.swing ? ` · swing ${Math.round((rc.swing / 0.33) * 100)}%` : ''}{rc.bass && rc.key ? ` · ${keyName(rc)}` : ''}</span>
-        <button className="btn sm ghost" onClick={() => { stop(); onGo({ beat: rc.id }) }} data-testid="beat-block-open"><Ico n="drum" /> Open in beat maker</button>
+        {shown && <button className="btn sm ghost" onClick={() => { stop(); onGo({ beat: rc.id }) }} data-testid="beat-block-open"><Ico n="drum" /> Open in beat maker</button>}
       </div>
-      <div className="small muted beat-block-name">{rc.name}</div>
-      <div className="beat-grid" style={{ gridTemplateColumns: `minmax(58px, auto) repeat(${cols}, minmax(0, 1fr))` }} role="img" aria-label={`${rc.name}: drum grid`}>
+      <div className="small muted beat-block-name">{shown ? rc.name : 'Listen and count: where are the kicks and snares? Then build it in the beat maker.'}</div>
+      {!shown && <button className="btn sm" onClick={() => setShown(true)} data-testid="beat-block-show">Show me the grid</button>}
+      {shown && <div className="beat-grid" style={{ gridTemplateColumns: `minmax(58px, auto) repeat(${cols}, minmax(0, 1fr))` }} role="img" aria-label={`${rc.name}: drum grid`}>
         <span />
         {Array.from({ length: cols }, (_, i) => <span key={i} className={`beat-count${i % 4 === 0 ? ' beat' : ''}`}>{COUNT[i % 16]}</span>)}
         {rc.rows.map(row => {
@@ -81,7 +84,7 @@ export function BeatBlock({ recipe: id, label, vs, mute: startMute, onGo }: { re
             ...Array.from({ length: cols }, (_, i) => <span key={'bass' + i} className={`beat-cell bass${i % 4 === 0 ? ' beat' : ''}${off ? ' off' : ''}${step >= 0 && step % n === i ? ' now' : ''}`}>{on.has(i) && <i />}</span>),
           ]
         })()}
-      </div>
+      </div>}
       {rc.bars > 2 && <span className="small muted">Showing 2 of {rc.bars} bars; Open in beat maker to see them all.</span>}
       <span className="small muted">Tap a name to mute it and hear what that part does.</span>
     </div>

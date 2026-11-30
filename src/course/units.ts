@@ -9,5 +9,6 @@ export const UNIT_NAMES: Record<string, string[]> = {
   funk: ['Motor and chords', 'Scratches and lines', 'Double stops and the pocket', 'Lead and your part'],
   neosoul: ['Chords and embellishments', 'Slides and triad fills', 'Licks and feel', 'Voices and your part'],
   reggae: ['Skank and one drop', 'Chops and lines', 'Dub and reggae rock', 'Lead and your part'],
+  beats: ['The grid', 'Bars and beats by ear', 'The five skeletons', 'Dynamics', 'Feel and swing', 'Syncopation and rolls', 'Fills and song form', 'Sound and low end', 'Beats for your guitar'],
   improv: ['First solos', 'Expression and the neck', 'Blues and the changes', 'Modes and building a solo', 'Ear and the band'],
 }

@@ -344,7 +344,7 @@ function CourseLevels({ onOpen }: { onOpen: (id: string) => void }) {
 
 /** a pathway course is listed once its lessons have their teachers' videos (owner: every lesson has verified videos);
  *  `kg:previewPaths` shows it earlier, for checking */
-export const PATH_READY: Record<string, boolean> = { technique: true, bluegrass: true, acoustic: true, prog: true, fingerstyle: true, slackkey: true, funk: true, neosoul: true, reggae: true, improv: true }
+export const PATH_READY: Record<string, boolean> = { technique: true, bluegrass: true, acoustic: true, prog: true, fingerstyle: true, slackkey: true, funk: true, neosoul: true, reggae: true, improv: true, beats: true }
 const previewPaths = () => { try { return localStorage.getItem('kg:previewPaths') === '1' } catch { return false } }
 
 /** A pathway course (technique, bluegrass, acoustic): Continue + its units with progress. */
