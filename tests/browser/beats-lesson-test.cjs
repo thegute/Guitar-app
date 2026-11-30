@@ -124,6 +124,8 @@ async function openLesson(p, id) {
           same = s === last ? same + 1 : 0; last = s
           if (same > 11) { fail(`${n} ${id}: stuck at "${s}"`); await p.screenshot({ path: `tests/browser/out/tours-${id}-${n}.png` }); break }
           if (await p.locator('[data-testid=tour-next]').count()) { await p.click('[data-testid=tour-next]'); await p.waitForTimeout(300); continue }
+          // steps that need a real song or a guitar (YouTube grab, looping your playing): a test can only skip them
+          if (/YouTube link|No guitar handy|Have your guitar ready/.test(s)) { await p.click('[data-testid=tour-skip]'); await p.waitForTimeout(400); continue }
           let ring = null
           for (let k2 = 0; k2 < 12; k2++) { const a = await p.locator('[data-testid=tour-ring]').boundingBox().catch(() => null); await p.waitForTimeout(200); const b2 = await p.locator('[data-testid=tour-ring]').boundingBox().catch(() => null); if (a && b2 && Math.abs(a.y - b2.y) < 1 && Math.abs(a.x - b2.x) < 1) { ring = b2; break } }
           if (!ring) { fail(`${n} ${id}: no ring at "${s}"`); await p.screenshot({ path: `tests/browser/out/tours-${id}-${n}.png` }); break }
