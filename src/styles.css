@@ -6893,4 +6893,41 @@ body:has(.sheet-backdrop, .nav-scrim, .celebrate, .welcome, .art-viewer, .get-re
 .course-card-bar { height: 5px; margin-top: 2px; }
 .course-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 4px; border-top: 1px solid color-mix(in srgb, var(--hairline) 70%, transparent); }
 [data-theme='psy'] .course-card { background: rgba(24, 8, 56, .88); border-color: rgba(182, 107, 255, .35); }
+/* Ultra-slim 1-line Floating Hand Coach + Pure Hand mode */
+.float-card.fc-slim .fc-bar { padding: 2px 5px; gap: 3px; min-height: 26px; flex-wrap: nowrap; }
+.float-card.fc-slim .fc-btn { min-width: 24px; min-height: 24px; padding: 0 4px; font-size: 12px; flex-shrink: 0; }
+.float-card.fc-slim .fc-body { padding: 3px; }
+.float-card.fc-pure { padding: 0; }
+.float-card.fc-pure .fc-body { padding: 0; }
+.fc-pure-pill { position: absolute; top: 6px; right: 6px; z-index: 20; display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 999px; background: rgba(14, 17, 24, .82); border: 1px solid rgba(255, 255, 255, .22); color: #f8fafc; font-size: 11px; font-weight: 700; cursor: grab; backdrop-filter: blur(6px); }
+.fc-pure-lbl { max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fc-bar-custom { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 4px; }
+.fc-hand-bar { display: flex; align-items: center; gap: 4px; flex: 1 1 auto; min-width: 0; }
+.fc-hand-title { font-size: 12px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 125px; }
+.fc-mini-pill { display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; min-height: 22px; border-radius: 6px; border: 1px solid var(--hairline); background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; line-height: 1.1; }
+.fc-mini-pill.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--ink); }
+.fc-chord-pill { max-width: 155px; overflow: hidden; }
+.fc-next-tiny { font-size: 10px; opacity: .75; font-weight: 600; }
+.fc-caret { font-size: 9px; opacity: .8; }
+.fc-hand-pop { min-width: 210px; max-width: 270px; padding: 8px; gap: 6px; display: flex; flex-direction: column; left: 0; right: auto; }
+.fc-pop-sec { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); margin-top: 2px; }
+.fc-ver-grid { display: flex; flex-wrap: wrap; gap: 4px; }
+/* Unified Courses Hub + 3-Stage Lesson Bar */
+.active-courses-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 8px; }
+.active-course-pill { display: flex; flex-direction: column; gap: 5px; padding: 10px; border-radius: var(--r-md); border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--hairline)); background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
+.ac-title { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ac-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.courses-hub-tabs { display: flex; flex-wrap: wrap; }
+.deep-stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 4px 0 8px; }
+.deep-stage-btn { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 8px; border-radius: var(--r-md); border: 1px solid var(--hairline); background: var(--surface); color: var(--ink); font-size: 12.5px; font-weight: 700; cursor: pointer; min-width: 0; }
+.deep-stage-btn.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--surface)); }
+.deep-stage-btn.done { border-color: color-mix(in srgb, var(--mint) 65%, var(--hairline)); }
+.deep-stage-num { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 800; background: color-mix(in srgb, var(--ink) 12%, transparent); flex-shrink: 0; }
+.deep-stage-btn.on .deep-stage-num { background: var(--accent); color: var(--bg); }
+.deep-stage-btn.done .deep-stage-num { background: var(--mint); color: #062; }
+.deep-stage-lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.deep-nav-sticky { position: sticky; bottom: 8px; z-index: 5; background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(8px); padding: 8px 10px; border-radius: var(--r-md); border: 1px solid var(--hairline); }
+@media (max-width: 520px) { .deep-stage-btn { padding: 6px 5px; font-size: 11.5px; gap: 4px; } .deep-stage-btn .small { display: none; } }
+
+
 

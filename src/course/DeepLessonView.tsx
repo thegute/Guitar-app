@@ -327,6 +327,40 @@ function DeepLessonBody({ lesson, inst, onExit, onGo, onExercise }: DeepProps) {
       )}
       {card}
       {p.done && !justDone && nextReview && due < 0 && <p className="small muted" style={{ margin: 0 }}><Ico n="calendar" /> Finished. Next review: {new Date(nextReview).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}.</p>}
+      {/* Simpler 3-Stage Lesson Bar: 1. Learn & Watch -> 2. Practice It -> 3. Check & Pass */}
+      {(() => {
+        const stageOf = (k: Step['kind']): 0 | 1 | 2 => (k === 'practice' || k === 'use' ? 1 : k === 'check' || k === 'deeper' ? 2 : 0)
+        const stages = [
+          { n: 1, label: 'Learn & Watch', idxs: lesson.steps.map((s, i) => (stageOf(s.kind) === 0 ? i : -1)).filter(i => i >= 0) },
+          { n: 2, label: 'Practice It', idxs: lesson.steps.map((s, i) => (stageOf(s.kind) === 1 ? i : -1)).filter(i => i >= 0) },
+          { n: 3, label: 'Check & Pass', idxs: lesson.steps.map((s, i) => (stageOf(s.kind) === 2 ? i : -1)).filter(i => i >= 0) },
+        ].filter(st => st.idxs.length > 0)
+        const curStage = stageOf(step.kind)
+        return (
+          <div className="deep-stages" role="tablist" aria-label="Lesson stages" data-testid="deep-stages">
+            {stages.map(st => {
+              const isCur = st.n - 1 === curStage
+              const allDone = st.idxs.every(i => p.steps.includes(String(i)))
+              const doneIn = st.idxs.filter(i => p.steps.includes(String(i))).length
+              return (
+                <button
+                  key={st.n}
+                  type="button"
+                  role="tab"
+                  aria-selected={isCur}
+                  className={`deep-stage-btn${isCur ? ' on' : ''}${allDone ? ' done' : ''}`}
+                  onClick={() => go(st.idxs[0])}
+                  data-testid={`deep-stage-${st.n}`}
+                >
+                  <span className="deep-stage-num">{allDone ? '✓' : st.n}</span>
+                  <span className="deep-stage-lbl">{st.label}</span>
+                  <span className="small muted tabular">{doneIn}/{st.idxs.length}</span>
+                </button>
+              )
+            })}
+          </div>
+        )
+      })()}
       <div className="deep-layout">
         <nav className="deep-rail" aria-label="Lesson steps">
           {lesson.steps.map((s, i) => (
@@ -344,7 +378,7 @@ function DeepLessonBody({ lesson, inst, onExit, onGo, onExercise }: DeepProps) {
           <WatchHere lesson={lesson} step={step} guitar={inst.id === 'guitar' || lesson.course === 'beats'}
             runTask={t => { if ('ex' in t) exerciseAndRemember(t.ex); else if ('exercise' in t) openLessonExercise(t.exercise); else { const g = taskGo(t); if (g) goAndRemember(g) } }} />
           {step.kind === 'use' && <LessonSongs lesson={lesson} inst={inst} onGo={goAndRemember} />}
-          <footer className="deep-nav">
+          <footer className="deep-nav deep-nav-sticky">
             {at > 0 ? <button className="btn ghost" onClick={() => go(at - 1)}>← {lesson.steps[at - 1].title}</button> : <span />}
             {at < lesson.steps.length - 1
               ? <button className="btn primary" data-testid="deep-next" onClick={next}>Next: {lesson.steps[at + 1].title} →</button>

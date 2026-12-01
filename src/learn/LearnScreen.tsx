@@ -6,6 +6,7 @@ import { Win, WinArea } from '../components/Win'
 import { ChromeBar } from '../components/ChromeBar'
 import { Ico } from '../components/Icon'
 import { ZeroToHero } from './ZeroToHero'
+import { CoursesHub } from './CoursesHub'
 import { PHASES as Z2H_PHASES, PATHS as Z2H_PATHS, z2h } from './zeroHero'
 import { launch as launchTarget } from '../search/launch'
 import { MyRecordings } from './MyRecordings'
@@ -113,7 +114,7 @@ export function LearnScreen() {
     return guide ? [{ k: 'home' }, { k: 'guide' }] : [{ k: 'home' }]
   })
   const [openUnit, setOpenUnit] = useState<string | null>(null)
-  const [page, setPage] = useSubTab('learn', ['today', 'explore', 'exercises'] as const)
+  const [page, setPage] = useSubTab('learn', ['today', 'course', 'explore', 'exercises'] as const)
   const [hubTab, setHubTab] = useState<'plan' | 'z2h' | 'sessions' | 'browse'>('plan')
   const [z2hPhase, setZ2hPhase] = useState<number | undefined>(undefined)
   const [allStages, setAllStages] = useState(false)
@@ -196,8 +197,7 @@ export function LearnScreen() {
     else if ('settings' in g) openGear(g.settings)
     else if ('jam' in g) openJam(g.jam)
     else if ('learn' in g) {
-      if (g.learn === 'course') { setPage('today'); setHubTab('z2h') }
-      else setPage(g.learn)
+      setPage(g.learn)
       setStack([{ k: 'home' }])
       document.getElementById('main')?.scrollTo({ top: 0 })
     }
@@ -352,10 +352,18 @@ export function LearnScreen() {
 
       <SubTabs label="Learn" value={page} onChange={setPage} tabs={[
         { id: 'today', label: 'Today', badge: plan.length - planDone || null },
+        { id: 'course', label: 'Courses' },
         { id: 'explore', label: 'Explore' },
         { id: 'exercises', label: 'Exercises' },
       ]} />
 
+      {page === 'course' && (
+        <CoursesHub
+          instId={inst.id}
+          onOpenLesson={id => push(courseLesson(id) ? { k: 'deep', id } : { k: 'lesson', id })}
+          onOpenRecordings={() => push({ k: 'recordings' })}
+        />
+      )}
       {page === 'today' && <JumpBackIn />}
       {page === 'today' && <WinArea area="learnToday" className="win-cols">
         {/* 1. Compact Streak, Daily Goal & Mode Bar */}

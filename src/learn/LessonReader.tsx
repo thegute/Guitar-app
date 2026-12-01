@@ -412,7 +412,7 @@ const COURSE_CARD_META: Record<CourseCardKey, { cat: Exclude<CourseCategory, 'al
 
 const FOCUS_COURSE_KEY = 'kg:focusedCourse'
 
-export function LessonList({ onOpen, onExit, instId }: { onOpen: (id: string) => void; onExit: () => void; instId?: string }) {
+export function LessonList({ onOpen, onExit, instId, embedded = false }: { onOpen: (id: string) => void; onExit: () => void; instId?: string; embedded?: boolean }) {
   const read = useMemo(() => new Set(lessonsRead()), [])
   const all = lessonsFor(instId)
   const nxt = nextLesson(instId)
@@ -494,7 +494,7 @@ export function LessonList({ onOpen, onExit, instId }: { onOpen: (id: string) =>
       <div className="stack" data-testid="focused-course-view">
         <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <button className="btn sm" onClick={() => focusCourse(null)} data-testid="focused-course-back">← All courses</button>
-          <button className="btn sm ghost" onClick={onExit}>← Back to Learn</button>
+          {!embedded && <button className="btn sm ghost" onClick={onExit}>← Back to Learn</button>}
         </div>
         {focused === 'theory' ? (
           <CourseLevels onOpen={onOpen} />
@@ -508,10 +508,12 @@ export function LessonList({ onOpen, onExit, instId }: { onOpen: (id: string) =>
   let part = ''
   return (
     <div className="stack">
-      <div className="row" style={{ justifyContent: 'space-between' }}>
-        <button className="btn sm" onClick={onExit}>← Back</button>
-        <span className="small muted">{all.filter(l => read.has(l.id)).length} of {all.length} read</span>
-      </div>
+      {!embedded && (
+        <div className="row" style={{ justifyContent: 'space-between' }}>
+          <button className="btn sm" onClick={onExit}>← Back</button>
+          <span className="small muted">{all.filter(l => read.has(l.id)).length} of {all.length} read</span>
+        </div>
+      )}
       <h1 style={{ margin: 0 }}>Courses &amp; Lessons</h1>
       <p className="small muted" style={{ margin: 0 }}>
         {isGuitar
