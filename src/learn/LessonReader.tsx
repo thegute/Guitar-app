@@ -392,10 +392,119 @@ function PathCourse({ course, onOpen }: { course: keyof typeof PATHS; onOpen: (i
   )
 }
 
+type CourseCardKey = 'theory' | keyof typeof PATHS
+type CourseCategory = 'all' | 'core' | 'styles' | 'beats'
+
+const COURSE_CARD_META: Record<CourseCardKey, { cat: Exclude<CourseCategory, 'all'>; icon: Parameters<typeof Ico>[0]['n']; blurb: string }> = {
+  theory: { cat: 'core', icon: 'book', blurb: 'Levels 1–8: notes, chords, progressions, CAGED, harmony & modes' },
+  technique: { cat: 'core', icon: 'zap', blurb: 'Picking, muting, legato, bends, vibrato & clean speed' },
+  improv: { cat: 'core', icon: 'sparkles', blurb: 'Phrasing, chord tones, motifs & soloing over real changes' },
+  beats: { cat: 'beats', icon: 'drum', blurb: 'Hands-on beat making: grooves, 808s, swings, layers & 70 teacher beats' },
+  bluegrass: { cat: 'styles', icon: 'guitar', blurb: 'Flatpicking, boom-chick rhythm, G-runs & crosspicking' },
+  acoustic: { cat: 'styles', icon: 'guitar', blurb: 'Strumming grooves, dynamics, embellishing open chords' },
+  fingerstyle: { cat: 'styles', icon: 'hand', blurb: 'Alternating thumb, Travis picking & chord-melody independence' },
+  slackkey: { cat: 'styles', icon: 'music', blurb: 'Hawaiian open tunings, vamp bass & sweet island melodies' },
+  funk: { cat: 'styles', icon: 'zap', blurb: '16th-note pocket, scratch strums, 9th chords & tight muting' },
+  neosoul: { cat: 'styles', icon: 'sparkles', blurb: 'Lush 9th/11th voicings, double-stops, slides & pocket phrasing' },
+  reggae: { cat: 'styles', icon: 'music', blurb: 'Off-beat skank, bubble rhythms, dub space & skank muting' },
+  prog: { cat: 'styles', icon: 'layers', blurb: 'Odd meters, polyrhythms, dark harmony & modern phrasing' },
+}
+
+const FOCUS_COURSE_KEY = 'kg:focusedCourse'
+
 export function LessonList({ onOpen, onExit, instId }: { onOpen: (id: string) => void; onExit: () => void; instId?: string }) {
   const read = useMemo(() => new Set(lessonsRead()), [])
   const all = lessonsFor(instId)
   const nxt = nextLesson(instId)
+  const isGuitar = !instId || instId === 'guitar'
+  const [, setCourseTick] = useState(0)
+  useEffect(() => {
+    const f = () => setCourseTick(t => t + 1)
+    addEventListener('kg-course', f)
+    return () => removeEventListener('kg-course', f)
+  }, [])
+
+  const [cat, setCat] = useState<CourseCategory>('all')
+  const [focused, setFocused] = useState<CourseCardKey | null>(() => {
+    try {
+      const v = sessionStorage.getItem(FOCUS_COURSE_KEY) as CourseCardKey | null
+      return v && (v === 'theory' || v in PATHS) ? v : null
+    } catch { return null }
+  })
+  const focusCourse = (key: CourseCardKey | null) => {
+    setFocused(key)
+    try {
+      if (key) sessionStorage.setItem(FOCUS_COURSE_KEY, key)
+      else sessionStorage.removeItem(FOCUS_COURSE_KEY)
+    } catch { /* ignore */ }
+    document.getElementById('main')?.scrollTo({ top: 0 })
+  }
+
+  const courseCards = useMemo(() => {
+    const items: {
+      key: CourseCardKey
+      title: string
+      cat: Exclude<CourseCategory, 'all'>
+      icon: Parameters<typeof Ico>[0]['n']
+      blurb: string
+      done: number
+      total: number
+      nextId: string
+      nextTitle: string
+    }[] = []
+    if (COURSE.length > 0) {
+      const done = COURSE.filter(l => lessonProgress(l.id).done).length
+      const next = COURSE.find(l => !lessonProgress(l.id).done) ?? COURSE[0]
+      items.push({
+        key: 'theory',
+        title: 'The theory course',
+        ...COURSE_CARD_META.theory,
+        done,
+        total: COURSE.length,
+        nextId: next.id,
+        nextTitle: next.title,
+      })
+    }
+    if (isGuitar) {
+      for (const key of Object.keys(PATHS) as (keyof typeof PATHS)[]) {
+        const list = PATHS[key]
+        if (!list.length || !(PATH_READY[key] || previewPaths())) continue
+        const done = list.filter(l => lessonProgress(l.id).done).length
+        const next = list.find(l => !lessonProgress(l.id).done) ?? list[0]
+        const meta = COURSE_CARD_META[key] ?? { cat: 'styles' as const, icon: 'music' as const, blurb: '' }
+        items.push({
+          key,
+          title: PATH_NAMES[key],
+          ...meta,
+          done,
+          total: list.length,
+          nextId: next.id,
+          nextTitle: next.title,
+        })
+      }
+    }
+    return items
+  }, [isGuitar, read]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const visibleCards = cat === 'all' ? courseCards : courseCards.filter(c => c.cat === cat)
+
+  // Focused Single-Course View: zero scrolling past 11 unrelated courses!
+  if (focused && (focused === 'theory' || (isGuitar && focused in PATHS))) {
+    return (
+      <div className="stack" data-testid="focused-course-view">
+        <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <button className="btn sm" onClick={() => focusCourse(null)} data-testid="focused-course-back">← All courses</button>
+          <button className="btn sm ghost" onClick={onExit}>← Back to Learn</button>
+        </div>
+        {focused === 'theory' ? (
+          <CourseLevels onOpen={onOpen} />
+        ) : (
+          <PathCourse course={focused} onOpen={onOpen} />
+        )}
+      </div>
+    )
+  }
+
   let part = ''
   return (
     <div className="stack">
@@ -403,19 +512,73 @@ export function LessonList({ onOpen, onExit, instId }: { onOpen: (id: string) =>
         <button className="btn sm" onClick={onExit}>← Back</button>
         <span className="small muted">{all.filter(l => read.has(l.id)).length} of {all.length} read</span>
       </div>
-      <h1 style={{ margin: 0 }}>Theory</h1>
+      <h1 style={{ margin: 0 }}>Courses &amp; Lessons</h1>
       <p className="small muted" style={{ margin: 0 }}>
-        {instId === 'guitar' || !instId
-          ? 'The theory course comes first: Levels 1–3 so far, from the notes on the neck to minor keys and the blues. Below it are the earlier short lessons on topics the course hasn\'t reached yet (they follow Offtonic Theory, a free online textbook); each goes once its course level is written.'
-          : 'Short lessons written for guitar and ukulele, following the chapters of Offtonic Theory, a free online textbook (each lesson links to its chapter if you want the full version). Every lesson has sounds to tap and something to try.'}
+        {isGuitar
+          ? 'Pick a course card below to focus on just that course, or tap Continue on any card to jump straight into your next lesson.'
+          : 'Short lessons written for guitar and ukulele, following the chapters of Offtonic Theory. Every lesson has sounds to tap and something to try.'}
       </p>
-      {(!instId || instId === 'guitar') && <CourseProgressStrip onOpen={onOpen} />}
-      {(!instId || instId === 'guitar') && <CourseComboPicker />}
+      {isGuitar && <CourseProgressStrip onOpen={onOpen} />}
+      {courseCards.length > 1 && (
+        <section className="stack" style={{ gap: 10 }} data-testid="course-cards-section">
+          <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <div className="seg" role="tablist" aria-label="Filter courses">
+              {([
+                ['all', `All (${courseCards.length})`],
+                ['core', 'Core'],
+                ['beats', 'Beats'],
+                ['styles', 'Styles'],
+              ] as const).map(([id, label]) => (
+                <button key={id} type="button" role="tab" className="btn sm" aria-pressed={cat === id} onClick={() => setCat(id)} data-testid={`course-filter-${id}`}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="course-cards-grid" data-testid="course-cards-grid">
+            {visibleCards.map(c => {
+              const pct = c.total > 0 ? Math.round((c.done / c.total) * 100) : 0
+              return (
+                <div key={c.key} className={`course-card${c.done > 0 ? ' started' : ''}`} data-testid={`course-card-${c.key}`}>
+                  <button type="button" className="course-card-main" onClick={() => focusCourse(c.key)}>
+                    <div className="course-card-top">
+                      <span className="course-card-ico" aria-hidden="true"><Ico n={c.icon} /></span>
+                      <b className="course-card-title">{c.title}</b>
+                      <span className="small muted tabular">{c.done}/{c.total}</span>
+                    </div>
+                    {c.blurb && <p className="small muted course-card-blurb">{c.blurb}</p>}
+                    <div className="bar course-card-bar"><div style={{ width: `${pct}%` }} /></div>
+                  </button>
+                  <div className="course-card-foot">
+                    <button
+                      type="button"
+                      className="btn sm primary"
+                      onClick={() => onOpen(c.nextId)}
+                      data-testid={`course-card-go-${c.key}`}
+                    >
+                      <Ico n="play" fill /> {c.done > 0 ? 'Continue' : 'Start'}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn sm ghost"
+                      onClick={() => focusCourse(c.key)}
+                      data-testid={`course-card-open-${c.key}`}
+                    >
+                      Units &amp; lessons ›
+                    </button>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </section>
+      )}
+      {isGuitar && <CourseComboPicker />}
       {COURSE.length > 0 && <CourseLevels onOpen={onOpen} />}
-      {(!instId || instId === 'guitar') && (Object.keys(PATHS) as (keyof typeof PATHS)[]).map(c => <PathCourse key={c} course={c} onOpen={onOpen} />)}
-      {(!instId || instId === 'guitar') && <PaidCourseMap onOpenLesson={onOpen} />}
-      {(!instId || instId === 'guitar') && <StudyTools onOpen={onOpen} />}
-      <h2 className="course-earlier">Earlier lessons <span className="small muted">(topics the course hasn\'t reached yet)</span></h2>
+      {isGuitar && (Object.keys(PATHS) as (keyof typeof PATHS)[]).map(c => <PathCourse key={c} course={c} onOpen={onOpen} />)}
+      {isGuitar && <PaidCourseMap onOpenLesson={onOpen} />}
+      {isGuitar && <StudyTools onOpen={onOpen} />}
+      <h2 className="course-earlier">Earlier lessons <span className="small muted">(topics the course hasn&apos;t reached yet)</span></h2>
       <button className="continue-card" onClick={() => onOpen(nxt.id)}>
         <span className="small muted">{read.size ? 'Continue with' : 'Start with'}</span>
         <b>{nxt.title}</b>
