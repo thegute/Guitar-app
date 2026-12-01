@@ -254,22 +254,30 @@ export function StudioScreen({ active, compact = false }: { active: boolean; com
   })
 
   // Clean tactile Beat Maker ('deck') is the default view: all existing tools open as floating windows from tidy top dropdowns.
-  // Classic Studio / Stage / Voice views remain reachable via Studio -> Classic Studio View (or explicit kg:studioStage).
+  // One-time migration ensures returning installs that had legacy 'stage'/'studio' saved in localStorage upgrade to 'deck' once.
   const [stageMode, setStageMode] = useState<'deck' | 'stage' | 'studio' | 'voice'>(() => {
     if (compact) return 'deck'
     try {
+      const migrated = localStorage.getItem('kg:studioDeckDefaultV1') === '1'
+      if (!migrated) {
+        localStorage.setItem('kg:studioDeckDefaultV1', '1')
+        localStorage.setItem('kg:studioStage', '"deck"')
+        return 'deck'
+      }
       const saved = localStorage.getItem('kg:studioStage')
       if (saved === '"studio"') return 'studio'
       if (saved === '"voice"') return 'voice'
       if (saved === '"stage"') return 'stage'
       if (saved === '"deck"') return 'deck'
-      if (localStorage.getItem('kg:studioCockpit') === 'false') return 'studio'
     } catch { /* private */ }
     return 'deck'
   })
   const setStage = (next: 'deck' | 'stage' | 'studio' | 'voice') => {
     setStageMode(next)
-    try { localStorage.setItem('kg:studioStage', JSON.stringify(next)) } catch { /* private */ }
+    try {
+      localStorage.setItem('kg:studioDeckDefaultV1', '1')
+      localStorage.setItem('kg:studioStage', JSON.stringify(next))
+    } catch { /* private */ }
   }
   // the cockpit (full screen) is inside Beat Studio; Leave goes back to the windows
   const [cockpit, setCockpit] = usePersist('studioCockpit', true)

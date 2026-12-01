@@ -43,6 +43,7 @@ interface NativeVideoPluginApi {
   close(): Promise<void>
   addListener(event: 'state', fn: (s: NativeVideoState) => void): Promise<PluginListenerHandle>
   addListener(event: 'error', fn: (e: { code?: string; message?: string }) => void): Promise<PluginListenerHandle>
+  addListener(event: 'blackFrame', fn: (e: { reason?: string }) => void): Promise<PluginListenerHandle>
   addListener(event: 'restoreClean', fn: () => void): Promise<PluginListenerHandle>
 }
 
@@ -84,6 +85,7 @@ export interface NativeVideoStageProps {
   onRestoreClean?: () => void
   onState?: (s: NativeVideoState) => void
   onError?: (msg: string) => void
+  onBlackFrame?: () => void
   apiRef?: MutableRefObject<NativeVideoHandle | null>
 }
 
@@ -117,6 +119,7 @@ export function NativeVideoStage({
   onRestoreClean,
   onState,
   onError,
+  onBlackFrame,
   apiRef,
 }: NativeVideoStageProps) {
   const stageRef = useRef<HTMLDivElement>(null)
@@ -125,8 +128,8 @@ export function NativeVideoStage({
   const stRef = useRef<NativeVideoState>(INIT_STATE)
   const rateRef = useRef(rate)
   rateRef.current = rate
-  const cbRef = useRef({ onRestoreClean, onState, onError })
-  cbRef.current = { onRestoreClean, onState, onError }
+  const cbRef = useRef({ onRestoreClean, onState, onError, onBlackFrame })
+  cbRef.current = { onRestoreClean, onState, onError, onBlackFrame }
 
   // Expose synchronous imperative handle matching HTMLVideoElement helpers
   useEffect(() => {
@@ -175,6 +178,10 @@ export function NativeVideoStage({
           if (!alive) return
           const msg = [e.code, e.message].filter(Boolean).join(': ')
           cbRef.current.onError?.(msg || 'Playback error')
+        }))
+        handles.push(await NativeVideo.addListener('blackFrame', () => {
+          if (!alive) return
+          cbRef.current.onBlackFrame?.()
         }))
         handles.push(await NativeVideo.addListener('restoreClean', () => {
           if (!alive) return

@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Rect;
+import android.graphics.SurfaceTexture;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Handler;
@@ -16,6 +17,7 @@ import android.view.ViewGroup;
 import android.webkit.WebView;
 import android.widget.FrameLayout;
 import android.widget.TextView;
+import androidx.annotation.NonNull;
 import androidx.annotation.OptIn;
 import androidx.media3.common.AudioAttributes;
 import androidx.media3.common.C;
@@ -55,11 +57,58 @@ public class NativeVideoPlugin extends Plugin {
     private boolean tickerRunning = false;
     private boolean pendingAutoplay = false;
     private long pendingSeekMs = -1L;
+    private boolean firstFrameRendered = false;
+    private boolean textureAttached = false;
+    private boolean blackRecoveryTried = false;
 
     private boolean hasBounds = false;
     private double bX = 0, bY = 0, bW = 0, bH = 0, bVw = 0, bVh = 0, bClipTop = 0, bClipBottom = 99999;
     private boolean bVisible = false, bMirror = false, bCleanMode = false;
     private float bOpacity = 1.0f;
+
+    private final Runnable blackFrameWatchdog = new Runnable() {
+        @Override
+        public void run() {
+            if (player == null || firstFrameRendered) return;
+            int st = player.getPlaybackState();
+            if (st != Player.STATE_READY || !player.isPlaying()) return;
+            if (!blackRecoveryTried && textureView != null) {
+                // MediaTek / Samsung tablets can drop the first surface bind when TextureView starts hidden:
+                // re-attach the TextureView once and nudge position by 1ms to force a fresh frame render.
+                blackRecoveryTried = true;
+                try {
+                    player.clearVideoTextureView(textureView);
+                    textureAttached = false;
+                    attachTextureIfReady();
+                    long pos = Math.max(0L, player.getCurrentPosition());
+                    player.seekTo(pos + 1L);
+                } catch (Exception ignored) {
+                    // fall through to second check
+                }
+                main.postDelayed(this, 1600);
+                return;
+            }
+            JSObject ev = new JSObject();
+            ev.put("reason", "no_video_frame");
+            notifyListeners("blackFrame", ev);
+        }
+    };
+
+    private void scheduleBlackFrameWatchdog() {
+        main.removeCallbacks(blackFrameWatchdog);
+        if (player != null && !firstFrameRendered && player.isPlaying() && player.getPlaybackState() == Player.STATE_READY) {
+            main.postDelayed(blackFrameWatchdog, 1800);
+        }
+    }
+
+    private void attachTextureIfReady() {
+        if (player == null || textureView == null || host == null) return;
+        if (host.getVisibility() != View.VISIBLE || hostW < 10 || hostH < 10) return;
+        if (!textureAttached) {
+            player.setVideoTextureView(textureView);
+            textureAttached = true;
+        }
+    }
 
     private final Runnable ticker = new Runnable() {
         @Override
@@ -75,6 +124,7 @@ public class NativeVideoPlugin extends Plugin {
         public void onPlaybackStateChanged(int playbackState) {
             if (playbackState == Player.STATE_READY && player != null) {
                 errorRetries = 0;
+                attachTextureIfReady();
                 if (pendingSeekMs > 0) {
                     long dur = player.getDuration();
                     long target = dur > 5000 ? Math.min(pendingSeekMs, dur - 3000) : pendingSeekMs;
@@ -85,12 +135,27 @@ public class NativeVideoPlugin extends Plugin {
                     pendingAutoplay = false;
                     player.play();
                 }
+                scheduleBlackFrameWatchdog();
             }
             emitState();
         }
 
         @Override
         public void onIsPlayingChanged(boolean isPlaying) {
+            if (isPlaying) {
+                attachTextureIfReady();
+                scheduleBlackFrameWatchdog();
+            } else {
+                main.removeCallbacks(blackFrameWatchdog);
+            }
+            emitState();
+        }
+
+        @Override
+        public void onRenderedFirstFrame() {
+            firstFrameRendered = true;
+            main.removeCallbacks(blackFrameWatchdog);
+            layoutVideoAspect();
             emitState();
         }
 
@@ -106,6 +171,7 @@ public class NativeVideoPlugin extends Plugin {
 
         @Override
         public void onPlayerError(PlaybackException error) {
+            main.removeCallbacks(blackFrameWatchdog);
             if (player != null && errorRetries < 2 && (
                 error.errorCode == PlaybackException.ERROR_CODE_DECODING_FAILED
                     || error.errorCode == PlaybackException.ERROR_CODE_AUDIO_TRACK_WRITE_FAILED
@@ -158,6 +224,32 @@ public class NativeVideoPlugin extends Plugin {
             });
 
             textureView = new TextureView(ctx);
+            textureView.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
+                @Override
+                public void onSurfaceTextureAvailable(@NonNull SurfaceTexture surface, int width, int height) {
+                    if (player != null && !textureAttached) {
+                        player.setVideoTextureView(textureView);
+                        textureAttached = true;
+                        layoutVideoAspect();
+                    }
+                }
+                @Override
+                public void onSurfaceTextureSizeChanged(@NonNull SurfaceTexture surface, int width, int height) {
+                    layoutVideoAspect();
+                }
+                @Override
+                public boolean onSurfaceTextureDestroyed(@NonNull SurfaceTexture surface) {
+                    textureAttached = false;
+                    return true;
+                }
+                @Override
+                public void onSurfaceTextureUpdated(@NonNull SurfaceTexture surface) {
+                    if (!firstFrameRendered) {
+                        firstFrameRendered = true;
+                        main.removeCallbacks(blackFrameWatchdog);
+                    }
+                }
+            });
             FrameLayout.LayoutParams tvLp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -198,7 +290,7 @@ public class NativeVideoPlugin extends Plugin {
                 .build();
             // Do not steal audio focus from KGuitar's own metronome / tuner / backing tracks
             player.setAudioAttributes(attrs, false);
-            player.setVideoTextureView(textureView);
+            textureAttached = false;
             player.addListener(playerListener);
         }
     }
@@ -279,6 +371,7 @@ public class NativeVideoPlugin extends Plugin {
         if (host.getVisibility() != View.VISIBLE) {
             host.setVisibility(View.VISIBLE);
         }
+        attachTextureIfReady();
         host.bringToFront();
     }
 
@@ -339,10 +432,14 @@ public class NativeVideoPlugin extends Plugin {
                 videoW = 0;
                 videoH = 0;
                 errorRetries = 0;
+                firstFrameRendered = false;
+                blackRecoveryTried = false;
+                main.removeCallbacks(blackFrameWatchdog);
                 pendingAutoplay = autoplay;
                 pendingSeekMs = startSec > 0.5 ? Math.round(startSec * 1000.0) : -1L;
 
                 applyLastBounds();
+                attachTextureIfReady();
                 player.stop();
                 player.clearMediaItems();
                 player.setPlaybackParameters(new PlaybackParameters(Math.max(0.25f, Math.min(2.0f, rate))));
@@ -461,8 +558,12 @@ public class NativeVideoPlugin extends Plugin {
 
     private void releaseAll() {
         stopTicker();
+        main.removeCallbacks(blackFrameWatchdog);
         pendingAutoplay = false;
         pendingSeekMs = -1L;
+        firstFrameRendered = false;
+        textureAttached = false;
+        blackRecoveryTried = false;
         if (player != null) {
             try {
                 player.removeListener(playerListener);

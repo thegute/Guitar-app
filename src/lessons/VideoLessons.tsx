@@ -295,7 +295,7 @@ export function VideoLessons({ onExit }: { onExit: () => void }) {
       <input
         ref={mapInputRef}
         type="file"
-        accept=".json,application/json"
+        accept=".json,application/json,text/plain,*/*"
         multiple
         style={{ display: 'none' }}
         onChange={e => { void handleMapFilePick(e.currentTarget.files); e.currentTarget.value = '' }}
@@ -644,7 +644,15 @@ function LessonPlayer({
   const [b, setB] = useState<number | null>(null)
   const [loop, setLoop] = useState(false)
   const [playing, setPlaying] = useState(false)
-  const useNative = nativeVideoAvailable(v.uri)
+  const [forceHtmlVideo, setForceHtmlVideo] = useState(() => {
+    try { return localStorage.getItem('kg:courseHtmlVideo') === '1' } catch { return false }
+  })
+  const toggleVideoEngine = (next: boolean) => {
+    setForceHtmlVideo(next)
+    try { localStorage.setItem('kg:courseHtmlVideo', next ? '1' : '0') } catch { /* ignore */ }
+  }
+  const canNative = nativeVideoAvailable(v.uri)
+  const useNative = canNative && !forceHtmlVideo
   const nativeApiRef = useRef<NativeVideoHandle | null>(null)
   const savedStartSec = useMemo(() => {
     const w = progress()[v.uri]
@@ -1059,7 +1067,11 @@ function LessonPlayer({
               if (s.ended || (!done && s.duration > 0 && s.time / s.duration > 0.95)) markDone(true)
             }}
             onError={msg => {
-              setError(`This video couldn't play inside the app (${msg}). Tap ← Lessons → ↻ Look again, or open it in your phone's video player below.`)
+              setError(`This video couldn't play inside the app (${msg}). Tap ← Lessons → ↻ Look again, or switch video player below.`)
+            }}
+            onBlackFrame={() => {
+              toggleVideoEngine(true)
+              setError('Switched to backup video player automatically (tablet hardware screen was blank).')
             }}
             apiRef={nativeApiRef}
           />
@@ -1096,15 +1108,24 @@ function LessonPlayer({
       {error && (
         <div className="notice small stack" style={{ gap: 6, margin: 0 }}>
           <span>{error}</span>
-          {lessonsAvailable() && (
-            <button
-              className="btn sm"
-              style={{ justifySelf: 'start' }}
-              onClick={() => void LessonFolders.openExternal({ uri: v.uri, mime: 'video/mp4' })}
-            >
-              Open in Phone Video Player ↗
-            </button>
-          )}
+          <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+            {canNative && (
+              <button
+                className="btn sm"
+                onClick={() => { setError(''); toggleVideoEngine(!forceHtmlVideo) }}
+              >
+                {forceHtmlVideo ? 'Try Native Player' : 'Video black? Switch player'}
+              </button>
+            )}
+            {lessonsAvailable() && (
+              <button
+                className="btn sm"
+                onClick={() => void LessonFolders.openExternal({ uri: v.uri, mime: 'video/mp4' })}
+              >
+                Open in Tablet/Phone Player ↗
+              </button>
+            )}
+          </div>
         </div>
       )}
       {!cleanVideo && resumed !== null && (
@@ -1144,6 +1165,15 @@ function LessonPlayer({
           <button className="btn sm" aria-pressed={mirror} onClick={() => setMirror(m => !m)} title="Flip the picture so the teacher's hands match yours">
             Mirror
           </button>
+          {canNative && (
+            <button
+              className="btn sm ghost"
+              onClick={() => { setError(''); toggleVideoEngine(!forceHtmlVideo) }}
+              title="If the video looks black on your tablet, switch between Android Native and Web player"
+            >
+              {forceHtmlVideo ? 'Native Player' : 'Backup Player'}
+            </button>
+          )}
         </div>
       )}
     </>
