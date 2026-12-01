@@ -2,6 +2,7 @@
 import { audio, catBus } from '../audio/engine'
 import { liveSound, quietSound } from '../audio/stopAll'
 import { recordBackingNote } from '../engine/clock'
+import { notifyLiveAudioNotes } from '../hand/liveAudioHand'
 import { midiToHz } from './vocalEngine'
 
 export interface WorkoutPattern {
@@ -161,6 +162,7 @@ export function playCoachPiano(midi: number, durationSec = 0.8, volume = 0.38, w
   o2.stop(t0 + durationSec + 0.1)
 
   recordBackingNote(t0, [midi], volume, durationSec, 'guide')
+  notifyLiveAudioNotes(t0, [midi], { source: 'vocal' })
 }
 
 /** Play a soft, formant-filtered "Ooh" vocal guide tone (great for Harmony Mode!). */
@@ -202,6 +204,7 @@ export function playVocalGuideTone(midi: number, durationSec = 0.6, volume = 0.2
   osc.stop(t0 + durationSec + 0.08)
 
   recordBackingNote(t0, [midi], volume, durationSec, 'guide')
+  notifyLiveAudioNotes(t0, [midi], { source: 'vocal' })
 }
 
 /** Play a quick 3-note chord arpeggio (for Pocket Pitch Pipe & Ear-First root reference). */

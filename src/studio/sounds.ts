@@ -3,6 +3,7 @@
 // Every note returns a handle that fades out when stopped, so held keys and piano-roll notes last as long as they should.
 import { audio, route } from '../audio/engine'
 import { loadBank, loadSound, playBass, playFromBank, playNote, type Handle, type SoundId } from '../audio/pluck'
+import { notifyLiveAudioNotes } from '../hand/liveAudioHand'
 import { BASS_LABEL, BASS_PACK, bassPacks, packSounds, type BassKind } from '../audio/packSounds'
 
 export type SynthKind =
@@ -395,8 +396,10 @@ export function playInstr(id: string, midi: number, when: number, vel = 0.8, o: 
   const dest = o.dest ?? route('any', 'keys')
   const gain = vel * d.gain
   let h: Handle
-  if (d.synth) h = synth(d.synth, midi, when, gain, dest, d.synth === 'sub808' ? o.from : undefined)
-  else if (d.guitar) {
+  if (d.synth) {
+    h = synth(d.synth, midi, when, gain, dest, d.synth === 'sub808' ? o.from : undefined)
+    notifyLiveAudioNotes(when, [midi], { source: d.synth === 'sub808' ? 'bass' : 'synth' })
+  } else if (d.guitar) {
     h = playNote(midi, when, gain, dest, { sound: d.guitar, ...(d.slide ? { bend: -(o.from !== undefined && Math.abs(o.from - midi) <= 5 ? midi - o.from : 1.5), release: true, bendTime: 0.09 } : {}) })
   } else if (d.bank === 'bass') h = playBass(midi, when, gain, dest, d.bassKind)
   // the sampled instruments were levelled quietly (about −20 dB); this brings them up to sit with the drums

@@ -18,6 +18,7 @@ import { strum } from '../audio/pluck'
 import { chordInfo } from '../tabs/harmony'
 import { chordShapes, useInstrument } from '../instrument'
 import { voicingToLiveHand } from '../hand/voicingHand'
+import { mapMidisToGuitarLiveHand, useLiveAudioHand } from '../hand/liveAudioHand'
 import { parseSymbol } from '../theory/chords'
 import { youtubeId, youtubeStart } from '../tabs/library'
 import { KEYS, freqToMidi, midiName, pc } from '../theory/notes'
@@ -290,9 +291,12 @@ const empty = (t: string) => <div className="fc-empty">{t}</div>
 
 function LiveHandFloatBody({ ctx }: { ctx: FloatCtx }) {
   const inst = useInstrument()
+  const screen = useFloatScreen()
+  const liveAudio = useLiveAudioHand()
   const { style, setStyle } = useChordGrips()
   const wrapRef = useRef<HTMLDivElement>(null)
   const [cardW, setCardW] = useState(320)
+  const [locked, setLocked] = useState(false)
   const [neckZone, setNeckZone] = useState<NeckZone>(() => {
     try {
       const v = localStorage.getItem('kg:handNeckZone')
@@ -307,6 +311,15 @@ function LiveHandFloatBody({ ctx }: { ctx: FloatCtx }) {
   })
   const [manualPick, setManualPick] = useState<{ sym: string; style: FlowVoicingStyle; id: string } | null>(null)
   const [anchorFret, setAnchorFret] = useState<number | null>(null)
+  const lastCtxHandAt = useRef<number>(0)
+  const lastCtxHandRef = useRef(ctx.liveHand)
+  if (ctx.liveHand !== lastCtxHandRef.current) {
+    lastCtxHandRef.current = ctx.liveHand
+    if (ctx.liveHand) lastCtxHandAt.current = Date.now()
+  }
+  const lockedAudioRef = useRef(liveAudio)
+  if (!locked) lockedAudioRef.current = liveAudio
+  const activeAudio = locked ? lockedAudioRef.current : liveAudio
 
   useEffect(() => {
     const el = wrapRef.current
@@ -315,7 +328,7 @@ function LiveHandFloatBody({ ctx }: { ctx: FloatCtx }) {
     const ro = new ResizeObserver(() => setCardW(el.clientWidth || 320))
     ro.observe(el)
     return () => ro.disconnect()
-  }, [ctx.liveHand])
+  }, [ctx.liveHand, activeAudio?.id])
 
   const setZone = (z: NeckZone) => {
     setNeckZone(z)
@@ -338,8 +351,75 @@ function LiveHandFloatBody({ ctx }: { ctx: FloatCtx }) {
     return s === inst.strings - 1 && inst.tuning.notes.filter(x => x.replace(/\d+$/, '') === pc).length > 1 ? pc.toLowerCase() : pc
   }), [inst])
 
-  // 1. Exact live hand pose published by Play tabs, Riff Scanner, Chords Library, CAGED/Triads, Arpeggios, Licks, or Scales
-  if (ctx.liveHand) {
+  // Decide whether a live audio event from ANY playable screen should drive the 3D Hand right now.
+  // Chords screen keeps its exact user-picked chord version; Play/Scan use their own FingerBox.
+  const audioFresh = !!activeAudio
+    && screen !== 'chords'
+    && activeAudio.at > lastCtxHandAt.current + 120
+  const audioNotePose = useMemo(() => {
+    if (!audioFresh || !activeAudio || activeAudio.chordSymbol) return null
+    const zoneCenter = neckZone === 'low' ? 2 : neckZone === 'mid' ? 7 : neckZone === 'high' ? 11 : (anchorFret ?? 5)
+    return mapMidisToGuitarLiveHand(activeAudio.midis, inst.midis, zoneCenter, !!ctx.flats, activeAudio.stringHint)
+  }, [audioFresh, activeAudio, neckZone, anchorFret, inst.midis, ctx.flats])
+
+  // 1a. Live single-note / melody / bass / lick / lesson audio mapped dynamically to guitar fingers
+  if (audioNotePose) {
+    const lh = audioNotePose.liveHand
+    const nStr = lh.nStr ?? inst.strings
+    const frameText = lh.group.open ? 'Frets 1–4' : `Frets ${lh.group.base}–${lh.group.base + 3}`
+    return (
+      <div className="stack" style={{ gap: 5 }} data-testid="fc-hand" ref={wrapRef}>
+        <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', gap: 5 }}>
+          <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 5, minWidth: 0 }}>
+            <b style={{ fontSize: 15, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} data-chord={lh.label}>{lh.label}</b>
+          </span>
+          <div className="row" style={{ gap: 4, alignItems: 'center', flexWrap: 'nowrap' }} data-no-drag>
+            <select
+              className="select sm"
+              value={neckZone}
+              onChange={e => setZone(e.target.value as NeckZone)}
+              aria-label="Neck zone"
+              title="Preferred neck zone for auto-followed notes"
+              style={{ width: 'auto', minWidth: 52, padding: '2px 4px', fontSize: 11 }}
+            >
+              {NECK_ZONES.map(z => <option key={z.id} value={z.id}>{z.short}</option>)}
+            </select>
+            <button
+              type="button"
+              className={`btn sm${locked ? ' primary' : ' ghost'}`}
+              onClick={() => setLocked(v => !v)}
+              aria-pressed={locked}
+              title={locked ? 'Unlock to follow live audio again' : 'Lock hand on this pose'}
+              data-testid="fc-hand-lock"
+              style={{ padding: '2px 6px', fontSize: 10.5 }}
+            >
+              {locked ? 'Locked' : 'Live'}
+            </button>
+          </div>
+        </div>
+        <FingerNeck
+          group={lh.group}
+          next={null}
+          shiftSoon={false}
+          expected={[]}
+          nowNotes={lh.activeNow}
+          holdNotes={lh.holdNotes}
+          nextNotes={lh.nextNotes}
+          cue={lh.cue}
+          nStr={nStr}
+          stringNames={strNames.slice(0, nStr)}
+          label={`Hand Coach: ${lh.label} (${frameText})`}
+          chordLabel={lh.label}
+          mutedStrings={lh.mutedStrings}
+          compact3d
+          height3d={240}
+        />
+      </div>
+    )
+  }
+
+  // 1b. Exact live hand pose published by Play tabs, Riff Scanner, Chords Library, CAGED/Triads, Arpeggios, Licks, or Scales
+  if (ctx.liveHand && !(audioFresh && activeAudio?.chordSymbol)) {
     const lh = ctx.liveHand
     const nStr = lh.nStr ?? inst.strings
     const frameText = lh.group.open ? 'Frets 1–4' : `Frets ${lh.group.base}–${lh.group.base + 3}`
@@ -378,14 +458,14 @@ function LiveHandFloatBody({ ctx }: { ctx: FloatCtx }) {
     )
   }
 
-  // 2. Live chord symbol published by Jam, Flow Coach, Strum Machine, Improv Gym, Pocket Band, or Circle of Fifths
+  // 2. Live chord symbol (from universal live audio OR Jam, Flow Coach, Strum Machine, Improv Gym, Pocket Band, Circle)
   const keyFallback = ctx.keyName
     ? (() => {
         const m = /^([A-G][#b]?)\s*(minor|m\b)?/i.exec(ctx.keyName)
         return m ? `${m[1]}${m[2] ? 'm' : ''}` : ''
       })()
     : ''
-  const sym = ctx.chordNow || keyFallback || 'C'
+  const sym = (audioFresh && activeAudio?.chordSymbol) || ctx.chordNow || keyFallback || 'C'
   const effectiveStyle = (ctx.voicingStyle && FLOW_VOICING_STYLES.some(s => s.id === ctx.voicingStyle)
     ? (ctx.voicingStyle as FlowVoicingStyle)
     : style)
@@ -447,6 +527,17 @@ function LiveHandFloatBody({ ctx }: { ctx: FloatCtx }) {
               <option key={s.id} value={s.id}>{s.short}</option>
             ))}
           </select>
+          <button
+            type="button"
+            className={`btn sm${locked ? ' primary' : ' ghost'}`}
+            onClick={() => setLocked(v => !v)}
+            aria-pressed={locked}
+            title={locked ? 'Unlock to follow live audio again' : 'Lock hand on this chord'}
+            data-testid="fc-hand-lock"
+            style={{ padding: '2px 5px', fontSize: 10.5 }}
+          >
+            {locked ? 'Locked' : 'Live'}
+          </button>
         </div>
       </div>
 

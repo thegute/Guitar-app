@@ -7,6 +7,7 @@ import { playPack, packLoaded, loadPrivatePack, playPackChord, privatePacks } fr
 import { packSounds, setPackSounds, FIRST_CHOICE, setBassPacks, bassPackFor, type BuiltInSound, type BassKind } from './packSounds'
 import { strumNotes } from '../engine/strumLogic'
 import { recordBackingNote } from '../engine/clock'
+import { notifyLiveAudioNotes } from '../hand/liveAudioHand'
 import {
   applySlideAndBend,
   ensureSamplerWorklet,
@@ -435,6 +436,8 @@ export interface NoteOpts {
   slideFrom?: number
   /** duration (seconds) of a slide pitch glide */
   slideTime?: number
+  /** internal: skip firing single-note live-hand event when strum() already emitted the full chord */
+  skipLiveHand?: boolean
 }
 
 // ---- sound packs (Stage 3): a pack the owner chose for a sound plays instead of its built-in bank ----
@@ -488,6 +491,7 @@ export function playNote(midi: number, when = 0, gain = 0.8, dest?: AudioNode, o
   const t = when || ctx.currentTime
   const isAcoustic = base === 'acoustic' || base === 'j45' || base === 'nylon'
   recordBackingNote(t, [midi], gain, opts.pm ? 0.16 : 0.65, dest === bus('me') ? 'guide' : 'backing')
+  if (!opts.skipLiveHand) notifyLiveAudioNotes(t, [midi], { string: opts.string, source: 'guitar' })
   if (!opts.pm) {
     triggerGuitarMicroRealism(ctx, t, {
       midi,
@@ -610,6 +614,7 @@ export function strum(midis: number[], when = 0, opts: { up?: boolean; spread?: 
   const isAcoustic = base === 'acoustic' || base === 'j45' || base === 'nylon'
   const role = opts.dest === bus('me') ? 'guide' : 'backing'
   recordBackingNote(t0, midis, gain, opts.pm ? 0.16 : 0.65, role)
+  notifyLiveAudioNotes(t0, midis, { source: 'chord' })
   if (isAcoustic && !opts.pm && !opts.up && midis.length >= 3) {
     triggerGuitarMicroRealism(ctx, t0, {
       midi: midis[0],
@@ -671,12 +676,12 @@ export function strum(midis: number[], when = 0, opts: { up?: boolean; spread?: 
   // loudest, and every strum a little different; an explicit spread sets the speed (fast chucks, slow rakes)
   const vel = velOf(gain * amp)
   const notes = strumNotes(midis, { up: opts.up, vel, speed: opts.spread !== undefined ? opts.spread * Math.max(1, midis.length - 1) : undefined })
-    .map(x => playNote(x.midi, t0 + x.offset, (opts.gain ?? 0.7) * (opts.up ? 0.75 : 1) * amp * (x.vel / vel), opts.dest, { sound: id, pm: opts.pm, double: opts.double, string: x.string }))
+    .map(x => playNote(x.midi, t0 + x.offset, (opts.gain ?? 0.7) * (opts.up ? 0.75 : 1) * amp * (x.vel / vel), opts.dest, { sound: id, pm: opts.pm, double: opts.double, string: x.string, skipLiveHand: true }))
   // Step 5: Subtle sympathetic open-string resonance on acoustic/nylon chords
   if (isAcoustic && !opts.pm && midis.length >= 3) {
     const symp = sympatheticOpenStrings(midis).slice(0, 2)
     for (const s of symp) {
-      notes.push(playNote(s.midi, t0 + 0.028, s.gain, opts.dest, { sound: id, string: s.string }))
+      notes.push(playNote(s.midi, t0 + 0.028, s.gain, opts.dest, { sound: id, string: s.string, skipLiveHand: true }))
     }
   }
   return { stop: (at?: number) => notes.forEach(n => n.stop(at)) }
@@ -687,6 +692,7 @@ export function strum(midis: number[], when = 0, opts: { up?: boolean; spread?: 
 export function playBass(midi: number, when: number, gain: number, dest?: AudioNode, kind?: BassKind): Handle {
   const t = when || audio().currentTime
   recordBackingNote(t, [midi], gain, 0.55, 'backing')
+  notifyLiveAudioNotes(t, [midi], { source: 'bass' })
   const pk = bassPackFor(kind)
   if (pk) {
     if (packLoaded(pk)) {
@@ -711,6 +717,7 @@ export function playFromBank(id: string, midi: number, when: number, gain: numbe
   const ctx = audio()
   const t = Math.max(when || ctx.currentTime, ctx.currentTime)
   recordBackingNote(t, [midi], gain, 0.55, 'backing')
+  notifyLiveAudioNotes(t, [midi], { source: 'keys' })
   const to = dest ?? route('any', 'keys')
   if (!bank?.groups.notes) { void loadBank(id); return synthNote(midi, t, gain * 0.7, to) }
   const g = bank.groups.notes
