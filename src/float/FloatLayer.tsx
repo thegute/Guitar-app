@@ -6,7 +6,8 @@
 import { getLicksKey } from './licksKey'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { FloatCard } from '../components/FloatCard'
-import { FingerNeck } from '../components/FingerBox'
+import { FingerNeck, useFullHandPrefs } from '../components/FingerBox'
+import type { CameraPreset } from '../components/Hand3DView'
 import { Fretboard } from '../components/Fretboard'
 import { LayerNeck } from '../components/LayerNeck'
 import { ChordDiagram } from '../components/ChordDiagram'
@@ -121,16 +122,29 @@ export function FloatLayer() {
         const id = inst.kind
         const card = CARDS.find(c => c.id === id)
         if (!card) return null
+        if (id === 'hand') {
+          return (
+            <HandFloatCard
+              key={`${screen}:${inst.uid}`}
+              screen={screen}
+              inst={inst}
+              all={instances}
+              order={i + 1}
+              ctx={ctx}
+              onHide={() => removeCardInstance(screen, inst.uid)}
+            />
+          )
+        }
         const isExpandedNeck = id === 'neck' && (neckExpanded[inst.uid] ?? (localStorage.getItem('kg:floatNeck5Layer') === '1'))
         const copyNum = inst.uid.includes('-') ? ` #${inst.uid.split('-').pop()}` : ''
         const title = (isExpandedNeck ? '5-Layer Fretboard' : card.title) + copyNum
         const isPageCard = id === 'strum' || id === 'beats' || id === 'looper' || id === 'flow' || id === 'scanner' || id === 'playtab' || id === 'improv-gym' || id === 'course-video' || id === 'watch-clip' || id === 'voice-studio' || id === 'fretgame' || id === 'speedlab'
         const width = isPageCard
           ? Math.min(540, typeof innerWidth === 'number' ? Math.max(310, innerWidth - 28) : 480)
-          : isExpandedNeck ? 440 : id === 'band' || id === 'book' || id === 'licks' ? 350 : id === 'drummer' || id === 'circle' || id === 'video' || id === 'hand' ? 320 : id === 'neck' ? 300 : id === 'note' || id === 'mixer' ? 280 : 230
+          : isExpandedNeck ? 440 : id === 'band' || id === 'book' || id === 'licks' ? 350 : id === 'drummer' || id === 'circle' || id === 'video' ? 320 : id === 'neck' ? 300 : id === 'note' || id === 'mixer' ? 280 : 230
         const minW = isPageCard
           ? 280
-          : isExpandedNeck ? 280 : id === 'hand' ? 286 : id === 'band' || id === 'book' || id === 'licks' || id === 'drummer' ? 250 : id === 'video' || id === 'circle' ? 220 : 160
+          : isExpandedNeck ? 280 : id === 'band' || id === 'book' || id === 'licks' || id === 'drummer' ? 250 : id === 'video' || id === 'circle' ? 220 : 160
         return (
           <FloatCard
             key={`${screen}:${inst.uid}`}
@@ -289,28 +303,56 @@ function bubbleText(id: CardId, c: FloatCtx): string {
 
 const empty = (t: string) => <div className="fc-empty">{t}</div>
 
-function LiveHandFloatBody({ ctx }: { ctx: FloatCtx }) {
-  const inst = useInstrument()
-  const screen = useFloatScreen()
+/**
+ * Ultra-slim Floating 3D Hand Coach card:
+ * Collapses all controls into ONE ~28px top bar (`[ C · Fr 8 ▾ ]`, `[ ⚙ ▾ ]`, `◐`, `▴`, `–`, `×`)
+ * so ~90% of the window (and ~100% in Pure Hand mode) is pure 3D Hand & Guitar Neck!
+ */
+function HandFloatCard({
+  screen,
+  inst: cardInst,
+  all,
+  order,
+  ctx,
+  onHide,
+}: {
+  screen: string
+  inst: CardInstance
+  all: CardInstance[]
+  order: number
+  ctx: FloatCtx
+  onHide: () => void
+}) {
+  const guitar = useInstrument()
   const liveAudio = useLiveAudioHand()
   const { style, setStyle } = useChordGrips()
-  const wrapRef = useRef<HTMLDivElement>(null)
-  const [cardW, setCardW] = useState(320)
+  const { fullHand, setFullHand } = useFullHandPrefs()
+
   const [locked, setLocked] = useState(false)
+  const [camPreset, setCamPreset] = useState<CameraPreset>('default')
+  const [leftHanded, setLeftHanded] = useState(false)
+  const [resetNonce, setResetNonce] = useState(0)
+  const [openMenu, setOpenMenu] = useState<null | 'chord' | 'opts'>(null)
+  const menuWrapRef = useRef<HTMLDivElement>(null)
+
   const [neckZone, setNeckZone] = useState<NeckZone>(() => {
     try {
       const v = localStorage.getItem('kg:handNeckZone')
       return v === 'low' || v === 'mid' || v === 'high' ? v : 'any'
     } catch { return 'any' }
   })
-  const [pickerPref, setPickerPref] = useState<'auto' | 'pills' | 'stepper'>(() => {
-    try {
-      const v = localStorage.getItem('kg:handVoicingPicker')
-      return v === 'pills' || v === 'stepper' ? v : 'auto'
-    } catch { return 'auto' }
-  })
   const [manualPick, setManualPick] = useState<{ sym: string; style: FlowVoicingStyle; id: string } | null>(null)
   const [anchorFret, setAnchorFret] = useState<number | null>(null)
+
+  useEffect(() => {
+    if (!openMenu) return
+    const close = (e: PointerEvent) => {
+      if (menuWrapRef.current && !menuWrapRef.current.contains(e.target as Node)) setOpenMenu(null)
+    }
+    addEventListener('pointerdown', close)
+    return () => removeEventListener('pointerdown', close)
+  }, [openMenu])
+
   const lastCtxHandAt = useRef<number>(0)
   const lastCtxHandRef = useRef(ctx.liveHand)
   if (ctx.liveHand !== lastCtxHandRef.current) {
@@ -321,15 +363,6 @@ function LiveHandFloatBody({ ctx }: { ctx: FloatCtx }) {
   if (!locked) lockedAudioRef.current = liveAudio
   const activeAudio = locked ? lockedAudioRef.current : liveAudio
 
-  useEffect(() => {
-    const el = wrapRef.current
-    if (!el || typeof ResizeObserver === 'undefined') return
-    setCardW(el.clientWidth || 320)
-    const ro = new ResizeObserver(() => setCardW(el.clientWidth || 320))
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [ctx.liveHand, activeAudio?.id])
-
   const setZone = (z: NeckZone) => {
     setNeckZone(z)
     setAnchorFret(null)
@@ -337,128 +370,19 @@ function LiveHandFloatBody({ ctx }: { ctx: FloatCtx }) {
     try { localStorage.setItem('kg:handNeckZone', z) } catch { /* private */ }
   }
 
-  const isAutoPills = (typeof window === 'undefined' || window.innerWidth >= 640) && cardW >= 270
+  const strNames = useMemo(() => guitar.tuning.notes.map((n, s) => {
+    const p = n.replace(/\d+$/, '')
+    return s === guitar.strings - 1 && guitar.tuning.notes.filter(x => x.replace(/\d+$/, '') === p).length > 1 ? p.toLowerCase() : p
+  }), [guitar])
 
-  const togglePickerMode = () => {
-    const currentlyPills = pickerPref === 'pills' || (pickerPref === 'auto' && isAutoPills)
-    const next: 'pills' | 'stepper' = currentlyPills ? 'stepper' : 'pills'
-    setPickerPref(next)
-    try { localStorage.setItem('kg:handVoicingPicker', next) } catch { /* private */ }
-  }
-
-  const strNames = useMemo(() => inst.tuning.notes.map((n, s) => {
-    const pc = n.replace(/\d+$/, '')
-    return s === inst.strings - 1 && inst.tuning.notes.filter(x => x.replace(/\d+$/, '') === pc).length > 1 ? pc.toLowerCase() : pc
-  }), [inst])
-
-  // Decide whether a live audio event from ANY playable screen should drive the 3D Hand right now.
-  // Chords screen keeps its exact user-picked chord version; Play/Scan use their own FingerBox.
-  const audioFresh = !!activeAudio
-    && screen !== 'chords'
-    && activeAudio.at > lastCtxHandAt.current + 120
+  // Decide live source: live audio from ANY playable feature vs explicit ctx.liveHand vs chord symbol
+  const audioFresh = !!activeAudio && screen !== 'chords' && activeAudio.at > lastCtxHandAt.current + 120
   const audioNotePose = useMemo(() => {
     if (!audioFresh || !activeAudio || activeAudio.chordSymbol) return null
     const zoneCenter = neckZone === 'low' ? 2 : neckZone === 'mid' ? 7 : neckZone === 'high' ? 11 : (anchorFret ?? 5)
-    return mapMidisToGuitarLiveHand(activeAudio.midis, inst.midis, zoneCenter, !!ctx.flats, activeAudio.stringHint)
-  }, [audioFresh, activeAudio, neckZone, anchorFret, inst.midis, ctx.flats])
+    return mapMidisToGuitarLiveHand(activeAudio.midis, guitar.midis, zoneCenter, !!ctx.flats, activeAudio.stringHint)
+  }, [audioFresh, activeAudio, neckZone, anchorFret, guitar.midis, ctx.flats])
 
-  // 1a. Live single-note / melody / bass / lick / lesson audio mapped dynamically to guitar fingers
-  if (audioNotePose) {
-    const lh = audioNotePose.liveHand
-    const nStr = lh.nStr ?? inst.strings
-    const frameText = lh.group.open ? 'Frets 1–4' : `Frets ${lh.group.base}–${lh.group.base + 3}`
-    return (
-      <div className="stack" style={{ gap: 5 }} data-testid="fc-hand" ref={wrapRef}>
-        <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', gap: 5 }}>
-          <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 5, minWidth: 0 }}>
-            <b style={{ fontSize: 15, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} data-chord={lh.label}>{lh.label}</b>
-          </span>
-          <div className="row" style={{ gap: 4, alignItems: 'center', flexWrap: 'nowrap' }} data-no-drag>
-            <select
-              className="select sm"
-              value={neckZone}
-              onChange={e => setZone(e.target.value as NeckZone)}
-              aria-label="Neck zone"
-              title="Preferred neck zone for auto-followed notes"
-              style={{ width: 'auto', minWidth: 52, padding: '2px 4px', fontSize: 11 }}
-            >
-              {NECK_ZONES.map(z => <option key={z.id} value={z.id}>{z.short}</option>)}
-            </select>
-            <button
-              type="button"
-              className={`btn sm${locked ? ' primary' : ' ghost'}`}
-              onClick={() => setLocked(v => !v)}
-              aria-pressed={locked}
-              title={locked ? 'Unlock to follow live audio again' : 'Lock hand on this pose'}
-              data-testid="fc-hand-lock"
-              style={{ padding: '2px 6px', fontSize: 10.5 }}
-            >
-              {locked ? 'Locked' : 'Live'}
-            </button>
-          </div>
-        </div>
-        <FingerNeck
-          group={lh.group}
-          next={null}
-          shiftSoon={false}
-          expected={[]}
-          nowNotes={lh.activeNow}
-          holdNotes={lh.holdNotes}
-          nextNotes={lh.nextNotes}
-          cue={lh.cue}
-          nStr={nStr}
-          stringNames={strNames.slice(0, nStr)}
-          label={`Hand Coach: ${lh.label} (${frameText})`}
-          chordLabel={lh.label}
-          mutedStrings={lh.mutedStrings}
-          compact3d
-          height3d={240}
-        />
-      </div>
-    )
-  }
-
-  // 1b. Exact live hand pose published by Play tabs, Riff Scanner, Chords Library, CAGED/Triads, Arpeggios, Licks, or Scales
-  if (ctx.liveHand && !(audioFresh && activeAudio?.chordSymbol)) {
-    const lh = ctx.liveHand
-    const nStr = lh.nStr ?? inst.strings
-    const frameText = lh.group.open ? 'Frets 1–4' : `Frets ${lh.group.base}–${lh.group.base + 3}`
-    return (
-      <div className="stack" style={{ gap: 5 }} data-testid="fc-hand" ref={wrapRef}>
-        <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
-          <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 6, minWidth: 0 }}>
-            <b style={{ fontSize: 15, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} data-chord={lh.label}>{lh.label}</b>
-            {ctx.chordNext && ctx.chordNext !== lh.label && (
-              <span className="small muted">→ <b data-chord={ctx.chordNext}>{ctx.chordNext}</b></span>
-            )}
-          </span>
-          <span className="badge" style={{ fontSize: 10.5, flexShrink: 0 }}>
-            {lh.group.open ? 'Open · Fr 1–4' : `Fret ${lh.group.base}`}
-          </span>
-        </div>
-        <FingerNeck
-          group={lh.group}
-          next={null}
-          shiftSoon={false}
-          expected={[]}
-          nowNotes={lh.activeNow}
-          holdNotes={lh.holdNotes}
-          nextNotes={lh.nextNotes}
-          cue={lh.cue}
-          nStr={nStr}
-          stringNames={strNames.slice(0, nStr)}
-          label={`Hand Coach: ${lh.label} (${frameText})`}
-          chordLabel={lh.label}
-          mutedStrings={lh.mutedStrings}
-          stepControls={lh.stepControls}
-          compact3d
-          height3d={240}
-        />
-      </div>
-    )
-  }
-
-  // 2. Live chord symbol (from universal live audio OR Jam, Flow Coach, Strum Machine, Improv Gym, Pocket Band, Circle)
   const keyFallback = ctx.keyName
     ? (() => {
         const m = /^([A-G][#b]?)\s*(minor|m\b)?/i.exec(ctx.keyName)
@@ -470,183 +394,235 @@ function LiveHandFloatBody({ ctx }: { ctx: FloatCtx }) {
     ? (ctx.voicingStyle as FlowVoicingStyle)
     : style)
 
-  const allVers = allChordVersions(sym, inst)
-  const list = versionsForFlowStyle(allVers, effectiveStyle)
-  if (!list.length) return empty('Play a chord, start Jam/Strum Machine, or open a song to see live left-hand placement.')
-
+  const allVers = useMemo(() => allChordVersions(sym, guitar), [sym, guitar])
+  const verList = useMemo(() => versionsForFlowStyle(allVers, effectiveStyle), [allVers, effectiveStyle])
   const pinned = manualPick && manualPick.sym === sym && manualPick.style === effectiveStyle
-    ? list.find(x => x.id === manualPick.id) ?? null
+    ? verList.find(x => x.id === manualPick.id) ?? null
     : null
-  const activeVer: ChordVersion = pinned ?? pickVersionForZone(list, neckZone, anchorFret) ?? list[0]
-  const activeIdx = Math.max(0, list.findIndex(x => x.id === activeVer.id))
+  const activeVer: ChordVersion | null = pinned ?? pickVersionForZone(verList, neckZone, anchorFret) ?? verList[0] ?? null
 
   const pickVer = (ver: ChordVersion) => {
     setManualPick({ sym, style: effectiveStyle, id: ver.id })
     setAnchorFret(ver.avgFret)
     const midis = ver.voicing.frets
-      .map((f, s) => (f < 0 ? -1 : inst.midis[s] + f))
+      .map((f, s) => (f < 0 ? -1 : guitar.midis[s] + f))
       .filter(m => m > 0)
     if (midis.length) strum(midis)
   }
 
-  const showPills = pickerPref === 'pills' || (pickerPref === 'auto' && isAutoPills)
-  const data = voicingToLiveHand(sym, activeVer.voicing, { inversion: activeVer.inversion, nStr: inst.strings })
-  const frameText = data.group.open ? 'Frets 1–4' : `Frets ${data.group.base}–${data.group.base + 3}`
+  // Resolve the active FingerNeck pose
+  let mode: 'audio-note' | 'ctx-hand' | 'chord' = 'chord'
+  let renderLh = audioNotePose?.liveHand ?? null
+  if (renderLh) {
+    mode = 'audio-note'
+  } else if (ctx.liveHand && !(audioFresh && activeAudio?.chordSymbol)) {
+    mode = 'ctx-hand'
+    renderLh = ctx.liveHand
+  } else if (activeVer) {
+    mode = 'chord'
+    renderLh = voicingToLiveHand(sym, activeVer.voicing, { inversion: activeVer.inversion, nStr: guitar.strings })
+  }
 
-  return (
-    <div className="stack" style={{ gap: 5 }} data-testid="fc-hand" ref={wrapRef}>
-      <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', gap: 5, flexWrap: 'nowrap' }}>
-        <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 5, minWidth: 0 }}>
-          <b style={{ fontSize: 16 }} data-chord={sym}>{sym}</b>
-          {ctx.chordNext && ctx.chordNext !== sym && (
-            <span className="small muted">→ <b data-chord={ctx.chordNext}>{ctx.chordNext}</b></span>
+  const shortChordPill = mode === 'chord' && activeVer
+    ? `${sym} · ${activeVer.shortLabel}`
+    : renderLh
+      ? renderLh.label
+      : sym
+  const pureLabel = mode === 'chord' ? sym : (renderLh?.label ?? sym)
+  const stepCtrls = mode === 'ctx-hand' ? renderLh?.stepControls : undefined
+
+  const barContent = (
+    <div className="fc-hand-bar" ref={menuWrapRef}>
+      {/* 1. Chord / Versions / Zone / Voicing dropdown */}
+      <span className="fc-menu-wrap" data-no-drag>
+        <button
+          type="button"
+          className={`fc-mini-pill fc-chord-pill${openMenu === 'chord' ? ' on' : ''}`}
+          onClick={() => setOpenMenu(m => (m === 'chord' ? null : 'chord'))}
+          aria-expanded={openMenu === 'chord'}
+          data-chord={mode === 'chord' ? sym : renderLh?.label ?? sym}
+          data-testid="fc-hand-chord-menu-btn"
+          title="Choose chord version up the neck, Neck Zone, or Voicing Style"
+        >
+          <span className="fc-hand-title">{shortChordPill}</span>
+          {ctx.chordNext && ctx.chordNext !== sym && mode === 'chord' && (
+            <span className="fc-next-tiny">→{ctx.chordNext}</span>
           )}
+          <span className="fc-caret">▾</span>
+        </button>
+
+        {openMenu === 'chord' && (
+          <div className="fc-menu-pop fc-hand-pop" role="menu" data-testid="fc-hand-chord-menu">
+            {verList.length > 0 && (
+              <>
+                <div className="fc-pop-sec">{sym} Versions Up the Neck</div>
+                <div className="fc-ver-grid" data-testid="fc-hand-pills">
+                  {verList.map((ver, idx) => {
+                    const on = activeVer?.id === ver.id
+                    return (
+                      <button
+                        key={ver.id}
+                        type="button"
+                        className={`fc-op-chip${on ? ' on' : ''}`}
+                        aria-pressed={on}
+                        onClick={() => pickVer(ver)}
+                        data-testid={`fc-ver-pill-${idx}`}
+                        title={ver.label}
+                      >
+                        {ver.shortLabel}
+                      </button>
+                    )
+                  })}
+                </div>
+              </>
+            )}
+            <div className="fc-pop-sec">Smart Neck Zone</div>
+            <div className="row" style={{ gap: 4, flexWrap: 'wrap' }} data-testid="fc-hand-zone">
+              {NECK_ZONES.map(z => (
+                <button
+                  key={z.id}
+                  type="button"
+                  className={`fc-op-chip${neckZone === z.id ? ' on' : ''}`}
+                  aria-pressed={neckZone === z.id}
+                  onClick={() => setZone(z.id)}
+                >
+                  {z.short}
+                </button>
+              ))}
+            </div>
+            <div className="fc-pop-sec">Voicing Style</div>
+            <div className="row" style={{ gap: 4, flexWrap: 'wrap' }}>
+              {FLOW_VOICING_STYLES.map(s => (
+                <button
+                  key={s.id}
+                  type="button"
+                  className={`fc-op-chip${effectiveStyle === s.id ? ' on' : ''}`}
+                  aria-pressed={effectiveStyle === s.id}
+                  onClick={() => { setStyle(s.id as FlowVoicingStyle); setManualPick(null) }}
+                >
+                  {s.short}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </span>
+
+      {/* Optional compact tab step controls right on the same single bar */}
+      {stepCtrls && (
+        <span className="row" style={{ gap: 2, flexWrap: 'nowrap' }} data-no-drag data-testid="hand-step-controls">
+          <button type="button" className="fc-mini-pill" onClick={stepCtrls.onPrev} disabled={stepCtrls.canPrev === false} aria-label="Previous tab note" data-testid="hand-step-prev">◀</button>
+          {stepCtrls.onTogglePlay && (
+            <button type="button" className={`fc-mini-pill${stepCtrls.playing ? ' on' : ''}`} onClick={stepCtrls.onTogglePlay} aria-label={stepCtrls.playing ? 'Stop tab playback' : 'Play tab'} data-testid="hand-step-play">{stepCtrls.playing ? '■' : '▶'}</button>
+          )}
+          <button type="button" className="fc-mini-pill" onClick={stepCtrls.onNext} disabled={stepCtrls.canNext === false} aria-label="Next tab note" data-testid="hand-step-next">▶</button>
         </span>
-        <div className="row" style={{ gap: 4, alignItems: 'center', flexWrap: 'nowrap' }} data-no-drag>
-          <select
-            className="select sm"
-            value={neckZone}
-            onChange={e => setZone(e.target.value as NeckZone)}
-            aria-label="Neck zone voice-leading"
-            title="Smart Neck Zone: follow this area of the neck when chords change"
-            data-testid="fc-hand-zone"
-            style={{ width: 'auto', minWidth: 56, padding: '2px 4px', fontSize: 11 }}
-          >
-            {NECK_ZONES.map(z => (
-              <option key={z.id} value={z.id}>{z.short}</option>
-            ))}
-          </select>
-          <select
-            className="select sm"
-            value={effectiveStyle}
-            onChange={e => { setStyle(e.target.value as FlowVoicingStyle); setManualPick(null) }}
-            aria-label="Hand Coach chord shape"
-            style={{ width: 'auto', minWidth: 68, padding: '2px 4px', fontSize: 11 }}
-          >
-            {FLOW_VOICING_STYLES.map(s => (
-              <option key={s.id} value={s.id}>{s.short}</option>
-            ))}
-          </select>
-          <button
-            type="button"
-            className={`btn sm${locked ? ' primary' : ' ghost'}`}
-            onClick={() => setLocked(v => !v)}
-            aria-pressed={locked}
-            title={locked ? 'Unlock to follow live audio again' : 'Lock hand on this chord'}
-            data-testid="fc-hand-lock"
-            style={{ padding: '2px 5px', fontSize: 10.5 }}
-          >
-            {locked ? 'Locked' : 'Live'}
-          </button>
-        </div>
-      </div>
-
-      {/* All versions of this chord: responsive Pills or compact Stepper + 1-tap switch */}
-      {list.length > 1 && (
-        <div className="row" style={{ gap: 4, alignItems: 'center', flexWrap: 'nowrap' }} data-no-drag data-testid="fc-hand-versions">
-          {showPills ? (
-            <div
-              style={{
-                display: 'flex',
-                gap: 4,
-                overflowX: 'auto',
-                flex: 1,
-                minWidth: 0,
-                paddingBottom: 1,
-                scrollbarWidth: 'none',
-              }}
-              data-testid="fc-hand-pills"
-            >
-              {list.map((ver, i) => {
-                const on = ver.id === activeVer.id
-                return (
-                  <button
-                    key={ver.id}
-                    type="button"
-                    className={`btn sm${on ? ' primary' : ' ghost'}`}
-                    aria-pressed={on}
-                    onClick={() => pickVer(ver)}
-                    data-testid={`fc-ver-pill-${i}`}
-                    style={{ padding: '2px 6px', fontSize: 10.5, whiteSpace: 'nowrap', flexShrink: 0 }}
-                    title={ver.label}
-                  >
-                    {ver.shortLabel}
-                  </button>
-                )
-              })}
-            </div>
-          ) : (
-            <div className="row" style={{ gap: 4, alignItems: 'center', flex: 1, minWidth: 0 }} data-testid="fc-hand-stepper">
-              <button
-                type="button"
-                className="btn sm ghost"
-                onClick={() => pickVer(list[(activeIdx - 1 + list.length) % list.length])}
-                aria-label="Previous chord version"
-                data-testid="fc-ver-prev"
-                style={{ padding: '2px 6px', fontSize: 11 }}
-              >
-                ◀
-              </button>
-              <button
-                type="button"
-                className="btn sm ghost"
-                onClick={() => pickVer(activeVer)}
-                title="Tap to strum this version"
-                style={{
-                  flex: 1,
-                  minWidth: 0,
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  whiteSpace: 'nowrap',
-                  fontSize: 11,
-                  padding: '2px 6px',
-                  fontWeight: 700,
-                }}
-              >
-                {activeVer.shortLabel} <span className="muted">({activeIdx + 1}/{list.length})</span>
-              </button>
-              <button
-                type="button"
-                className="btn sm ghost"
-                onClick={() => pickVer(list[(activeIdx + 1) % list.length])}
-                aria-label="Next chord version"
-                data-testid="fc-ver-next"
-                style={{ padding: '2px 6px', fontSize: 11 }}
-              >
-                ▶
-              </button>
-            </div>
-          )}
-          <button
-            type="button"
-            className="btn sm ghost"
-            onClick={togglePickerMode}
-            title={showPills ? 'Switch to compact stepper' : 'Switch to fret-position pills'}
-            aria-label={showPills ? 'Switch to compact stepper' : 'Switch to fret-position pills'}
-            data-testid="fc-hand-picker-toggle"
-            style={{ padding: '2px 5px', fontSize: 10.5, flexShrink: 0 }}
-          >
-            {showPills ? '‹›' : '⊞'}
-          </button>
-        </div>
       )}
 
-      <FingerNeck
-        group={data.group}
-        next={null}
-        shiftSoon={false}
-        expected={[]}
-        nowNotes={data.activeNow}
-        cue={data.cue}
-        nStr={inst.strings}
-        stringNames={strNames}
-        label={`Hand Coach: ${sym} · ${activeVer.label} (${frameText})`}
-        chordLabel={sym}
-        mutedStrings={data.mutedStrings}
-        compact3d
-        height3d={240}
-      />
+      {/* 2. View / Camera / Left-Right / Live-Lock / Cards dropdown */}
+      <span className="fc-menu-wrap" data-no-drag>
+        <button
+          type="button"
+          className={`fc-mini-pill${openMenu === 'opts' || locked ? ' on' : ''}`}
+          onClick={() => setOpenMenu(m => (m === 'opts' ? null : 'opts'))}
+          aria-expanded={openMenu === 'opts'}
+          aria-label="Hand Coach options"
+          data-testid="fc-hand-opts-btn"
+          title="3D/2D, Camera angle, Left/Right hand, Live/Lock, Switch card"
+        >
+          {locked ? 'Lock' : (fullHand ? '3D' : '2D')} ▾
+        </button>
+
+        {openMenu === 'opts' && (
+          <div className="fc-menu-pop fc-hand-pop" role="menu" data-testid="fc-hand-opts-menu">
+            <div className="fc-pop-sec">Follow Playback</div>
+            <div className="row" style={{ gap: 4 }}>
+              <button type="button" className={`fc-op-chip${!locked ? ' on' : ''}`} onClick={() => setLocked(false)} data-testid="fc-hand-live">Live Auto</button>
+              <button type="button" className={`fc-op-chip${locked ? ' on' : ''}`} onClick={() => setLocked(true)} data-testid="fc-hand-lock">Lock Pose</button>
+            </div>
+            <div className="fc-pop-sec">Display</div>
+            <div className="row" style={{ gap: 4 }}>
+              <button type="button" className={`fc-op-chip${fullHand ? ' on' : ''}`} onClick={() => setFullHand(true)} data-testid="toggle-full-hand">3D Hand</button>
+              <button type="button" className={`fc-op-chip${!fullHand ? ' on' : ''}`} onClick={() => setFullHand(false)} data-testid="toggle-original-hand">2D Original</button>
+            </div>
+            {fullHand && (
+              <>
+                <div className="fc-pop-sec">Camera Angle</div>
+                <div className="row" style={{ gap: 4, flexWrap: 'wrap' }}>
+                  {([['default', 'Front'], ['player', 'POV'], ['back', 'Back']] as const).map(([p, lbl]) => (
+                    <button key={p} type="button" className={`fc-op-chip${camPreset === p ? ' on' : ''}`} onClick={() => setCamPreset(p)}>{lbl}</button>
+                  ))}
+                  <button type="button" className="fc-op-chip" onClick={() => { setCamPreset('default'); setResetNonce(n => n + 1) }}>Reset</button>
+                </div>
+                <div className="fc-pop-sec">Fretting Hand</div>
+                <div className="row" style={{ gap: 4 }}>
+                  <button type="button" className={`fc-op-chip${!leftHanded ? ' on' : ''}`} onClick={() => setLeftHanded(false)}>Right-Handed</button>
+                  <button type="button" className={`fc-op-chip${leftHanded ? ' on' : ''}`} onClick={() => setLeftHanded(true)}>Left-Handed</button>
+                </div>
+              </>
+            )}
+            <div className="fc-pop-sec">Other Floating Cards</div>
+            <div className="row" style={{ gap: 4, flexWrap: 'wrap' }}>
+              <button type="button" className="fc-op-chip" onClick={() => { addCardInstance(screen, 'neck'); setOpenMenu(null) }}>+ Fretboard</button>
+              <button type="button" className="fc-op-chip" onClick={() => { addCardInstance(screen, 'band'); setOpenMenu(null) }}>+ Band</button>
+              <button type="button" className="fc-op-chip" onClick={() => { swapCardInstance(screen, cardInst.uid, 'chord'); setOpenMenu(null) }}>Switch Card ({all.length})</button>
+            </div>
+          </div>
+        )}
+      </span>
     </div>
+  )
+
+  const nStr = renderLh?.nStr ?? guitar.strings
+  const frameText = renderLh ? (renderLh.group.open ? 'Frets 1–4' : `Frets ${renderLh.group.base}–${renderLh.group.base + 3}`) : ''
+
+  return (
+    <FloatCard
+      id={cardInst.uid}
+      where={screen}
+      title="Hand Coach"
+      barContent={barContent}
+      slim
+      pureToggle
+      pureLabel={pureLabel}
+      icon="hand"
+      order={order}
+      openNarrow
+      onHide={onHide}
+      width={320}
+      minW={248}
+      bubble={bubbleText('hand', ctx)}
+    >
+      <div data-testid="fc-hand">
+        {renderLh ? (
+          <FingerNeck
+            group={renderLh.group}
+            next={null}
+            shiftSoon={false}
+            expected={[]}
+            nowNotes={renderLh.activeNow}
+            holdNotes={renderLh.holdNotes}
+            nextNotes={renderLh.nextNotes}
+            cue={renderLh.cue}
+            nStr={nStr}
+            stringNames={strNames.slice(0, nStr)}
+            label={`Hand Coach: ${renderLh.label} (${frameText})`}
+            chordLabel={mode === 'chord' ? sym : renderLh.label}
+            mutedStrings={renderLh.mutedStrings}
+            stepControls={stepCtrls}
+            compact3d
+            height3d={268}
+            hideModeRow
+            minimalOverlay
+            presetOverride={camPreset}
+            leftHandedOverride={leftHanded}
+            resetNonce={resetNonce}
+          />
+        ) : (
+          empty('Play any note, chord, beat, lick, or song to see live left-hand placement.')
+        )}
+      </div>
+    </FloatCard>
   )
 }
 
@@ -664,7 +640,7 @@ function Body({ uid, id, ctx: c, neck5Layer, onToggle5Layer, onHide }: { uid: st
     case 'flow': return <FlowFloatBody />
     case 'scanner': return <ScannerFloatBody />
     case 'playtab': return <PlayTabFloatBody />
-    case 'hand': return <LiveHandFloatBody ctx={c} />
+    case 'hand': return null
     case 'drummer': return <PocketDrummerBody ctx={c} />
     case 'band': return <PocketBandBody ctx={c} />
     case 'licks': return <LicksCardBody ctx={c} />

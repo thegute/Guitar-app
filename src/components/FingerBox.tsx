@@ -4,11 +4,11 @@
 // NEXT UP ghost preview + guide arrow, upcoming shift warning, and one plain-English cue.
 // Floats in a FloatCard (draggable, resizable, edge-bubble, hide; available in Play, Video Lesson tabs,
 // Riff Scanner, and via the floating card dropdown menu on Jam, Strum Machine, Chord Path, Scales & Circle).
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { HandGroup, LiveHandNote } from '../play/handShape'
 import type { SongNote } from '../tabs/model'
 import { FloatCard } from './FloatCard'
-import { Hand3DView } from './Hand3DView'
+import { Hand3DView, type CameraPreset } from './Hand3DView'
 import type { HandStepControls } from '../hand/voicingHand'
 import { Ico } from './Icon'
 
@@ -119,21 +119,92 @@ export function FingerBox({
   mutedStrings,
   stepControls,
 }: Props) {
+  const { fullHand, setFullHand } = useFullHandPrefs()
+  const [camPreset, setCamPreset] = useState<CameraPreset>('default')
+  const [leftHanded, setLeftHanded] = useState(false)
+  const [resetNonce, setResetNonce] = useState(0)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!menuOpen) return
+    const close = (e: PointerEvent) => { if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false) }
+    addEventListener('pointerdown', close)
+    return () => removeEventListener('pointerdown', close)
+  }, [menuOpen])
+
   const shiftSoon = !!next && beatsToShift <= 2 && (next.base !== group.base || next.open !== group.open)
   const frameRange = group.open ? 'Frets 1–4' : `Frets ${group.base}–${group.base + 3}`
+  const shortTag = chordLabel ?? (group.open ? 'Fr 1–4' : `Fr ${group.base}`)
   const label = titleOverride ?? (group.open ? `${frameRange} · First pos` : `${frameRange} · Index on ${group.base}`)
+
+  const barContent = (
+    <div className="fc-hand-bar" ref={menuRef}>
+      <span className="fc-hand-title" title={label}>{shortTag}</span>
+      {stepControls && (
+        <span className="row" style={{ gap: 2, flexWrap: 'nowrap' }} data-no-drag data-testid="hand-step-controls">
+          <button type="button" className="fc-mini-pill" onClick={stepControls.onPrev} disabled={stepControls.canPrev === false} aria-label="Previous tab note" data-testid="hand-step-prev">◀</button>
+          {stepControls.onTogglePlay && (
+            <button type="button" className={`fc-mini-pill${stepControls.playing ? ' on' : ''}`} onClick={stepControls.onTogglePlay} aria-label={stepControls.playing ? 'Stop tab playback' : 'Play tab'} data-testid="hand-step-play">{stepControls.playing ? '■' : '▶'}</button>
+          )}
+          <button type="button" className="fc-mini-pill" onClick={stepControls.onNext} disabled={stepControls.canNext === false} aria-label="Next tab note" data-testid="hand-step-next">▶</button>
+        </span>
+      )}
+      <span className="fc-menu-wrap" data-no-drag>
+        <button
+          type="button"
+          className={`fc-mini-pill${menuOpen ? ' on' : ''}`}
+          onClick={() => setMenuOpen(o => !o)}
+          aria-expanded={menuOpen}
+          aria-label="Hand view options"
+          data-testid="fbx-view-menu-btn"
+        >
+          {fullHand ? '3D' : '2D'} ▾
+        </button>
+        {menuOpen && (
+          <div className="fc-menu-pop fc-hand-pop" role="menu" data-testid="fbx-view-menu">
+            <div className="fc-pop-sec">Display</div>
+            <div className="row" style={{ gap: 4 }}>
+              <button type="button" className={`fc-op-chip${fullHand ? ' on' : ''}`} onClick={() => setFullHand(true)} data-testid="toggle-full-hand">3D Hand</button>
+              <button type="button" className={`fc-op-chip${!fullHand ? ' on' : ''}`} onClick={() => setFullHand(false)} data-testid="toggle-original-hand">2D Original</button>
+            </div>
+            {fullHand && (
+              <>
+                <div className="fc-pop-sec">Camera Angle</div>
+                <div className="row" style={{ gap: 4, flexWrap: 'wrap' }}>
+                  {([['default', 'Front'], ['player', 'POV'], ['back', 'Back']] as const).map(([p, lbl]) => (
+                    <button key={p} type="button" className={`fc-op-chip${camPreset === p ? ' on' : ''}`} onClick={() => setCamPreset(p)}>{lbl}</button>
+                  ))}
+                  <button type="button" className="fc-op-chip" onClick={() => { setCamPreset('default'); setResetNonce(n => n + 1) }}>Reset</button>
+                </div>
+                <div className="fc-pop-sec">Fretting Hand</div>
+                <div className="row" style={{ gap: 4 }}>
+                  <button type="button" className={`fc-op-chip${!leftHanded ? ' on' : ''}`} onClick={() => setLeftHanded(false)}>Right-Handed</button>
+                  <button type="button" className={`fc-op-chip${leftHanded ? ' on' : ''}`} onClick={() => setLeftHanded(true)}>Left-Handed</button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+      </span>
+    </div>
+  )
+
   return (
     <FloatCard
       id="hand"
       where={where}
       title={label}
+      barContent={barContent}
+      slim
+      pureToggle
+      pureLabel={shortTag}
       icon="hand"
       alert={shiftSoon}
       dodgeCursor
       onHide={onHide}
       order={order}
       width={308}
-      minW={268}
+      minW={248}
       testId="finger-box"
       bubbleTestId="finger-chip"
       label={`Live Left-Hand Coach: ${label}`}
@@ -162,6 +233,12 @@ export function FingerBox({
         mutedStrings={mutedStrings}
         stepControls={stepControls}
         compact3d
+        height3d={256}
+        hideModeRow
+        minimalOverlay
+        presetOverride={camPreset}
+        leftHandedOverride={leftHanded}
+        resetNonce={resetNonce}
       />
     </FloatCard>
   )
@@ -187,6 +264,10 @@ export function FingerNeck({
   compact3d = true,
   height3d = 236,
   hideModeRow = false,
+  minimalOverlay = false,
+  presetOverride,
+  leftHandedOverride,
+  resetNonce = 0,
   stepControls,
 }: {
   group: HandGroup
@@ -207,6 +288,10 @@ export function FingerNeck({
   compact3d?: boolean
   height3d?: number
   hideModeRow?: boolean
+  minimalOverlay?: boolean
+  presetOverride?: CameraPreset
+  leftHandedOverride?: boolean
+  resetNonce?: number
   stepControls?: HandStepControls
 }) {
   const { fullHand, setFullHand } = useFullHandPrefs()
@@ -342,6 +427,10 @@ export function FingerNeck({
           cue={cue}
           compact={compact3d}
           height={height3d}
+          minimalOverlay={minimalOverlay}
+          presetOverride={presetOverride}
+          leftHandedOverride={leftHandedOverride}
+          resetNonce={resetNonce}
         />
       ) : (
       <svg

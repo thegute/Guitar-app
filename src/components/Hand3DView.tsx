@@ -37,6 +37,14 @@ export interface Hand3DViewProps {
   cue?: string
   /** Optional hide controls for clean static mockups */
   hideControls?: boolean
+  /** Hide floating camera & left/right overlay buttons on the 3D canvas (when controlled by a slim dropdown bar) */
+  minimalOverlay?: boolean
+  /** Controlled camera preset from an external slim dropdown */
+  presetOverride?: CameraPreset
+  /** Controlled left-handed mirror state from an external slim dropdown */
+  leftHandedOverride?: boolean
+  /** Incrementing nonce triggers a camera reset from an external slim dropdown */
+  resetNonce?: number
   /** Optional callback fired once the 3D hand GLB & Brandy texture finish rendering */
   onReady?: () => void
 }
@@ -298,11 +306,15 @@ export function Hand3DView({
   initialPreset = 'default',
   cue,
   hideControls = false,
+  minimalOverlay = false,
+  presetOverride,
+  leftHandedOverride,
+  resetNonce = 0,
   onReady,
 }: Hand3DViewProps) {
   const hostRef = useRef<HTMLDivElement | null>(null)
-  const [preset, setPreset] = useState<CameraPreset>(initialPreset)
-  const [leftHanded, setLeftHanded] = useState(false)
+  const [preset, setPreset] = useState<CameraPreset>(presetOverride ?? initialPreset)
+  const [leftHanded, setLeftHanded] = useState(!!leftHandedOverride)
   const [slowMo, setSlowMo] = useState(false)
   const [localGlass, setLocalGlass] = useState(glass)
   const [postureCue, setPostureCue] = useState('Relaxed wrist · fingers arched onto tips')
@@ -593,7 +605,30 @@ export function Hand3DView({
     snapCameraToPreset('default', leftHanded, false)
   }
 
+  useEffect(() => {
+    if (presetOverride !== undefined && presetOverride !== presetRef.current) {
+      userOrbitedRef.current = false
+      setPreset(presetOverride)
+      snapCameraToPreset(presetOverride, leftRef.current, false)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [presetOverride])
+
+  useEffect(() => {
+    if (leftHandedOverride !== undefined) setLeftHanded(leftHandedOverride)
+  }, [leftHandedOverride])
+
+  useEffect(() => {
+    if (resetNonce > 0) {
+      userOrbitedRef.current = false
+      setPreset('default')
+      snapCameraToPreset('default', leftRef.current, false)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resetNonce])
+
   void onToggleGlass
+  const showCanvasControls = !hideControls && !minimalOverlay
 
   const chipStyle = (active: boolean): React.CSSProperties => ({
     padding: uiCompact ? '2.5px 6px' : '4px 9px',
@@ -639,7 +674,7 @@ export function Hand3DView({
       />
 
       {/* Top-right camera & mode buttons */}
-      {!hideControls && (
+      {showCanvasControls && (
         <div
           style={{
             position: 'absolute',
@@ -664,7 +699,7 @@ export function Hand3DView({
       )}
 
       {/* Bottom-right LEFT / RIGHT hand mirror toggle */}
-      {!hideControls && (
+      {showCanvasControls && (
         <div
           style={{
             position: 'absolute',

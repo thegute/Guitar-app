@@ -110,17 +110,26 @@ interface Props {
   noZoom?: boolean
   /** start nearly as wide as the screen on a phone (a tool window with a grid, not a small helper card) */
   wide?: boolean
+  /** ultra-slim single-line header + tight body padding (maximizes canvas space for 3D Hand) */
+  slim?: boolean
+  /** replaces the default title on the drag bar with custom single-line dropdown controls */
+  barContent?: ReactNode
+  /** adds a 1-tap Pure View button (▴) that hides the bar into a tiny translucent corner pill */
+  pureToggle?: boolean
+  /** compact label shown on the corner restore pill in Pure View */
+  pureLabel?: ReactNode
 }
 
 export function FloatCard(p: Props) {
   return createPortal(<FloatCardIn {...p} />, document.body)
 }
 
-function FloatCardIn({ id, where, title, bubble, icon, children, onHide, width = 240, minW = 160, alert, dodgeCursor, label, testId, bubbleTestId, order = 0, openNarrow, headerExtra, bubbleExtra, noOpacity, noZoom, wide }: Props) {
+function FloatCardIn({ id, where, title, bubble, icon, children, onHide, width = 240, minW = 160, alert, dodgeCursor, label, testId, bubbleTestId, order = 0, openNarrow, headerExtra, bubbleExtra, noOpacity, noZoom, wide, slim, barContent, pureToggle, pureLabel }: Props) {
   // on a narrow screen (the Fold's cover, a phone) a card you haven't opened yourself starts as a small bubble, so it never covers the tab
   const fresh = (): Place => stored(id, where) ?? { x: 0.98, y: Math.min(0.85, 0.3 + order * 0.14), w: Math.min(width, Math.round((typeof innerWidth === 'number' ? innerWidth : 400) * (wide ? 0.97 : 0.6))), min: sizeClass() === 'narrow' && !openNarrow, opacity: 1 }
   const [place, setPlace] = useState<Place>(fresh)
   const [opacityOpen, setOpacityOpen] = useState(false)
+  const [pureMode, setPureMode] = useState(false)
   const [z, setZ] = useState(() => bringToFront())
   const cls = useRef(sizeClass())
   useEffect(() => {
@@ -318,12 +327,34 @@ function FloatCardIn({ id, where, title, bubble, icon, children, onHide, width =
     )
   }
   return (
-    <div className={`float-card${alert ? ' alert' : ''}${dodge ? ' dodge' : ''}`} data-self ref={box}
+    <div className={`float-card${alert ? ' alert' : ''}${dodge ? ' dodge' : ''}${slim ? ' fc-slim' : ''}${pureMode ? ' fc-pure' : ''}`} data-self ref={box}
       style={{ width: W, left: left(W), top: top(estCardH), zIndex: 65 + z, ...(dodge ? {} : { opacity: cardOpacity }) }}
       onPointerDownCapture={touch} data-testid={testId ?? `float-${id}`} role="region" aria-label={label ?? (typeof title === 'string' ? title : undefined)}>
+      {pureMode ? (
+        <div
+          className="fc-pure-pill"
+          onPointerDown={e => drag(e, 'move')}
+          title="Drag to move · tap ☰ to show controls"
+          data-testid={`fc-pure-pill-${id}`}
+        >
+          <span className="fc-grip" aria-hidden>⠿</span>
+          {pureLabel && <span className="fc-pure-lbl">{pureLabel}</span>}
+          <button
+            type="button"
+            className="fc-btn"
+            data-no-drag
+            onClick={() => setPureMode(false)}
+            aria-label="Show hand controls"
+            title="Show controls"
+            data-testid={`fc-pure-restore-${id}`}
+          >
+            ☰
+          </button>
+        </div>
+      ) : (
       <div className="fc-bar" onPointerDown={e => drag(e, 'move')} title="Drag to move">
         <span className="fc-grip" aria-hidden>⠿</span>
-        <b>{title}</b>
+        {barContent ? <div className="fc-bar-custom">{barContent}</div> : <b>{title}</b>}
         {headerExtra}
         {!noOpacity && (
           <button
@@ -337,10 +368,23 @@ function FloatCardIn({ id, where, title, bubble, icon, children, onHide, width =
             ◐
           </button>
         )}
+        {pureToggle && (
+          <button
+            type="button"
+            className="fc-btn"
+            onClick={() => { setPureMode(true); setOpacityOpen(false) }}
+            aria-label="Pure view (hide menu bar)"
+            title="Pure view: hide bar so the whole window is hand & neck"
+            data-testid={`fc-pure-btn-${id}`}
+          >
+            ▴
+          </button>
+        )}
         <button className="fc-btn" onClick={() => save({ ...place, min: true })} aria-label="Shrink to a bubble" title="Shrink">–</button>
         {onHide && <button className="fc-btn" onClick={onHide} aria-label="Hide this card" title="Hide (bring it back from Cards)">×</button>}
       </div>
-      {!noOpacity && opacityOpen && (
+      )}
+      {!pureMode && !noOpacity && opacityOpen && (
         <div className="fc-opacity-bar stack small" data-no-drag data-testid={`fc-opacity-bar-${id}`}>
           <div className="row" style={{ gap: 6, alignItems: 'center' }}>
             <span className="muted" style={{ fontSize: 11, minWidth: 42 }}>Opacity</span>
@@ -383,7 +427,7 @@ function FloatCardIn({ id, where, title, bubble, icon, children, onHide, width =
         className="fc-body"
         style={{
           ...(!noZoom && cardZoom !== 1 ? { zoom: cardZoom } : {}),
-          ...(place.h !== undefined ? { maxHeight: Math.max(80, place.h - 46), overflowY: 'auto' }
+          ...(place.h !== undefined ? { maxHeight: Math.max(80, place.h - (pureMode ? 8 : 34)), overflowY: 'auto' }
             // owner 2026-11-29: a tall card never runs off the screen; it scrolls inside instead (drag ◢ to make it smaller still)
             : { maxHeight: `max(120px, calc(100dvh - ${Math.round(top(estCardH)) + bottomSafe + 96}px))`, overflowY: 'auto' }),
           overscrollBehavior: 'contain',
