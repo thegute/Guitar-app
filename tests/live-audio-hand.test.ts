@@ -60,3 +60,26 @@ test('notifyLiveAudioNotes coalesces simultaneous chord notes into one chord eve
     clearLiveAudioHand()
   }
 })
+
+test('decodeInt16PcmBase64 and computeDbSpectrum resolve a 440 Hz A4 peak accurately', async () => {
+  const { decodeInt16PcmBase64, computeDbSpectrum } = await import('../src/overlay/bridge')
+  const sr = 16000
+  const n = 2048
+  const bytes = new Uint8Array(n * 2)
+  for (let i = 0; i < n; i++) {
+    const sample = Math.round(Math.sin((2 * Math.PI * 440 * i) / sr) * 28000)
+    const u = sample < 0 ? sample + 0x10000 : sample
+    bytes[i * 2] = u & 0xff
+    bytes[i * 2 + 1] = (u >> 8) & 0xff
+  }
+  const b64 = Buffer.from(bytes).toString('base64')
+  const pcm = decodeInt16PcmBase64(b64)
+  assert.equal(pcm.length, n)
+  const db = computeDbSpectrum(pcm, n)
+  assert.equal(db.length, n / 2)
+  let peakBin = 0
+  for (let i = 1; i < db.length; i++) if (db[i] > db[peakBin]) peakBin = i
+  const peakHz = peakBin * (sr / n)
+  assert.ok(Math.abs(peakHz - 440) < 10, `expected ~440Hz peak, got ${peakHz}Hz`)
+})
+

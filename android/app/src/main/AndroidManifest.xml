@@ -55,11 +55,18 @@
             android:exported="false"
             android:foregroundServiceType="mediaProjection|microphone" />
 
+        <!-- Transparent consent helper for OverlayService internal audio capture (Songsterr / YouTube / Spotify) -->
+        <activity
+            android:name=".OverlayCaptureActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
         <!-- Floating KGuitar Bubble HUD over Songsterr, YouTube, Spotify or any other app -->
         <service
             android:name=".OverlayService"
             android:exported="false"
-            android:foregroundServiceType="specialUse|microphone">
+            android:foregroundServiceType="specialUse|microphone|mediaProjection">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Floating guitar fretboard and live chord overlay HUD over music apps" />

@@ -13,6 +13,10 @@ import { LayerNeck } from '../components/LayerNeck'
 import { CircleOfFifths } from '../components/CircleOfFifths'
 import { ChordDiagram } from '../components/ChordDiagram'
 import { FingerNeck } from '../components/FingerBox'
+import type { CameraPreset } from '../components/Hand3DView'
+import { allChordVersions, NECK_ZONES, pickVersionForZone, type NeckZone } from '../theory/chordVersions'
+import { voicingToLiveHand } from '../hand/voicingHand'
+import { mapMidisToGuitarLiveHand } from '../hand/liveAudioHand'
 import { LicksCardBody } from '../float/CreativeCards'
 import { Ico } from '../components/Icon'
 import { stringName, useInstrument } from '../instrument'
@@ -31,6 +35,8 @@ import {
   addSystemBubble,
   appendChordTrail,
   broadcastOverlayState,
+  computeDbSpectrum,
+  decodeInt16PcmBase64,
   formatTrailForJam,
   guessBestScale,
   isNativeOverlayWebView,
@@ -42,7 +48,7 @@ import {
   subscribeOverlayState,
   type TrailChord,
 } from './bridge'
-import { scaleBoxesToHandGroups, voicingToHandGroup } from './handGuideHelper'
+import { scaleBoxesToHandGroups } from './handGuideHelper'
 
 type HudTab = 'neck' | 'hand' | 'circle' | 'licks' | 'tools'
 const VALID_TABS: HudTab[] = ['neck', 'hand', 'circle', 'licks', 'tools']
@@ -50,13 +56,13 @@ const QUALS = ['', 'm', '7', 'm7', 'maj7'] as const
 
 const hudDrone = new Drone()
 
-function noteFromFreq(freq: number): { name: string; cents: number } | null {
-  if (!freq || freq < 60 || freq > 1400) return null
+function noteFromFreq(freq: number): { name: string; midi: number; cents: number } | null {
+  if (!freq || freq < 65 || freq > 1350) return null
   const midiFloat = 69 + 12 * Math.log2(freq / 440)
   const midi = Math.round(midiFloat)
   const cents = Math.round((midiFloat - midi) * 100)
   const name = SHARPS[((midi % 12) + 12) % 12] + (Math.floor(midi / 12) - 1)
-  return { name, cents }
+  return { name, midi, cents }
 }
 
 export function OverlayHud() {
@@ -82,10 +88,14 @@ export function OverlayHud() {
     initialShared?.trail?.length ? initialShared.trail : [{ symbol: 'Em', root: 'E', minor: true, at: 1 }],
   )
 
-  // Hand Fingers tab controls (Chord voicings vs 5 Solo Scale boxes)
-  const [handMode, setHandMode] = useState<'chord' | 'scale'>('chord')
-  const [voicingIdx, setVoicingIdx] = useState(0)
+  // Hand Fingers tab controls (Chords with All Versions + Neck Zone | Live Riff/Notes | 5 Solo Scale boxes)
+  const [handMode, setHandMode] = useState<'chord' | 'riff' | 'scale'>('chord')
+  const [neckZone, setNeckZone] = useState<NeckZone>('any')
+  const [pickedVerId, setPickedVerId] = useState<string | null>(null)
+  const [anchorFret, setAnchorFret] = useState<number | null>(null)
+  const [camPreset, setCamPreset] = useState<CameraPreset>('default')
   const [boxIdx, setBoxIdx] = useState(0)
+  const [liveNoteMidi, setLiveNoteMidi] = useState<number | null>(null)
 
   // HUD appearance & collapsible menu controls
   const [hudOpacity, setHudOpacity] = useState(0.95)
@@ -94,14 +104,23 @@ export function OverlayHud() {
   const [menuHidden, setMenuHidden] = useState(false)
   const [chordDrawer, setChordDrawer] = useState(false)
 
-  // Live Ear state (mic / speaker listener for Songsterr / YouTube / Spotify)
+  // Live Ear state (App Audio internal capture OR Microphone for Songsterr / YouTube / Spotify)
   const [listening, setListening] = useState(false)
+  const [audioSource, setAudioSource] = useState<'mic' | 'app'>('mic')
   const [earErr, setEarErr] = useState('')
   const [liveConfidence, setLiveConfidence] = useState(0)
-  const [tunerRead, setTunerRead] = useState<{ name: string; cents: number } | null>(null)
+  const [tunerRead, setTunerRead] = useState<{ name: string; midi: number; cents: number } | null>(null)
   const inputRef = useRef<OpenedInput | null>(null)
   const rafRef = useRef<number>(0)
   const segRef = useRef<ChordSegmenter | null>(null)
+  const keyHistRef = useRef<number[]>(new Array<number>(12).fill(0))
+  const keySamplesRef = useRef(0)
+  const startTimeRef = useRef(0)
+  const keyRootRef = useRef(keyRoot)
+  const keyMinorRef = useRef(keyMinor)
+  keyRootRef.current = keyRoot
+  keyMinorRef.current = keyMinor
+  const supportsAppAudio = !!(isNative && bridge?.hasInternalAudio?.())
 
   // Tools: Chord Lookup, Tap Tempo, Drone, Sticky Note
   const [lookup, setLookup] = useState('Em7')
@@ -146,25 +165,136 @@ export function OverlayHud() {
     if (s.trail?.length) setTrail(s.trail)
   }), [wid])
 
-  // Reset chord voicing index when chord changes
-  useEffect(() => { setVoicingIdx(0) }, [effectiveRootName, qual])
+  // Reset manual version pick when chord changes
+  useEffect(() => { setPickedVerId(null) }, [effectiveRootName, qual])
+
+  // Shared live-audio frame processor (works identically for Microphone AND Android AudioPlaybackCapture!)
+  const processAudioFrame = (timeBuf: Float32Array, freqBuf: Float32Array, sampleRate: number, binHz: number, detector: ReturnType<typeof PitchDetector.forFloat32Array>) => {
+    let sumSq = 0
+    for (let i = 0; i < timeBuf.length; i++) sumSq += timeBuf[i] * timeBuf[i]
+    const rms = Math.sqrt(sumSq / timeBuf.length)
+
+    // Single-note pitch readout (drives both Quick Tuner AND Live Riff/Notes 3D Hand!)
+    if (rms > 0.008) {
+      const [freq, clarity] = detector.findPitch(timeBuf, sampleRate)
+      if (clarity > 0.85) {
+        const rd = noteFromFreq(freq)
+        if (rd) {
+          setTunerRead(rd)
+          setLiveNoteMidi(rd.midi)
+        }
+      }
+    }
+
+    // Chroma + bass chroma chord detection (drives Chords 3D Hand, Fretboard, Circle & Licks!)
+    if (rms > 0.005) {
+      const chroma = new Array<number>(12).fill(0)
+      const bass = new Array<number>(12).fill(0)
+      addGuitarChordChroma(freqBuf, binHz, chroma, bass)
+      const seg = (segRef.current ??= new ChordSegmenter(0.45, 0.30))
+      const tSec = (performance.now() - startTimeRef.current) / 1000
+      seg.push(tSec, chroma, bass, rms, false)
+      const top = matchChords(chroma, bass)[0]
+      if (top) setLiveConfidence(Math.round(Math.min(1, top.score) * 100))
+
+      const lastSeg = seg.segments[seg.segments.length - 1]
+      if (lastSeg && lastSeg.score > 0.58) {
+        const flats = keyPrefersFlats(keyRootRef.current, keyMinorRef.current)
+        const rName = (flats ? FLATS : SHARPS)[lastSeg.root]
+        const sym = chordName(lastSeg, flats)
+        const min = lastSeg.q === 'm' || lastSeg.q === 'm7'
+        setRoot(rName)
+        setQual(lastSeg.q)
+        setTrail(tr => appendChordTrail(tr, sym, rName, min, 8))
+        const hist = keyHistRef.current
+        hist[lastSeg.root] += 1.5
+        hist[(lastSeg.root + (min ? 3 : 4)) % 12] += 1
+        hist[(lastSeg.root + 7) % 12] += 1
+        keySamplesRef.current++
+        if (keySamplesRef.current >= 3) {
+          const bestKey = detectKey(hist)[0]
+          if (bestKey) {
+            setKeyRoot(bestKey.root)
+            setKeyMinor(bestKey.minor)
+          }
+        }
+      }
+    }
+  }
+
+  // Subscribe to Android 10+ AudioPlaybackCapture PCM chunks from OverlayService
+  const appDetRef = useRef<ReturnType<typeof PitchDetector.forFloat32Array> | null>(null)
+  useEffect(() => {
+    window.__kgInternalAudioPcm = (b64: string, sr: number) => {
+      try {
+        const pcm = decodeInt16PcmBase64(b64)
+        if (pcm.length < 512) return
+        const fftSize = pcm.length >= 2048 ? 2048 : 1024
+        const slice = pcm.length === fftSize ? pcm : pcm.subarray(0, fftSize)
+        if (!appDetRef.current || appDetRef.current.inputLength !== fftSize) {
+          appDetRef.current = PitchDetector.forFloat32Array(fftSize)
+        }
+        const dbSpec = computeDbSpectrum(slice, fftSize)
+        processAudioFrame(slice, dbSpec, sr, sr / fftSize, appDetRef.current)
+      } catch { /* ignore malformed chunk */ }
+    }
+    window.__kgInternalAudioState = (active: boolean, msg: string) => {
+      if (active) {
+        setListening(true)
+        setAudioSource('app')
+        setEarErr('')
+      } else {
+        setListening(false)
+        if (msg) setEarErr(msg)
+      }
+    }
+    return () => {
+      delete window.__kgInternalAudioPcm
+      delete window.__kgInternalAudioState
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const stopAllListen = () => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current)
+    rafRef.current = 0
+    inputRef.current?.stream.getTracks().forEach(t => t.stop())
+    inputRef.current = null
+    bridge?.stopInternalAudio?.()
+    setListening(false)
+    setTunerRead(null)
+  }
 
   useEffect(() => () => {
     hudDrone.stop()
-    if (rafRef.current) cancelAnimationFrame(rafRef.current)
-    inputRef.current?.stream.getTracks().forEach(t => t.stop())
+    stopAllListen()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Real-time Live Ear loop: runs Chroma chord detection + PitchDetector tuner simultaneously
-  async function toggleListen() {
-    if (listening) {
-      if (rafRef.current) cancelAnimationFrame(rafRef.current)
-      inputRef.current?.stream.getTracks().forEach(t => t.stop())
-      inputRef.current = null
-      setListening(false)
-      setTunerRead(null)
+  function startInternalAppAudio() {
+    stopAllListen()
+    setEarErr('')
+    segRef.current = new ChordSegmenter(0.45, 0.30)
+    keyHistRef.current = new Array<number>(12).fill(0)
+    keySamplesRef.current = 0
+    startTimeRef.current = performance.now()
+    setAudioSource('app')
+    bridge?.startInternalAudio?.()
+  }
+
+  // Real-time Live Ear loop: runs Chroma chord detection + PitchDetector tuner/riff tracking simultaneously
+  async function toggleListen(preferSource?: 'mic' | 'app') {
+    const srcMode = preferSource ?? audioSource
+    if (listening && !preferSource) {
+      stopAllListen()
       return
     }
+    if (srcMode === 'app' && supportsAppAudio) {
+      startInternalAppAudio()
+      return
+    }
+    stopAllListen()
+    setAudioSource('mic')
     setEarErr('')
     try {
       const inp = await openInput()
@@ -180,12 +310,11 @@ export function OverlayHud() {
       const timeBuf = new Float32Array(an.fftSize)
       const freqBuf = new Float32Array(an.frequencyBinCount)
       const detector = PitchDetector.forFloat32Array(an.fftSize)
-      const seg = new ChordSegmenter(0.45, 0.30)
-      segRef.current = seg
-      const startTime = performance.now()
+      segRef.current = new ChordSegmenter(0.45, 0.30)
+      keyHistRef.current = new Array<number>(12).fill(0)
+      keySamplesRef.current = 0
+      startTimeRef.current = performance.now()
       let lastTick = 0
-      const keyHist = new Array<number>(12).fill(0)
-      let keySamples = 0
       setListening(true)
 
       const loop = () => {
@@ -197,48 +326,7 @@ export function OverlayHud() {
 
         an.getFloatTimeDomainData(timeBuf)
         an.getFloatFrequencyData(freqBuf)
-        let sumSq = 0
-        for (let i = 0; i < timeBuf.length; i++) sumSq += timeBuf[i] * timeBuf[i]
-        const rms = Math.sqrt(sumSq / timeBuf.length)
-
-        // Tuner pitch readout
-        if (rms > 0.008) {
-          const [freq, clarity] = detector.findPitch(timeBuf, ctx.sampleRate)
-          if (clarity > 0.86) setTunerRead(noteFromFreq(freq))
-        }
-
-        // Chroma + bass chroma chord detection
-        if (rms > 0.005) {
-          const chroma = new Array<number>(12).fill(0)
-          const bass = new Array<number>(12).fill(0)
-          addGuitarChordChroma(freqBuf, binHz, chroma, bass)
-          const tSec = (now - startTime) / 1000
-          seg.push(tSec, chroma, bass, rms, false)
-          const top = matchChords(chroma, bass)[0]
-          if (top) setLiveConfidence(Math.round(Math.min(1, top.score) * 100))
-
-          const lastSeg = seg.segments[seg.segments.length - 1]
-          if (lastSeg && lastSeg.score > 0.58) {
-            const flats = keyPrefersFlats(keyRoot, keyMinor)
-            const rName = (flats ? FLATS : SHARPS)[lastSeg.root]
-            const sym = chordName(lastSeg, flats)
-            const min = lastSeg.q === 'm' || lastSeg.q === 'm7'
-            setRoot(rName)
-            setQual(lastSeg.q)
-            setTrail(tr => appendChordTrail(tr, sym, rName, min, 8))
-            keyHist[lastSeg.root] += 1.5
-            keyHist[(lastSeg.root + (min ? 3 : 4)) % 12] += 1
-            keyHist[(lastSeg.root + 7) % 12] += 1
-            keySamples++
-            if (keySamples >= 3) {
-              const bestKey = detectKey(keyHist)[0]
-              if (bestKey) {
-                setKeyRoot(bestKey.root)
-                setKeyMinor(bestKey.minor)
-              }
-            }
-          }
-        }
+        processAudioFrame(timeBuf, freqBuf, ctx.sampleRate, binHz, detector)
       }
       rafRef.current = requestAnimationFrame(loop)
     } catch {
@@ -301,15 +389,24 @@ export function OverlayHud() {
     } catch { return [] }
   }, [lookup, activeSymbol, inst])
 
-  // Chord voicings & 5 solo scale boxes for the live "Where to put your fingers (1-2-3-4)" Hand tab
-  const activeChordShapes = useMemo(() => {
-    try {
-      const p = parseSymbol(`${effectiveRootName}${qual}`)
-      return shapesFor({ root: p.root, type: p.suffix }, inst).slice(0, 5)
-    } catch { return [] }
-  }, [effectiveRootName, qual, inst])
-  const curVoicing = activeChordShapes[voicingIdx % Math.max(1, activeChordShapes.length)] ?? null
-  const chordHandGroup = useMemo(() => (curVoicing ? voicingToHandGroup(curVoicing) : null), [curVoicing])
+  // All Chord Versions up the neck + Smart Neck Zone + Live Riff note mapping + 5 Solo Scale boxes
+  const effectiveChordSym = `${effectiveRootName}${qual}`
+  const allChordVers = useMemo(() => allChordVersions(effectiveChordSym, inst), [effectiveChordSym, inst])
+  const activeVer = useMemo(() => {
+    if (!allChordVers.length) return null
+    const picked = pickedVerId ? allChordVers.find(v => v.id === pickedVerId) : null
+    return picked ?? pickVersionForZone(allChordVers, neckZone, anchorFret) ?? allChordVers[0]
+  }, [allChordVers, pickedVerId, neckZone, anchorFret])
+  const curVoicing = activeVer?.voicing ?? null
+  const chordLiveHand = useMemo(
+    () => (activeVer ? voicingToLiveHand(activeSymbol, activeVer.voicing, { inversion: activeVer.inversion, nStr: inst.strings }) : null),
+    [activeSymbol, activeVer, inst.strings],
+  )
+  const riffLiveHand = useMemo(() => {
+    if (liveNoteMidi === null) return null
+    const zoneCenter = neckZone === 'low' ? 2 : neckZone === 'mid' ? 7 : neckZone === 'high' ? 11 : (anchorFret ?? 5)
+    return mapMidisToGuitarLiveHand([liveNoteMidi - capo], inst.midis, zoneCenter, keyPrefersFlats(keyRoot, keyMinor))
+  }, [liveNoteMidi, capo, neckZone, anchorFret, inst.midis, keyRoot, keyMinor])
   const scaleBoxes = useMemo(
     () => scaleBoxesToHandGroups(effectiveKeyPc, keyMinor, inst.midis),
     [effectiveKeyPc, keyMinor, inst.midis],
@@ -348,7 +445,7 @@ export function OverlayHud() {
           title="Show menu & controls"
           aria-label="Show menu"
         >
-          ☰ {listening ? '● ' : ''}{activeSymbol}
+          ☰ {listening ? '● ' : ''}{handMode === 'riff' && riffLiveHand ? riffLiveHand.label : activeSymbol}
         </button>
       )}
 
@@ -360,17 +457,17 @@ export function OverlayHud() {
               className={`ov-icon-btn${listening ? ' live' : ''}`}
               onClick={() => void toggleListen()}
               data-testid="ov-listen"
-              title="Listen to Songsterr, YouTube or your guitar to detect chords & key live"
+              title="Listen to Songsterr, YouTube or your guitar to detect chords & notes live"
               aria-label={listening ? 'Stop Live Ear' : 'Start Live Ear'}
             >
-              {listening ? '●' : '🎤'}
+              {listening ? '●' : 'Ear'}
             </button>
 
             <button
               className={`ov-chord-pill${chordDrawer ? ' on' : ''}`}
               onClick={() => setChordDrawer(v => !v)}
               data-testid="ov-chord-drawer-btn"
-              title={`Chord ${activeSymbol} · Key ${keyRoot}${keyMinor ? 'm' : ''} (tap for chord trail, solo scale, manual chord, Capo & + Bubble)`}
+              title={`Chord ${activeSymbol} · Key ${keyRoot}${keyMinor ? 'm' : ''} (tap for audio source, chord trail, solo scale, manual chord, Capo & + Bubble)`}
               aria-expanded={chordDrawer}
             >
               <strong>{activeSymbol}</strong>
@@ -405,7 +502,7 @@ export function OverlayHud() {
               className="ov-icon-btn"
               onClick={() => { setMenuHidden(true); setChordDrawer(false); setShowAppear(false) }}
               data-testid="ov-hide-menu"
-              title="Hide menu (full Fretboard / Hand / Circle view)"
+              title="Pure view: hide menu so almost the whole bubble is hand & neck"
               aria-label="Hide menu"
             >
               ▴
@@ -439,9 +536,32 @@ export function OverlayHud() {
 
           {earErr && <div className="ov-err small">{earErr}</div>}
 
-          {/* Collapsible Chord / Trail / Solo Scale / Capo / + Multi-Bubble Drawer */}
+          {/* Collapsible Audio Source / Chord / Trail / Solo Scale / Capo / + Multi-Bubble Drawer */}
           {chordDrawer && (
             <div className="ov-drawer stack" data-testid="ov-chord-drawer">
+              <div className="row small" style={{ gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+                <span className="muted">Listen via:</span>
+                <button
+                  className={`ov-chip${listening && audioSource === 'mic' ? ' now' : ''}`}
+                  onClick={() => void toggleListen('mic')}
+                  data-testid="ov-src-mic"
+                >
+                  Mic
+                </button>
+                {supportsAppAudio && (
+                  <button
+                    className={`ov-chip${listening && audioSource === 'app' ? ' now' : ''}`}
+                    onClick={() => void toggleListen('app')}
+                    data-testid="ov-src-app"
+                    title="Capture internal Songsterr / YouTube audio cleanly even with headphones on"
+                  >
+                    App Audio (Headphones)
+                  </button>
+                )}
+                {listening && (
+                  <button className="ov-chip" onClick={stopAllListen}>Stop</button>
+                )}
+              </div>
               <div className="ov-scale small">
                 <span className="muted">Solo:</span> <b>{bestScale}</b>
                 {listening && liveConfidence > 0 && <span className="muted"> ({liveConfidence}%)</span>}
@@ -527,75 +647,127 @@ export function OverlayHud() {
         )}
 
         {tab === 'hand' && (
-          <div className="ov-hand-wrap stack" style={{ gap: 6 }} data-testid="ov-hand-panel">
+          <div className="ov-hand-wrap stack" style={{ gap: 4 }} data-testid="ov-hand-panel">
             {!menuHidden && (
-              <div className="row" style={{ gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
-                <div className="seg" role="group" aria-label="Hand diagram mode">
-                  <button aria-pressed={handMode === 'chord'} onClick={() => setHandMode('chord')} style={{ minHeight: 24, fontSize: 11, padding: '2px 8px' }}>
-                    Chord ({activeSymbol})
+              <div className="row" style={{ gap: 4, alignItems: 'center', flexWrap: 'nowrap', overflowX: 'auto' }}>
+                <div className="seg" role="group" aria-label="Hand diagram mode" style={{ flexShrink: 0 }}>
+                  <button aria-pressed={handMode === 'chord'} onClick={() => setHandMode('chord')} style={{ minHeight: 22, fontSize: 10.5, padding: '1px 6px' }} data-testid="ov-hand-mode-chord">
+                    Chord
                   </button>
-                  <button aria-pressed={handMode === 'scale'} onClick={() => setHandMode('scale')} style={{ minHeight: 24, fontSize: 11, padding: '2px 8px' }}>
-                    Solo Box ({keyRoot}{keyMinor ? 'm' : ''})
+                  <button aria-pressed={handMode === 'riff'} onClick={() => setHandMode('riff')} style={{ minHeight: 22, fontSize: 10.5, padding: '1px 6px' }} data-testid="ov-hand-mode-riff">
+                    Riff
+                  </button>
+                  <button aria-pressed={handMode === 'scale'} onClick={() => setHandMode('scale')} style={{ minHeight: 22, fontSize: 10.5, padding: '1px 6px' }} data-testid="ov-hand-mode-scale">
+                    Solo
                   </button>
                 </div>
+
+                {handMode === 'chord' && allChordVers.length > 0 && (
+                  <select
+                    className="select sm"
+                    value={activeVer?.id ?? ''}
+                    onChange={e => {
+                      const v = allChordVers.find(x => x.id === e.target.value)
+                      if (v) { setPickedVerId(v.id); setAnchorFret(v.avgFret) }
+                    }}
+                    aria-label="Chord version"
+                    data-testid="ov-hand-version"
+                    style={{ minHeight: 22, padding: '1px 4px', fontSize: 10.5, width: 'auto', maxWidth: 112 }}
+                  >
+                    {allChordVers.map(v => <option key={v.id} value={v.id}>{v.shortLabel}</option>)}
+                  </select>
+                )}
+
+                {(handMode === 'chord' || handMode === 'riff') && (
+                  <select
+                    className="select sm"
+                    value={neckZone}
+                    onChange={e => { setNeckZone(e.target.value as NeckZone); setPickedVerId(null); setAnchorFret(null) }}
+                    aria-label="Neck zone"
+                    data-testid="ov-hand-zone"
+                    style={{ minHeight: 22, padding: '1px 4px', fontSize: 10.5, width: 'auto' }}
+                  >
+                    {NECK_ZONES.map(z => <option key={z.id} value={z.id}>{z.short}</option>)}
+                  </select>
+                )}
+
+                <select
+                  className="select sm"
+                  value={camPreset}
+                  onChange={e => setCamPreset(e.target.value as CameraPreset)}
+                  aria-label="Camera angle"
+                  style={{ minHeight: 22, padding: '1px 4px', fontSize: 10.5, width: 'auto', marginLeft: 'auto' }}
+                >
+                  <option value="default">Front</option>
+                  <option value="player">POV</option>
+                  <option value="back">Back</option>
+                </select>
+
                 {handMode === 'chord' && curVoicing && (
                   <button
                     className="btn sm"
-                    style={{ minHeight: 24, padding: '2px 8px', fontSize: 11, marginLeft: 'auto' }}
+                    style={{ minHeight: 22, padding: '1px 6px', fontSize: 10.5, flexShrink: 0 }}
                     onClick={() => {
                       const midis = curVoicing.frets.map((f, i) => (f < 0 ? -1 : inst.midis[i] + f + capo)).filter(x => x >= 0)
                       if (midis.length) strum(midis, audio().currentTime, { spread: 0.03, gain: 0.75, sound: activeSound() })
                     }}
+                    title="Strum this chord version"
                   >
-                    ▶ Strum
+                    ▶
                   </button>
                 )}
               </div>
             )}
 
             {handMode === 'chord' ? (
-              chordHandGroup && curVoicing ? (
-                <>
-                  <div className="ov-hand-stage">
-                    <FingerNeck
-                      group={chordHandGroup}
-                      next={null}
-                      shiftSoon={false}
-                      expected={[]}
-                      nowNotes={chordHandGroup.notes}
-                      nStr={inst.midis.length}
-                      stringNames={stringNames}
-                      label={`${activeSymbol} chord`}
-                      chordLabel={activeSymbol}
-                      compact3d
-                      height3d={210}
-                    />
-                    <ChordDiagram
-                      name={activeSymbol}
-                      voicing={curVoicing}
-                      size={0.78}
-                      onClick={() => {
-                        const midis = curVoicing.frets.map((f, i) => (f < 0 ? -1 : inst.midis[i] + f + capo)).filter(x => x >= 0)
-                        if (midis.length) strum(midis, audio().currentTime, { spread: 0.03, gain: 0.75, sound: activeSound() })
-                      }}
-                    />
-                  </div>
-                  {!menuHidden && activeChordShapes.length > 1 && (
-                    <div className="row" style={{ gap: 4, flexWrap: 'wrap' }}>
-                      {activeChordShapes.map((_, idx) => (
-                        <button
-                          key={idx}
-                          className={`ov-chip${voicingIdx === idx ? ' now' : ''}`}
-                          onClick={() => setVoicingIdx(idx)}
-                        >
-                          Shape {idx + 1}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </>
+              chordLiveHand && curVoicing ? (
+                <div className="ov-hand-stage">
+                  <FingerNeck
+                    group={chordLiveHand.group}
+                    next={null}
+                    shiftSoon={false}
+                    expected={[]}
+                    nowNotes={chordLiveHand.activeNow}
+                    nStr={inst.midis.length}
+                    stringNames={stringNames}
+                    label={`${activeSymbol} chord`}
+                    chordLabel={activeSymbol}
+                    mutedStrings={chordLiveHand.mutedStrings}
+                    compact3d
+                    height3d={menuHidden ? 260 : 230}
+                    hideModeRow
+                    minimalOverlay
+                    presetOverride={camPreset}
+                  />
+                </div>
               ) : (
                 <span className="small muted">No chord shape found for {activeSymbol}.</span>
+              )
+            ) : handMode === 'riff' ? (
+              riffLiveHand ? (
+                <div className="ov-hand-stage">
+                  <FingerNeck
+                    group={riffLiveHand.liveHand.group}
+                    next={null}
+                    shiftSoon={false}
+                    expected={[]}
+                    nowNotes={riffLiveHand.liveHand.activeNow}
+                    cue={riffLiveHand.liveHand.cue}
+                    nStr={inst.midis.length}
+                    stringNames={stringNames}
+                    label={`Live note ${riffLiveHand.label}`}
+                    chordLabel={riffLiveHand.label}
+                    compact3d
+                    height3d={menuHidden ? 260 : 230}
+                    hideModeRow
+                    minimalOverlay
+                    presetOverride={camPreset}
+                  />
+                </div>
+              ) : (
+                <div className="small muted" style={{ padding: '12px 6px' }}>
+                  Tap <b>Ear</b> (or open the chord bar → <b>App Audio</b>) and play a clean guitar riff or YouTube/Songsterr demo — the 3D hand will track each note live.
+                </div>
               )
             ) : (
               curScaleBox ? (
@@ -612,7 +784,10 @@ export function OverlayHud() {
                       label={curScaleBox.label}
                       chordLabel={curScaleBox.label}
                       compact3d
-                      height3d={210}
+                      height3d={menuHidden ? 260 : 220}
+                      hideModeRow
+                      minimalOverlay
+                      presetOverride={camPreset}
                     />
                   </div>
                   {!menuHidden && (
@@ -630,12 +805,6 @@ export function OverlayHud() {
                   )}
                 </>
               ) : null
-            )}
-
-            {!menuHidden && (
-              <div className="small muted" style={{ fontSize: 10.5 }}>
-                <b>Fingers:</b> 1 Index · 2 Middle · 3 Ring · 4 Pinky · ○ Open{capo > 0 ? ` · Capo ${capo}` : ''}
-              </div>
             )}
           </div>
         )}

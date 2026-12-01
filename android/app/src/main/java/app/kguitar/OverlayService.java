@@ -16,12 +16,19 @@ import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.media.AudioAttributes;
+import android.media.AudioFormat;
+import android.media.AudioPlaybackCaptureConfiguration;
+import android.media.AudioRecord;
+import android.media.projection.MediaProjection;
+import android.media.projection.MediaProjectionManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.provider.Settings;
+import android.util.Base64;
 import android.util.DisplayMetrics;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -87,6 +94,11 @@ public class OverlayService extends Service {
         if (svc != null) svc.setAllChordLabels(text);
     }
 
+    static void onProjectionResult(int resultCode, Intent data) {
+        OverlayService svc = instance;
+        if (svc != null) svc.handleProjectionResult(resultCode, data);
+    }
+
     private WindowManager wm;
     private Handler mainHandler;
     private float density = 1f;
@@ -96,6 +108,12 @@ public class OverlayService extends Service {
     private final List<OverlayWindow> windows = new ArrayList<>();
     private int nextWinId = 1;
     private String lastChordLabel = "";
+
+    // Android 10+ Internal Audio Capture (AudioPlaybackCapture) for Songsterr / YouTube / Spotify
+    private MediaProjection internalProjection;
+    private AudioRecord internalAudio;
+    private Thread internalAudioThread;
+    private volatile boolean internalAudioRunning = false;
 
     // Shared tiny unlock pill shown whenever 1+ windows are in Ghost click-through mode
     private TextView ghostUnlockPill;
@@ -699,8 +717,148 @@ public class OverlayService extends Service {
         }
     }
 
+    private void requestInternalAudio() {
+        if (Build.VERSION.SDK_INT < 29) {
+            notifyInternalAudioState(false, "App audio capture needs Android 10+.");
+            return;
+        }
+        if (internalAudioRunning) {
+            notifyInternalAudioState(true, "");
+            return;
+        }
+        try {
+            Intent i = new Intent(this, OverlayCaptureActivity.class);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+        } catch (Exception e) {
+            notifyInternalAudioState(false, "Could not open audio capture permission.");
+        }
+    }
+
+    private void handleProjectionResult(int resultCode, Intent data) {
+        if (Build.VERSION.SDK_INT < 29 || resultCode != android.app.Activity.RESULT_OK || data == null) {
+            notifyInternalAudioState(false, "Permission cancelled — using microphone instead.");
+            return;
+        }
+        mainHandler.post(() -> startInternalAudioWithConsent(resultCode, data));
+    }
+
+    private void startInternalAudioWithConsent(int resultCode, Intent data) {
+        if (Build.VERSION.SDK_INT < 29) return;
+        stopInternalAudio();
+        try {
+            // Android 14+ requires foreground service type to include MEDIA_PROJECTION before getMediaProjection()
+            Notification notif = buildNotification();
+            boolean hasMic = ContextCompat.checkSelfPermission(this, android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
+            if (Build.VERSION.SDK_INT >= 34) {
+                int fgsType = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE | ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION;
+                if (hasMic) fgsType |= ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE;
+                startForeground(NOTIF_ID, notif, fgsType);
+            } else {
+                int fgsType = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION;
+                if (hasMic) fgsType |= ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE;
+                startForeground(NOTIF_ID, notif, fgsType);
+            }
+
+            MediaProjectionManager mpm = (MediaProjectionManager) getSystemService(Context.MEDIA_PROJECTION_SERVICE);
+            if (mpm == null) {
+                notifyInternalAudioState(false, "MediaProjection unavailable.");
+                return;
+            }
+            internalProjection = mpm.getMediaProjection(resultCode, data);
+            if (internalProjection == null) {
+                notifyInternalAudioState(false, "App audio capture refused.");
+                return;
+            }
+            internalProjection.registerCallback(new MediaProjection.Callback() {
+                @Override public void onStop() { mainHandler.post(() -> stopInternalAudio()); }
+            }, mainHandler);
+
+            final int sr = 16000;
+            AudioPlaybackCaptureConfiguration cfg = new AudioPlaybackCaptureConfiguration.Builder(internalProjection)
+                .addMatchingUsage(AudioAttributes.USAGE_MEDIA)
+                .addMatchingUsage(AudioAttributes.USAGE_GAME)
+                .addMatchingUsage(AudioAttributes.USAGE_UNKNOWN)
+                .build();
+            AudioFormat fmt = new AudioFormat.Builder()
+                .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                .setSampleRate(sr)
+                .setChannelMask(AudioFormat.CHANNEL_IN_MONO)
+                .build();
+            int minBuf = AudioRecord.getMinBufferSize(sr, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
+            int bufBytes = Math.max(minBuf * 2, 4096 * 2);
+            internalAudio = new AudioRecord.Builder()
+                .setAudioFormat(fmt)
+                .setBufferSizeInBytes(bufBytes)
+                .setAudioPlaybackCaptureConfig(cfg)
+                .build();
+            if (internalAudio.getState() != AudioRecord.STATE_INITIALIZED) {
+                stopInternalAudio();
+                notifyInternalAudioState(false, "Could not start app audio capture.");
+                return;
+            }
+            internalAudio.startRecording();
+            internalAudioRunning = true;
+            notifyInternalAudioState(true, "");
+
+            internalAudioThread = new Thread(() -> {
+                byte[] chunk = new byte[4096]; // 2048 Int16 samples (~128 ms @ 16 kHz)
+                while (internalAudioRunning && internalAudio != null) {
+                    int n = 0;
+                    try {
+                        n = internalAudio.read(chunk, 0, chunk.length);
+                    } catch (Exception e) {
+                        break;
+                    }
+                    if (n >= 2048) {
+                        final String b64 = Base64.encodeToString(chunk, 0, n, Base64.NO_WRAP);
+                        mainHandler.post(() -> {
+                            for (OverlayWindow w : windows) {
+                                if (w.webView != null) {
+                                    w.webView.evaluateJavascript("window.__kgInternalAudioPcm&&window.__kgInternalAudioPcm('" + b64 + "',16000)", null);
+                                }
+                            }
+                        });
+                    }
+                }
+            }, "kguitar-ov-audio");
+            internalAudioThread.start();
+        } catch (Exception e) {
+            stopInternalAudio();
+            notifyInternalAudioState(false, "App audio blocked (" + e.getMessage() + ") — using mic.");
+        }
+    }
+
+    private void stopInternalAudio() {
+        boolean was = internalAudioRunning;
+        internalAudioRunning = false;
+        if (internalAudio != null) {
+            try { internalAudio.stop(); } catch (Exception ignored) {}
+            try { internalAudio.release(); } catch (Exception ignored) {}
+            internalAudio = null;
+        }
+        if (internalProjection != null) {
+            try { internalProjection.stop(); } catch (Exception ignored) {}
+            internalProjection = null;
+        }
+        internalAudioThread = null;
+        if (was) notifyInternalAudioState(false, "");
+    }
+
+    private void notifyInternalAudioState(boolean active, String msg) {
+        final String safeMsg = msg == null ? "" : msg.replace("\\", "\\\\").replace("'", "\\'");
+        mainHandler.post(() -> {
+            for (OverlayWindow w : windows) {
+                if (w.webView != null) {
+                    w.webView.evaluateJavascript("window.__kgInternalAudioState&&window.__kgInternalAudioState(" + (active ? "true" : "false") + ",'" + safeMsg + "')", null);
+                }
+            }
+        });
+    }
+
     @Override
     public void onDestroy() {
+        stopInternalAudio();
         instance = null;
         for (OverlayWindow w : new ArrayList<>(windows)) {
             if (w.webView != null) {
@@ -744,6 +902,9 @@ public class OverlayService extends Service {
         @JavascriptInterface public void setFocusable(boolean f) { mainHandler.post(() -> setWindowFocusable(win, f)); }
         @JavascriptInterface public void addBubble(String tab) { mainHandler.post(() -> spawnWindow(tab, true)); }
         @JavascriptInterface public void openMain(String route) { mainHandler.post(() -> openMainApp(route)); }
+        @JavascriptInterface public void startInternalAudio() { mainHandler.post(() -> requestInternalAudio()); }
+        @JavascriptInterface public void stopInternalAudio() { mainHandler.post(() -> OverlayService.this.stopInternalAudio()); }
+        @JavascriptInterface public boolean hasInternalAudio() { return Build.VERSION.SDK_INT >= 29; }
     }
 
     /** Serves Capacitor's bundled web app (`assets/public/...`) directly on https://localhost/. */

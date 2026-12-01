@@ -27,11 +27,16 @@ export interface NativeOverlayJsBridge {
   setFocusable(focusable: boolean): void
   addBubble?(tab: string): void
   openMain(route: string): void
+  startInternalAudio?(): void
+  stopInternalAudio?(): void
+  hasInternalAudio?(): boolean
 }
 
 declare global {
   interface Window {
     KGOverlayBridge?: NativeOverlayJsBridge
+    __kgInternalAudioPcm?: (b64: string, sampleRate: number) => void
+    __kgInternalAudioState?: (active: boolean, msg: string) => void
   }
 }
 
@@ -246,3 +251,72 @@ export function formatTrailForJam(trail: TrailChord[]): string[] {
   if (!trail.length) return []
   return trail.slice(-8).map(t => t.symbol)
 }
+
+/** Decode Base64 little-endian Int16 PCM chunk from Android AudioPlaybackCapture into normalized Float32 samples. */
+export function decodeInt16PcmBase64(b64: string): Float32Array {
+  const bin = atob(b64)
+  const samples = Math.floor(bin.length / 2)
+  const out = new Float32Array(samples)
+  for (let i = 0; i < samples; i++) {
+    const lo = bin.charCodeAt(i * 2)
+    const hi = bin.charCodeAt(i * 2 + 1)
+    let v = (hi << 8) | lo
+    if (v >= 0x8000) v -= 0x10000
+    out[i] = v / 32768
+  }
+  return out
+}
+
+/** Fast in-place radix-2 Cooley-Tukey FFT returning dB magnitude bins (matching WebAudio AnalyserNode scale). */
+export function computeDbSpectrum(timeSamples: Float32Array, fftSize = 2048): Float32Array {
+  const n = fftSize
+  const re = new Float32Array(n)
+  const im = new Float32Array(n)
+  const copyLen = Math.min(n, timeSamples.length)
+  for (let i = 0; i < copyLen; i++) {
+    const win = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (copyLen - 1)))
+    re[i] = timeSamples[i] * win
+  }
+  // Bit-reversal permutation
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1
+    for (; j & bit; bit >>= 1) j ^= bit
+    j ^= bit
+    if (i < j) {
+      const tr = re[i]; re[i] = re[j]; re[j] = tr
+    }
+  }
+  // Butterfly stages
+  for (let len = 2; len <= n; len <<= 1) {
+    const ang = (-2 * Math.PI) / len
+    const wRe = Math.cos(ang)
+    const wIm = Math.sin(ang)
+    const half = len >> 1
+    for (let i = 0; i < n; i += len) {
+      let curRe = 1
+      let curIm = 0
+      for (let j = 0; j < half; j++) {
+        const uRe = re[i + j]
+        const uIm = im[i + j]
+        const vRe = re[i + j + half] * curRe - im[i + j + half] * curIm
+        const vIm = re[i + j + half] * curIm + im[i + j + half] * curRe
+        re[i + j] = uRe + vRe
+        im[i + j] = uIm + vIm
+        re[i + j + half] = uRe - vRe
+        im[i + j + half] = uIm - vIm
+        const nextRe = curRe * wRe - curIm * wIm
+        curIm = curRe * wIm + curIm * wRe
+        curRe = nextRe
+      }
+    }
+  }
+  const bins = n >> 1
+  const out = new Float32Array(bins)
+  const scale = 2 / n
+  for (let i = 0; i < bins; i++) {
+    const mag = Math.hypot(re[i], im[i]) * scale
+    out[i] = mag > 1e-7 ? 20 * Math.log10(mag) : -140
+  }
+  return out
+}
+
