@@ -46,6 +46,10 @@ export interface CourseLesson {
   /** earlier lessons this one builds on */
   builds?: string[]
   topics: string[]
+  /** course track: theory (default) or fingerstyle mastery */
+  track?: 'theory' | 'fingerstyle'
+  /** optional link to Create Studio pre-locked to this lesson's style & level */
+  createPractice?: { style: string; tonic: string; difficulty: 'beginner' | 'regular'; label: string }
   steps: Step[]
 }
 

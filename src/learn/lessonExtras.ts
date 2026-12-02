@@ -12,6 +12,7 @@ export type LessonEx = { label: string } & (
   | { tab: 'alphabetA' | 'alphabetE' | 'octaves' | 'durations' | 'intervals' | 'counting' | 'shuffle' | 'octaveWalk' | 'octaveDyads' | 'octaveCross' | 'keyTriads' | 'keyTriadsEmb' }
   | { tool: 'ear' | 'circle' | 'caged' | 'changes' | 'bends' | 'jam' }
   | { example: string }
+  | { compose: { style: string; tonic: string; difficulty: 'beginner' | 'regular'; chordLayer?: boolean; bars?: number; seed?: number; title?: string } }
 )
 /** video = the guitar one; uke = for tenor ukulele (GCEA); bari = for baritone (DGBE), else the guitar one (same top 4 strings) */
 export interface LessonExtra { video?: LessonVideo; uke?: LessonVideo; bari?: LessonVideo; exercises: LessonEx[] }

@@ -11,6 +11,7 @@ import { stars, usePracticeTimer } from '../learn/progress'
 import { Ico } from '../components/Icon'
 import { askAssistant } from '../assistant/bus'
 import { useScreenInfo } from '../assistant/screen'
+import { openCreate } from '../nav'
 import { STEP_LABEL, type CourseLesson, type Step, type Task, type WorkedExample } from './types'
 import { REVIEW_DAYS, finishLesson, lessonProgress, nextReviewAt, reviewDone, reviewDue, setAt, stepDone, toggleDay } from './progress'
 import { Fretboard } from '../components/Fretboard'
@@ -244,6 +245,25 @@ export function DeepLessonView({ lesson, inst, onExit, onGo, onExercise }: { les
         </div>
         {inst.id !== 'guitar' && <p className="notice small" style={{ margin: 0 }}>The pictures, tabs and quizzes follow your {inst.label.toLowerCase()}'s tuning; the string names in the text are the guitar's.</p>}
         <div className="deep-bar" aria-label={`${pct}% done`}><span style={{ width: `${pct}%` }} /></div>
+        {lesson.createPractice && (
+          <div className="row" style={{ gap: 8, marginTop: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+            <button
+              className="btn sm primary"
+              data-tour="course-to-create"
+              onClick={() => openCreate({
+                tab: 'write',
+                style: lesson.createPractice!.style,
+                tonic: lesson.createPractice!.tonic,
+                difficulty: lesson.createPractice!.difficulty,
+                chordLayer: true,
+                bars: 4,
+                banner: `From "${lesson.title}" — roll unlimited fresh etudes in this exact style!`,
+              })}
+            >
+              <Ico n="sparkle" /> {lesson.createPractice.label} →
+            </button>
+          </div>
+        )}
       </header>
       {card}
       {p.done && !justDone && nextReview && due < 0 && <p className="small muted" style={{ margin: 0 }}><Ico n="calendar" /> Finished. Next review: {new Date(nextReview).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}.</p>}

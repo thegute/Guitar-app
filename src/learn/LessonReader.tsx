@@ -10,6 +10,7 @@ import type { Instrument } from '../instrument'
 import { CHAPTERS, LESSONS, chaptersFor, lessonById, lessonsFor, type Block, type Lesson } from './lessons'
 import { Ico } from '../components/Icon'
 import { COURSE } from '../course'
+import { FingerstyleCourseCard } from '../course/FingerstyleCourseCard'
 import { lessonProgress } from '../course/progress'
 import { InYourBooks } from '../books/InYourBooks'
 import { addXp, bump, logDone, usePracticeTimer } from './progress'
@@ -329,6 +330,7 @@ export function LessonList({ onOpen, onExit, instId }: { onOpen: (id: string) =>
           : 'Short lessons written for guitar and ukulele, following the chapters of Offtonic Theory, a free online textbook (each lesson links to its chapter if you want the full version). Every lesson has sounds to tap and something to try.'}
       </p>
       {COURSE.length > 0 && <CourseLevels onOpen={onOpen} />}
+      <FingerstyleCourseCard onOpen={onOpen} />
       <h2 className="course-earlier">Earlier lessons <span className="small muted">(topics the course hasn\'t reached yet)</span></h2>
       <button className="continue-card" onClick={() => onOpen(nxt.id)}>
         <span className="small muted">{read.size ? 'Continue with' : 'Start with'}</span>

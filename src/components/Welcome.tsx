@@ -110,8 +110,9 @@ export function Welcome({ onDone }: { onDone: (then?: 'guide' | 'play') => void 
             <h2>You're set</h2>
             <p>Start with the tour (two minutes, shows what everything does), or jump in: open a song from the <b>Songbook</b> in <b>Play</b>, tap <b>Listen</b> and play.</p>
             <div className="stack" style={{ gap: 8 }}>
-              <button className="btn primary big" onClick={() => void finish('guide')}>Show me around</button>
-              <button className="btn big" onClick={() => void finish('play')}>Start playing</button>
+              <button className="btn primary big" onClick={() => { void finish('play'); setTimeout(() => { import('../tour/bus').then(m => m.startTour()) }, 120) }}>▶ Watch Interactive Guided Tour</button>
+              <button className="btn big" onClick={() => void finish('guide')}>Read the manual</button>
+              <button className="btn ghost" onClick={() => void finish('play')}>Start playing</button>
             </div>
           </>
         )}

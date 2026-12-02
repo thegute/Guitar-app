@@ -51,6 +51,8 @@ import { JumpBackIn } from '../components/JumpBackIn'
 import { LESSONS, REPLACED, lessonsFor } from './lessons'
 import { courseLesson } from '../course'
 import { DeepLessonView } from '../course/DeepLessonView'
+import { FingerstyleCourseCard } from '../course/FingerstyleCourseCard'
+import { compose } from '../compose'
 import { BooksPage } from '../books/BooksPage'
 import { useBooks } from '../books/useBooks'
 import { lastBackup } from '../backup'
@@ -159,6 +161,33 @@ export function LearnScreen() {
     if ('songbook' in ex) { void openSongbook(ex.songbook.song, ex.songbook.part); return }
     if ('example' in ex) {
       void refreshBuiltIn(exampleDoc(ex.example, inst.tuning.notes)).then(openInPlay)
+      return
+    }
+    if ('compose' in ex) {
+      const c = ex.compose
+      const made = compose({
+        style: c.style,
+        part: 'melody',
+        tonic: c.tonic,
+        bars: c.bars ?? 4,
+        level: c.difficulty === 'beginner' ? 1 : 2,
+        difficulty: c.difficulty,
+        chordLayer: c.chordLayer ?? true,
+        seed: c.seed ?? 7,
+        tuning: inst.midis,
+        instId: inst.id,
+      })
+      if (c.title) made.song.title = c.title
+      openInPlay({
+        id: `course:fs:${c.style}:${c.tonic}:${c.difficulty}:${c.seed ?? 7}`,
+        title: made.song.title,
+        source: 'lesson',
+        inst: inst.id,
+        song: made.song,
+        key: { root: c.tonic, minor: made.minor },
+        createMeta: { style: c.style, difficulty: c.difficulty, chordLayer: c.chordLayer ?? true, part: 'melody', seed: c.seed ?? 7, tonic: c.tonic, chords: made.chords },
+        updated: Date.now(),
+      })
       return
     }
     let song: Song | null = null
@@ -396,6 +425,9 @@ export function LearnScreen() {
 
       {page === 'course' && (
         <WinArea area="learnCourse" className="win-cols course-cols">
+            <Win id="fingerstyle-course" title="Fingerstyle Mastery: Beginner → Advanced" className="panel">
+              <FingerstyleCourseCard onOpen={id => push({ k: 'deep', id })} />
+            </Win>
             {inst.id === 'guitar' ? (
             <Win id="path" title="Zero to Hero: your guitar plan" className="panel path">
               <ZeroToHero onRecordings={() => push({ k: 'recordings' })} />

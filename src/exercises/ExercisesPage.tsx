@@ -11,7 +11,7 @@ import { ProgressionTabs } from '../components/ProgressionTabs'
 import { KeyPicker, Chips, usePersist } from '../components/Controls'
 import { ExerciseBrowser } from './ExerciseBrowser'
 import { STARTER_PROGS, jamProgression, starterProgression } from '../tabs/fromProgression'
-import { openInPlay } from '../nav'
+import { openCreate, openInPlay } from '../nav'
 import { refreshBuiltIn, saveSong, type SongDoc } from '../tabs/library'
 import { EXAMPLES, exampleDoc } from '../tabs/examples'
 import { useInstrument } from '../instrument'
@@ -56,7 +56,13 @@ export function ExercisesPage() {
         <WinArea area="ex-make">
           <Win id="ex-picking" title="Fingerpicking patterns" className="panel"><PickingSection onOpen={saveOpen} /></Win>
           <Win id="ex-chain" title="Lick chainer" className="panel"><LickChainer onOpen={saveOpen} /></Win>
-          <Win id="ex-licks" title="Tab maker: licks, chord melodies, riffs" className="panel"><TabMakerPanel onOpen={saveOpen} jam={jamProgression()} /></Win>
+          <Win id="ex-licks" title="Tab maker: licks, chord melodies, riffs" className="panel">
+            <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, flexWrap: 'wrap', gap: 6 }}>
+              <span className="small muted">The upgraded Chord-Melody Studio (8 fingerstyle styles, YouTube Song → Tab, Beginner/Regular &amp; Floating Hand) now has its own <b>Create</b> tab!</span>
+              <button className="btn primary sm" onClick={() => openCreate({ tab: 'write' })}>Open Create Studio →</button>
+            </div>
+            <TabMakerPanel onOpen={saveOpen} jam={jamProgression()} />
+          </Win>
           <Win id="ex-examples" title="Example songs" className="panel">
             <ul className="song-list">
               {EXAMPLES.filter(e => e.for === inst.id || e.for === 'any').map(e => (

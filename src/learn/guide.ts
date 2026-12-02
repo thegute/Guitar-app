@@ -199,6 +199,18 @@ export const GUIDE: GuideSection[] = [
     ],
   },
   {
+    id: 'create', title: 'Create Studio & Fingerstyle Mastery', intro: 'Write chord melodies, arrange YouTube songs, hum sketches, and master fingerstyle.',
+    why: 'One connected studio with Floating Hand and right-hand p-i-m-a guidance.',
+    when: 'Whenever you want to arrange a song, compose in a fingerstyle style, or train fingerstyle.',
+    items: [
+      { title: 'Write Studio & 8 Fingerstyle Styles', text: 'Create → Write composes in Marco Cirillo, Travis/Chet, Boom-Chuck (Tommy Emmanuel), Pop, Folk, Celtic, Jazz CM, and Ballad. Toggle Beginner/Regular and Melody/+Chord layer, lock melody/chords, re-roll bars, and A/B compare.', go: { jam: 'tab' } },
+      { title: 'Song → Tab (In-App YouTube Search)', text: 'Create → Song → Tab searches YouTube with your key, picks a section and optional chord sheet, lets you fix notes, and arranges Beginner or Regular fingerstyle with prep lessons.', go: { jam: 'tab' } },
+      { title: 'Sketchpad, Motif Vault & Remix', text: 'Hum or play into Sketchpad to auto-harmonize chords, save phrases in Motifs, and Remix any song into another fingerstyle style under Creations.', go: { jam: 'tab' } },
+      { title: 'Fingerstyle Mastery Course (4 Levels)', text: 'Learn → Course adds 16 deep lessons (Beginner → Advanced) with videos, playable drills, p-i-m-a cues, and Create links.', go: { learn: 'course' } },
+      { title: 'Live Interactive Guided Tour (Sulafat AI Voice)', text: 'Settings → Manual → Watch Interactive Guided Tour opens real screens, spotlights live buttons, and narrates each step with Sulafat.', go: { settings: 'manual' } },
+    ],
+  },
+  {
     id: 'tips', title: 'Tips for getting good', intro: 'What actually makes you better, fastest.',
     why: 'Knowing how to practise matters as much as what you practise.',
     when: 'Read them once, then come back whenever progress feels slow.',

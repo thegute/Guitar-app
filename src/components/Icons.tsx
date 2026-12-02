@@ -60,3 +60,6 @@ export const IconPencil = () => (
 export const IconSearch = () => (
   <svg viewBox="0 0 24 24" {...s}><circle cx="10.5" cy="10.5" r="6" /><path d="M15 15l5.5 5.5" /></svg>
 )
+export const IconCreate = () => (
+  <svg viewBox="0 0 24 24" {...s}><path d="M12 3l1.8 4.6L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.9z" /><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" /><path d="M5 16l.6 1.5L7 18l-1.4.5L5 20l-.6-1.5L3 18l1.4-.5z" /></svg>
+)

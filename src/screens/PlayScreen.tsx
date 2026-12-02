@@ -18,7 +18,8 @@ import { defaultTrack, flatten, playable, trackPickup, type SongNote, type SongT
 import { detectKey, improvisationScales, type KeyGuess } from '../tabs/keyDetect'
 import { chordInfo, chordTimeline, guessBarChords, keyScalePcs } from '../tabs/harmony'
 import { docInstrument, getSong, listSongs, saveSong, type SongDoc } from '../tabs/library'
-import { go, onOpenSong, takePendingDoc, onPlayAction, takePlayAction } from '../nav'
+import { go, onOpenSong, openCreate, takePendingDoc, onPlayAction, takePlayAction } from '../nav'
+import { extractMelodyFromSong } from '../compose'
 import type { PlayAction, PlayFocus } from '../search/types'
 import { useBack } from '../back'
 import { useGetReady } from '../components/GetReady'
@@ -1476,7 +1477,38 @@ export function PlayScreen() {
             else if (r.next.kind === 'faster') { setSpeed(r.next.speed ?? 1); restart(); countUse('play:report') }
             else restart()
             setReport(null)
-          }} onAgain={() => restart()} onThenNow={() => { if (doc) void thenNowFor(doc.id).then(p => { if (p) setTvn(p) }) }} />
+          }} onAgain={() => restart()} onThenNow={() => { if (doc) void thenNowFor(doc.id).then(p => { if (p) setTvn(p) }) }}
+            onDrillTrouble={doc && report.bars.length > 0 ? () => {
+              const ext = extractMelodyFromSong(doc.song)
+              openCreate({
+                tab: 'write',
+                style: doc.createMeta?.style ?? 'fingerstyle',
+                tonic: doc.key?.root ?? 'G',
+                mode: doc.key?.minor ? 'minor' : 'major',
+                chords: ext.chords.slice(Math.max(0, report.bars[0]), Math.max(0, report.bars[0]) + 4),
+                bars: 4,
+                difficulty: 'beginner',
+                chordLayer: true,
+                banner: `4-bar trouble-spot warm-up for bar ${report.bars[0] + 1} of "${doc.title}"`,
+              })
+            } : undefined}
+            onLevelUp={doc?.createMeta?.difficulty === 'beginner' && report.score >= 90 && (report.mode === 'wait' || report.speed >= 0.75) ? () => {
+              const ext = extractMelodyFromSong(doc.song)
+              openCreate({
+                tab: 'write',
+                style: doc.createMeta!.style,
+                tonic: doc.createMeta!.tonic ?? doc.key?.root ?? 'G',
+                mode: (doc.createMeta!.mode as 'major' | 'minor' | undefined) ?? (doc.key?.minor ? 'minor' : 'major'),
+                chords: ext.chords,
+                bars: Math.min(16, Math.max(4, ext.bars)),
+                lockedMelody: ext.melody,
+                difficulty: 'regular',
+                chordLayer: true,
+                title: doc.title.replace(/Beginner/i, 'Regular'),
+                banner: `Level-up unlocked! Here is the full Regular version of "${doc.title}" with richer voicings & bass motion.`,
+              })
+            } : undefined}
+          />
         )}
         {take && !recording && (
           <div className="take-bar" role="group" aria-label="Your recording">
@@ -1673,7 +1705,7 @@ export function PlayScreen() {
 }
 
 /** After a whole run: the score, how it compares, the bars that went wrong (lit up on the tab) and one next step. */
-function ReportCard({ r, onNext, onAgain, onClose, onThenNow }: { r: Report & { take?: 'first' | 'now' }; onNext: () => void; onAgain: () => void; onClose: () => void; onThenNow: () => void }) {
+function ReportCard({ r, onNext, onAgain, onClose, onThenNow, onDrillTrouble, onLevelUp }: { r: Report & { take?: 'first' | 'now' }; onNext: () => void; onAgain: () => void; onClose: () => void; onThenNow: () => void; onDrillTrouble?: () => void; onLevelUp?: () => void }) {
   const diff = r.prev !== undefined ? r.score - r.prev : null
   const t = r.timing
   const tone = r.score >= 90 ? 'great' : r.score >= 75 ? 'good' : r.score >= 50 ? 'ok' : 'low'
@@ -1692,6 +1724,8 @@ function ReportCard({ r, onNext, onAgain, onClose, onThenNow }: { r: Report & { 
         {r.take === 'first' && <span className="small muted">Your first try is kept on this phone for Then vs now.</span>}
         <span className="report-btns">
           <button className="btn primary" onClick={onNext}>{r.next.label}</button>
+          {onLevelUp && <button className="btn primary" onClick={onLevelUp}><Ico n="sparkle" /> Unlock Regular version →</button>}
+          {onDrillTrouble && <button className="btn sm" onClick={onDrillTrouble}>Drill trouble bars in Create</button>}
           {r.take === 'now' && <button className="btn tvn-btn" onClick={onThenNow} data-testid="tvn-open"><Ico n="headphones" /> Then vs now</button>}
           {r.next.kind !== 'again' && r.next.kind !== 'learned' && <button className="btn" onClick={onAgain}>Play again</button>}
         </span>

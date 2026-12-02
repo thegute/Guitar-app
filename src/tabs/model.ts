@@ -10,6 +10,8 @@ export interface SongNote {
   midi: number
   /** technique hint shown next to the number: h, p, /, \, b, ~, x */
   tech?: string
+  /** right-hand fingerstyle plucking cue: p (thumb), i (index), m (middle), a (ring) */
+  pima?: 'p' | 'i' | 'm' | 'a'
 }
 export interface SongStep {
   notes: SongNote[]

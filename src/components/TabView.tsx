@@ -84,18 +84,22 @@ interface BarProps {
   strum: StrumPattern | null
   /** a trouble bar from the last run (the report card lights it up) */
   mark?: boolean
+  /** show right-hand fingerstyle p-i-m-a plucking cues below the tab */
+  pimaRow?: boolean
 }
 
 const RHYTHM_H = 30
-const BarView = memo(function BarView({ bar, index, start, nStr, tuning, mode, flats, cursor, states, chords, widths, first, final, last, flash, flashKey, loop, selecting, onTap, onBar, lyricRow, rhythmRow, offs, strum, mark }: BarProps) {
+const PIMA_H = 15
+const BarView = memo(function BarView({ bar, index, start, nStr, tuning, mode, flats, cursor, states, chords, widths, first, final, last, flash, flashKey, loop, selecting, onTap, onBar, lyricRow, rhythmRow, offs, strum, mark, pimaRow }: BarProps) {
   const xs: number[] = []
   let x = PAD_L
   for (const w of widths) { xs.push(x + w / 2); x += w }
   const width = Math.max(44, x + PAD_R)
-  const height = TOP + (nStr - 1) * GAP + BOTTOM + (lyricRow ? 20 : 0) + (rhythmRow ? RHYTHM_H : 0)
+  const height = TOP + (nStr - 1) * GAP + BOTTOM + (lyricRow ? 20 : 0) + (rhythmRow ? RHYTHM_H : 0) + (pimaRow ? PIMA_H : 0)
   const y = (s: number) => TOP + (nStr - 1 - s) * GAP
   const yTop = y(nStr - 1)
   const yBot = y(0)
+  const yPima = yBot + BOTTOM + (rhythmRow ? RHYTHM_H : 0) + 10
   return (
     <svg className={`tab-bar${selecting ? ' selecting' : ''}`} data-bar={index} width={width} height={height} viewBox={`0 0 ${width} ${height}`}
       onClick={selecting ? () => onBar(index) : undefined}>
@@ -105,8 +109,12 @@ const BarView = memo(function BarView({ bar, index, start, nStr, tuning, mode, f
       {(loop === 'end' || loop === 'both') && <path className="tab-loopmark" d={`M${width - 2},${yTop - 12} h-10 M${width - 2},${yTop - 12} v${yBot - yTop + 24} M${width - 2},${yBot + 12} h-10`} />}
       {first && <text className="tab-barno" x={3} y={10}>{index + 1}</text>}
       {first && bar.steps[0]?.section && <text className="tab-section" x={index + 1 >= 10 ? 18 : 13} y={10}>{bar.steps[0].section}</text>}
-      {lyricRow && bar.steps.map((st, i) => st.lyric ? <text key={`l${i}`} className="tab-lyric" x={xs[i] - widths[i] / 2 + 3} y={yBot + BOTTOM + 14 + (rhythmRow ? RHYTHM_H : 0)}>{st.lyric}</text> : null)}
+      {lyricRow && bar.steps.map((st, i) => st.lyric ? <text key={`l${i}`} className="tab-lyric" x={xs[i] - widths[i] / 2 + 3} y={yBot + BOTTOM + 14 + (rhythmRow ? RHYTHM_H : 0) + (pimaRow ? PIMA_H : 0)}>{st.lyric}</text> : null)}
       {rhythmRow && <Rhythm steps={bar.steps} xs={xs} widths={widths} offs={offs} y0={yBot + 7} strum={strum} />}
+      {pimaRow && bar.steps.map((st, i) => {
+        const lbl = [...st.notes].sort((a, b) => a.string - b.string).map(n => n.pima).filter(Boolean).join('')
+        return lbl ? <text key={`pm${i}`} className="tab-pima" x={xs[i]} y={yPima} textAnchor="middle">{lbl}</text> : null
+      })}
       {Array.from({ length: nStr }, (_, s) => (
         <line key={s} x1={0} x2={width} y1={y(s)} y2={y(s)} className="tab-line" />
       ))}
@@ -311,9 +319,11 @@ interface Props {
   strum?: StrumPattern | null
   /** bars to light up as trouble spots (from the report card) */
   marks?: number[]
+  /** show right-hand p-i-m-a cues when the tab carries fingerstyle annotations (default true) */
+  showPima?: boolean
 }
 
-export function TabView({ track, mode, flats, cursor, playing, states, version, spans, flash, loop, selecting = false, onTap, onBar = () => {}, zoom: zoomProp, onZoom, meter = 4, counts = false, strum = null, marks }: Props) {
+export function TabView({ track, mode, flats, cursor, playing, states, version, spans, flash, loop, selecting = false, onTap, onBar = () => {}, zoom: zoomProp, onZoom, meter = 4, counts = false, strum = null, marks, showPima = true }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   // pinch to zoom: Play owns the size (A−/A+); previews keep their own
   const [ownZoom, setOwnZoom] = useState(1)
@@ -371,6 +381,7 @@ export function TabView({ track, mode, flats, cursor, playing, states, version, 
   }), [track, meter])
   const sheet = useMemo(() => track.bars.every(b => b.steps.every(s => !s.notes.length || !!s.chord)) && track.bars.some(b => b.steps.some(s => s.chord)), [track])
   const rhythmRow = sheet ? !!strum : counts
+  const hasPima = useMemo(() => showPima && track.bars.some(b => b.steps.some(s => s.notes.some(n => !!n.pima))), [track, showPima])
 
   // bars with nothing to play in a row become one rest block (runOf: bar → the run it's in, or -1)
   const { runs, runOf } = useMemo(() => {
@@ -495,6 +506,7 @@ export function TabView({ track, mode, flats, cursor, playing, states, version, 
                 onBar={onBar}
                 lyricRow={lyricRow}
                 rhythmRow={rhythmRow}
+                pimaRow={hasPima}
                 offs={offsets[i].slice(p.from, p.to)}
                 strum={sheet ? strum : null}
               />

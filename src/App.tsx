@@ -5,8 +5,9 @@ import { PlayScreen } from './screens/PlayScreen'
 import { ToolsScreen } from './screens/ToolsScreen'
 import { SongsScreen } from './screens/SongsScreen'
 import { LearnScreen } from './learn/LearnScreen'
+import { CreateScreen } from './create/CreateScreen'
 import { CelebrationLayer } from './learn/Celebration'
-import { IconGear, IconLearn, IconMenu, IconProgression, IconSearch, IconSongs, IconTools } from './components/Icons'
+import { IconCreate, IconGear, IconLearn, IconMenu, IconProgression, IconSearch, IconSongs, IconTools } from './components/Icons'
 import { ArtThumb } from './components/Art'
 import { PsyBackdrop } from './components/PsyArt'
 import { setNavHidden, useMedia, useUi } from './ui'
@@ -33,11 +34,13 @@ import { dailyGoalMin, todayLog, useProgress } from './learn/progress'
 import { ACTION_LABEL, onPedal, type PedalAction } from './controls/pedals'
 import { ShareInbox } from './components/ShareInbox'
 import { Welcome, needsWelcome, openGuide } from './components/Welcome'
+import { GuidedTour } from './tour/GuidedTour'
 
 const TABS: { id: Tab; label: string; icon: () => JSX.Element }[] = [
   { id: 'songs', label: 'Songs', icon: IconSongs },
   { id: 'learn', label: 'Learn', icon: IconLearn },
   { id: 'progressions', label: 'Jam', icon: IconProgression },
+  { id: 'create', label: 'Create', icon: IconCreate },
   { id: 'tools', label: 'Tools', icon: IconTools },
 ]
 
@@ -160,6 +163,7 @@ export default function App() {
         {tab === 'play' && <PlayScreen key={inst.id} />}
         {tab === 'songs' && <SongsScreen key={inst.id} />}
         {tab === 'learn' && <LearnScreen key={inst.id} />}
+        {tab === 'create' && <CreateScreen key={inst.id} />}
         {tab === 'tools' && <ToolsScreen page={toolPage} onPage={setToolPage} scaleJump={scaleJump} jump={jump} />}
         {tab === 'progressions' && (
           <JamScreen key={jump} onOpenScale={(root, scale) => { setScaleJump({ root, scale }); setToolPage('scales'); setTab('tools') }} />
@@ -167,9 +171,9 @@ export default function App() {
         </>}
         {(gear || tab !== 'play') && <NowPlaying key={`${inst.id}:${tab}`} instId={inst.id} />}
       </main>
-      <nav className={`nav${drawer ? ' drawer' : ''}`} aria-label="Sections" onPointerDown={navDown} onPointerMove={navMove} onPointerUp={navUp} onPointerCancel={navUp}>
+      <nav className={`nav${drawer ? ' drawer' : ''}`} aria-label="Sections" data-tour="nav-bar" onPointerDown={navDown} onPointerMove={navMove} onPointerUp={navUp} onPointerCancel={navUp}>
         {TABS.map(t => (
-          <button key={t.id} aria-current={tab === t.id || (t.id === 'songs' && tab === 'play' && !gear) ? 'page' : undefined} onClick={() => {
+          <button key={t.id} data-tour={`nav-${t.id}`} aria-current={tab === t.id || (t.id === 'songs' && tab === 'play' && !gear) ? 'page' : undefined} onClick={() => {
             // tapping the section you're in takes you back to its start (Learn's home, the top of the page)
             if (tab === t.id) { window.dispatchEvent(new CustomEvent('kg:navTop', { detail: t.id })); document.getElementById('main')?.scrollTo({ top: 0, behavior: 'smooth' }) }
             cameFrom.current = null
@@ -182,11 +186,11 @@ export default function App() {
             {t.label}
           </button>
         ))}
-        <button className="nav-search" onClick={() => { setSearch({}); setDrawer(false) }} aria-label="Search or ask KGuitar" title="Search or ask (/)">
+        <button className="nav-search" data-tour="nav-ask" onClick={() => { setSearch({}); setDrawer(false) }} aria-label="Search or ask KGuitar" title="Search or ask (/)">
           <span className="nav-icon"><IconSearch /></span>
           Ask
         </button>
-        <button className="nav-gear" aria-current={gear ? 'page' : undefined} onClick={() => { setGear(g => (g ? null : {})); setDrawer(false) }} aria-label="Settings and the manual" title="Settings, floating cards and the manual" data-testid="nav-gear">
+        <button className="nav-gear" data-tour="nav-settings" aria-current={gear ? 'page' : undefined} onClick={() => { setGear(g => (g ? null : {})); setDrawer(false) }} aria-label="Settings and the manual" title="Settings, floating cards and the manual" data-testid="nav-gear">
           <span className="nav-icon"><IconGear /></span>
           Settings
         </button>
@@ -212,6 +216,7 @@ export default function App() {
       {welcome && <Welcome onDone={then => { setWelcome(false); if (then === 'guide') openGuide(); else setTab('play') }} />}
       <ShareInbox />
       <CelebrationLayer />
+      <GuidedTour />
     </div>
   )
 }

@@ -50,6 +50,7 @@ const play = async page => { await page.waitForSelector('.tab-note', { timeout: 
   S.today = await shot(browser, { 'kg:tab2': '"learn"' }, p => p.waitForSelector('.today-card'), 'today')
   S.course = await shot(browser, { 'kg:tab2': '"learn"' }, async p => { await explore(p); await p.click('.tool:has-text("Theory")'); await p.locator('[data-testid=deep-preview]').click(); await p.locator('[data-testid=deep-next]').click(); await p.locator('[data-testid=deep-next]').click() }, 'course')
   S.jam = await shot(browser, { 'kg:tab2': '"progressions"' }, p => p.waitForSelector('.jam-choices'), 'jam')
+  S.create = await shot(browser, { 'kg:tab2': '"create"' }, p => p.waitForSelector('.create-screen'), 'create')
   S.helper = await shot(browser, { 'kg:tab2': '"learn"' }, async p => { await p.waitForSelector('.today-card'); await p.locator('.ask-bubble').click(); await p.waitForSelector('.search-sheet') }, 'helper')
   S.tuner = await shot(browser, { 'kg:tab2': '"tools"' }, p => p.waitForSelector('.subtabs'), 'tuner')
   S.books = await shot(browser, { 'kg:tab2': '"learn"' }, async p => { await explore(p); await p.click('.tool:has-text("My books")') }, 'books')
@@ -61,14 +62,15 @@ const play = async page => { await page.waitForSelector('.tab-note', { timeout: 
     ['game', 'Game Mode', 'The game button turns the tab into a highway with a bouncing ball, like a game. Score stars, beat your best, slow it down until it\'s easy.'],
     ['add', 'Add your own songs', 'Songs → **Add a song**: type a song name, paste a YouTube or tab link, paste a tab, or pick a Guitar Pro file, a PDF, a picture or a recording. One box does it all.'],
     ['today', 'Practise every day', 'Tap **Learn**. Today shows a short plan made for you, your streak and your goal. Five minutes counts, with or without the guitar.'],
-    ['course', 'Learn the theory', 'Learn → Explore → **Theory lessons**: deep lessons step by step, with sounds, pictures of the neck, ear training, a practice week and checks.'],
-    ['jam', 'Jam with a band', 'Tap **Jam**: **Play with a band** (chord progressions with drums and bass), **Make a beat**, or **Loop myself** (a 4-track looper).'],
+    ['course', 'Theory & Fingerstyle Mastery', 'Learn → **Course**: the 4-level Fingerstyle Mastery course (Beginner → Advanced, 16 deep lessons with YouTube videos & drills) plus the Theory course.'],
+    ['create', 'Create Studio', 'Tap **Create**: write chord melodies in 8 fingerstyle styles (Marco Cirillo, Travis/Chet, Boom-Chuck Tommy Emmanuel, Pop, Folk, Celtic, Jazz, Ballad), toggle Beginner/Regular & Melody/+Chord layer, search YouTube songs to arrange, or hum ideas in Sketchpad.'],
+    ['jam', 'Jam with a band', 'Tap **Jam**: **Play with a band** (chord progressions with drums and bass), **Make a beat**, or **Loop myself** (a 4-track looper) — and send chords or loops straight to Create.'],
     ['helper', 'Ask anything', 'The **✨** bubble is your helper: ask how to do something, or a guitar question. A glowing dot means it has a tip for the screen you\'re on.'],
     ['tuner', 'Tune up', 'Tap **Tools** for the tuner, metronome, chords and scales.'],
-    ['settings', 'Make it yours', 'The **gear** opens Settings: your instrument, how you plug in (phone mic or USB), sounds, look and backup.'],
+    ['settings', 'Make it yours', 'The **gear** opens Settings: your instrument, how you plug in (phone mic or USB), sounds, look, backup, and the **Interactive Guided Tour (Sulafat AI Voice)** in Manual.'],
   ]
   const md = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
-  const SEC_SHOT = { start: 'today', play: 'play', learn: 'course', jam: 'jam', tools: 'tuner', gear: 'settings' }
+  const SEC_SHOT = { start: 'today', play: 'play', learn: 'course', jam: 'jam', create: 'create', tools: 'tuner', gear: 'settings' }
   const art = fs.existsSync(path.join(ROOT, 'public', 'art.jpg')) ? `data:image/jpeg;base64,${fs.readFileSync(path.join(ROOT, 'public', 'art.jpg')).toString('base64')}` : ''
   const html = `<!doctype html><html><head><meta charset="utf-8"><title>KGuitar manual</title><style>
     @page { size: A4; margin: 16mm 14mm; }

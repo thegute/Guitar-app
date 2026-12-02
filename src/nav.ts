@@ -2,10 +2,11 @@
 import type { SongDoc } from './tabs/library'
 import type { Go } from './learn/path'
 import type { PlayAction } from './search/types'
+import { emitCreateIntent, type CreateIntent } from './create/store'
 
 /** The main sections in the nav bar. */
-export type Tab = 'play' | 'songs' | 'learn' | 'progressions' | 'tools'
-export const TAB_IDS: Tab[] = ['play', 'songs', 'learn', 'progressions', 'tools']
+export type Tab = 'play' | 'songs' | 'learn' | 'progressions' | 'create' | 'tools'
+export const TAB_IDS: Tab[] = ['play', 'songs', 'learn', 'progressions', 'create', 'tools']
 /** The pages inside Tools. */
 export type ToolPage = 'tuner' | 'metronome' | 'chords' | 'scales'
 export type Destination = Tab | ToolPage
@@ -45,10 +46,16 @@ export function takePendingDoc(): SongDoc | null {
 
 /** Open the Songs tab at one of its pages ('mine', 'songbook', 'practice' or 'add'). */
 /** Choose the page (sub-tab) a screen opens on next time it appears. */
-export function setSubPage(screen: 'songs' | 'learn' | 'jam' | 'settings', page: string) {
+export function setSubPage(screen: 'songs' | 'learn' | 'jam' | 'create' | 'settings', page: string) {
   try { localStorage.setItem(`kg:sub:${screen}`, JSON.stringify(page)) } catch { /* storage unavailable */ }
   // a screen that's already open switches too
   if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('kg-subpage', { detail: { screen, page } }))
+}
+/** Open the Create Studio tab, optionally pre-filled with a style, progression, melody, YouTube query, or Sketchpad notes. */
+export function openCreate(intent: CreateIntent = {}) {
+  emitCreateIntent(intent)
+  if (intent.tab) setSubPage('create', intent.tab)
+  go('create')
 }
 export function openSongs(section: 'mine' | 'songbook' | 'practice' | 'add' | 'library' | 'learning' = 'songbook') {
   // the exercise library moved to Learn → Exercises (old links still say 'practice')
@@ -81,12 +88,10 @@ export function takePendingExercise(): string | null {
   return c
 }
 /** Open a Jam page. Jam is Play with a band ('jam'), Make a beat ('beats'), Loop myself ('loop') and the Riff Scanner ('find').
- *  Older links: 'solo' (Solo over it, now floating cards over the band) opens the band; 'tab' (Make a tab) opens the tab maker
- *  in Learn → Exercises → Make your own, which uses the Jam progression. */
+ *  Older links: 'solo' (Solo over it, now floating cards over the band) opens the band; 'tab' (Make a tab) opens Create → Write. */
 export function openJam(page: 'jam' | 'solo' | 'tab' | 'find' | 'beats' | 'loop' = 'jam') {
   if (page === 'tab') {
-    try { localStorage.setItem('kg:exSection', JSON.stringify('make')) } catch { /* private */ }
-    learnGo({ learn: 'exercises' })
+    openCreate({ tab: 'write' })
     return
   }
   setSubPage('jam', page === 'solo' ? 'jam' : page)
