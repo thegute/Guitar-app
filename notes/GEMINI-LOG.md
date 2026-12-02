@@ -6,6 +6,7 @@
     - Added a dedicated collapsible `<Win id="master-atlas">` on `ScalesScreen.tsx` (leaving all existing ScalesScreen tools untouched) and a compact `5-Layer | Atlas 3NPS` toggle inside the floating `OverlayHud.tsx` Neck tab.
     - Updated `src/learn/guide.ts` and `src/search/catalog.ts` (`masteratlas` entry) per owner rules.
     - Hardened universal phone/foldable/tablet compatibility in `AndroidManifest.xml` (`<supports-screens>`, `resizeableActivity="true"`, `android.max_aspect=2.4`) and `OverlayService.java` (smart portrait-phone, landscape-phone, and tablet initial bubble sizing + rotation/unfold re-clamping for HUD, bubble, and Aim Box).
+    - Fixed Live Tab Eye over YouTube videos (`OverlayCaptureActivity.java`, `OverlayService.java`, `src/scan/image.ts`, `src/overlay/tabVision.ts`): unified physical screen bounds for Aim Box + capture crop, added Android 14+ `MediaProjectionConfig.createConfigForDefaultDisplay()`, dynamic landscape VirtualDisplay resize, inverted dark-mode tab decoding, and staff-cropped polarity-aware playhead diff tracking.
   - **2. Standalone Play-Store-Ready Companion App (`Fretly`, repo `https://github.com/thegute/fretly`, `app.fretly.guitar`):**
     - Built 100% copyright-free, zero-personal-data standalone Android app (~4.6 MB APK / 4.4 MB AAB) that installs side-by-side next to KGuitar, featuring Float (3D Hand Pro + Live Tab Eye), Master Fretboard Atlas, My Riff Pocket + Snap Tab, Daily Fretboard Mastery Game, custom icon, `docs/privacy.html`, and automated APK + Play Store AAB CI workflow.
 
