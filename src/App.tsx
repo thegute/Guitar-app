@@ -119,7 +119,14 @@ function MainApp() {
   useEffect(() => onGear((_p, sec) => setGear({ n: Date.now(), sec })), [])
   useEffect(() => onGo(() => setGear(null)), [])
   useEffect(() => { if (gear) countUse('screen:settings') }, [gear])
-  useEffect(() => { if (gear) { setFloatScreen('settings'); document.getElementById('main')?.scrollTo({ top: 0 }) } else setFloatScreen(tab === 'progressions' ? 'jam' : tab) }, [gear, tab])
+  useEffect(() => {
+    if (gear) { setFloatScreen('settings'); document.getElementById('main')?.scrollTo({ top: 0 }); return }
+    if (tab === 'progressions') {
+      let sub = ''
+      try { sub = JSON.parse(localStorage.getItem('kg:sub:jam') ?? '""') as string } catch { /* ok */ }
+      setFloatScreen(sub === 'loop' ? 'loop' : 'jam')
+    } else setFloatScreen(tab)
+  }, [gear, tab])
   // search: the button in the menu, or / or Ctrl+K on a keyboard
   const [search, setSearch] = useState<false | { text?: string; context?: AskContext; ask?: boolean }>(false)
   useEffect(() => onAsk(r => setSearch({ text: r.text, context: r.context, ask: r.send })), [])

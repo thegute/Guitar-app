@@ -17,14 +17,20 @@ import { FxPad } from '../studio/FxPad'
 import { MicFxPicker } from '../studio/MicFxPicker'
 import { TimingCheck } from './TimingCheck'
 import { InputPicker } from '../components/InputPicker'
+import { CARDS, openFloatingCard, toggleCard, useShownCards } from '../float/bus'
 import { beatInPart, type PartId } from '../studio/beat'
 import { beatChords } from '../studio/practice'
 import { openJam } from '../nav'
-import { lengths } from './logic'
-import { LOOPER_FX_KEY, ROLES, station, type LenChoice, type LoopPart, type LoopStation, type Role } from './station'
+import { lengths, type TriggerSensitivity } from './logic'
+import { LOOPER_FX_KEY, ROLES, station, type JamSceneId, type LenChoice, type LoopPart, type LoopStation, type Role } from './station'
 import { useScreenCommands, useScreenInfo } from '../assistant/screen'
 import { looperCommand } from './commands'
 import { chopToPads, resampleToPad, resampleToTrack, saveMix, toScanner } from './bridges'
+import { TrackFxDrawer } from './TrackFxDrawer'
+import { JamSoloPanel } from './JamSoloPanel'
+import { MyLoopsDrawer } from './MyLoopsDrawer'
+import { GuidedLoopCoach } from './GuidedLoopCoach'
+import { activeLoopDrill, setActiveLoopDrill } from './loopDrills'
 
 /** The looper, re-rendering when it changes. */
 export function useStation(): LoopStation {
@@ -47,6 +53,16 @@ const BUTTON: Record<TrackState, string> = {
   empty: 'Record', armed: 'Starting…', rec: 'Close loop', closing: 'Closing…', working: 'Saving…', dub: 'Stop adding', dubArmed: 'Starting…', loop: 'Overdub',
 }
 
+const SCENES: { id: JamSceneId; label: string }[] = [
+  { id: 'full', label: 'Full Band' },
+  { id: 'rhythmBass', label: 'Rhythm + Bass' },
+  { id: 'guitarOnly', label: 'Guitar Only' },
+  { id: 'breakdown', label: 'Breakdown' },
+  { id: 'solo', label: 'Solo' },
+]
+
+const SPEEDS = [0.5, 0.65, 0.75, 0.85, 1, 1.15]
+
 export function LooperPanel() {
   const st = useStation()
   const inst = useInstrument()
@@ -54,6 +70,24 @@ export function LooperPanel() {
   const [busy, setBusy] = useState<string | null>(null)
   const [msg, setMsg] = useState('')
   const [confirmAll, setConfirmAll] = useState(false)
+  const [showMyLoops, setShowMyLoops] = useState(false)
+  const meterRef = useRef<HTMLDivElement>(null)
+
+  // Live input level meter bar
+  useEffect(() => {
+    let raf = 0
+    const loop = () => {
+      if (meterRef.current) {
+        const lv = Math.min(1, st.inputLevel() * 3.2)
+        meterRef.current.style.width = `${Math.round(lv * 100)}%`
+        meterRef.current.style.background = lv > 0.85 ? '#ef4444' : lv > 0.4 ? '#22c55e' : '#38bdf8'
+      }
+      raf = requestAnimationFrame(loop)
+    }
+    raf = requestAnimationFrame(loop)
+    return () => cancelAnimationFrame(raf)
+  }, [st])
+
   // the helper sees the looper and takes commands ("record track 2", "chorus", "stop")
   const cmd = useCallback((q: string) => looperCommand(st, q), [st])
   useScreenCommands('looper', cmd)
@@ -103,17 +137,36 @@ export function LooperPanel() {
     setBusy(null)
   }
   const bpm = t.beat.bpm
-  const setBpm = (v: number) => { const b = Math.max(40, Math.min(240, Math.round(v))); st.useBeat({ ...t.beat, bpm: b }) }
+  const setBpm = (v: number) => {
+    const b = Math.max(40, Math.min(240, Math.round(v)))
+    st.s.baseBpm = b
+    st.s.speed = 1
+    st.useBeat({ ...t.beat, bpm: b })
+  }
   const empty = !st.hasAudio()
+  const curSpeed = st.s.speed ?? 1
 
   return (
     <div className="stack looper-page" style={{ gap: 10 }} data-testid="looper">
+      {/* Interactive Guided Looping Course Coach (shows when launched from a lesson or "Guided Coach" button) */}
+      <GuidedLoopCoach st={st} onMsg={setMsg} />
+
+      {/* My Saved Loops & WAV Export Drawer */}
+      {showMyLoops && <MyLoopsDrawer st={st} onMsg={setMsg} onClose={() => setShowMyLoops(false)} />}
+
       <WinArea area="looper" defaultHidden={['lp-fx']}>
-        <Win id="lp-tracks" title="4-track looper" className="panel" bodyClass="stack" bodyStyle={{ gap: 10 }}
-          hint="Tap a track's round button to record. Press it again where the loop should end (or pick a length first), again to add more on top. Every press lands on the next bar line.">
-          <div className="lp-top">
+        <Win id="lp-tracks" title="4-track looper & jam rig" className="panel" bodyClass="stack" bodyStyle={{ gap: 10 }}
+          hint="Tap a track's round button to record. Press it again where the loop should end, and tap ✂ Trim to snip any dead ending. Open 🥁 Drum Kit, 🎹 Synths & Strings, or 🎛 FX on any track!">
+          {/* Top Transport + Quick Launchers + Floating Cards Menu */}
+          <div className="lp-top" data-tour="looper-top">
             <button className={`btn primary lp-play${st.playing ? ' on' : ''}`} onClick={() => (st.playing ? st.stop() : st.start(0))} aria-label={st.playing ? (st.stopAt ? 'Stop now' : 'Stop at the end of the bar') : 'Play'} data-testid="lp-play">
               {st.playing ? <Ico n="stop" fill /> : <Ico n="play" fill />}
+            </button>
+            <button className="btn sm ghost" disabled={!st.playing} onClick={() => st.fadeOut(2)} title="Smooth 2-bar studio fade-out" data-testid="lp-fade-2">
+              Fade 2b
+            </button>
+            <button className="btn sm ghost" disabled={!st.playing} onClick={() => st.fadeOut(4)} title="Smooth 4-bar studio fade-out" data-testid="lp-fade-4">
+              Fade 4b
             </button>
             <BeatLight t={t} playing={st.playing} big />
             <BarLights t={t} playing={st.playing} recording={!!st.rec && st.rec.status === 'rec'} />
@@ -129,37 +182,179 @@ export function LooperPanel() {
                 </button>
               ))}
             </span>
-            {/* what the looper records: the phone mic or the USB pedal (its sheet has the full audio setup) */}
+            <button
+              className="btn sm ghost"
+              disabled={empty}
+              onClick={() => setMsg(st.copyPart(st.s.part, st.s.part === 'A' ? 'B' : 'A'))}
+              title="Clone all loops & drums to the other part so building a Chorus takes 1 tap"
+              data-testid="lp-copy-part"
+            >
+              Copy {st.s.part}→{st.s.part === 'A' ? 'B' : 'A'}
+            </button>
             <InputPicker />
+            {/* Live Input Signal Meter */}
+            <div title="Live mic/guitar input level" style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              <span className="small muted" style={{ fontSize: 10 }}>In</span>
+              <div style={{ width: 46, height: 8, borderRadius: 4, background: 'rgba(255,255,255,0.1)', overflow: 'hidden' }}>
+                <div ref={meterRef} style={{ width: '0%', height: '100%', background: '#38bdf8', transition: 'width 40ms linear' }} />
+              </div>
+            </div>
             <label className="lp-toggle"><input type="checkbox" checked={st.s.beatOn} onChange={e => st.set({ beatOn: e.target.checked })} /> Beat</label>
             <label className="lp-toggle"><input type="checkbox" checked={st.s.click} onChange={e => st.set({ click: e.target.checked })} /> Click</label>
           </div>
+
+          {/* One-Stop-Shop Quick Studio Strip: Drum Kit, Synths/Strings, Auto-Bass, Dashcam, My Loops, Guided Coach & Float Picker */}
+          <div className="row" style={{ gap: 6, flexWrap: 'wrap', alignItems: 'center' }} data-tour="looper-tools">
+            <button className="btn sm primary" onClick={() => openFloatingCard('drumkit', 'loop')} data-testid="lp-open-drumkit">
+              🥁 Drum Kit & AI Beat
+            </button>
+            <button className="btn sm primary" onClick={() => openFloatingCard('synthkeys', 'loop')} data-testid="lp-open-synthkeys">
+              🎹 Synths, Piano & Strings
+            </button>
+            <button className="btn sm" onClick={() => setMsg(st.addAutoBass())} data-testid="lp-auto-bass" title="Generate a punchy bassline locked to your riff's chords">
+              🎸 Auto-Bass
+            </button>
+            <button className="btn sm" onClick={() => void st.keepDashcam(4, 3).then(setMsg)} data-testid="lp-dashcam" title="Save the last 4 bars you just soloed onto Track 4!">
+              🎬 Keep Last 4 Bars
+            </button>
+            <button className={`btn sm${showMyLoops ? ' primary' : ''}`} onClick={() => setShowMyLoops(s => !s)} data-testid="lp-my-loops">
+              💾 My Loops
+            </button>
+            <button
+              className={`btn sm${activeLoopDrill() ? ' primary' : ' ghost'}`}
+              onClick={() => setActiveLoopDrill(activeLoopDrill() ? null : 'lp-d1')}
+              data-testid="lp-guided-coach-btn"
+              title="Open step-by-step Looping Coach (works with guitar OR away-from-guitar practice clips!)"
+            >
+              🎓 Loop Coach
+            </button>
+            <LoopFloatMenu />
+          </div>
+
+          {/* Whole-Mix Speed Bar + Loop vs Beat Volume Balance + Auto-Mix */}
+          <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center', padding: '6px 8px', borderRadius: 8, background: 'rgba(255,255,255,0.03)', border: '1px solid var(--line)' }}>
+            <span className="small muted" style={{ fontWeight: 600 }}>Speed:</span>
+            <div className="seg small" role="group" aria-label="Whole-mix speed">
+              {SPEEDS.map(r => (
+                <button
+                  key={r}
+                  aria-pressed={Math.abs(curSpeed - r) < 0.03}
+                  onClick={() => st.setSpeed(r)}
+                  data-testid={`lp-speed-${Math.round(r * 100)}`}
+                >
+                  {Math.round(r * 100)}%
+                </button>
+              ))}
+            </div>
+            <label className="row small" style={{ gap: 5, alignItems: 'center', minWidth: 130, flex: '1 1 130px' }}>
+              <span className="muted">Loops</span>
+              <input
+                type="range"
+                min={0.2}
+                max={2.2}
+                step={0.05}
+                value={st.s.loopVol ?? 1.25}
+                onChange={e => st.set({ loopVol: Number(e.target.value) })}
+                style={{ flex: 1 }}
+                aria-label="Master loop volume"
+                data-testid="lp-master-vol"
+              />
+              <span>{Math.round((st.s.loopVol ?? 1.25) * 100)}%</span>
+            </label>
+            <label className="row small" style={{ gap: 5, alignItems: 'center', minWidth: 120, flex: '1 1 120px' }}>
+              <span className="muted">Beat</span>
+              <input
+                type="range"
+                min={0}
+                max={1.5}
+                step={0.05}
+                value={st.s.beatVol ?? 0.85}
+                onChange={e => st.set({ beatVol: Number(e.target.value) })}
+                style={{ flex: 1 }}
+                aria-label="Beat backing volume"
+              />
+              <span>{Math.round((st.s.beatVol ?? 0.85) * 100)}%</span>
+            </label>
+            <button className="btn sm ghost" onClick={() => st.autoMix()} data-testid="lp-auto-mix">
+              ✨ Auto-Mix
+            </button>
+          </div>
+
+          {/* Live Jam Scenes Strip */}
+          <div className="row" style={{ gap: 5, flexWrap: 'wrap', alignItems: 'center' }} data-tour="looper-scenes">
+            <span className="small muted" style={{ fontWeight: 600 }}>Scenes:</span>
+            {SCENES.map(sc => (
+              <button
+                key={sc.id}
+                className={`chip${st.s.scene === sc.id ? ' on' : ''}`}
+                style={{ fontSize: 11, padding: '3px 8px' }}
+                onClick={() => st.applyScene(sc.id)}
+                data-testid={`lp-scene-${sc.id}`}
+              >
+                {sc.label}
+              </button>
+            ))}
+          </div>
+
           {(st.note || st.rec) && <p className={`small lp-note${st.rec?.status === 'armed' ? ' armed' : st.rec ? ' rec' : ''}`} role="status" data-testid="lp-note">{st.note}</p>}
+
           {!st.rec && (
-            <div className="lp-start small">
+            <div className="lp-start small" style={{ flexWrap: 'wrap', gap: 8 }}>
               <span>Start with</span>
               <span className="seg" role="group" aria-label="How recording starts">
                 <button aria-pressed={st.s.start === 'play'} onClick={() => st.set({ start: 'play' })} data-testid="lp-play-start">When I play</button>
                 <button aria-pressed={st.s.start === 'count'} onClick={() => st.set({ start: 'count' })}>Count-in bar</button>
                 <button aria-pressed={st.s.start === 'free'} onClick={() => st.set({ start: 'free' })} data-testid="lp-free">Free tempo</button>
               </span>
+              {st.s.start === 'play' && (
+                <span className="row" style={{ gap: 4, alignItems: 'center' }}>
+                  <span className="muted">Trigger:</span>
+                  <span className="seg" role="group" aria-label="Auto-start trigger sensitivity">
+                    {(['light', 'normal', 'firm'] as TriggerSensitivity[]).map(lv => (
+                      <button
+                        key={lv}
+                        aria-pressed={(st.s.sens ?? 'normal') === lv}
+                        onClick={() => st.set({ sens: lv })}
+                        data-testid={`lp-sens-${lv}`}
+                      >
+                        {lv === 'light' ? 'Light' : lv === 'firm' ? 'Firm' : 'Normal'}
+                      </button>
+                    ))}
+                  </span>
+                </span>
+              )}
             </div>
           )}
-          <div className="lp-tracks">
+
+          <div className="lp-tracks" data-tour="looper-tracks">
             {[0, 1, 2, 3].map(i => <TrackCard key={i} st={st} i={i} onMsg={setMsg} busy={busy} setBusy={setBusy} />)}
           </div>
           {msg && <p className="small" role="status" style={{ margin: 0 }}>{msg}</p>}
         </Win>
-        <Win id="lp-neck" title="What to play over it" className="panel" bodyClass="stack" bodyStyle={{ gap: 6 }}
+
+        {/* Smart Key & Style Recognition + Pentatonic Neck + Famous Suggested Licks + Floating 3D Hand Follow */}
+        <Win id="lp-solo" title="Smart Key, Licks & 3D Hand Jam Guide" className="panel" bodyClass="stack" bodyStyle={{ gap: 8 }}
+          hint="Detects your loop's key & style, lights up the matching Pentatonic neck, and suggests legendary guitarist licks that step in sync on the Floating 3D Ghost Hand (muted by default!).">
+          <JamSoloPanel st={st} tuning={inst.midis} onMsg={setMsg} />
+        </Win>
+
+        <Win id="lp-neck" title="Beat Chords on the Neck" className="panel" bodyClass="stack" bodyStyle={{ gap: 6 }}
           hint="The chords of the beat, bar by bar, follow the loop: gold notes are the chord's notes (land on these), the cyan ring is the next chord's 3rd just before it changes.">
           <NowNeck st={st} tuning={inst.midis} />
         </Win>
-        <Win id="lp-fx" title="Effects over everything" className="panel" bodyClass="stack" bodyStyle={{ gap: 8 }}>
+
+        <Win id="lp-fx" title="Live Performance XY FX Pad (Master)" className="panel" bodyClass="stack" bodyStyle={{ gap: 8 }}>
+          <p className="small muted" style={{ margin: 0 }}>
+            Live DJ/performance XY pad over the whole mix! For permanent stackable pedals on an individual loop track (Overdrive, Chorus, Dotted-8th Delay, Shimmer, Auto-Wah…), tap <b>🎛 FX</b> right on any track card above.
+          </p>
           <FxPad t={t} playing={st.playing} play={c => st.start(c ?? 0)} />
         </Win>
-        <Win id="lp-mix" title="Resample and save" className="panel" bodyClass="stack" bodyStyle={{ gap: 8 }}>
-          <p className="small muted" style={{ margin: 0 }}>Records what you hear (the beat, every loop and the effects) for one time round the longest loop, starting on the next bar.</p>
+
+        <Win id="lp-mix" title="Resample, Save & Export" className="panel" bodyClass="stack" bodyStyle={{ gap: 8 }}>
+          <p className="small muted" style={{ margin: 0 }}>Records what you hear (the beat, every loop and the effects) for one time round the longest loop, starting on the next bar — or export a stereo WAV mix immediately.</p>
           <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+            <button className="btn primary" onClick={() => setShowMyLoops(true)} data-testid="lp-open-saved">💾 Save / Load My Loops</button>
+            <button className="btn" disabled={empty} onClick={() => void st.exportFullMixWav().then(setMsg)} data-testid="lp-export-wav">⬇ Export WAV Mix</button>
             <button className="btn" disabled={!!busy} onClick={() => void run('Resampling', resampleToPad)} data-testid="lp-resample-pad"><Ico n="disc" /> Onto a pad</button>
             <button className="btn" disabled={!!busy} onClick={() => void run('Resampling', resampleToTrack)} data-testid="lp-resample-track"><Ico n="layers" /> Onto an empty track</button>
             <button className="btn" disabled={!!busy} onClick={() => void run('Saving', saveMix)} data-testid="lp-save"><Ico n="save" /> Save to My recordings</button>
@@ -175,13 +370,14 @@ export function LooperPanel() {
             )}
           </div>
         </Win>
+
         <Win id="lp-set" title="Settings and footswitch" className="panel" bodyClass="stack" bodyStyle={{ gap: 8 }}>
           <TimingCheck />
           <MicFxPicker storeKey={LOOPER_FX_KEY} label="Effect on what you record" />
           <label className="ex-check"><input type="checkbox" checked={st.s.align} onChange={e => st.set({ align: e.target.checked })} /> Auto-align: nudge a new loop onto the beat (up to 90 ms)</label>
           <label className="ex-check"><input type="checkbox" checked={st.s.advance} onChange={e => st.set({ advance: e.target.checked })} /> After a new loop, the footswitch moves to the next empty track</label>
           <div className="lp-pedals small">
-            <b>Footswitch (4 buttons, or a page turner's two):</b>
+            <b>Footswitch (4 buttons, or a page turner's two — including M-VAVE Chocolate):</b>
             <ul className="plain">
               <li><b>A</b> (right): record, close the loop, overdub, stop adding, on the selected track</li>
               <li><b>B</b> (left): stop at the end of the bar (press twice: now). Hold: clear the selected track</li>
@@ -201,9 +397,11 @@ function TrackCard({ st, i, onMsg, busy, setBusy }: { st: LoopStation; i: number
   const state = trackState(st, i)
   const role = ROLES.find(r => r.role === tr.role)!
   const [more, setMore] = useState(false)
+  const [fxOpen, setFxOpen] = useState(false)
   const len = st.lengthOf(i)
   const sel = st.s.sel === i
   const has = state === 'loop' || state === 'dub' || state === 'dubArmed'
+  const activeFxCount = (tr.fx ?? []).filter(s => s.on).length + (tr.convertInst ? 1 : 0)
   const ring = useRef<SVGCircleElement>(null)
   const head = useRef<HTMLDivElement>(null)
   // the ring and the playhead follow the audio clock
@@ -225,7 +423,7 @@ function TrackCard({ st, i, onMsg, busy, setBusy }: { st: LoopStation; i: number
       onPointerDown={() => { if (!sel) st.select(i) }}>
       <header className="lp-th">
         <span className="lp-num" aria-hidden>{i + 1}</span>
-        <b>{role.label}</b>
+        <b>{role.label}{tr.convertInst ? ` → ${tr.convertInst}` : ''}</b>
         <span className="small muted lp-len">{len ? `${len} bar${len > 1 ? 's' : ''}` : 'empty'}{tr.parts[st.s.part]?.takes.length && tr.parts[st.s.part]!.takes.length > 1 ? ` · ${tr.parts[st.s.part]!.takes.length} takes` : ''}</span>
         <button className="btn sm ghost lp-ms" aria-pressed={tr.mute} onClick={() => st.setTrack(i, { mute: !tr.mute })} aria-label={`Mute track ${i + 1}`}>M</button>
         <button className="btn sm ghost lp-ms" aria-pressed={tr.solo} onClick={() => st.setTrack(i, { solo: !tr.solo })} aria-label={`Solo track ${i + 1}`}>S</button>
@@ -251,16 +449,36 @@ function TrackCard({ st, i, onMsg, busy, setBusy }: { st: LoopStation; i: number
         </div>
       )}
       <div className="lp-faders">
-        <label className="lp-fader small"><span>Vol</span><input type="range" min={0} max={1.6} step={0.02} value={tr.vol} onChange={e => st.setTrack(i, { vol: Number(e.target.value) })} aria-label={`Track ${i + 1} volume`} /></label>
+        <label className="lp-fader small"><span>Vol</span><input type="range" min={0} max={2.5} step={0.05} value={tr.vol} onChange={e => st.setTrack(i, { vol: Number(e.target.value) })} aria-label={`Track ${i + 1} volume`} /></label>
         <label className="lp-fader small"><span>L</span><input type="range" min={-1} max={1} step={0.05} value={tr.pan} onChange={e => st.setTrack(i, { pan: Number(e.target.value) })} onDoubleClick={() => st.setTrack(i, { pan: 0 })} aria-label={`Track ${i + 1} pan`} /><span>R</span></label>
       </div>
-      <div className="lp-actions">
+      <div className="lp-actions" style={{ flexWrap: 'wrap' }}>
         <button className="btn sm ghost" onClick={() => st.undo(i)} disabled={!has && !(st.rec?.track === i)} aria-label={`Undo track ${i + 1}`}><Ico n="undo" /> Undo</button>
         <button className="btn sm ghost" onClick={() => st.redo(i)} disabled={!st.canRedo(i)} aria-label={`Redo track ${i + 1}`}><Ico n="redo" /></button>
         <button className="btn sm ghost" onClick={() => st.clear(i)} disabled={!has} aria-label={`Clear track ${i + 1}`}><Ico n="trash" /></button>
+        {has && (
+          <button
+            className="btn sm"
+            onClick={() => onMsg(st.smartTrimTail(i))}
+            title="Snip trailing dead space / fix awkward gap at the end of the loop"
+            data-testid={`lp-quick-trim-${i}`}
+          >
+            ✂ Trim
+          </button>
+        )}
+        <button
+          className={`btn sm ${fxOpen || activeFxCount > 0 ? 'primary' : 'ghost'}`}
+          onClick={() => setFxOpen(o => !o)}
+          aria-expanded={fxOpen}
+          data-testid={`lp-fx-btn-${i}`}
+          data-tour={i === 0 ? 'looper-fx' : undefined}
+        >
+          🎛 FX{activeFxCount > 0 ? ` (${activeFxCount})` : ''}
+        </button>
         <span className="lp-sp" />
         <button className="btn sm ghost" aria-expanded={more} onClick={() => setMore(!more)} data-testid={`lp-more-${i}`}>More <Ico n="more" /></button>
       </div>
+      {fxOpen && <TrackFxDrawer st={st} i={i} has={has} onMsg={onMsg} onClose={() => setFxOpen(false)} />}
       {more && (
         <div className="lp-more stack" style={{ gap: 6 }}>
           <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
@@ -435,5 +653,42 @@ export function LooperBar({ always = false }: { always?: boolean }) {
       })}
       <button className="btn sm ghost" onClick={() => openJam('loop')}>Looper</button>
     </div>
+  )
+}
+
+/** Zero-cycle floating cards menu right inside the Looper (imports only from float/bus). */
+function LoopFloatMenu() {
+  const [open, setOpen] = useState(false)
+  const shown = useShownCards('loop')
+  return (
+    <span style={{ position: 'relative', display: 'inline-block' }}>
+      <button className={`btn sm${shown.length ? ' primary' : ' ghost'}`} onClick={() => setOpen(o => !o)} aria-expanded={open} data-testid="lp-float-menu">
+        Float Cards{shown.length ? ` (${shown.length})` : ''} ▾
+      </button>
+      {open && (
+        <div
+          className="panel stack"
+          style={{ position: 'absolute', right: 0, top: '100%', zIndex: 40, minWidth: 230, maxHeight: 280, overflowY: 'auto', padding: 6, gap: 3, marginTop: 4 }}
+        >
+          {CARDS.filter(c => c.id !== 'looper').map(c => {
+            const on = shown.includes(c.id)
+            return (
+              <button
+                key={c.id}
+                className={`btn sm ${on ? 'primary' : 'ghost'}`}
+                style={{ justifyContent: 'flex-start', textAlign: 'left', fontSize: 12 }}
+                onClick={() => {
+                  if (on) toggleCard('loop', c.id)
+                  else openFloatingCard(c.id, 'loop')
+                  setOpen(false)
+                }}
+              >
+                {on ? '✓ ' : '+ '}{c.title}
+              </button>
+            )
+          })}
+        </div>
+      )}
+    </span>
   )
 }

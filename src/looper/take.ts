@@ -27,31 +27,74 @@ export function mixStereo(takes: Take[], len: number): Take {
 }
 
 /**
- * Level a take without changing its sound: one gain for the whole take (both channels), aiming at about −18 dBFS over
- * the parts you played but never letting a peak go over −1 dBFS. Nothing is limited or clipped (the old leveller pushed
- * quiet clean playing up and then squashed the pick attacks, which garbled clean and acoustic loops). Tiny edge fades.
+ * Level a guitar or bass take so it sits loud and punchy alongside drums (~−10 dBFS RMS) without one stray pick
+ * spike crushing the whole loop. Uses transparent soft-knee limiting above 0.72 so chords stay warm and full
+ * instead of whispering, plus 4 ms edge fades to prevent clicks.
  */
-export function levelTake(t: Take, sr: number): Take {
+export function levelTake(t: Take, sr: number, o: { targetRms?: number; bassWarmth?: boolean } = {}): Take {
   const m = midOf(t)
-  const blk = Math.round(sr * 0.05)
+  const blk = Math.max(1, Math.round(sr * 0.05))
   const rms: number[] = []
   for (let i = 0; i + blk <= m.length; i += blk) { let s = 0; for (let k = i; k < i + blk; k++) s += m[k] * m[k]; rms.push(Math.sqrt(s / blk)) }
   const loud = rms.filter(r => r > 0.002).sort((a, b) => a - b)
-  const level = loud.length ? loud[Math.floor(loud.length * 0.6)] : 0
+  const level = loud.length ? loud[Math.floor(loud.length * 0.65)] : 0
   let peak = 0
   for (const x of [t.l, t.r]) if (x) for (let i = 0; i < x.length; i++) { const v = Math.abs(x[i]); if (v > peak) peak = v }
-  const gain = level > 0 ? Math.max(0.05, Math.min(30, 0.126 / level, peak > 0 ? 0.89 / peak : 30)) : 1
+  // Target ~−10 dBFS (0.31) so recorded guitar/bass loops match the Beat Maker drums, allowing up to 3.2× gentle soft-knee peak taming
+  const target = o.targetRms ?? 0.30
+  const maxPeakAllowed = 2.6
+  const gain = level > 0 ? Math.max(0.1, Math.min(36, target / level, peak > 0 ? maxPeakAllowed / peak : 36)) : 1
   const fade = Math.min(Math.round(sr * 0.004), m.length >> 2)
+  const softLimit = (v: number): number => {
+    const a = Math.abs(v)
+    if (a <= 0.74) return v
+    // Smooth saturating knee from 0.74 to 0.96 ceiling
+    return Math.sign(v) * (0.74 + 0.22 * Math.tanh((a - 0.74) / 0.28))
+  }
   return each(t, x => {
     const out = new Float32Array(x.length)
     for (let i = 0; i < x.length; i++) {
       let v = x[i] * gain
+      if (o.bassWarmth) {
+        // Gentle 2nd/3rd-harmonic bass saturation so octave-down & low basslines punch through phone/tablet speakers
+        v = v + 0.14 * Math.tanh(v * 2.2)
+      }
+      v = softLimit(v)
       if (i < fade) v *= i / fade
       else if (i > x.length - fade) v *= (x.length - i) / fade
       out[i] = v
     }
     return out
   })
+}
+
+/**
+ * Find where the real audio ends (cutting trailing silence / dead space after the player finishes a riff).
+ * Returns the trimmed duration in seconds (always at least 0.5 s), keeping a natural ~120 ms musical tail.
+ */
+export function trimDeadTailSecs(t: Take, sr: number, minTailSec = 0.12): number {
+  const m = midOf(t)
+  const full = m.length / sr
+  if (full < 0.7) return full
+  const win = Math.max(1, Math.round(sr * 0.02))
+  const env: number[] = []
+  let top = 0
+  for (let i = 0; i < m.length; i += win) {
+    let s = 0
+    const e = Math.min(m.length, i + win)
+    for (let k = i; k < e; k++) s += m[k] * m[k]
+    const r = Math.sqrt(s / Math.max(1, e - i))
+    env.push(r)
+    if (r > top) top = r
+  }
+  if (top < 0.004) return full
+  const sorted = [...env].sort((a, b) => a - b)
+  const floor = sorted[Math.floor(sorted.length * 0.1)] ?? 0
+  const thr = Math.max(floor * 2.8, top * 0.06, 0.008)
+  let last = env.length - 1
+  while (last > 0 && env[last] < thr) last--
+  const endSec = Math.min(full, ((last + 1) * win) / sr + minTailSec)
+  return Math.max(0.5, endSec)
 }
 
 /** Slower or faster, pitch kept (Signalsmith Stretch), both channels together so the stereo picture stays put. */

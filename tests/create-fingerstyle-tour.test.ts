@@ -153,7 +153,7 @@ MELODY:
 
 // 5. Live Interactive Guided Tour chapters integrity
 {
-  assert.equal(TOUR_CHAPTERS.length, 7)
+  assert.ok(TOUR_CHAPTERS.length >= 8, `Expected >= 8 tour chapters, got ${TOUR_CHAPTERS.length}`)
   const totalSteps = TOUR_CHAPTERS.reduce((a, c) => a + c.steps.length, 0)
   assert.ok(totalSteps >= 20, `Guided tour has ${totalSteps} interactive steps`)
   for (const ch of TOUR_CHAPTERS) {

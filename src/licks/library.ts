@@ -5,6 +5,7 @@ import type { LickStyleId } from './styles'
 import { CLASSIC_LICKS } from './classicLicks'
 import { PRO_LICKS_A } from './proLicksA'
 import { PRO_LICKS_B } from './proLicksB'
+import { LEGENDS_LICKS } from './legendsLicks'
 
 export type LickKind = 'lick' | 'arpeggio' | 'run' | 'riff' | 'ending' | 'double-stop' | 'turnaround'
 export interface Breakdown {
@@ -608,6 +609,7 @@ export const LICKS: LickDef[] = [
   ...CLASSIC_LICKS,
   ...PRO_LICKS_A,
   ...PRO_LICKS_B,
+  ...LEGENDS_LICKS,
 ]
 
 export const lickById = (id: string) => LICKS.find(l => l.id === id)

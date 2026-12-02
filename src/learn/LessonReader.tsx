@@ -11,8 +11,9 @@ import { INTERVAL_LABELS, SHARPS, FLATS, pc } from '../theory/notes'
 import type { Instrument } from '../instrument'
 import { CHAPTERS, LESSONS, chaptersFor, lessonById, lessonsFor, type Block, type Lesson } from './lessons'
 import { Ico } from '../components/Icon'
-import { COURSE, FINGERSTYLE_COURSE, PATHS, PATH_NAMES } from '../course'
+import { COURSE, FINGERSTYLE_COURSE, LOOPING_COURSE, PATHS, PATH_NAMES } from '../course'
 import { FingerstyleCourseCard } from '../course/FingerstyleCourseCard'
+import { LoopingCourseCard } from '../course/LoopingCourseCard'
 import { lessonProgress } from '../course/progress'
 import { InYourBooks } from '../books/InYourBooks'
 import { addXp, bump, logDone, usePracticeTimer } from './progress'
@@ -393,7 +394,7 @@ function PathCourse({ course, onOpen }: { course: keyof typeof PATHS; onOpen: (i
   )
 }
 
-type CourseCardKey = 'theory' | 'fsMastery' | keyof typeof PATHS
+type CourseCardKey = 'theory' | 'fsMastery' | 'loopMastery' | keyof typeof PATHS
 type CourseCategory = 'all' | 'core' | 'styles' | 'beats'
 
 const COURSE_CARD_META: Record<CourseCardKey, { cat: Exclude<CourseCategory, 'all'>; icon: Parameters<typeof Ico>[0]['n']; blurb: string }> = {
@@ -401,6 +402,7 @@ const COURSE_CARD_META: Record<CourseCardKey, { cat: Exclude<CourseCategory, 'al
   technique: { cat: 'core', icon: 'zap', blurb: 'Picking, muting, legato, bends, vibrato & clean speed' },
   improv: { cat: 'core', icon: 'sparkles', blurb: 'Phrasing, chord tones, motifs & soloing over real changes' },
   beats: { cat: 'beats', icon: 'drum', blurb: 'Hands-on beat making: grooves, 808s, swings, layers & 70 teacher beats' },
+  loopMastery: { cat: 'beats', icon: 'loop', blurb: '16-lesson Beginner → Pro Layered Looping Course: zero-gap seams, drums, bass, synths, track FX, scenes & Away-From-Guitar Practice Kit!' },
   bluegrass: { cat: 'styles', icon: 'guitar', blurb: 'Flatpicking, boom-chick rhythm, G-runs & crosspicking' },
   acoustic: { cat: 'styles', icon: 'guitar', blurb: 'Strumming grooves, dynamics, embellishing open chords' },
   fingerstyle: { cat: 'styles', icon: 'hand', blurb: 'Alternating thumb, Travis picking & chord-melody independence' },
@@ -430,7 +432,7 @@ export function LessonList({ onOpen, onExit, instId, embedded = false }: { onOpe
   const [focused, setFocused] = useState<CourseCardKey | null>(() => {
     try {
       const v = sessionStorage.getItem(FOCUS_COURSE_KEY) as CourseCardKey | null
-      return v && (v === 'theory' || v === 'fsMastery' || v in PATHS) ? v : null
+      return v && (v === 'theory' || v === 'fsMastery' || v === 'loopMastery' || v in PATHS) ? v : null
     } catch { return null }
   })
   const focusCourse = (key: CourseCardKey | null) => {
@@ -481,6 +483,19 @@ export function LessonList({ onOpen, onExit, instId, embedded = false }: { onOpe
           nextTitle: next.title,
         })
       }
+      if (LOOPING_COURSE.length > 0) {
+        const done = LOOPING_COURSE.filter(l => lessonProgress(l.id).done).length
+        const next = LOOPING_COURSE.find(l => !lessonProgress(l.id).done) ?? LOOPING_COURSE[0]
+        items.push({
+          key: 'loopMastery',
+          title: 'Layered Guitar Looping Mastery',
+          ...COURSE_CARD_META.loopMastery,
+          done,
+          total: LOOPING_COURSE.length,
+          nextId: next.id,
+          nextTitle: next.title,
+        })
+      }
       for (const key of Object.keys(PATHS) as (keyof typeof PATHS)[]) {
         const list = PATHS[key]
         if (!list.length || !(PATH_READY[key] || previewPaths())) continue
@@ -504,7 +519,7 @@ export function LessonList({ onOpen, onExit, instId, embedded = false }: { onOpe
   const visibleCards = cat === 'all' ? courseCards : courseCards.filter(c => c.cat === cat)
 
   // Focused Single-Course View: zero scrolling past 11 unrelated courses!
-  if (focused && (focused === 'theory' || (isGuitar && (focused === 'fsMastery' || focused in PATHS)))) {
+  if (focused && (focused === 'theory' || (isGuitar && (focused === 'fsMastery' || focused === 'loopMastery' || focused in PATHS)))) {
     return (
       <div className="stack" data-testid="focused-course-view">
         <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -515,6 +530,8 @@ export function LessonList({ onOpen, onExit, instId, embedded = false }: { onOpe
           <CourseLevels onOpen={onOpen} />
         ) : focused === 'fsMastery' ? (
           <FingerstyleCourseCard onOpen={onOpen} />
+        ) : focused === 'loopMastery' ? (
+          <LoopingCourseCard onOpen={onOpen} />
         ) : (
           <PathCourse course={focused} onOpen={onOpen} />
         )}

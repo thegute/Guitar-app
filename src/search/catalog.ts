@@ -656,4 +656,10 @@ export const FEATURES: Entry[] = [
   f({ id: 'guided-tour', title: 'Interactive Guided Tour (Sulafat)', where: 'Settings → Manual', guide: 'Live Interactive Guided Tour (Sulafat AI Voice)', target: { go: { settings: 'manual' } },
     text: 'Live step-by-step spotlight walkthrough narrated by Sulafat AI voice.',
     keys: 'guided tour video tutorial walkthrough sulafat voice how to use manual interactive tutorial' }),
+  f({ id: 'looper-pro', title: 'One-Stop Looper, Drum Kit, Synths & Track FX', where: 'Jam → Loop myself', guide: 'One-Stop 4-Track Looper, Drum Kit, Synths & Track FX', target: { go: { jam: 'loop' } },
+    text: '4-track looper with punchy volume, ✂ Trim, Speed, Fade-Out, Floating Drum Kit, Synths/Strings, 22-pedal Track FX, Scenes, Dashcam, My Loops WAV & Smart 3D-Hand Licks.',
+    keys: 'looper drum kit ai beat synth piano strings track fx pedalboard trim dead gap fade out copy a b scenes dashcam auto bass save loop wav export mini deck famous licks' }),
+  f({ id: 'looping-course', title: 'Layered Guitar Looping Mastery Course', where: 'Learn → Courses', guide: 'Layered Guitar Looping Mastery Course (4 Levels)', target: { go: { learn: 'course' } },
+    text: '16 interactive looping lessons (Beginner → Pro) with Hold-My-Hand Coach & Away-From-Guitar Practice Kit.',
+    keys: 'looping course layered guitar looping mastery lessons beginner to pro hold my hand practice kit away from guitar loop coach' }),
 ]

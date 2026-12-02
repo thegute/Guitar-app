@@ -45,7 +45,7 @@ import { HarmonicFlowCoach } from '../components/HarmonicFlowCoach'
 import { StrumGrid } from '../components/StrumGrid'
 import { setActiveFeatureIntro } from '../components/FeatureIntro'
 import type { StrumChart, StrumStyleId } from '../theory/harmonicFlow'
-import { clearFloat, publishFloat, setFloatResting } from '../float/bus'
+import { clearFloat, publishFloat, setFloatResting, setFloatScreen } from '../float/bus'
 import { SongFinder } from '../components/SongFinder'
 import { InspireMe } from '../components/InspireMe'
 import { ChordList } from '../components/ChordName'
@@ -68,8 +68,9 @@ import { addToChain, chainable, checkChainAdd, lickMinor, loadChain, matchChainT
 const bassLineKind = (id: string): BassKind => BASSLINES.find(b => b.id === id)?.bass ?? 'session'
 import { useScreenInfo } from '../assistant/screen'
 
+import { LooperPanel } from '../looper/LooperPanel'
+
 const StudioScreen = lazy(() => import('../studio/StudioScreen').then(m => ({ default: m.StudioScreen })))
-const LooperPanel = lazy(() => import('../looper/LooperPanel').then(m => ({ default: m.LooperPanel })))
 const MelodicImprovGym = lazy(() => import('../improv/MelodicImprovGym').then(m => ({ default: m.MelodicImprovGym })))
 
 const COUNTS = [2, 4, 8, 12, 16]
@@ -573,6 +574,16 @@ export function JamScreen(_props: { onOpenScale?: (root: string, scale: string) 
   const startOf = (i: number) => prog.slice(0, i).reduce((t, c) => t + (c.beats ?? 4), 0)
   const beatsLeft = playing && pos.chord >= 0 && loopBeats ? ((startOf(active) + (cur?.beats ?? 4) - (pos.beat % loopBeats)) + loopBeats) % loopBeats : 99
 
+  // Switch float screen cleanly between Jam and Looper so all floating cards stay wide awake on the Looper page!
+  useEffect(() => {
+    if (page === 'loop') {
+      setFloatScreen('loop')
+      setFloatResting('loop', false)
+    } else {
+      setFloatScreen('jam')
+    }
+  }, [page])
+
   // Solo over it = floating cards: while the band plays, the chord now & next (with a countdown) and the mini neck with the
   // best scale to solo with over this progression (the old Solo over it page's pick), at the band's tempo
   useEffect(() => {
@@ -594,7 +605,7 @@ export function JamScreen(_props: { onOpenScale?: (root: string, scale: string) 
       liveHand: undefined,
     })
   })
-  useEffect(() => () => { setFloatResting('jam', true); clearFloat('jam') }, [])
+  useEffect(() => () => { setFloatResting('jam', true); clearFloat('jam'); clearFloat('loop') }, [])
   const circle = (
     <div className="cof-panel">
       {(

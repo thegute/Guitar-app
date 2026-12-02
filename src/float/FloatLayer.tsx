@@ -48,6 +48,8 @@ import {
   VoiceStudioFloatBody,
 } from './JamFloatCards'
 import { CourseVideoFloatBody } from './CourseVideoFloatCard'
+import { DrumKitFloatBody } from './DrumKitFloatCard'
+import { SynthKeysFloatBody } from './SynthKeysFloatCard'
 import { getFloatTabDoc } from './bus'
 import { WatchClipFloatBody } from './WatchClipFloatCard'
 import { BackingVolumeBar } from '../jam/BackingVolumeBar'
@@ -139,12 +141,13 @@ export function FloatLayer() {
         const copyNum = inst.uid.includes('-') ? ` #${inst.uid.split('-').pop()}` : ''
         const title = (isExpandedNeck ? '5-Layer Fretboard' : card.title) + copyNum
         const isPageCard = id === 'strum' || id === 'beats' || id === 'looper' || id === 'flow' || id === 'scanner' || id === 'playtab' || id === 'improv-gym' || id === 'course-video' || id === 'watch-clip' || id === 'voice-studio' || id === 'fretgame' || id === 'speedlab'
+        const isKitCard = id === 'drumkit' || id === 'synthkeys'
         const width = isPageCard
           ? Math.min(540, typeof innerWidth === 'number' ? Math.max(310, innerWidth - 28) : 480)
-          : isExpandedNeck ? 440 : id === 'band' || id === 'book' || id === 'licks' ? 350 : id === 'drummer' || id === 'circle' || id === 'video' ? 320 : id === 'neck' ? 300 : id === 'note' || id === 'mixer' ? 280 : 230
+          : isKitCard ? 360 : isExpandedNeck ? 440 : id === 'band' || id === 'book' || id === 'licks' ? 350 : id === 'drummer' || id === 'circle' || id === 'video' ? 320 : id === 'neck' ? 300 : id === 'note' || id === 'mixer' ? 280 : 230
         const minW = isPageCard
           ? 280
-          : isExpandedNeck ? 280 : id === 'band' || id === 'book' || id === 'licks' || id === 'drummer' ? 250 : id === 'video' || id === 'circle' ? 220 : 160
+          : isKitCard ? 280 : isExpandedNeck ? 280 : id === 'band' || id === 'book' || id === 'licks' || id === 'drummer' ? 250 : id === 'video' || id === 'circle' ? 220 : 160
         return (
           <FloatCard
             key={`${screen}:${inst.uid}`}
@@ -686,6 +689,8 @@ function Body({ uid, id, ctx: c, neck5Layer, onToggle5Layer, onHide }: { uid: st
     case 'video': return <VideoBody c={c} />
     case 'timer': return <TimerBody />
     case 'mixer': return <MixerBody band={c.band} />
+    case 'drumkit': return <DrumKitFloatBody />
+    case 'synthkeys': return <SynthKeysFloatBody />
   }
 }
 

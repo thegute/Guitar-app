@@ -56,9 +56,11 @@ export interface CourseLesson {
   builds?: string[]
   topics: string[]
   /** optional curriculum track tag for multi-track filtering */
-  track?: 'theory' | 'fingerstyle'
+  track?: 'theory' | 'fingerstyle' | 'looping'
   /** optional one-tap link into Create Studio to generate infinite custom etudes for this lesson */
   createPractice?: { style: string; tonic?: string; difficulty?: 'beginner' | 'regular'; label?: string }
+  /** optional one-tap link into the Interactive Guided Looper Coach for this lesson */
+  loopPractice?: { drillId: string; label?: string }
   steps: Step[]
 }
 

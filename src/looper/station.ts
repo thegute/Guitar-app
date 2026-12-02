@@ -13,13 +13,18 @@ import { resample } from '../ml/dsp'
 import { gridOffset, rotate, stretch } from '../studio/loops'
 import { applyMicFx, type MicFx } from '../studio/micFx'
 import { shiftSamples, stretchSamples } from '../studio/pitchShift'
-import { loadBeat, pushBeat, saveBeat, setBars, type Beat, type PartId } from '../studio/beat'
+import { loadBeat, newId, pushBeat, saveBeat, setBars, stepsPerBar, type Beat, type PartId } from '../studio/beat'
+import { playInstr } from '../studio/sounds'
 import { sharedTransport } from '../studio/shared'
 import type { StudioTransport } from '../studio/transport'
-import { findAttack, PlayTrigger, wrapPreRoll, armBar, autoLength, lengths, duckCurve, foldTake, mixTakes, MULTS, peaks, phaseBars, smoothSeam, tempoFromLoop } from './logic'
-import { dropTake, getTake, loadSession, putTake, saveSession } from './store'
-import { bufferOf, each, levelTake, midOf, mixStereo, stretchTake, sub, type Take } from './take'
+import { findAttack, PlayTrigger, wrapPreRoll, armBar, autoLength, lengths, duckCurve, foldTake, mixTakes, MULTS, peaks, phaseBars, smoothSeam, tempoFromLoop, type TriggerSensitivity } from './logic'
+import { dropTake, getTake, loadSession, putTake, saveSession, type StoredTake } from './store'
+import { bufferOf, each, levelTake, midOf, mixStereo, stretchTake, sub, trimDeadTailSecs, type Take } from './take'
 import { bassLine, notesIn, type BassNote } from './smartBass'
+import { applyBufferTrackFx, bufferFxSig, TRACK_FX_PRESETS, TrackFxRack, type TrackFxState } from './fxChain'
+import { analyzeLoopAudio, buildLoopBassNotes, buildLoopInstrumentLayer, type DetectedLoopInfo } from './harmonyDetect'
+import { exportWavBlob, getLoopSession, saveLoopSession } from './sessions'
+import { synthPracticeClip, type PracticeClipSpec } from './practiceKit'
 import { playBass, type Handle } from '../audio/pluck'
 
 import { ROLES, type Role } from './roles'
@@ -27,6 +32,7 @@ export { ROLES, type Role }
 export type LoopPart = 'A' | 'B'
 /** Auto (close it by hand) or a length in bars */
 export type LenChoice = 'auto' | number
+export type JamSceneId = 'full' | 'rhythmBass' | 'guitarOnly' | 'breakdown' | 'solo'
 
 export interface PartLoop {
   /** loop length in bars (before half speed) */
@@ -40,7 +46,7 @@ export interface PartLoop {
   offs?: Record<string, number>
   start?: number
   full?: number
-  /** smart bass: the line heard in the takes (beats), and which takes / trim it was heard from */
+  /** smart bass / converted synth: the notes heard in the takes (beats), and which takes / trim they came from */
   notes?: BassNote[]
   notesOf?: string
 }
@@ -64,6 +70,10 @@ export interface Track {
   room?: number
   /** bass: played by a real recorded bass from the notes you played, instead of your guitar an octave down */
   smart?: boolean
+  /** stackable per-track pedalboard FX (drive, mod, tempo delay, reverb, shimmer, pitch/synth) */
+  fx?: TrackFxState[]
+  /** non-destructive guitar -> Synth/Piano/Strings/Organ/Choir instrument conversion */
+  convertInst?: string | null
 }
 export interface Session {
   tracks: Track[]
@@ -73,10 +83,23 @@ export interface Session {
   bpm: number | null
   /** how a recording starts when nothing is playing: a bar of count-in, or straight away (the first loop sets the tempo) */
   start: 'count' | 'free' | 'play'
+  /** trigger sensitivity for "When I play" auto-start (prevents finger-placement false triggers) */
+  sens?: TriggerSensitivity
   align: boolean
   beatOn: boolean
   click: boolean
   advance: boolean
+  /** master loop playback gain (default 1.25 so recorded loops hit loud and punchy alongside drums) */
+  loopVol?: number
+  /** backing drum/beat gain (default 0.85) */
+  beatVol?: number
+  /** whole-mix speed ratio (0.5..1.25) relative to baseBpm */
+  speed?: number
+  baseBpm?: number | null
+  /** detected key, chords, and vibe/style for Smart Harmony & Suggested Licks */
+  detected?: DetectedLoopInfo | null
+  /** active Live Jam Scene */
+  scene?: JamSceneId
 }
 
 export type RecStatus = 'armed' | 'rec' | 'closing' | 'working'
@@ -96,10 +119,11 @@ export interface Rec {
 
 /** Each role's place in the mix: low cut, a cut or lift in the middle, presence, top. */
 const TONE: Record<Role, { hp: number; lp: number; mid: [number, number]; pres: [number, number] }> = {
-  rhythm: { hp: 90, lp: 16000, mid: [330, -2.5], pres: [2800, -1] },
-  embellish: { hp: 170, lp: 16000, mid: [500, -2], pres: [3200, 1.5] },
-  bass: { hp: 35, lp: 3800, mid: [700, -2], pres: [1500, 0] },
-  lead: { hp: 130, lp: 16000, mid: [400, -1.5], pres: [2800, 2.5] },
+  rhythm: { hp: 85, lp: 16500, mid: [330, -2], pres: [2800, 0] },
+  embellish: { hp: 160, lp: 16500, mid: [500, -1.5], pres: [3200, 1.8] },
+  // Bass gets warm low-mid presence (+4 dB @ 220 Hz, +2.5 dB @ 800 Hz) so it punches clearly on phone speakers
+  bass: { hp: 32, lp: 4500, mid: [220, 4], pres: [800, 2.5] },
+  lead: { hp: 120, lp: 16500, mid: [400, -1], pres: [2800, 2.8] },
 }
 const FLAT = { hp: 15, lp: 20000, mid: [1000, 0] as [number, number], pres: [3000, 0] as [number, number] }
 const ROOM: Record<Role, number> = { rhythm: 0.1, embellish: 0.22, bass: 0, lead: 0.2 }
@@ -119,14 +143,14 @@ function roomIr(ctx: BaseAudioContext): AudioBuffer {
   }
   return b
 }
-const freshTrack = (role: Role): Track => ({ role, vol: role === 'bass' ? 1.1 : 1, pan: role === 'embellish' ? 0.25 : role === 'lead' ? -0.15 : 0, mute: false, solo: false, rev: false, half: false, octave: role === 'bass', duck: role === 'lead', lenChoice: 'auto', parts: {} })
-const freshSession = (): Session => ({ tracks: ROLES.map(r => freshTrack(r.role)), part: 'A', sel: 0, bpm: null, start: 'count', align: true, beatOn: true, click: false, advance: true })
+const freshTrack = (role: Role): Track => ({ role, vol: role === 'bass' ? 1.35 : 1.15, pan: role === 'embellish' ? 0.25 : role === 'lead' ? -0.15 : 0, mute: false, solo: false, rev: false, half: false, octave: role === 'bass', duck: role === 'lead', lenChoice: 'auto', parts: {}, fx: [] })
+const freshSession = (): Session => ({ tracks: ROLES.map(r => freshTrack(r.role)), part: 'A', sel: 0, bpm: null, start: 'count', sens: 'normal', align: true, beatOn: true, click: false, advance: true, loopVol: 1.25, beatVol: 0.85, speed: 1, baseBpm: null, detected: null, scene: 'full' })
 /** The looper's own effect on what you record (its own setting: the beat maker's mic effect no longer carries over) */
 export const LOOPER_FX_KEY = 'looperFx'
 const looperFx = (): MicFx => { try { return (JSON.parse(localStorage.getItem(`kg:${LOOPER_FX_KEY}`) ?? '"none"') as MicFx) || 'none' } catch { return 'none' } }
 
 interface Voice { src: AudioBufferSourceNode; fade: GainNode; start: number; end: number }
-interface Out { gain: GainNode; pan: StereoPannerNode; hp: BiquadFilterNode; lp: BiquadFilterNode; mid: BiquadFilterNode; pres: BiquadFilterNode; send: GainNode }
+interface Out { gain: GainNode; fx: TrackFxRack; pan: StereoPannerNode; hp: BiquadFilterNode; lp: BiquadFilterNode; mid: BiquadFilterNode; pres: BiquadFilterNode; send: GainNode }
 interface Ready { key: string; buf: AudioBuffer; lenBars: number; peaks: Float32Array; duck?: Float32Array }
 
 const trimSig = (l: PartLoop) => (l.offs ? Object.values(l.offs).map(v => v.toFixed(4)).join(',') : '')
@@ -161,6 +185,10 @@ export class LoopStation {
   partAt: { part: LoopPart; t: number } | null = null
   /** stop armed for this audio time */
   stopAt: number | null = null
+  /** studio fade-out end audio time */
+  fadeAt: number | null = null
+  /** converted synth/instrument scheduled note handles */
+  private instNotes: { track: number; h: Handle; start: number; end: number }[] = []
   private loaded: Promise<void>
   private fitting = false
   private trigger: PlayTrigger | null = null
@@ -180,15 +208,17 @@ export class LoopStation {
     room.connect(roomOut).connect(this.bus)
     for (let i = 0; i < 4; i++) {
       const gain = ctx.createGain()
+      const fx = new TrackFxRack(ctx)
       const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.Q.value = 0.7
       const mid = ctx.createBiquadFilter(); mid.type = 'peaking'; mid.Q.value = 0.9
       const pres = ctx.createBiquadFilter(); pres.type = 'peaking'; pres.Q.value = 0.8
       const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.7
       const pan = ctx.createStereoPanner()
       const send = ctx.createGain()
-      gain.connect(hp).connect(mid).connect(pres).connect(lp).connect(pan).connect(i === 3 ? this.bus : this.duck)
+      gain.connect(fx.input)
+      fx.output.connect(hp).connect(mid).connect(pres).connect(lp).connect(pan).connect(i === 3 ? this.bus : this.duck)
       pan.connect(send).connect(room)
-      this.outs.push({ gain, pan, hp, lp, mid, pres, send })
+      this.outs.push({ gain, fx, pan, hp, lp, mid, pres, send })
     }
     this.t.keep = () => this.t.playing && (this.hasAudio() || !!this.rec)
     this.applyMix()
@@ -208,6 +238,8 @@ export class LoopStation {
   get beat(): Beat { return this.t.beat }
   get playing() { return this.t.playing }
   get barDur() { return this.t.barDur }
+  /** live input level (0..1) for the input meter */
+  inputLevel() { return this.recorder?.level ?? 0 }
   /** the beat's length in bars: loop lengths are multiples of it */
   get base() { return this.t.beat.bars }
   /** absolute bar now (fractional; negative during a count-in) */
@@ -234,8 +266,11 @@ export class LoopStation {
   setTrack(i: number, patch: Partial<Track>) {
     const before = this.s.tracks[i]
     this.s.tracks = this.s.tracks.map((tr, k) => (k === i ? { ...tr, ...patch } : tr))
-    const sound = patch.rev !== undefined || patch.half !== undefined || patch.octave !== undefined || patch.smart !== undefined
-    if (sound && (patch.rev !== before.rev || patch.half !== before.half || patch.octave !== before.octave || patch.smart !== before.smart)) this.restartTrack(i)
+    const bufFxChanged = patch.fx !== undefined && bufferFxSig(patch.fx) !== bufferFxSig(before.fx)
+    const sound = patch.rev !== undefined || patch.half !== undefined || patch.octave !== undefined || patch.smart !== undefined || patch.convertInst !== undefined || bufFxChanged
+    if (sound && (patch.rev !== before.rev || patch.half !== before.half || patch.octave !== before.octave || patch.smart !== before.smart || patch.convertInst !== before.convertInst || bufFxChanged)) {
+      this.restartTrack(i)
+    }
     if (patch.duck !== undefined && i === 3) this.resetDuck()
     this.applyMix()
     this.changed()
@@ -244,9 +279,13 @@ export class LoopStation {
   private applyMix() {
     const now = audio().currentTime
     const solo = this.s.tracks.some(tr => tr.solo)
+    if (this.fadeAt === null) {
+      this.bus.gain.setTargetAtTime(this.s.loopVol ?? 1.25, now, 0.02)
+    }
     this.s.tracks.forEach((tr, i) => {
       const on = !tr.mute && (!solo || tr.solo)
       this.outs[i].gain.gain.setTargetAtTime(on ? tr.vol : 0, now, 0.015)
+      this.outs[i].fx.apply(tr.fx, this.t.beat.bpm)
       this.outs[i].pan.pan.setTargetAtTime(tr.pan, now, 0.02)
       const o = this.outs[i], eq = tr.tone === false ? FLAT : TONE[tr.role]
       o.hp.frequency.setTargetAtTime(eq.hp, now, 0.02)
@@ -259,7 +298,9 @@ export class LoopStation {
   }
   private applyBeat() {
     const now = audio().currentTime
-    this.t.beatBus.gain.setTargetAtTime(this.s.beatOn ? 1 : 0, now, 0.02)
+    if (this.fadeAt === null) {
+      this.t.beatBus.gain.setTargetAtTime(this.s.beatOn ? (this.s.beatVol ?? 0.85) : 0, now, 0.02)
+    }
     this.t.click = this.s.click
   }
 
@@ -411,9 +452,9 @@ export class LoopStation {
     const l = this.s.tracks[i].parts[part]
     if (!l || !l.takes.length) return null
     const tr = this.s.tracks[i]
-    return `${i}|${part}|${l.takes.join(',')}|${l.len}|${trimSig(l)}|${tr.rev ? 1 : 0}|${tr.half ? 1 : 0}|${tr.role === 'bass' && tr.octave ? 1 : 0}|${audio().sampleRate}|${this.t.beat.bpm}`
+    return `${i}|${part}|${l.takes.join(',')}|${l.len}|${trimSig(l)}|${tr.rev ? 1 : 0}|${tr.half ? 1 : 0}|${tr.role === 'bass' && tr.octave ? 1 : 0}|${bufferFxSig(tr.fx)}|${audio().sampleRate}|${this.t.beat.bpm}`
   }
-  /** The loop as you hear it (mix of takes, then backwards / half speed / bass octave), when it's ready. */
+  /** The loop as you hear it (mix of takes, then backwards / half speed / bass octave / buffer FX), when it's ready. */
   private readyFor(i: number, part = this.s.part): Ready | null {
     const key = this.keyOf(i, part)
     if (!key) return null
@@ -447,8 +488,9 @@ export class LoopStation {
       const ctx = audio(), sr = ctx.sampleRate
       const n = Math.round(l.len * this.barDur * sr)
       let x = this.mixOf(l, n, sr)
-      // the bass an octave down: one channel (a bass sits in the middle)
-      if (tr.role === 'bass' && tr.octave) x = { l: await shiftSamples(midOf(x), sr, -12), r: null }
+      // the bass an octave down: one channel with warm harmonics so it punches on phone speakers
+      if (tr.role === 'bass' && tr.octave) x = levelTake({ l: await shiftSamples(midOf(x), sr, -12), r: null }, sr, { targetRms: 0.32, bassWarmth: true })
+      if (tr.fx?.length) x = await applyBufferTrackFx(x, sr, tr.fx)
       if (tr.rev) x = each(x, y => y.slice().reverse())
       let lenBars = l.len
       if (tr.half) { x = await stretchTake(x, sr, 0.5); lenBars = l.len * 2 }
@@ -473,8 +515,9 @@ export class LoopStation {
     if (playing && !this.wasPlaying) { this.until = [0, 0, 0, 0]; this.resetDuck() }
     if (!playing && this.wasPlaying) { this.silence(); if (this.rec && this.rec.kind !== 'free') this.cancelRec('Stopped.') }
     this.wasPlaying = playing
-    // armed part switch and stop
+    // armed part switch, fade-out, and stop
     if (this.partAt && now >= this.partAt.t - 0.005) { this.s.part = this.partAt.part; this.partAt = null; this.note = `Part ${this.s.part}.`; this.changed() }
+    if (this.fadeAt !== null && now >= this.fadeAt - 0.02) { this.fadeAt = null; this.stopNow(); return }
     if (this.stopAt !== null && now >= this.stopAt - 0.03) { this.stopAt = null; this.stopNow() }
     if (this.rec) this.recTick(now)
     if (!this.fitting && !this.rec && this.s.bpm !== null && Math.abs(this.t.beat.bpm - this.s.bpm) > 0.01 && this.hasAudio()) { this.fitting = true; void this.followTempo().finally(() => { this.fitting = false }) }
@@ -500,14 +543,37 @@ export class LoopStation {
       }
     }
   }
+  private stopInstNotes(at: number, track?: number) {
+    for (const b of this.instNotes) {
+      if ((track === undefined || b.track === track) && b.end > at) {
+        try { b.h.stop(Math.max(at, b.start)) } catch { /* gone */ }
+      }
+    }
+    this.instNotes = this.instNotes.filter(b => b.end > at && (track === undefined ? false : b.track !== track))
+  }
   private play(i: number, r: Ready, t: number, off: number, end: number, fadeIn: boolean) {
     const tr = this.s.tracks[i], l = tr.parts[this.s.part]
+    if (tr.convertInst && l?.notes && l.notesOf === this.notesSig(l)) {
+      const beat = this.barDur / 4
+      for (const n of notesIn(l.notes, off / beat, off / beat + (end - t) / beat)) {
+        const at = t + n.b * beat - off
+        // Shift bass-range notes up an octave for melodic instruments (piano/strings/synths/choir)
+        const midi = tr.convertInst === 'bass' || tr.convertInst === 'upbass' || tr.convertInst === 'moogbass' || tr.convertInst === 'sub808' ? n.m : Math.min(84, n.m + 12)
+        const h = playInstr(tr.convertInst, midi, at, Math.min(1, 0.92 * n.v), { dest: this.outs[i].gain })
+        const stop = Math.min(end, at + Math.max(0.25, n.d) * beat)
+        h.stop(stop)
+        this.instNotes.push({ track: i, h, start: at, end: stop })
+      }
+      const now = audio().currentTime
+      this.instNotes = this.instNotes.filter(b => b.end > now - 1)
+      return
+    }
     if (tr.role === 'bass' && tr.smart && l?.notes && l.notesOf === this.notesSig(l)) {
       // a real bass plays the notes you played (no audio of the take)
       const beat = this.barDur / 4
       for (const n of notesIn(l.notes, off / beat, off / beat + (end - t) / beat)) {
         const at = t + n.b * beat - off
-        const h = playBass(n.m, at, 0.9 * n.v, this.outs[i].gain)
+        const h = playBass(n.m, at, 1.05 * n.v, this.outs[i].gain)
         const stop = Math.min(end, at + n.d * beat)
         h.stop(stop)
         this.bassNotes.push({ h, start: at, end: stop })
@@ -538,12 +604,22 @@ export class LoopStation {
     const now = audio().currentTime
     try { this.duck.gain.cancelScheduledValues(now); this.duck.gain.setValueAtTime(1, now) } catch { /* noop */ }
   }
+  private restoreMasterGains() {
+    const now = audio().currentTime
+    try {
+      this.bus.gain.cancelScheduledValues(now)
+      this.bus.gain.setValueAtTime(this.s.loopVol ?? 1.25, now)
+      this.t.beatBus.gain.cancelScheduledValues(now)
+      this.t.beatBus.gain.setValueAtTime(this.s.beatOn ? (this.s.beatVol ?? 0.85) : 0, now)
+    } catch { /* noop */ }
+  }
   /** Rejoin one track where its loop has got to (new take, new sound). */
   private restartTrack(i: number) {
     const now = audio().currentTime
     for (const v of this.voices[i]) { try { v.fade.gain.setTargetAtTime(0, now, 0.004); v.src.stop(now + 0.02) } catch { /* ended */ } }
     this.voices[i] = []
     if (this.s.tracks[i].role === 'bass') this.stopBass(now)
+    this.stopInstNotes(now, i)
     this.until[i] = now + 0.02
     if (i === 3) this.resetDuck()
   }
@@ -560,28 +636,48 @@ export class LoopStation {
     const now = audio().currentTime
     for (let i = 0; i < 4; i++) { for (const v of this.voices[i]) { try { v.src.stop(now) } catch { /* ended */ } } this.voices[i] = [] }
     this.stopBass(now)
+    this.stopInstNotes(now)
     this.until = [0, 0, 0, 0]
     this.resetDuck()
   }
 
   // ───────── transport
   /** Start the beat and loops (from the top). */
-  start(countIn = 0) { this.stopAt = null; this.t.start(countIn); this.wasPlaying = false; this.changed(false) }
+  start(countIn = 0) { this.stopAt = null; this.fadeAt = null; this.restoreMasterGains(); this.t.start(countIn); this.wasPlaying = false; this.changed(false) }
+  /** Smooth studio fade-out over 2 or 4 bars, then stop cleanly. */
+  fadeOut(bars = 2) {
+    if (!this.playing) return
+    const now = audio().currentTime
+    const dur = Math.max(0.8, bars * this.barDur)
+    this.stopAt = null
+    this.fadeAt = now + dur
+    try {
+      this.bus.gain.cancelScheduledValues(now)
+      this.bus.gain.setValueAtTime(Math.max(0.001, this.bus.gain.value || (this.s.loopVol ?? 1.25)), now)
+      this.bus.gain.linearRampToValueAtTime(0.0001, now + dur)
+      this.t.beatBus.gain.cancelScheduledValues(now)
+      this.t.beatBus.gain.setValueAtTime(Math.max(0.001, this.t.beatBus.gain.value || (this.s.beatOn ? (this.s.beatVol ?? 0.85) : 0.001)), now)
+      this.t.beatBus.gain.linearRampToValueAtTime(0.0001, now + dur)
+    } catch { /* noop */ }
+    this.note = `Fading out smoothly over ${bars} bars…`
+    this.changed(false)
+  }
   /** Stop at the end of this bar (press again: now). */
   stop() {
     if (!this.playing) return
-    if (this.stopAt !== null) { this.stopNow(); return }
+    if (this.stopAt !== null || this.fadeAt !== null) { this.stopNow(); return }
     this.stopAt = this.t.t0 + Math.ceil(this.barNow() - 0.02) * this.barDur
     if (this.stopAt - audio().currentTime < 0.05) this.stopAt += this.barDur
     this.note = 'Stopping at the end of the bar.'
     this.changed(false)
   }
   stopNow() {
-    this.stopAt = null; this.partAt = null
+    this.stopAt = null; this.partAt = null; this.fadeAt = null
     if (this.rec && this.rec.status !== 'working') this.cancelRec()
     this.t.livePart = this.switched ? { part: this.s.part as PartId, from: 0 } : null
     this.t.stop()
     this.silence()
+    this.restoreMasterGains()
     this.note = ''
     this.changed(false)
   }
@@ -649,7 +745,7 @@ export class LoopStation {
     const existing = this.loopOf(i)
     if (this.s.start === 'play' && !existing) {
       // start when I play: listen, and start the take at the first note (with what came just before it)
-      this.trigger = new PlayTrigger()
+      this.trigger = new PlayTrigger(this.s.sens ?? 'normal')
       const free = !this.playing && !this.hasAudio()
       // loops already there: they play while you get ready, and the take starts on the bar nearest your first note
       if (!free && !this.playing) this.start(0)
@@ -735,9 +831,9 @@ export class LoopStation {
       const gaps0 = this.recorder!.gaps
       const raw = await this.recorder!.captureStereo(r.startT + lat - pre / sr, bars * this.barDur + (extra + pre) / sr)
       this.dropped = this.recorder!.gaps - gaps0
-      let x = await this.withFx(levelTake(raw, sr), sr)
-      const n = Math.round(bars * this.barDur * sr)
       const tr = this.s.tracks[r.track]
+      let x = await this.withFx(levelTake(raw, sr, { bassWarmth: tr.role === 'bass' }), sr)
+      const n = Math.round(bars * this.barDur * sr)
       if (r.kind === 'new') {
         let take = each(x, y => wrapPreRoll(y, pre, n))
         x = sub(x, pre)
@@ -748,8 +844,15 @@ export class LoopStation {
         const old = tr.parts[r.part]
         for (const g of old?.redo ?? []) for (const d of g) this.dropTakeId(d)
         tr.parts[r.part] = { len: bars, origin: r.startBar, takes: [id], redo: [] }
-        if (this.s.bpm === null || !this.hasOtherAudio(r.track, r.part)) this.s.bpm = this.t.beat.bpm
-        this.note = `Track ${r.track + 1}: ${bars} bar${bars > 1 ? 's' : ''} recorded.`
+        if (this.s.bpm === null || !this.hasOtherAudio(r.track, r.part)) {
+          this.s.bpm = this.t.beat.bpm
+          this.s.baseBpm = this.t.beat.bpm
+          this.s.speed = 1
+        }
+        if (r.track === 0 || !this.s.detected) {
+          try { this.s.detected = analyzeLoopAudio(midOf(take), sr, bars, this.t.beat.bpm) } catch { /* ignore */ }
+        }
+        this.note = `Track ${r.track + 1}: ${bars} bar${bars > 1 ? 's' : ''} recorded.${this.s.detected && r.track === 0 ? ` Detected ${this.s.detected.key}${this.s.detected.minor ? 'm' : ''}!` : ''}`
         if (this.s.advance) { const next = [1, 2, 3].map(k => (r.track + k) % 4).find(k => !this.loopOf(k)); if (next !== undefined) this.s.sel = next }
       } else {
         const l = tr.parts[r.part]!
@@ -777,7 +880,7 @@ export class LoopStation {
   private hasOtherAudio(track: number, part: LoopPart) {
     return this.s.tracks.some((tr, i) => Object.entries(tr.parts).some(([p, l]) => !!l && l.takes.length > 0 && !(i === track && p === part)))
   }
-  /** The first loop, played freely: its length sets the tempo, and the beat joins in where it has got to. */
+  /** The first loop, played freely: trims trailing dead space, sets the tempo, detects key/style, and starts the beat in sync. */
   private async closeFree() {
     const r = this.rec
     if (!r || r.kind !== 'free' || r.status === 'working') return
@@ -798,25 +901,36 @@ export class LoopStation {
         const a = findAttack(midOf(raw).subarray(0, Math.round(0.6 * sr)), sr)
         raw = sub(raw, a); secs -= a / sr; r.startT += a / sr
       }
+      // automatically snip trailing dead space (> 0.35 s of silence when player reached to tap Stop)
+      let trimmedTail = false
+      const activeSec = trimDeadTailSecs(sub(raw, 0, Math.round(secs * sr)), sr, 0.14)
+      if (secs - activeSec > 0.35 && activeSec >= 0.85) {
+        secs = activeSec
+        trimmedTail = true
+      }
       const lt = loopTempo(midOf(raw).subarray(0, Math.round(secs * sr)), sr)
       const { bpm, bars } = tempoFromLoop(secs, lt?.beats ?? null, this.t.beat.bpm)
       // the beat takes the loop's tempo, and a length the loop is a whole number of
       const beatBars = ([1, 2, 4, 8] as const).filter(b => bars % b === 0 && b <= bars).pop() ?? 1
       const b = setBars({ ...loadBeat(), bpm: Math.round(bpm * 100) / 100 }, Math.min(beatBars, 4) as Beat['bars'])
       this.useBeat(b)
-      const x = await this.withFx(levelTake(raw, sr), sr)
+      const tr = this.s.tracks[r.track]
+      const x = await this.withFx(levelTake(raw, sr, { bassWarmth: tr.role === 'bass' }), sr)
       const n = Math.round(bars * this.barDur * sr)
       const take: Take = { l: smoothSeam(x.l.subarray(0, n).slice(), x.l.subarray(n, n + extra)), r: x.r ? smoothSeam(x.r.subarray(0, n).slice(), x.r.subarray(n, n + extra)) : null }
       const id = await this.addTake(take)
-      const tr = this.s.tracks[r.track]
       tr.parts[r.part] = { len: bars, origin: 0, takes: [id], redo: [] }
       this.s.bpm = b.bpm
+      this.s.baseBpm = b.bpm
+      this.s.speed = 1
+      try { this.s.detected = analyzeLoopAudio(midOf(take), sr, bars, b.bpm) } catch { /* ignore */ }
       this.rec = null
       quietForMic(false)
       // the beat starts where the loop started, so it's already in step
       this.t.startFrom(r.startT)
       this.wasPlaying = false
-      this.note = `Your loop is ${bars} bar${bars > 1 ? 's' : ''} at ${Math.round(b.bpm)} BPM: the beat follows it.`
+      const keyTxt = this.s.detected ? ` · Key ${this.s.detected.key}${this.s.detected.minor ? 'm' : ''}` : ''
+      this.note = `Your loop is ${bars} bar${bars > 1 ? 's' : ''} at ${Math.round(b.bpm)} BPM${keyTxt}${trimmedTail ? ' (dead-end gap auto-trimmed!)' : ''}.`
       if (this.dropped > 0) this.note += ` The phone dropped ${this.dropped} bit${this.dropped > 1 ? 's' : ''} of sound while recording (heard as clicks): close other apps and record again if it sounds rough.`
       if (this.s.advance) this.s.sel = (r.track + 1) % 4
       haptic('success')
@@ -857,7 +971,7 @@ export class LoopStation {
     for (const id of [...this.takes.keys()]) this.dropTakeId(id)
     this.takes.clear(); this.origs.clear(); this.ready.clear(); this.plainCache.clear()
     const keep = this.s
-    this.s = { ...freshSession(), start: keep.start, align: keep.align, beatOn: keep.beatOn, click: keep.click, advance: keep.advance }
+    this.s = { ...freshSession(), start: keep.start, sens: keep.sens, align: keep.align, beatOn: keep.beatOn, click: keep.click, advance: keep.advance, loopVol: keep.loopVol, beatVol: keep.beatVol }
     this.note = 'All loops cleared.'
     this.changed()
   }
@@ -867,13 +981,24 @@ export class LoopStation {
   useBeat(b: Beat) {
     saveBeat(b); pushBeat(b)
     this.t.setBeat(b)
+    this.applyMix()
     this.changed(false)
+  }
+  /** Whole-mix Speed control (0.5..1.25): slows or speeds guitar + bass + drums + Floating Hand ALL TOGETHER at the same pitch! */
+  setSpeed(rate: number) {
+    const clamped = Math.max(0.5, Math.min(1.25, Math.round(rate * 100) / 100))
+    const base = this.s.baseBpm ?? this.s.bpm ?? this.t.beat.bpm
+    this.s.baseBpm = base
+    this.s.speed = clamped
+    const nextBpm = Math.max(40, Math.min(240, Math.round(base * clamped * 10) / 10))
+    this.useBeat({ ...this.t.beat, bpm: nextBpm })
+    this.changed()
   }
   /** The beat's tempo changed with loops recorded at another: stretch every take to fit (pitch stays). */
   async followTempo() {
     const from = this.s.bpm, to = this.t.beat.bpm
     if (!from || Math.abs(from - to) < 0.01 || !this.hasAudio()) { if (!this.hasAudio()) this.s.bpm = to; return }
-    this.note = `Fitting the loops to ${to} BPM…`
+    this.note = `Fitting the loops to ${Math.round(to)} BPM…`
     this.changed(false)
     const sr = audio().sampleRate
     for (const id of [...this.takes.keys()]) {
@@ -892,8 +1017,385 @@ export class LoopStation {
     this.s.bpm = to
     this.ready.clear(); this.plainCache.clear()
     for (let i = 0; i < 4; i++) this.restartTrack(i)
-    this.note = `Loops fitted to ${to} BPM.`
+    this.applyMix()
+    this.note = `Loops fitted to ${Math.round(to)} BPM (pitch preserved).`
     this.changed()
+  }
+
+  // ───────── One-Stop-Shop Jam & Looping Power Tools ─────────
+
+  /** 1-tap dead-space killer: trims silent tail (and adjusts tempo cleanly if it's the only loop) or snaps cleanly to beats. */
+  smartTrimTail(i = this.s.sel): string {
+    const l = this.s.tracks[i].parts[this.s.part]
+    if (!l || !l.takes.length) return 'Record a track first.'
+    const sr = audio().sampleRate
+    const n = Math.round((l.full ?? l.len) * this.barDur * sr)
+    const mix = this.mixOf(l, n, sr)
+    const fullSec = n / sr
+    const activeSec = trimDeadTailSecs(mix, sr, 0.1)
+    if (!this.hasOtherAudio(i, this.s.part) && fullSec - activeSec > 0.2 && activeSec >= 0.7) {
+      // Single riff loop: snip dead tail and update tempo/bars so it cycles seamlessly with zero gap!
+      const { bpm, bars } = tempoFromLoop(activeSec, null, this.t.beat.bpm)
+      const trimN = Math.min(mix.l.length, Math.round(activeSec * sr))
+      const cutTake: Take = { l: smoothSeam(mix.l.subarray(0, trimN).slice(), new Float32Array(Math.round(0.01 * sr))), r: mix.r ? smoothSeam(mix.r.subarray(0, trimN).slice(), new Float32Array(Math.round(0.01 * sr))) : null }
+      const tid = l.takes[0]
+      this.takes.set(tid, cutTake)
+      this.origs.set(tid, { take: cutTake, bpm })
+      l.takes = [tid]; l.len = bars; l.start = 0; delete l.full; delete l.offs
+      this.s.bpm = Math.round(bpm * 100) / 100
+      this.s.baseBpm = this.s.bpm
+      this.s.speed = 1
+      this.useBeat({ ...this.t.beat, bpm: this.s.bpm })
+      this.ready.clear(); this.plainCache.clear()
+      this.restartTrack(i)
+      this.note = `Snipped ${Math.round((fullSec - activeSec) * 1000)} ms dead gap → seamless ${bars}-bar loop at ${Math.round(bpm)} BPM!`
+      this.changed()
+      return this.note
+    }
+    const msg = this.autoTrim(i, 'beat')
+    this.note = msg
+    this.changed(false)
+    return msg
+  }
+
+  /** Clone every track (and the Beat Maker pattern) from Part A → B (or B → A) so building a Chorus takes 1 tap. */
+  copyPart(from: LoopPart = 'A', to: LoopPart = 'B'): string {
+    if (from === to) return 'Pick two different parts.'
+    for (const tr of this.s.tracks) {
+      const src = tr.parts[from]
+      if (!src || !src.takes.length) continue
+      tr.parts[to] = {
+        len: src.len,
+        origin: src.origin,
+        takes: [...src.takes],
+        redo: [],
+        ...(src.offs ? { offs: { ...src.offs } } : {}),
+        ...(src.start !== undefined ? { start: src.start } : {}),
+        ...(src.full !== undefined ? { full: src.full } : {}),
+        ...(src.notes ? { notes: src.notes.map(x => ({ ...x })), notesOf: src.notesOf } : {}),
+      }
+    }
+    // Also copy the Beat Maker pattern from A -> B
+    const b = { ...this.t.beat, parts: { ...(this.t.beat.parts ?? {}) } }
+    const content = {
+      rows: b.rows.map(r => ({ ...r, steps: [...r.steps] })),
+      layers: b.layers?.map(ly => ({ ...ly, rows: ly.rows.map(r => ({ ...r, steps: [...r.steps] })) })),
+      tracks: b.tracks.map(tk => ({ ...tk, notes: tk.notes.map(nt => ({ ...nt })) })),
+    }
+    b.parts[to as PartId] = content
+    this.useBeat(b)
+    this.s.part = to
+    this.note = `Copied Part ${from} → Part ${to}! Now overdub or tweak Part ${to} for your Chorus.`
+    this.changed()
+    return this.note
+  }
+
+  /** Instant performance mute/unmute snapshots: Full Band, Rhythm+Bass, Guitar Only, Breakdown, Solo. */
+  applyScene(scene: JamSceneId) {
+    this.s.scene = scene
+    const mutes: [boolean, boolean, boolean, boolean] =
+      scene === 'full' ? [false, false, false, false]
+        : scene === 'rhythmBass' ? [false, true, false, true]
+          : scene === 'guitarOnly' ? [false, false, true, true]
+            : scene === 'breakdown' ? [true, true, false, true]
+              : [false, true, false, false] // solo
+    this.s.tracks = this.s.tracks.map((tr, i) => ({ ...tr, mute: mutes[i], solo: false }))
+    this.s.beatOn = scene !== 'guitarOnly'
+    if (scene === 'solo') this.s.sel = 3
+    this.applyMix(); this.applyBeat()
+    const labels: Record<JamSceneId, string> = { full: 'Full Band', rhythmBass: 'Rhythm + Bass', guitarOnly: 'Guitar Only', breakdown: 'Drums & Bass Breakdown', solo: 'Solo Spotlight' }
+    this.note = `Scene: ${labels[scene]}.`
+    this.changed()
+  }
+
+  /** 1-tap studio Auto-Mix: balances all 4 tracks + drums cleanly so guitar and bass both punch through. */
+  autoMix() {
+    const vols = [1.2, 1.05, 1.4, 1.3]
+    const pans = [0, 0.25, 0, -0.15]
+    this.s.tracks = this.s.tracks.map((tr, i) => ({ ...tr, vol: vols[i], pan: pans[i], tone: true }))
+    this.s.loopVol = 1.3
+    this.s.beatVol = 0.85
+    this.applyMix(); this.applyBeat()
+    this.note = 'Auto-Mix balanced: loud guitar, punchy bass, clear drums.'
+    this.changed()
+  }
+
+  /** Analyze a track (defaults to Track 1 or first recorded track) to detect Key, Chords & Style/Vibe. */
+  analyzeTrack(i?: number): DetectedLoopInfo | null {
+    const idx = i ?? [0, 1, 2, 3].find(k => !!this.loopOf(k)) ?? 0
+    const raw = this.rawOf(idx) ?? this.soundOf(idx)
+    if (!raw) return null
+    const info = analyzeLoopAudio(raw.x, raw.sr, raw.bars, this.t.beat.bpm)
+    this.s.detected = info
+    this.note = `Heard ${info.key}${info.minor ? 'm' : ''} (${info.chords.join(' · ')}) — ${info.vibe} feel.`
+    this.changed()
+    return info
+  }
+
+  /** Manually adjust detected Key, Minor/Major, Chords, or Vibe/Style. */
+  setDetected(patch: Partial<DetectedLoopInfo>) {
+    const base: DetectedLoopInfo = this.s.detected ?? {
+      key: this.t.beat.key || 'E',
+      minor: this.t.beat.minor ?? true,
+      chords: [`${this.t.beat.key || 'E'}${this.t.beat.minor ? 'm' : ''}`],
+      vibe: 'rock',
+      bpm: Math.round(this.t.beat.bpm),
+      scale: 'minor pentatonic',
+    }
+    this.s.detected = { ...base, ...patch }
+    this.changed()
+  }
+
+  /** 1-tap AI Auto-Bass: builds a punchy Beat Maker bassline locked to your loop's detected chords & vibe. */
+  addAutoBass(): string {
+    const info = this.s.detected ?? this.analyzeTrack() ?? {
+      key: this.t.beat.key || 'E',
+      minor: this.t.beat.minor ?? true,
+      chords: [`${this.t.beat.key || 'E'}${this.t.beat.minor ? 'm' : ''}`],
+      vibe: 'rock' as const,
+      bpm: Math.round(this.t.beat.bpm),
+      scale: 'minor pentatonic',
+    }
+    const b = { ...this.t.beat }
+    const bars = Math.max(1, Math.min(4, info.chords.length || b.bars)) as Beat['bars']
+    const chords = Array.from({ length: bars }, (_, k) => info.chords[k % info.chords.length] ?? `${info.key}${info.minor ? 'm' : ''}`)
+    const notes = buildLoopBassNotes(chords, info.vibe, stepsPerBar(b))
+    const others = b.tracks.filter(tk => tk.id !== 'loop-auto-bass')
+    const bassTrack = { id: 'loop-auto-bass', inst: 'bass', notes, vol: 1.05, space: 0.04 }
+    this.useBeat(setBars({ ...b, key: info.key, minor: info.minor, tracks: [...others, bassTrack] }, bars))
+    this.s.beatOn = true
+    this.applyBeat()
+    this.note = `Auto-Bass added in ${info.key}${info.minor ? 'm' : ''} (${chords.join(' – ')})!`
+    this.changed()
+    return this.note
+  }
+
+  /** 1-tap AI Synth / Piano / Strings / Organ / Choir layer following your loop's chords! */
+  addAiInstrumentLayer(instId: string, style: 'pad' | 'piano' | 'arp' | 'stabs' = 'pad'): string {
+    const info = this.s.detected ?? this.analyzeTrack() ?? {
+      key: this.t.beat.key || 'E',
+      minor: this.t.beat.minor ?? true,
+      chords: [`${this.t.beat.key || 'E'}${this.t.beat.minor ? 'm' : ''}`],
+      vibe: 'rock' as const,
+      bpm: Math.round(this.t.beat.bpm),
+      scale: 'minor pentatonic',
+    }
+    const b = { ...this.t.beat }
+    const bars = Math.max(1, Math.min(4, info.chords.length || b.bars)) as Beat['bars']
+    const chords = Array.from({ length: bars }, (_, k) => info.chords[k % info.chords.length] ?? `${info.key}${info.minor ? 'm' : ''}`)
+    const notes = buildLoopInstrumentLayer(chords, style, stepsPerBar(b))
+    const trackId = `loop-layer-${instId}`
+    const others = b.tracks.filter(tk => tk.id !== trackId)
+    const layerTrack = { id: trackId, inst: instId, notes, vol: 0.78, space: style === 'pad' ? 0.45 : 0.25 }
+    this.useBeat(setBars({ ...b, key: info.key, minor: info.minor, tracks: [...others, layerTrack] }, bars))
+    this.s.beatOn = true
+    this.applyBeat()
+    this.note = `Added ${instId} (${style}) following ${chords.join(' – ')}!`
+    this.changed()
+    return this.note
+  }
+
+  /** Non-destructively convert any recorded guitar track into Synth, Strings, Piano, Organ, Choir, or Bass! */
+  async convertTrackToInstrument(i: number, instId: string | null): Promise<string> {
+    if (!instId) {
+      this.setTrack(i, { convertInst: null })
+      this.note = `Track ${i + 1}: back to your original guitar.`
+      this.changed()
+      return this.note
+    }
+    const tr = this.s.tracks[i], l = tr.parts[this.s.part]
+    if (!l || !l.takes.length) return 'Record this track first.'
+    if (!l.notes?.length || l.notesOf !== this.notesSig(l)) {
+      const sr = audio().sampleRate
+      const n = Math.round(l.len * this.barDur * sr)
+      const x = midOf(this.mixOf(l, n, sr))
+      const { transcribe } = await import('../audio/transcribe')
+      const heard = await transcribe(x, sr)
+      const notes = bassLine(heard, this.barDur / 4, l.len * 4, 0.25)
+      if (!notes.length) return "Couldn't hear clear notes in that loop — try a single-note riff or arpeggio."
+      l.notes = notes; l.notesOf = this.notesSig(l)
+    }
+    this.setTrack(i, { convertInst: instId })
+    this.note = `Track ${i + 1} transformed into ${instId}! (Tap "Original Guitar" any time to revert.)`
+    this.changed()
+    return this.note
+  }
+
+  /** Set per-track pedalboard FX list (live non-destructive pedals + buffer pitch/synth pedals). */
+  setTrackFx(i: number, fx: TrackFxState[]) {
+    this.setTrack(i, { fx })
+  }
+
+  /** Apply one of the 9 curated 1-tap pedalboard presets to track i. */
+  applyTrackPreset(i: number, presetId: string) {
+    const p = TRACK_FX_PRESETS.find(x => x.id === presetId)
+    if (!p) return
+    this.setTrack(i, { fx: p.slots.map(s => ({ ...s })) })
+    this.note = `Track ${i + 1} FX: ${p.label}.`
+    this.changed()
+  }
+
+  /** Bake current buffer FX into Track i's saved audio take (so you can clear slots or export processed audio). */
+  async bakeTrackFx(i: number): Promise<string> {
+    const tr = this.s.tracks[i], l = tr.parts[this.s.part]
+    if (!l || !l.takes.length) return 'Nothing on this track to bake.'
+    const r = this.readyFor(i)
+    if (!r) return 'Track not ready yet.'
+    const sr = r.buf.sampleRate
+    const take: Take = { l: r.buf.getChannelData(0).slice(), r: r.buf.numberOfChannels > 1 ? r.buf.getChannelData(1).slice() : null }
+    const id = await this.addTake(levelTake(take, sr, { bassWarmth: tr.role === 'bass' }))
+    l.redo.push([...l.takes])
+    l.takes = [id]
+    this.setTrack(i, { fx: (tr.fx ?? []).filter(s => !bufferFxSig([s])) })
+    this.note = `Track ${i + 1}: FX baked cleanly into loop (Undo reverts).`
+    this.changed()
+    return this.note
+  }
+
+  /** Away-From-Guitar Practice Kit: synthesize and drop a musical guitar/bass/perc clip directly onto a track! */
+  async dropPracticeClip(spec: PracticeClipSpec): Promise<string> {
+    const sr = audio().sampleRate
+    const clip = synthPracticeClip(spec, sr)
+    const leveled = levelTake(clip, sr, { bassWarmth: spec.kind === 'bass-groove' })
+    const b = setBars({ ...this.t.beat, bpm: spec.bpm }, Math.min(4, Math.max(1, spec.bars)) as Beat['bars'])
+    this.useBeat(b)
+    const id = await this.addTake(leveled)
+    const tr = this.s.tracks[spec.track]
+    const totalBars = spec.bars + (spec.extraDeadSec ? Math.round((spec.extraDeadSec / ((240 / spec.bpm))) * 4) / 4 : 0)
+    tr.parts[this.s.part] = { len: Math.max(1, totalBars), origin: 0, takes: [id], redo: [] }
+    this.s.bpm = spec.bpm
+    this.s.baseBpm = spec.bpm
+    this.s.speed = 1
+    if (spec.track === 0 || !this.s.detected) {
+      try { this.s.detected = analyzeLoopAudio(midOf(leveled), sr, spec.bars, spec.bpm) } catch { /* ignore */ }
+    }
+    this.restartTrack(spec.track)
+    if (!this.playing) this.start(0)
+    this.note = `Loaded practice clip "${spec.label}" on Track ${spec.track + 1}!`
+    this.changed()
+    return this.note
+  }
+
+  /** 4-Bar Solo Dashcam: captures the last N bars you just improvised from the rolling input buffer and drops it onto Track 4! */
+  async keepDashcam(bars = 4, targetTrack = 3): Promise<string> {
+    if (!this.recorder?.open) {
+      try { await this.openInput() } catch { return 'Open your mic/amp input first so Dashcam can listen while you jam.' }
+      return 'Dashcam is now listening! Jam for 4 bars, then tap "Keep Last 4 Bars" to save that solo take.'
+    }
+    const ctx = audio(), sr = ctx.sampleRate
+    const dur = bars * this.barDur
+    const endT = this.playing ? this.t.t0 + Math.floor(this.barNow()) * this.barDur : ctx.currentTime - 0.05
+    const startT = endT - dur
+    if (startT < 0) return 'Keep jamming a few more seconds before saving the last 4 bars.'
+    try {
+      const lat = this.latency()
+      const raw = await this.recorder.captureStereo(Math.max(0, startT + lat), dur)
+      const leveled = levelTake(raw, sr)
+      const id = await this.addTake(leveled)
+      const origin = this.playing ? Math.max(0, Math.floor(this.barNow()) - bars) : 0
+      this.s.tracks[targetTrack].parts[this.s.part] = { len: bars, origin, takes: [id], redo: [] }
+      this.s.bpm ??= this.t.beat.bpm
+      this.restartTrack(targetTrack)
+      this.note = `🎬 Saved your last ${bars} bars onto Track ${targetTrack + 1}!`
+      haptic('success')
+      this.changed()
+      return this.note
+    } catch {
+      return 'Dashcam needs a few seconds of active audio first.'
+    }
+  }
+
+  /** Save this entire 4-track loop + Beat Maker beat + FX + Key into "My Loops" (IndexedDB). */
+  async saveNamedSession(name: string): Promise<string> {
+    const id = `loop-${Date.now().toString(36)}-${newId()}`
+    const takeIds = new Set(this.s.tracks.flatMap(tr => Object.values(tr.parts).flatMap(p => p?.takes ?? [])))
+    const takes: StoredTake[] = []
+    for (const tid of takeIds) {
+      const stored = await getTake(tid)
+      if (stored) takes.push(stored)
+      else {
+        const mem = this.origs.get(tid)?.take ?? this.takes.get(tid)
+        if (mem) takes.push({ id: tid, sr: audio().sampleRate, data: mem.l, ...(mem.r ? { right: mem.r } : {}), bpm: this.s.bpm ?? this.t.beat.bpm, at: Date.now() })
+      }
+    }
+    const tracksCount = this.s.tracks.filter((_, i) => !!this.loopOf(i)).length
+    await saveLoopSession({
+      id,
+      name: name.trim() || `Jam ${new Date().toLocaleDateString()}`,
+      bpm: Math.round(this.t.beat.bpm),
+      keyLabel: this.s.detected ? `${this.s.detected.key}${this.s.detected.minor ? 'm' : ''}` : undefined,
+      style: this.s.detected?.vibe,
+      tracksCount,
+      updated: Date.now(),
+      session: JSON.parse(JSON.stringify(this.s)),
+      beat: JSON.parse(JSON.stringify(this.t.beat)),
+      takes,
+    })
+    this.note = `Saved "${name.trim() || 'Jam'}" to My Loops (${tracksCount} track${tracksCount === 1 ? '' : 's'}).`
+    this.changed(false)
+    return this.note
+  }
+
+  /** Load a saved multi-track session from "My Loops". */
+  async loadNamedSession(id: string): Promise<string> {
+    const saved = await getLoopSession(id)
+    if (!saved) return 'Could not find that saved loop.'
+    this.stopNow()
+    const sr = audio().sampleRate
+    for (const tk of saved.takes) {
+      await putTake(tk)
+      const rs = (x: Float32Array) => (tk.sr === sr ? x : resample(x, tk.sr, sr))
+      const take: Take = { l: rs(tk.data), r: tk.right ? rs(tk.right) : null }
+      this.origs.set(tk.id, { take, bpm: tk.bpm ?? saved.bpm })
+      this.takes.set(tk.id, take)
+    }
+    this.s = { ...freshSession(), ...(saved.session as Session) }
+    this.ready.clear(); this.plainCache.clear()
+    this.useBeat(saved.beat)
+    this.applyMix(); this.applyBeat()
+    this.note = `Loaded "${saved.name}" (${saved.bpm} BPM).`
+    this.changed()
+    return this.note
+  }
+
+  /** Render all active tracks in the current part into a stereo WAV file and download it. */
+  async exportFullMixWav(name = 'KGuitar-Loop'): Promise<string> {
+    const bars = this.longest()
+    const ctx = audio(), sr = ctx.sampleRate
+    const n = Math.max(1024, Math.round(bars * this.barDur * sr))
+    const outL = new Float32Array(n)
+    const outR = new Float32Array(n)
+    const solo = this.s.tracks.some(tr => tr.solo)
+    let any = false
+    for (let i = 0; i < 4; i++) {
+      const tr = this.s.tracks[i]
+      if (tr.mute || (solo && !tr.solo)) continue
+      const r = this.readyFor(i)
+      if (!r) continue
+      any = true
+      const chL = r.buf.getChannelData(0)
+      const chR = r.buf.numberOfChannels > 1 ? r.buf.getChannelData(1) : chL
+      const g = tr.vol * (this.s.loopVol ?? 1.25) * 0.65
+      const panL = Math.cos(((tr.pan + 1) * Math.PI) / 4)
+      const panR = Math.sin(((tr.pan + 1) * Math.PI) / 4)
+      for (let k = 0; k < n; k++) {
+        const idx = k % chL.length
+        outL[k] += chL[idx] * g * panL
+        outR[k] += chR[idx] * g * panR
+      }
+    }
+    if (!any) return 'Record at least one track before exporting WAV.'
+    const buf = ctx.createBuffer(2, n, sr)
+    for (let k = 0; k < n; k++) {
+      outL[k] = Math.tanh(outL[k])
+      outR[k] = Math.tanh(outR[k])
+    }
+    buf.getChannelData(0).set(outL)
+    buf.getChannelData(1).set(outR)
+    const msg = await exportWavBlob(buf, name)
+    this.note = msg
+    this.changed(false)
+    return msg
   }
 
   /** The loop as one sound (what track i plays), for Chop onto pads, the Riff Scanner, or saving. */
@@ -917,7 +1419,10 @@ export class LoopStation {
   /** The longest loop in this part, in bars (at least the beat's length). */
   longest() { return Math.max(this.base, ...[0, 1, 2, 3].map(i => this.lengthOf(i) ?? 0)) }
   waitLoaded() { return this.loaded }
-  dispose() { if (this.timer) clearInterval(this.timer) }
+  dispose() {
+    if (this.timer) clearInterval(this.timer)
+    for (const o of this.outs) o.fx.dispose()
+  }
 }
 
 let one: LoopStation | null = null

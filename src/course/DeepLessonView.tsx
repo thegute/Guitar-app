@@ -25,7 +25,8 @@ import { useBooks } from '../books/useBooks'
 import { TeacherBeats } from './TeacherBeats'
 import { WatchHere } from './WatchHere'
 import { LessonSongs } from './LessonSongs'
-import { openCreate, openExercise } from '../nav'
+import { openCreate, openExercise, openJam } from '../nav'
+import { setActiveLoopDrill } from '../looper/loopDrills'
 import { LessonIntegrationBar } from '../link/LessonIntegrationBar'
 import { saveCourseReturn, setActiveLessonPoint, type CourseReturnPoint } from '../link/sessionContext'
 
@@ -332,6 +333,20 @@ function DeepLessonBody({ lesson, inst, onExit, onGo, onExercise }: DeepProps) {
             data-testid="lesson-to-create"
           >
             <Ico n="sparkle" /> {lesson.createPractice.label ?? 'Practice infinite etudes in Create →'}
+          </button>
+        )}
+        {lesson.loopPractice && (
+          <button
+            className="btn sm primary"
+            style={{ alignSelf: 'flex-start' }}
+            onClick={() => {
+              captureReturn()
+              setActiveLoopDrill(lesson.loopPractice!.drillId)
+              openJam('loop', { fullPage: true })
+            }}
+            data-testid="lesson-to-looper"
+          >
+            <Ico n="loop" /> {lesson.loopPractice.label ?? 'Practice This Loop With Me →'}
           </button>
         )}
         <div className="deep-bar" aria-label={`${pct}% done`}><span style={{ width: `${pct}%` }} /></div>

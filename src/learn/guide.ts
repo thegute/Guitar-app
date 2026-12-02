@@ -296,6 +296,8 @@ export const GUIDE: GuideSection[] = [
       { title: 'Sketchpad, Motif Vault & Remix', text: 'Hum or play into Sketchpad to auto-harmonize chords, save phrases in Motifs, and Remix any song into another fingerstyle style under Creations.', go: { tab: 'create' } },
       { title: 'Fingerstyle Mastery Course (4 Levels)', text: 'Learn → Courses → Fingerstyle Mastery (8 Styles) adds 16 deep lessons (Beginner → Advanced) with videos, playable drills, p-i-m-a cues, and Create links.', go: { learn: 'course' } },
       { title: 'Live Interactive Guided Tour (Sulafat AI Voice)', text: 'Settings → Manual → Watch Interactive Guided Tour opens real screens, spotlights live buttons, and narrates each step with Sulafat.', go: { settings: 'manual' } },
+      { title: 'One-Stop 4-Track Looper, Drum Kit, Synths & Track FX', text: 'Jam → Loop myself adds loud bass/loop leveling, ✂ Trim, Speed 50–115%, Fade-Out, Copy A→B, Floating Drum Kit & AI Beat, Synths/Piano/Strings, 22-pedal Track FX, Scenes, 4-Bar Dashcam, My Loops WAV export, Pin-Open Mini Deck & Smart Key 3D-Hand Licks.', go: { jam: 'loop' } },
+      { title: 'Layered Guitar Looping Mastery Course (4 Levels)', text: 'Learn → Courses → Layered Guitar Looping Mastery adds 16 interactive lessons (Beginner → Pro) with Hold-My-Hand Loop Coach & Away-From-Guitar Practice Kit clips.', go: { learn: 'course' } },
     ],
   },
   {

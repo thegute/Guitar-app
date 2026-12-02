@@ -4,7 +4,7 @@
 // 2. Clean 3-way switcher: Built-In Courses (Course Cards) | My Video Courses (Course Studio) | Zero to Hero
 import { useEffect, useMemo, useState } from 'react'
 import { Ico } from '../components/Icon'
-import { COURSE, FINGERSTYLE_COURSE, PATHS, PATH_NAMES } from '../course'
+import { COURSE, FINGERSTYLE_COURSE, LOOPING_COURSE, PATHS, PATH_NAMES } from '../course'
 import { lessonProgress } from '../course/progress'
 import { LessonList, PATH_READY } from './LessonReader'
 import { ZeroToHero } from './ZeroToHero'
@@ -104,6 +104,7 @@ export function CoursesHub({
     addBuiltin('theory', 'The theory course', COURSE)
     if (isGuitar) {
       addBuiltin('fsMastery', 'Fingerstyle Mastery (8 Styles)', FINGERSTYLE_COURSE)
+      addBuiltin('loopMastery', 'Layered Guitar Looping Mastery', LOOPING_COURSE)
       for (const k of Object.keys(PATHS) as (keyof typeof PATHS)[]) {
         if (!PATH_READY[k]) continue
         addBuiltin(k, PATH_NAMES[k], PATHS[k])

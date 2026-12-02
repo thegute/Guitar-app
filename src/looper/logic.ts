@@ -153,16 +153,39 @@ export function findAttack(x: Float32Array, sr: number, safetySec = 0.008): numb
   return Math.max(0, (i < 0 ? 0 : i) * win - Math.round(safetySec * sr))
 }
 
-/** Watches the input level for the first note: true once the level jumps well above the quiet level it has learned. */
+export type TriggerSensitivity = 'light' | 'normal' | 'firm'
+
+/**
+ * Watches the input level for the first real strum/note without falsely firing when fingers rest on strings.
+ * - Strong strums fire immediately on the exact attack frame.
+ * - Softer notes require 2–3 consecutive 25 ms readings (~50–75 ms) above the noise-adapted threshold so
+ *   momentary fret/string-touch clicks never trip recording prematurely.
+ */
 export class PlayTrigger {
   private floor = 0.004
   private n = 0
+  private streak = 0
+  private sens: TriggerSensitivity
+  constructor(sensitivity: TriggerSensitivity = 'normal') { this.sens = sensitivity }
   /** feed the recent input level (0..1) about every 25 ms */
   feed(level: number): boolean {
     this.n++
     // learn the room's / amp's hiss for the first few readings, slowly after that
     if (this.n < 8 || level < this.floor * 2) this.floor = this.floor * 0.9 + Math.max(0.0005, level) * 0.1
-    return this.n >= 4 && level > Math.max(0.02, this.floor * 5)
+    if (this.n < 4) return false
+    const minThr = this.sens === 'light' ? 0.025 : this.sens === 'firm' ? 0.085 : 0.048
+    const mult = this.sens === 'light' ? 5 : this.sens === 'firm' ? 9 : 6.5
+    const strongThr = this.sens === 'light' ? 0.08 : this.sens === 'firm' ? 0.18 : 0.12
+    const thr = Math.max(minThr, this.floor * mult)
+    if (level >= Math.max(strongThr, thr * 1.8)) { this.streak = 0; return true }
+    if (level > thr) {
+      this.streak++
+      const need = this.sens === 'light' ? 1 : this.sens === 'firm' ? 3 : 2
+      if (this.streak >= need) { this.streak = 0; return true }
+    } else {
+      this.streak = 0
+    }
+    return false
   }
 }
 

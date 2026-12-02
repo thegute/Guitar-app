@@ -1,5 +1,6 @@
-// The floating looper button, on every page: tap for the looper card (loaded on first use), drag it anywhere. While
-// the looper plays its edge flashes with the beat, gold on the 1. Settings → Look can hide it (`kg:looperBubble`).
+// The floating looper button, on every page: tap for the Mini Loop Deck (loaded on first use), drag it anywhere.
+// Supports 📌 Pin-Open-Across-Pages so your loop deck stays accessible while switching to Scales, Licks, or Play!
+// While the looper plays its edge flashes with the beat, gold on the 1. Settings → Look can hide it (`kg:looperBubble`).
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { usePersist } from '../components/Controls'
 import { Ico } from '../components/Icon'
@@ -11,8 +12,9 @@ export function FloatingLooper() {
   const read = () => { try { return JSON.parse(localStorage.getItem('kg:looperBubble') ?? 'true') as boolean } catch { return true } }
   const [on, setOn] = useState(read)
   useEffect(() => { const f = () => setOn(read()); addEventListener('kg-bubble', f); return () => removeEventListener('kg-bubble', f) }, [])
-  const [open, setOpen] = useState(false)
-  const [used, setUsed] = useState(false)
+  const [pinned, setPinned] = usePersist('looperDeckPinned', false)
+  const [open, setOpen] = useState(() => pinned)
+  const [used, setUsed] = useState(() => pinned)
   const [y, setY] = usePersist('looperBubbleY', 0.7)
   const [side, setSide] = usePersist<'left' | 'right'>('looperBubbleSide', 'left')
   const [x, setX] = useState<number | null>(null)
@@ -40,7 +42,17 @@ export function FloatingLooper() {
         <Ico n="loop" />
       </button>
       {used && <Suspense fallback={null}><Pulse target={btn} /></Suspense>}
-      {open && <Suspense fallback={null}><div className={`float-looper-wrap ${side}`}><Card onClose={() => setOpen(false)} /></div></Suspense>}
+      {open && (
+        <Suspense fallback={null}>
+          <div className={`float-looper-wrap ${side}`}>
+            <Card
+              pinned={pinned}
+              onTogglePin={() => setPinned(p => !p)}
+              onClose={() => { setOpen(false); setPinned(false) }}
+            />
+          </div>
+        </Suspense>
+      )}
     </>
   )
 }

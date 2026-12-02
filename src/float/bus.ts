@@ -76,7 +76,7 @@ export function emitBandAddChord(chord: string) { bandChordListeners.forEach(f =
 export type CardId =
   | 'hand' | 'chord' | 'neck' | 'feedback' | 'bar' | 'tempo' | 'tuner' | 'video' | 'timer' | 'mixer'
   | 'drummer' | 'band' | 'licks' | 'circle' | 'note' | 'book'
-  | 'strum' | 'beats' | 'looper' | 'flow' | 'scanner' | 'playtab'
+  | 'strum' | 'beats' | 'looper' | 'drumkit' | 'synthkeys' | 'flow' | 'scanner' | 'playtab'
   | 'improv-gym' | 'course-video' | 'watch-clip' | 'voice-studio' | 'fretgame' | 'speedlab'
 
 export type CardIcon =
@@ -84,6 +84,8 @@ export type CardIcon =
   | 'drum' | 'sparkles' | 'book' | 'file' | 'disc' | 'loop'
 
 export const CARDS: { id: CardId; title: string; icon: CardIcon; hint: string; group?: 'core' | 'band' | 'ref' }[] = [
+  { id: 'drumkit', title: 'Floating Drum Kit & AI Beat', icon: 'drum', group: 'band', hint: 'Playable drum pads with quantized pad recording + 1-tap editable AI Beat right over your loops' },
+  { id: 'synthkeys', title: 'Synths, Piano & Strings', icon: 'music', group: 'band', hint: 'Key-locked chord & scale pads, arpeggiator, 1-tap AI Follow Chords, and Guitar→Synth/Strings converter' },
   { id: 'voice-studio', title: 'Voice Studio (Beats & Synths)', icon: 'ear', group: 'band', hint: 'Turn your voice into drum beats, basslines, synths, chords & guitar tabs — works without headphones!' },
   { id: 'improv-gym', title: 'Melodic Improv Gym', icon: 'sparkles', group: 'band', hint: 'Floating Melodic Improv Gym: 6 live-listening games, Hexatonic/Modes fretboard, Stage & Brandy Arcade views' },
   { id: 'fretgame', title: 'Fretboard Game', icon: 'target', group: 'core', hint: 'Floating Fretboard Mastery Game: Notes, Intervals, Chord Tones, Scale Degrees & Triads right over your lesson' },
@@ -119,7 +121,7 @@ export interface CardInstance { uid: string; kind: CardId }
 const KEY = (screen: string) => `kg:floatCards:${screen}`
 const VALID_IDS = new Set<string>(CARDS.map(c => c.id))
 // Jam: the chord and the mini neck pop up while the band plays (Jam rests its cards when nothing is playing)
-const DEFAULTS: Record<string, CardId[]> = { play: ['hand'], scan: ['hand'], learn: [], jam: ['chord', 'neck'] }
+const DEFAULTS: Record<string, CardId[]> = { play: ['hand'], scan: ['hand'], learn: [], jam: ['chord', 'neck'], loop: [] }
 
 function parseInstances(raw: unknown): CardInstance[] | null {
   if (!Array.isArray(raw)) return null
