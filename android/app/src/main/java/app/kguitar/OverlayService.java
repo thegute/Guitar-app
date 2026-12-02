@@ -507,23 +507,37 @@ public class OverlayService extends Service {
 
         win.hudRoot.addView(bodyWrap, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
-        // Smart non-overlapping starting position & size per bubble slot
+        // Smart non-overlapping starting position & size per device form-factor & bubble slot
+        boolean isTablet = Math.min(screenW, screenH) >= dp(600);
+        boolean isLandscape = screenW > screenH;
         int initW, initH, initX, initY;
         if (slot == 0) {
-            initW = Math.min(Math.round(screenW * 0.92f), dp(480));
-            initH = Math.min(Math.round(screenH * 0.44f), dp(380));
-            initX = Math.max(dp(8), (screenW - initW) / 2);
-            initY = Math.max(dp(44), screenH - initH - dp(60));
+            if (isTablet) {
+                initW = Math.min(Math.round(screenW * 0.56f), dp(520));
+                initH = Math.min(Math.round(screenH * 0.52f), dp(440));
+                initX = Math.max(dp(12), screenW - initW - dp(16));
+                initY = Math.max(dp(44), screenH - initH - dp(48));
+            } else if (isLandscape) {
+                initW = Math.min(Math.round(screenW * 0.46f), dp(360));
+                initH = Math.min(Math.round(screenH * 0.84f), dp(330));
+                initX = Math.max(dp(8), screenW - initW - dp(8));
+                initY = Math.max(dp(16), (screenH - initH) / 2);
+            } else {
+                initW = Math.min(Math.round(screenW * 0.94f), dp(430));
+                initH = Math.min(Math.round(screenH * 0.46f), dp(380));
+                initX = Math.max(dp(6), (screenW - initW) / 2);
+                initY = Math.max(dp(40), screenH - initH - dp(56));
+            }
         } else if (slot == 1) {
-            initW = Math.min(Math.round(screenW * 0.62f), dp(320));
-            initH = Math.min(Math.round(screenH * 0.34f), dp(280));
-            initX = Math.max(dp(8), screenW - initW - dp(10));
-            initY = dp(52);
+            initW = Math.min(Math.round(screenW * (isTablet ? 0.44f : 0.64f)), dp(isTablet ? 400 : 320));
+            initH = Math.min(Math.round(screenH * (isLandscape && !isTablet ? 0.72f : 0.36f)), dp(310));
+            initX = dp(10);
+            initY = dp(48);
         } else if (slot == 2) {
-            initW = Math.min(Math.round(screenW * 0.60f), dp(310));
+            initW = Math.min(Math.round(screenW * (isTablet ? 0.42f : 0.60f)), dp(360));
             initH = Math.min(Math.round(screenH * 0.36f), dp(310));
             initX = dp(10);
-            initY = dp(56);
+            initY = Math.max(dp(48), screenH - initH - dp(48));
         } else {
             initW = Math.min(Math.round(screenW * 0.66f), dp(340));
             initH = Math.min(Math.round(screenH * 0.34f), dp(280));
@@ -735,17 +749,24 @@ public class OverlayService extends Service {
         screenH = dm.heightPixels;
         for (OverlayWindow w : windows) {
             if (w.hudParams != null && w.hudRoot != null) {
-                w.hudParams.width = Math.min(w.hudParams.width, Math.round(screenW * 0.96f));
-                w.hudParams.height = Math.min(w.hudParams.height, Math.round(screenH * 0.86f));
-                w.hudParams.x = Math.max(0, Math.min(screenW - dp(60), w.hudParams.x));
-                w.hudParams.y = Math.max(dp(18), Math.min(screenH - dp(60), w.hudParams.y));
+                w.hudParams.width = Math.max(dp(210), Math.min(w.hudParams.width, Math.round(screenW * 0.95f)));
+                w.hudParams.height = Math.max(dp(150), Math.min(w.hudParams.height, Math.round(screenH * 0.86f)));
+                w.hudParams.x = Math.max(0, Math.min(Math.max(0, screenW - w.hudParams.width), w.hudParams.x));
+                w.hudParams.y = Math.max(dp(16), Math.min(Math.max(dp(16), screenH - w.hudParams.height - dp(12)), w.hudParams.y));
                 safeUpdate(w.hudRoot, w.hudParams);
             }
             if (w.bubbleParams != null && w.bubbleRoot != null) {
-                w.bubbleParams.x = Math.max(dp(6), Math.min(screenW - dp(60), w.bubbleParams.x));
+                w.bubbleParams.x = Math.max(dp(6), Math.min(screenW - dp(64), w.bubbleParams.x));
                 w.bubbleParams.y = Math.max(dp(24), Math.min(screenH - dp(72), w.bubbleParams.y));
                 safeUpdate(w.bubbleRoot, w.bubbleParams);
             }
+        }
+        if (aimBoxRoot != null && aimBoxParams != null) {
+            aimBoxParams.width = Math.max(dp(120), Math.min(aimBoxParams.width, Math.round(screenW * 0.96f)));
+            aimBoxParams.height = Math.max(dp(64), Math.min(aimBoxParams.height, Math.round(screenH * 0.72f)));
+            aimBoxParams.x = Math.max(0, Math.min(Math.max(0, screenW - aimBoxParams.width), aimBoxParams.x));
+            aimBoxParams.y = Math.max(dp(18), Math.min(Math.max(dp(18), screenH - aimBoxParams.height), aimBoxParams.y));
+            safeUpdate(aimBoxRoot, aimBoxParams);
         }
     }
 
