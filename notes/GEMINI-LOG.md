@@ -1,5 +1,13 @@
 # Gemini week log (newest first)
 
+- 2026-12-02 (Gemini): **Master Fretboard Atlas added to KGuitar (`src/theory/atlasEngine.ts`, `src/atlas/MasterAtlasPanel.tsx`, `src/screens/ScalesScreen.tsx`, `src/overlay/OverlayHud.tsx`, `src/learn/guide.ts`, `src/search/catalog.ts`) + Standalone Play-Store-Ready App `Fretly` created (`thegute/fretly`):**
+  - **1. Master Fretboard Atlas in KGuitar (Tools → Scales & Floating Bubble → Neck):**
+    - Added pure music-theory engine `src/theory/atlasEngine.ts` and interactive `src/atlas/MasterAtlasPanel.tsx` supporting **3NPS** (all 7 positions across 7 modes + Harmonic & Melodic Minor), **5 Pentatonic/Blues Boxes**, **Diagonal `2-3-2-3` Pentatonic Highway**, **Close & Spread (Open) Triads** by string set, **Arpeggios overlaid inside scales**, **CAGED + Root Octave Connector lines**, **Diatonic Double-Stops (`3rds` & `6ths`)**, **Shell Voicings (`R-3-7`)**, **Next-Chord Voice-Leading target resolution**, **Live "You Are Here" Guitar Mic pitch dot**, 4 dot label modes (`Notes | 1-3-5 | 1-2-3-4 | Dots`), Fret Focus (`0–17 | 0–5 | 5–12 | 12–22`), Capo `0–12`, Lefty flip, Drone, tap-any-dot playback, and 1-tap **3D Hand Preview**.
+    - Added a dedicated collapsible `<Win id="master-atlas">` on `ScalesScreen.tsx` (leaving all existing ScalesScreen tools untouched) and a compact `5-Layer | Atlas 3NPS` toggle inside the floating `OverlayHud.tsx` Neck tab.
+    - Updated `src/learn/guide.ts` and `src/search/catalog.ts` (`masteratlas` entry) per owner rules.
+  - **2. Standalone Play-Store-Ready Companion App (`Fretly`, repo `https://github.com/thegute/fretly`, `app.fretly.guitar`):**
+    - Built 100% copyright-free, zero-personal-data standalone Android app (~4.6 MB APK / 4.4 MB AAB) that installs side-by-side next to KGuitar, featuring Float (3D Hand Pro + Live Tab Eye), Master Fretboard Atlas, My Riff Pocket + Snap Tab, Daily Fretboard Mastery Game, custom icon, `docs/privacy.html`, and automated APK + Play Store AAB CI workflow.
+
 - 2026-12-02 (Gemini): **Standalone Floating Hand Pro Widget over YouTube & Songsterr (`android/app/src/main/java/app/kguitar/OverlayService.java`, `src/overlay/tabVision.ts`, `src/overlay/TabEyeDeck.tsx`, `src/overlay/OverlayHud.tsx`, `src/overlay/bridge.ts`, `src/learn/guide.ts`, `tests/overlay-logic.test.ts`):**
   - **1. Native Live Tab Vision + Draggable Aim Box + Battery-Smart Pause + Media Play/Pause (`OverlayService.java`, `bridge.ts`):**
     - Extended `OverlayService` to share a single Android 10–16 `MediaProjection` consent across BOTH `AudioPlaybackCapture` (16 kHz mono PCM) AND a live `VirtualDisplay` + `ImageReader` screen tab frame grabber (`__kgScreenTabFrame`, ~3.5 fps).

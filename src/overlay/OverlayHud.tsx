@@ -10,6 +10,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { PitchDetector } from 'pitchy'
 import { LayerNeck } from '../components/LayerNeck'
+import { MasterAtlasPanel } from '../atlas/MasterAtlasPanel'
 import { CircleOfFifths } from '../components/CircleOfFifths'
 import { ChordDiagram } from '../components/ChordDiagram'
 import { FingerNeck } from '../components/FingerBox'
@@ -124,6 +125,7 @@ export function OverlayHud() {
 
   // Standalone Floating Hand Pro controls (Live Tab Eye | Chords | Polyphonic Riff | 5 Solo Scale boxes)
   const [handMode, setHandMode] = useState<'tab' | 'chord' | 'riff' | 'scale'>('tab')
+  const [neckMode, setNeckMode] = useState<'layers' | 'atlas'>('layers')
   const [neckZone, setNeckZone] = useState<NeckZone>('any')
   const [pickedVerId, setPickedVerId] = useState<string | null>(null)
   const [anchorFret, setAnchorFret] = useState<number | null>(null)
@@ -905,16 +907,36 @@ export function OverlayHud() {
       {/* Main Zoomable Content Body (scrolls together with the top bar!) */}
       <div className="ov-body" style={hudZoom !== 1 ? { zoom: hudZoom } : undefined}>
         {tab === 'neck' && (
-          <div className="ov-neck-wrap">
-            <LayerNeck
-              rootPc={effectiveRootPc}
-              minor={isChordMinor}
-              inst={inst}
-              where="overlayHud"
-              compact
-              floating
-              noLinks={['caged', 'chord', 'scale', 'licks']}
-            />
+          <div className="ov-neck-wrap stack" style={{ gap: 5 }}>
+            <div className="row" style={{ gap: 4, alignItems: 'center' }}>
+              <div className="seg" role="group" aria-label="Neck view mode">
+                <button aria-pressed={neckMode === 'layers'} onClick={() => setNeckMode('layers')} style={{ minHeight: 22, fontSize: 10.5, padding: '1px 7px' }}>
+                  5-Layer
+                </button>
+                <button aria-pressed={neckMode === 'atlas'} onClick={() => setNeckMode('atlas')} style={{ minHeight: 22, fontSize: 10.5, padding: '1px 7px' }} data-testid="ov-neck-atlas-btn">
+                  Atlas 3NPS
+                </button>
+              </div>
+            </div>
+            {neckMode === 'atlas' ? (
+              <MasterAtlasPanel
+                compact
+                externalRoot={keyRoot}
+                externalMinor={keyMinor}
+                externalCapo={capo}
+                onRootChange={r => setKeyRoot(r)}
+              />
+            ) : (
+              <LayerNeck
+                rootPc={effectiveRootPc}
+                minor={isChordMinor}
+                inst={inst}
+                where="overlayHud"
+                compact
+                floating
+                noLinks={['caged', 'chord', 'scale', 'licks']}
+              />
+            )}
           </div>
         )}
 

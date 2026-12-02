@@ -223,6 +223,7 @@ export const GUIDE: GuideSection[] = [
       { title: 'Tempo (metronome)', text: 'Accents, subdivisions, odd time signatures, tap tempo and a speed trainer. Sounds include a real cross-stick, cowbell and hi-hat, and Drum beat swaps the click for a recorded drummer (rock, metal, reggae, swing …) at any tempo, with a fill every 8 bars.' },
       { title: 'Chords', text: 'Every common chord in every key, with several shapes. Tap a shape to hear it. Under the shapes: ▶ The chord, ▶ As an arpeggio and ▶ Its scale let you hear it three ways, Scales that fit lists the scales to solo with (▶ to hear, On the neck to see them), and Licks that sound good over it gives licks in many styles placed on this chord, to hear, learn or play along with.' },
       { title: 'Scales', text: '22 scales and modes on the whole neck or one position at a time.' },
+      { title: 'Master Fretboard Atlas', text: 'Inside Tools → Scales (and in the Floating Bubble Neck tab): 3NPS (all 7 positions across 7 modes plus Harmonic & Melodic Minor), Diagonal 2-3-2-3 Pentatonic Highway, Close & Spread Triads by string set, Arpeggios inside any scale, CAGED with Root Octave connector lines, Diatonic Double-Stops (3rds & 6ths), Shell Voicings (R-3-7), Next-Chord Voice-Leading target notes, Live "You Are Here" guitar mic pitch dot, and a 1-tap 3D Hand preview.' },
     ],
   },
   {

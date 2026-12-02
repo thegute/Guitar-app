@@ -33,6 +33,7 @@ import { useChordGrips } from '../chordGrips'
 import { clearFloat, openFloatingCard, publishFloat } from '../float/bus'
 import { Ico } from '../components/Icon'
 import { singleStepToLiveHand } from '../hand/voicingHand'
+import { MasterAtlasPanel } from '../atlas/MasterAtlasPanel'
 
 const POSITIONS = [
   { id: 'all', label: 'Whole neck', from: 0, to: 15 },
@@ -426,6 +427,13 @@ export function ScalesScreen({ initial }: { initial?: { root: string; scale: str
             🎤 Detect Scale
           </button>
         </div>
+      </Win>
+      <Win id="master-atlas" title="Master Fretboard Atlas (3NPS · Diagonal · Spread Triads · Double-Stops · Shell)" className="panel" hint="3-Notes-Per-String across 7 positions, Diagonal 2-3-2-3 Pentatonic, Close & Spread Triads, Arpeggios inside scales, CAGED + Octave lines, Diatonic 3rds/6ths, Shell R-3-7, Next-Chord resolution & Live Guitar Mic dot.">
+        <MasterAtlasPanel
+          externalRoot={root}
+          externalMinor={set.has((r + 3) % 12) && !set.has((r + 4) % 12)}
+          onRootChange={newRoot => setRoot(newRoot)}
+        />
       </Win>
       <Win id="layers" title={`${root}${set.has((r + 3) % 12) && !set.has((r + 4) % 12) ? 'm' : ''} chord: the 5-layer neck`} className="panel" hint="The scale's home chord as a stack of layers under one hand: the chord shape, its triads, the pentatonic box, the two notes that make the full mode, and what a free finger can add.">
         <LayerNeck rootPc={r} minor={set.has((r + 3) % 12) && !set.has((r + 4) % 12)} inst={inst} where="scales" noLinks={['scale']} />
