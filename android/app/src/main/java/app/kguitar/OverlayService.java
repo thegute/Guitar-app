@@ -12,25 +12,37 @@ import android.content.pm.PackageManager;
 import android.content.pm.ServiceInfo;
 import android.content.res.AssetManager;
 import android.content.res.Configuration;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
 import android.graphics.PixelFormat;
+import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.hardware.display.DisplayManager;
+import android.hardware.display.VirtualDisplay;
 import android.media.AudioAttributes;
 import android.media.AudioFormat;
+import android.media.AudioManager;
 import android.media.AudioPlaybackCaptureConfiguration;
 import android.media.AudioRecord;
+import android.media.Image;
+import android.media.ImageReader;
 import android.media.projection.MediaProjection;
 import android.media.projection.MediaProjectionManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
+import android.os.HandlerThread;
 import android.os.IBinder;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.util.Base64;
 import android.util.DisplayMetrics;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -49,8 +61,10 @@ import android.widget.TextView;
 import androidx.core.app.NotificationCompat;
 import androidx.core.content.ContextCompat;
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -109,11 +123,29 @@ public class OverlayService extends Service {
     private int nextWinId = 1;
     private String lastChordLabel = "";
 
-    // Android 10+ Internal Audio Capture (AudioPlaybackCapture) for Songsterr / YouTube / Spotify
+    // Android 10+ Internal Audio Capture (AudioPlaybackCapture) + Live Tab Vision (VirtualDisplay)
     private MediaProjection internalProjection;
     private AudioRecord internalAudio;
     private Thread internalAudioThread;
     private volatile boolean internalAudioRunning = false;
+    private VirtualDisplay visionDisplay;
+    private ImageReader visionReader;
+    private HandlerThread visionThread;
+    private Handler visionHandler;
+    private volatile boolean visionRunning = false;
+    private boolean pendingWantAudio = false;
+    private boolean pendingWantVision = false;
+    private int visionW = 720;
+    private int visionH = 1280;
+
+    // Optional draggable/resizable Aim Box crop rect (normalized 0..1 of display)
+    private volatile boolean hasAimBox = false;
+    private volatile float aimRx = 0.04f;
+    private volatile float aimRy = 0.28f;
+    private volatile float aimRw = 0.92f;
+    private volatile float aimRh = 0.22f;
+    private FrameLayout aimBoxRoot;
+    private WindowManager.LayoutParams aimBoxParams;
 
     // Shared tiny unlock pill shown whenever 1+ windows are in Ghost click-through mode
     private TextView ghostUnlockPill;
@@ -726,26 +758,61 @@ public class OverlayService extends Service {
             notifyInternalAudioState(true, "");
             return;
         }
+        pendingWantAudio = true;
+        if (internalProjection != null) {
+            startInternalAudioOnProjection();
+            return;
+        }
+        launchProjectionConsent();
+    }
+
+    private void requestTabVision() {
+        if (Build.VERSION.SDK_INT < 29) {
+            notifyTabVisionState(false, "Live Tab Eye needs Android 10+.");
+            return;
+        }
+        if (visionRunning) {
+            notifyTabVisionState(true, "");
+            return;
+        }
+        pendingWantVision = true;
+        pendingWantAudio = true;
+        if (internalProjection != null) {
+            if (!internalAudioRunning) startInternalAudioOnProjection();
+            startTabVisionOnProjection();
+            return;
+        }
+        launchProjectionConsent();
+    }
+
+    private void launchProjectionConsent() {
         try {
             Intent i = new Intent(this, OverlayCaptureActivity.class);
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(i);
         } catch (Exception e) {
-            notifyInternalAudioState(false, "Could not open audio capture permission.");
+            notifyInternalAudioState(false, "Could not open capture permission.");
+            notifyTabVisionState(false, "Could not open screen capture permission.");
         }
     }
 
     private void handleProjectionResult(int resultCode, Intent data) {
         if (Build.VERSION.SDK_INT < 29 || resultCode != android.app.Activity.RESULT_OK || data == null) {
+            boolean wantedVis = pendingWantVision;
+            pendingWantAudio = false;
+            pendingWantVision = false;
             notifyInternalAudioState(false, "Permission cancelled — using microphone instead.");
+            if (wantedVis) notifyTabVisionState(false, "Screen capture cancelled.");
             return;
         }
-        mainHandler.post(() -> startInternalAudioWithConsent(resultCode, data));
+        mainHandler.post(() -> startProjectionWithConsent(resultCode, data));
     }
 
-    private void startInternalAudioWithConsent(int resultCode, Intent data) {
+    private void startProjectionWithConsent(int resultCode, Intent data) {
         if (Build.VERSION.SDK_INT < 29) return;
-        stopInternalAudio();
+        boolean wantAud = pendingWantAudio;
+        boolean wantVis = pendingWantVision;
+        stopAllProjection();
         try {
             // Android 14+ requires foreground service type to include MEDIA_PROJECTION before getMediaProjection()
             Notification notif = buildNotification();
@@ -763,17 +830,31 @@ public class OverlayService extends Service {
             MediaProjectionManager mpm = (MediaProjectionManager) getSystemService(Context.MEDIA_PROJECTION_SERVICE);
             if (mpm == null) {
                 notifyInternalAudioState(false, "MediaProjection unavailable.");
+                if (wantVis) notifyTabVisionState(false, "Screen capture unavailable.");
                 return;
             }
             internalProjection = mpm.getMediaProjection(resultCode, data);
             if (internalProjection == null) {
-                notifyInternalAudioState(false, "App audio capture refused.");
+                notifyInternalAudioState(false, "Capture refused.");
+                if (wantVis) notifyTabVisionState(false, "Screen capture refused.");
                 return;
             }
             internalProjection.registerCallback(new MediaProjection.Callback() {
-                @Override public void onStop() { mainHandler.post(() -> stopInternalAudio()); }
+                @Override public void onStop() { mainHandler.post(() -> stopAllProjection()); }
             }, mainHandler);
 
+            if (wantAud) startInternalAudioOnProjection();
+            if (wantVis) startTabVisionOnProjection();
+        } catch (Exception e) {
+            stopAllProjection();
+            notifyInternalAudioState(false, "Capture blocked (" + e.getMessage() + ") — using mic.");
+            if (wantVis) notifyTabVisionState(false, "Screen capture blocked (" + e.getMessage() + ").");
+        }
+    }
+
+    private void startInternalAudioOnProjection() {
+        if (Build.VERSION.SDK_INT < 29 || internalProjection == null || internalAudioRunning) return;
+        try {
             final int sr = 16000;
             AudioPlaybackCaptureConfiguration cfg = new AudioPlaybackCaptureConfiguration.Builder(internalProjection)
                 .addMatchingUsage(AudioAttributes.USAGE_MEDIA)
@@ -793,7 +874,7 @@ public class OverlayService extends Service {
                 .setAudioPlaybackCaptureConfig(cfg)
                 .build();
             if (internalAudio.getState() != AudioRecord.STATE_INITIALIZED) {
-                stopInternalAudio();
+                stopInternalAudioOnly();
                 notifyInternalAudioState(false, "Could not start app audio capture.");
                 return;
             }
@@ -824,12 +905,162 @@ public class OverlayService extends Service {
             }, "kguitar-ov-audio");
             internalAudioThread.start();
         } catch (Exception e) {
-            stopInternalAudio();
+            stopInternalAudioOnly();
             notifyInternalAudioState(false, "App audio blocked (" + e.getMessage() + ") — using mic.");
         }
     }
 
-    private void stopInternalAudio() {
+    private void startTabVisionOnProjection() {
+        if (Build.VERSION.SDK_INT < 29 || internalProjection == null || visionRunning) return;
+        try {
+            DisplayMetrics dm = getResources().getDisplayMetrics();
+            int physW = dm.widthPixels;
+            int physH = dm.heightPixels;
+            if (wm != null && Build.VERSION.SDK_INT >= 30) {
+                Rect b = wm.getCurrentWindowMetrics().getBounds();
+                physW = b.width();
+                physH = b.height();
+            }
+            screenW = Math.max(320, physW);
+            screenH = Math.max(320, physH);
+            // Keep sharp resolution up to 1080px longest side so YouTube tab digits stay super crisp
+            float k = Math.min(1f, 1080f / Math.max(screenW, screenH));
+            visionW = Math.max(320, Math.round(screenW * k) & ~1);
+            visionH = Math.max(320, Math.round(screenH * k) & ~1);
+
+            visionThread = new HandlerThread("kguitar-ov-vision");
+            visionThread.start();
+            visionHandler = new Handler(visionThread.getLooper());
+            visionReader = ImageReader.newInstance(visionW, visionH, PixelFormat.RGBA_8888, 2);
+            visionDisplay = internalProjection.createVirtualDisplay(
+                "kguitar-ov-tab",
+                visionW,
+                visionH,
+                dm.densityDpi,
+                DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
+                visionReader.getSurface(),
+                null,
+                visionHandler
+            );
+            visionRunning = true;
+            notifyTabVisionState(true, "");
+            visionHandler.postDelayed(visionTick, 350);
+        } catch (Exception e) {
+            stopTabVisionOnly();
+            notifyTabVisionState(false, "Tab Eye error: " + e.getMessage());
+        }
+    }
+
+    private long lastVisionHash = 0L;
+
+    private static long fastBitmapHash(Bitmap bmp) {
+        int w = bmp.getWidth(), h = bmp.getHeight();
+        long hash = 1125899906842597L;
+        for (int gy = 1; gy <= 8; gy++) {
+            int y = Math.min(h - 1, (gy * h) / 9);
+            for (int gx = 1; gx <= 8; gx++) {
+                int x = Math.min(w - 1, (gx * w) / 9);
+                // Quantize slightly to ignore 1-LSB video compression flicker
+                int px = bmp.getPixel(x, y) & 0x00F0F0F0;
+                hash = hash * 31L + px;
+            }
+        }
+        return hash;
+    }
+
+    private final Runnable visionTick = new Runnable() {
+        @Override
+        public void run() {
+            if (!visionRunning || visionReader == null) return;
+            Image img = null;
+            int nextDelayMs = 280;
+            try {
+                img = visionReader.acquireLatestImage();
+                if (img != null) {
+                    Image.Plane p = img.getPlanes()[0];
+                    ByteBuffer buf = p.getBuffer();
+                    int pixelStride = p.getPixelStride();
+                    int rowStride = p.getRowStride();
+                    int padded = Math.max(visionW, rowStride / Math.max(1, pixelStride));
+                    Bitmap full = Bitmap.createBitmap(padded, visionH, Bitmap.Config.ARGB_8888);
+                    full.copyPixelsFromBuffer(buf);
+
+                    Bitmap outBmp;
+                    final boolean usedAim = hasAimBox;
+                    if (usedAim) {
+                        int cx = Math.max(0, Math.min(visionW - 16, Math.round(aimRx * visionW)));
+                        int cy = Math.max(0, Math.min(visionH - 16, Math.round(aimRy * visionH)));
+                        int cw = Math.max(16, Math.min(visionW - cx, Math.round(aimRw * visionW)));
+                        int ch = Math.max(16, Math.min(visionH - cy, Math.round(aimRh * visionH)));
+                        outBmp = Bitmap.createBitmap(full, cx, cy, cw, ch);
+                    } else {
+                        outBmp = Bitmap.createBitmap(full, 0, 0, Math.min(visionW, padded), visionH);
+                        // Mask out KGuitar's own expanded overlay window(s) so Tab Eye never reads KGuitar's own neck!
+                        Canvas canvas = new Canvas(outBmp);
+                        Paint maskPaint = new Paint();
+                        maskPaint.setColor(Color.rgb(24, 24, 28));
+                        float sx = (float) outBmp.getWidth() / Math.max(1, screenW);
+                        float sy = (float) outBmp.getHeight() / Math.max(1, screenH);
+                        for (OverlayWindow w : new ArrayList<>(windows)) {
+                            if (w.expanded && w.hudParams != null) {
+                                float l = w.hudParams.x * sx;
+                                float t = w.hudParams.y * sy;
+                                float r = (w.hudParams.x + w.hudParams.width) * sx;
+                                float b = (w.hudParams.y + w.hudParams.height) * sy;
+                                canvas.drawRect(l, t, r, b, maskPaint);
+                            }
+                        }
+                    }
+                    full.recycle();
+
+                    // Downscale cleanly if wider than 960px for fast JS decoding
+                    Bitmap sendBmp = outBmp;
+                    if (outBmp.getWidth() > 960) {
+                        int nw = 960;
+                        int nh = Math.max(16, Math.round(outBmp.getHeight() * (960f / outBmp.getWidth())));
+                        sendBmp = Bitmap.createScaledBitmap(outBmp, nw, nh, true);
+                        outBmp.recycle();
+                    }
+
+                    // Battery-smart pause detection: if screen hasn't changed, skip JPEG encode & back off to 800ms!
+                    long hNow = fastBitmapHash(sendBmp);
+                    if (hNow == lastVisionHash) {
+                        sendBmp.recycle();
+                        nextDelayMs = 800;
+                    } else {
+                        lastVisionHash = hNow;
+                        final int sw = sendBmp.getWidth();
+                        final int sh = sendBmp.getHeight();
+                        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                        sendBmp.compress(Bitmap.CompressFormat.JPEG, 78, baos);
+                        sendBmp.recycle();
+                        final String b64 = Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP);
+
+                        mainHandler.post(() -> {
+                            for (OverlayWindow w : windows) {
+                                if (w.webView != null) {
+                                    w.webView.evaluateJavascript(
+                                        "window.__kgScreenTabFrame&&window.__kgScreenTabFrame('" + b64 + "'," + sw + "," + sh + "," + (usedAim ? "true" : "false") + ")",
+                                        null
+                                    );
+                                }
+                            }
+                        });
+                    }
+                }
+            } catch (Exception ignored) {
+            } finally {
+                if (img != null) {
+                    try { img.close(); } catch (Exception ignored) {}
+                }
+            }
+            if (visionRunning && visionHandler != null) {
+                visionHandler.postDelayed(this, nextDelayMs);
+            }
+        }
+    };
+
+    private void stopInternalAudioOnly() {
         boolean was = internalAudioRunning;
         internalAudioRunning = false;
         if (internalAudio != null) {
@@ -837,12 +1068,51 @@ public class OverlayService extends Service {
             try { internalAudio.release(); } catch (Exception ignored) {}
             internalAudio = null;
         }
+        internalAudioThread = null;
+        if (was) notifyInternalAudioState(false, "");
+    }
+
+    private void stopTabVisionOnly() {
+        boolean was = visionRunning;
+        visionRunning = false;
+        if (visionHandler != null) visionHandler.removeCallbacks(visionTick);
+        if (visionDisplay != null) {
+            try { visionDisplay.release(); } catch (Exception ignored) {}
+            visionDisplay = null;
+        }
+        if (visionReader != null) {
+            try { visionReader.close(); } catch (Exception ignored) {}
+            visionReader = null;
+        }
+        if (visionThread != null) {
+            try { visionThread.quitSafely(); } catch (Exception ignored) {}
+            visionThread = null;
+        }
+        visionHandler = null;
+        if (was) notifyTabVisionState(false, "");
+    }
+
+    private void stopInternalAudio() {
+        stopInternalAudioOnly();
+        if (!visionRunning) releaseProjectionIfIdle();
+    }
+
+    private void stopTabVision() {
+        stopTabVisionOnly();
+        if (!internalAudioRunning) releaseProjectionIfIdle();
+    }
+
+    private void stopAllProjection() {
+        stopInternalAudioOnly();
+        stopTabVisionOnly();
+        releaseProjectionIfIdle();
+    }
+
+    private void releaseProjectionIfIdle() {
         if (internalProjection != null) {
             try { internalProjection.stop(); } catch (Exception ignored) {}
             internalProjection = null;
         }
-        internalAudioThread = null;
-        if (was) notifyInternalAudioState(false, "");
     }
 
     private void notifyInternalAudioState(boolean active, String msg) {
@@ -856,9 +1126,181 @@ public class OverlayService extends Service {
         });
     }
 
+    private void notifyTabVisionState(boolean active, String msg) {
+        final String safeMsg = msg == null ? "" : msg.replace("\\", "\\\\").replace("'", "\\'");
+        mainHandler.post(() -> {
+            for (OverlayWindow w : windows) {
+                if (w.webView != null) {
+                    w.webView.evaluateJavascript("window.__kgTabVisionState&&window.__kgTabVisionState(" + (active ? "true" : "false") + ",'" + safeMsg + "')", null);
+                }
+            }
+        });
+    }
+
+    private void notifyAimBoxState(boolean active, String label) {
+        final String safe = label == null ? "" : label.replace("\\", "\\\\").replace("'", "\\'");
+        mainHandler.post(() -> {
+            for (OverlayWindow w : windows) {
+                if (w.webView != null) {
+                    w.webView.evaluateJavascript("window.__kgAimBoxState&&window.__kgAimBoxState(" + (active ? "true" : "false") + ",'" + safe + "')", null);
+                }
+            }
+        });
+    }
+
+    /** Draggable/resizable cyan Aim Box overlay so the user can frame any YouTube/Songsterr tab strip once. */
+    @SuppressLint("ClickableViewAccessibility")
+    private void openAimBox() {
+        closeAimBoxView();
+        DisplayMetrics dm = getResources().getDisplayMetrics();
+        screenW = dm.widthPixels;
+        screenH = dm.heightPixels;
+
+        aimBoxRoot = new FrameLayout(this);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Color.parseColor("#2400E5FF"));
+        bg.setStroke(dp(2), Color.parseColor("#00E5FF"));
+        bg.setCornerRadius(dp(8));
+        aimBoxRoot.setBackground(bg);
+
+        LinearLayout bar = new LinearLayout(this);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setPadding(dp(8), dp(4), dp(6), dp(4));
+        bar.setBackgroundColor(Color.parseColor("#DD0A192F"));
+
+        TextView title = new TextView(this);
+        title.setText("🎯 Drag over Tab Strip");
+        title.setTextColor(Color.parseColor("#7CEEFF"));
+        title.setTextSize(11.5f);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        bar.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView lockBtn = makeBarBtn("✓ Lock Tab", "Lock tab crop area");
+        lockBtn.setTextColor(Color.parseColor("#4ADE80"));
+        lockBtn.setOnClickListener(v -> {
+            if (aimBoxParams != null) {
+                aimRx = Math.max(0f, Math.min(0.9f, (float) aimBoxParams.x / Math.max(1, screenW)));
+                aimRy = Math.max(0f, Math.min(0.9f, (float) aimBoxParams.y / Math.max(1, screenH)));
+                aimRw = Math.max(0.15f, Math.min(1f - aimRx, (float) aimBoxParams.width / Math.max(1, screenW)));
+                aimRh = Math.max(0.08f, Math.min(1f - aimRy, (float) aimBoxParams.height / Math.max(1, screenH)));
+                hasAimBox = true;
+            }
+            closeAimBoxView();
+            notifyAimBoxState(true, "Aim Box locked");
+            if (!visionRunning) requestTabVision();
+        });
+        bar.addView(lockBtn);
+
+        TextView autoBtn = makeBarBtn("Auto", "Reset to full-screen auto tab detection");
+        autoBtn.setOnClickListener(v -> {
+            hasAimBox = false;
+            closeAimBoxView();
+            notifyAimBoxState(false, "Auto full screen");
+        });
+        bar.addView(autoBtn);
+
+        TextView cancelBtn = makeBarBtn("×", "Cancel");
+        cancelBtn.setOnClickListener(v -> closeAimBoxView());
+        bar.addView(cancelBtn);
+
+        aimBoxRoot.addView(bar, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP));
+
+        TextView grip = new TextView(this);
+        grip.setText("◢");
+        grip.setTextColor(Color.parseColor("#00E5FF"));
+        grip.setTextSize(18f);
+        grip.setGravity(Gravity.CENTER);
+        aimBoxRoot.addView(grip, new FrameLayout.LayoutParams(dp(36), dp(36), Gravity.BOTTOM | Gravity.END));
+
+        int w = Math.max(dp(200), Math.round(aimRw * screenW));
+        int h = Math.max(dp(90), Math.round(aimRh * screenH));
+        int x = Math.max(0, Math.min(screenW - w, Math.round(aimRx * screenW)));
+        int y = Math.max(dp(24), Math.min(screenH - h, Math.round(aimRy * screenH)));
+
+        aimBoxParams = new WindowManager.LayoutParams(
+            w,
+            h,
+            overlayType(),
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT
+        );
+        aimBoxParams.gravity = Gravity.TOP | Gravity.START;
+        aimBoxParams.x = x;
+        aimBoxParams.y = y;
+
+        aimBoxRoot.setOnTouchListener(new View.OnTouchListener() {
+            private float dx0, dy0;
+            private int sx, sy;
+
+            @Override
+            public boolean onTouch(View v, MotionEvent e) {
+                switch (e.getActionMasked()) {
+                    case MotionEvent.ACTION_DOWN:
+                        dx0 = e.getRawX(); dy0 = e.getRawY();
+                        sx = aimBoxParams.x; sy = aimBoxParams.y;
+                        return true;
+                    case MotionEvent.ACTION_MOVE:
+                        aimBoxParams.x = Math.max(0, Math.min(screenW - aimBoxParams.width, Math.round(sx + e.getRawX() - dx0)));
+                        aimBoxParams.y = Math.max(dp(18), Math.min(screenH - aimBoxParams.height, Math.round(sy + e.getRawY() - dy0)));
+                        safeUpdate(aimBoxRoot, aimBoxParams);
+                        return true;
+                }
+                return false;
+            }
+        });
+
+        grip.setOnTouchListener(new View.OnTouchListener() {
+            private float dx0, dy0;
+            private int sw0, sh0;
+
+            @Override
+            public boolean onTouch(View v, MotionEvent e) {
+                switch (e.getActionMasked()) {
+                    case MotionEvent.ACTION_DOWN:
+                        dx0 = e.getRawX(); dy0 = e.getRawY();
+                        sw0 = aimBoxParams.width; sh0 = aimBoxParams.height;
+                        return true;
+                    case MotionEvent.ACTION_MOVE:
+                        aimBoxParams.width = Math.max(dp(160), Math.min(screenW - aimBoxParams.x, Math.round(sw0 + e.getRawX() - dx0)));
+                        aimBoxParams.height = Math.max(dp(72), Math.min(screenH - aimBoxParams.y, Math.round(sh0 + e.getRawY() - dy0)));
+                        safeUpdate(aimBoxRoot, aimBoxParams);
+                        return true;
+                }
+                return false;
+            }
+        });
+
+        wm.addView(aimBoxRoot, aimBoxParams);
+    }
+
+    private void clearAimBox() {
+        hasAimBox = false;
+        closeAimBoxView();
+        notifyAimBoxState(false, "Auto full screen");
+    }
+
+    private void closeAimBoxView() {
+        removeQuietly(aimBoxRoot);
+        aimBoxRoot = null;
+        aimBoxParams = null;
+    }
+
+    /** Send system Play/Pause media key so user can pause/resume YouTube right from the Floating Hand bar! */
+    private void toggleMediaPlayPause() {
+        try {
+            AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+            if (am == null) return;
+            long now = SystemClock.uptimeMillis();
+            am.dispatchMediaKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, 0));
+            am.dispatchMediaKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, 0));
+        } catch (Exception ignored) {}
+    }
+
     @Override
     public void onDestroy() {
-        stopInternalAudio();
+        closeAimBoxView();
+        stopAllProjection();
         instance = null;
         for (OverlayWindow w : new ArrayList<>(windows)) {
             if (w.webView != null) {
@@ -905,6 +1347,12 @@ public class OverlayService extends Service {
         @JavascriptInterface public void startInternalAudio() { mainHandler.post(() -> requestInternalAudio()); }
         @JavascriptInterface public void stopInternalAudio() { mainHandler.post(() -> OverlayService.this.stopInternalAudio()); }
         @JavascriptInterface public boolean hasInternalAudio() { return Build.VERSION.SDK_INT >= 29; }
+        @JavascriptInterface public void startTabVision() { mainHandler.post(() -> requestTabVision()); }
+        @JavascriptInterface public void stopTabVision() { mainHandler.post(() -> OverlayService.this.stopTabVision()); }
+        @JavascriptInterface public boolean hasTabVision() { return Build.VERSION.SDK_INT >= 29; }
+        @JavascriptInterface public void openAimBox() { mainHandler.post(() -> OverlayService.this.openAimBox()); }
+        @JavascriptInterface public void clearAimBox() { mainHandler.post(() -> OverlayService.this.clearAimBox()); }
+        @JavascriptInterface public void toggleMediaPlayPause() { mainHandler.post(() -> OverlayService.this.toggleMediaPlayPause()); }
     }
 
     /** Serves Capacitor's bundled web app (`assets/public/...`) directly on https://localhost/. */

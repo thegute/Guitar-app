@@ -30,6 +30,12 @@ export interface NativeOverlayJsBridge {
   startInternalAudio?(): void
   stopInternalAudio?(): void
   hasInternalAudio?(): boolean
+  startTabVision?(): void
+  stopTabVision?(): void
+  hasTabVision?(): boolean
+  openAimBox?(): void
+  clearAimBox?(): void
+  toggleMediaPlayPause?(): void
 }
 
 declare global {
@@ -37,6 +43,9 @@ declare global {
     KGOverlayBridge?: NativeOverlayJsBridge
     __kgInternalAudioPcm?: (b64: string, sampleRate: number) => void
     __kgInternalAudioState?: (active: boolean, msg: string) => void
+    __kgScreenTabFrame?: (b64Jpeg: string, w: number, h: number, hasAimBox: boolean) => void
+    __kgTabVisionState?: (active: boolean, msg: string) => void
+    __kgAimBoxState?: (active: boolean, rectLabel: string) => void
   }
 }
 

@@ -49,10 +49,36 @@ import {
   type TrailChord,
 } from './bridge'
 import { scaleBoxesToHandGroups } from './handGuideHelper'
+import { toGray, type Gray } from '../scan/image'
+import { usePedals } from '../controls/pedals'
+import {
+  DEMO_CAPO_TAB,
+  OVERLAY_INSTRUMENTS,
+  OVERLAY_TUNINGS,
+  RollingPcmRing,
+  detectCapoFromTabAndAudio,
+  detectPolyphonicGuitarMidis,
+  getOverlayInstrument,
+  getOverlayTuning,
+  guitarMatchesTabStep,
+  matchAudioToTabStep,
+  readOverlayTabFrame,
+  stepsToOverlayLiveHand,
+  type OverlayHandSize,
+  type OverlayTabStep,
+  type OverlayThemeId,
+} from './tabVision'
+import { TabEyeDeck } from './TabEyeDeck'
 
 type HudTab = 'neck' | 'hand' | 'circle' | 'licks' | 'tools'
 const VALID_TABS: HudTab[] = ['neck', 'hand', 'circle', 'licks', 'tools']
 const QUALS = ['', 'm', '7', 'm7', 'maj7'] as const
+const THEME_BG: Record<OverlayThemeId, { bg: string; fg?: string }> = {
+  glass: { bg: '' },
+  wood: { bg: 'linear-gradient(160deg, rgba(46,28,16,0.96), rgba(24,14,9,0.96))' },
+  neon: { bg: 'linear-gradient(160deg, rgba(10,12,34,0.96), rgba(26,7,48,0.96))' },
+  bright: { bg: 'linear-gradient(160deg, rgba(242,245,250,0.97), rgba(226,232,240,0.97))', fg: '#0f172a' },
+}
 
 const hudDrone = new Drone()
 
@@ -84,18 +110,35 @@ export function OverlayHud() {
   const [keyRoot, setKeyRoot] = useState(initialShared?.keyRoot ?? 'G')
   const [keyMinor, setKeyMinor] = useState(initialShared?.keyMinor ?? false)
   const [capo, setCapo] = useState(initialShared?.capo ?? 0)
+  const [instPresetId, setInstPresetId] = useState<'guitar6' | 'guitar7' | 'bass4' | 'uke4'>('guitar6')
+  const [tuningId, setTuningId] = useState<string>('std')
+  const [leftHanded, setLeftHanded] = useState(false)
+  const [handSize, setHandSize] = useState<OverlayHandSize>('med')
+  const [altFingerIdx, setAltFingerIdx] = useState(0)
+  const [theme, setTheme] = useState<OverlayThemeId>('glass')
+  const [detectedCapo, setDetectedCapo] = useState<number | null>(null)
+  const [pedalAction, setPedalAction] = useState<{ seq: number; kind: 'toggle' | 'prev' | 'next' | 'restart' } | null>(null)
   const [trail, setTrail] = useState<TrailChord[]>(
     initialShared?.trail?.length ? initialShared.trail : [{ symbol: 'Em', root: 'E', minor: true, at: 1 }],
   )
 
-  // Hand Fingers tab controls (Chords with All Versions + Neck Zone | Live Riff/Notes | 5 Solo Scale boxes)
-  const [handMode, setHandMode] = useState<'chord' | 'riff' | 'scale'>('chord')
+  // Standalone Floating Hand Pro controls (Live Tab Eye | Chords | Polyphonic Riff | 5 Solo Scale boxes)
+  const [handMode, setHandMode] = useState<'tab' | 'chord' | 'riff' | 'scale'>('tab')
   const [neckZone, setNeckZone] = useState<NeckZone>('any')
   const [pickedVerId, setPickedVerId] = useState<string | null>(null)
   const [anchorFret, setAnchorFret] = useState<number | null>(null)
   const [camPreset, setCamPreset] = useState<CameraPreset>('default')
   const [boxIdx, setBoxIdx] = useState(0)
-  const [liveNoteMidi, setLiveNoteMidi] = useState<number | null>(null)
+  const [liveMidis, setLiveMidis] = useState<number[]>([])
+
+  // Live On-Screen Tab Vision + Grab & Loop state (100% self-contained!)
+  const [tabVisionOn, setTabVisionOn] = useState(false)
+  const [aimBoxLocked, setAimBoxLocked] = useState(false)
+  const [visionStatus, setVisionStatus] = useState('')
+  const [tabSteps, setTabSteps] = useState<OverlayTabStep[]>([])
+  const [tabStepIdx, setTabStepIdx] = useState(0)
+  const [tabFrozen, setTabFrozen] = useState(false)
+  const [waitForMe, setWaitForMe] = useState(false)
 
   // HUD appearance & collapsible menu controls
   const [hudOpacity, setHudOpacity] = useState(0.95)
@@ -116,11 +159,54 @@ export function OverlayHud() {
   const keyHistRef = useRef<number[]>(new Array<number>(12).fill(0))
   const keySamplesRef = useRef(0)
   const startTimeRef = useRef(0)
+  const pcmRingRef = useRef<RollingPcmRing>(new RollingPcmRing(25, 16000))
+  const prevGrayRef = useRef<Gray | null>(null)
+  const decodeCanvasRef = useRef<HTMLCanvasElement | null>(null)
+  const decodeBusyRef = useRef(false)
+  const lastHadPlayheadRef = useRef(false)
+  const waitCooldownRef = useRef(0)
+  const capoVotesRef = useRef<{ val: number; count: number }>({ val: -1, count: 0 })
+  const dismissedCapoRef = useRef<number>(-1)
+  const pedalSeqRef = useRef(1)
+
+  const activeTuningMidis = useMemo(
+    () => (instPresetId === 'guitar6' ? getOverlayTuning(tuningId).midis : getOverlayInstrument(instPresetId).midis),
+    [instPresetId, tuningId],
+  )
+
   const keyRootRef = useRef(keyRoot)
   const keyMinorRef = useRef(keyMinor)
+  const capoRef = useRef(capo)
+  const tuningMidisRef = useRef(activeTuningMidis)
+  const tabStepsRef = useRef(tabSteps)
+  const tabStepIdxRef = useRef(tabStepIdx)
+  const tabFrozenRef = useRef(tabFrozen)
+  const tabVisionOnRef = useRef(tabVisionOn)
+  const waitForMeRef = useRef(waitForMe)
   keyRootRef.current = keyRoot
   keyMinorRef.current = keyMinor
+  capoRef.current = capo
+  tuningMidisRef.current = activeTuningMidis
+  tabStepsRef.current = tabSteps
+  tabStepIdxRef.current = tabStepIdx
+  tabFrozenRef.current = tabFrozen
+  tabVisionOnRef.current = tabVisionOn
+  waitForMeRef.current = waitForMe
+
+  // Hands-free Bluetooth Footswitch (M-Vave Chocolate / Page-Turner) right inside the Floating Hand widget!
+  usePedals({
+    startStop: () => setPedalAction({ seq: pedalSeqRef.current++, kind: 'toggle' }),
+    record: () => setPedalAction({ seq: pedalSeqRef.current++, kind: 'toggle' }),
+    restart: () => {
+      if (tabFrozenRef.current) setPedalAction({ seq: pedalSeqRef.current++, kind: 'restart' })
+      else bridge?.toggleMediaPlayPause?.()
+    },
+    loopBar: () => setPedalAction({ seq: pedalSeqRef.current++, kind: 'prev' }),
+    hearIt: () => setPedalAction({ seq: pedalSeqRef.current++, kind: 'next' }),
+  })
+
   const supportsAppAudio = !!(isNative && bridge?.hasInternalAudio?.())
+  const supportsTabVision = !!(isNative && bridge?.hasTabVision?.())
 
   // Tools: Chord Lookup, Tap Tempo, Drone, Sticky Note
   const [lookup, setLookup] = useState('Em7')
@@ -144,8 +230,8 @@ export function OverlayHud() {
   // Notify native drag bar & Edge Pill of current tab & chord
   useEffect(() => { bridge?.setTab?.(tab) }, [bridge, tab])
   useEffect(() => {
-    pushOverlayChordLabel(`${activeSymbol} · Key ${keyRoot}${keyMinor ? 'm' : ''}`)
-  }, [activeSymbol, keyRoot, keyMinor])
+    pushOverlayChordLabel(`${activeSymbol} · Key ${keyRoot}${keyMinor ? 'm' : ''}${capo > 0 ? ` · C${capo}` : ''}`)
+  }, [activeSymbol, keyRoot, keyMinor, capo])
 
   // Broadcast state changes to all other open overlay bubbles (so 1 Live Ear drives ALL open bubbles!)
   useEffect(() => {
@@ -174,19 +260,62 @@ export function OverlayHud() {
     for (let i = 0; i < timeBuf.length; i++) sumSq += timeBuf[i] * timeBuf[i]
     const rms = Math.sqrt(sumSq / timeBuf.length)
 
-    // Single-note pitch readout (drives both Quick Tuner AND Live Riff/Notes 3D Hand!)
+    const curTuning = tuningMidisRef.current
+    const curCapo = capoRef.current
+    const minMidi = (curTuning[0] ?? 40) + curCapo
+    const maxMidi = (curTuning[curTuning.length - 1] ?? 64) + curCapo + 20
+
+    // 1. Polyphonic capo-aware guitar note detector (handles fingerstyle, arpeggios & double-stops!)
+    let detectedMidis: number[] = []
+    if (rms > 0.006) {
+      const poly = detectPolyphonicGuitarMidis(freqBuf, binHz, minMidi, maxMidi, 4)
+      if (poly.length) detectedMidis = poly.map(p => p.midi)
+    }
+
+    // 2. High-precision single-note readout (Quick Tuner + monophonic backup)
     if (rms > 0.008) {
       const [freq, clarity] = detector.findPitch(timeBuf, sampleRate)
-      if (clarity > 0.85) {
+      if (clarity > 0.82) {
         const rd = noteFromFreq(freq)
         if (rd) {
           setTunerRead(rd)
-          setLiveNoteMidi(rd.midi)
+          if (!detectedMidis.length && rd.midi >= minMidi - 1) detectedMidis = [rd.midi]
         }
       }
     }
 
-    // Chroma + bass chroma chord detection (drives Chords 3D Hand, Fretboard, Circle & Licks!)
+    if (detectedMidis.length) {
+      setLiveMidis(detectedMidis)
+
+      // 2a. Auto-Capo cross-check: when Tab Eye has a live step AND audio hears shifted notes, suggest Capo!
+      if (tabVisionOnRef.current && !tabFrozenRef.current && tabStepsRef.current.length) {
+        const guess = detectCapoFromTabAndAudio(tabStepsRef.current[tabStepIdxRef.current], detectedMidis, curTuning)
+        if (guess && guess.capo !== curCapo && guess.capo !== dismissedCapoRef.current && guess.confidence >= 0.65) {
+          if (capoVotesRef.current.val === guess.capo) capoVotesRef.current.count++
+          else capoVotesRef.current = { val: guess.capo, count: 1 }
+          if (capoVotesRef.current.count >= 3) setDetectedCapo(guess.capo)
+        }
+      }
+
+      // 2b. Optional Wait-for-Me step advance when practicing a grabbed tab with your real guitar!
+      if (waitForMeRef.current && tabFrozenRef.current && tabStepsRef.current.length) {
+        const now = performance.now()
+        if (now - waitCooldownRef.current > 320) {
+          const curStep = tabStepsRef.current[tabStepIdxRef.current]
+          if (guitarMatchesTabStep(curStep, detectedMidis, curTuning, curCapo)) {
+            waitCooldownRef.current = now
+            setTabStepIdx(i => (i + 1) % Math.max(1, tabStepsRef.current.length))
+          }
+        }
+      }
+      // 2c. Audio-assisted advance on static YouTube tabs (when Tab Eye sees a tab with NO moving playhead!)
+      else if (tabVisionOnRef.current && !tabFrozenRef.current && !lastHadPlayheadRef.current && tabStepsRef.current.length > 1) {
+        const matched = matchAudioToTabStep(tabStepsRef.current, tabStepIdxRef.current, detectedMidis, curTuning, curCapo)
+        if (matched !== null && matched !== tabStepIdxRef.current) setTabStepIdx(matched)
+      }
+    }
+
+    // 3. Chroma + bass chroma chord detection (drives Chords 3D Hand, Fretboard, Circle & Licks!)
     if (rms > 0.005) {
       const chroma = new Array<number>(12).fill(0)
       const bass = new Array<number>(12).fill(0)
@@ -222,13 +351,15 @@ export function OverlayHud() {
     }
   }
 
-  // Subscribe to Android 10+ AudioPlaybackCapture PCM chunks from OverlayService
+  // Subscribe to Android 10+ AudioPlaybackCapture PCM chunks + Live Screen Tab Vision frames from OverlayService
   const appDetRef = useRef<ReturnType<typeof PitchDetector.forFloat32Array> | null>(null)
   useEffect(() => {
     window.__kgInternalAudioPcm = (b64: string, sr: number) => {
       try {
         const pcm = decodeInt16PcmBase64(b64)
         if (pcm.length < 512) return
+        // Quietly keep the last 25 seconds of clean YouTube audio for instant Grab & Loop!
+        pcmRingRef.current.push(pcm)
         const fftSize = pcm.length >= 2048 ? 2048 : 1024
         const slice = pcm.length === fftSize ? pcm : pcm.subarray(0, fftSize)
         if (!appDetRef.current || appDetRef.current.inputLength !== fftSize) {
@@ -248,9 +379,65 @@ export function OverlayHud() {
         if (msg) setEarErr(msg)
       }
     }
+    window.__kgTabVisionState = (active: boolean, msg: string) => {
+      setTabVisionOn(active)
+      if (msg) setVisionStatus(msg)
+      else if (active) setVisionStatus('Watching screen for 6-line guitar tab…')
+    }
+    window.__kgAimBoxState = (active: boolean, label: string) => {
+      setAimBoxLocked(active)
+      if (label) setVisionStatus(label)
+      prevGrayRef.current = null
+    }
+    window.__kgScreenTabFrame = (b64Jpeg: string, w: number, h: number, hasAim: boolean) => {
+      if (tabFrozenRef.current || decodeBusyRef.current) return
+      decodeBusyRef.current = true
+      const img = new Image()
+      img.onload = () => {
+        try {
+          let cv = decodeCanvasRef.current
+          if (!cv) {
+            cv = document.createElement('canvas')
+            decodeCanvasRef.current = cv
+          }
+          const cw = Math.max(16, Math.min(960, w || img.naturalWidth))
+          const ch = Math.max(16, Math.min(960, h || img.naturalHeight))
+          if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch }
+          const c2d = cv.getContext('2d', { willReadFrequently: true })
+          if (c2d) {
+            c2d.drawImage(img, 0, 0, cw, ch)
+            const id = c2d.getImageData(0, 0, cw, ch)
+            const gray = toGray(id.data, cw, ch)
+            const prev = prevGrayRef.current && prevGrayRef.current.w === cw && prevGrayRef.current.h === ch
+              ? prevGrayRef.current
+              : undefined
+            const res = readOverlayTabFrame(gray, prev, tuningMidisRef.current.length || 6)
+            prevGrayRef.current = gray
+            if (res.found && res.steps.length) {
+              setTabSteps(res.steps)
+              lastHadPlayheadRef.current = res.playheadX !== null
+              if (res.playheadX !== null) {
+                setTabStepIdx(res.activeIdx)
+                setVisionStatus(`${hasAim ? 'Aim Box · ' : ''}Tracking playhead (${res.noteCount} notes)`)
+              } else {
+                setVisionStatus(`${hasAim ? 'Aim Box · ' : ''}Tab locked (${res.steps.length} steps · audio-sync)`)
+              }
+            } else {
+              setVisionStatus(hasAim ? 'No 6-line tab inside Aim Box — adjust Aim Box over tab lines.' : 'Looking for 6-line tab on screen… (tip: try 🎯 Aim Box)')
+            }
+          }
+        } catch { /* ignore bad frame */ }
+        decodeBusyRef.current = false
+      }
+      img.onerror = () => { decodeBusyRef.current = false }
+      img.src = `data:image/jpeg;base64,${b64Jpeg}`
+    }
     return () => {
       delete window.__kgInternalAudioPcm
       delete window.__kgInternalAudioState
+      delete window.__kgTabVisionState
+      delete window.__kgAimBoxState
+      delete window.__kgScreenTabFrame
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -268,6 +455,7 @@ export function OverlayHud() {
   useEffect(() => () => {
     hudDrone.stop()
     stopAllListen()
+    bridge?.stopTabVision?.()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -280,6 +468,33 @@ export function OverlayHud() {
     startTimeRef.current = performance.now()
     setAudioSource('app')
     bridge?.startInternalAudio?.()
+  }
+
+  function toggleTabVision() {
+    if (supportsTabVision) {
+      if (tabVisionOn) {
+        bridge?.stopTabVision?.()
+        setTabVisionOn(false)
+        setVisionStatus('')
+      } else {
+        setTabFrozen(false)
+        prevGrayRef.current = null
+        bridge?.startTabVision?.()
+      }
+    } else {
+      // Desktop / web preview: load realistic Capo-4 fingerstyle demo tab so user can test everything!
+      if (tabVisionOn && tabSteps.length) {
+        setTabVisionOn(false)
+        setVisionStatus('')
+      } else {
+        setTabVisionOn(true)
+        setTabFrozen(false)
+        setCapo(c => (c === 0 ? 4 : c))
+        setTabSteps(DEMO_CAPO_TAB)
+        setTabStepIdx(0)
+        setVisionStatus('Preview mode · Capo 4 Fingerstyle Tab loaded (16 steps)')
+      }
+    }
   }
 
   // Real-time Live Ear loop: runs Chroma chord detection + PitchDetector tuner/riff tracking simultaneously
@@ -389,8 +604,9 @@ export function OverlayHud() {
     } catch { return [] }
   }, [lookup, activeSymbol, inst])
 
-  // All Chord Versions up the neck + Smart Neck Zone + Live Riff note mapping + 5 Solo Scale boxes
+  // All Chord Versions up the neck + Smart Neck Zone + Polyphonic Riff + Live Tab Eye + 5 Solo Scale boxes
   const effectiveChordSym = `${effectiveRootName}${qual}`
+  const chordCapoBadge = capo > 0 ? `Capo ${capo} · ${effectiveChordSym} (${activeSymbol})` : activeSymbol
   const allChordVers = useMemo(() => allChordVersions(effectiveChordSym, inst), [effectiveChordSym, inst])
   const activeVer = useMemo(() => {
     if (!allChordVers.length) return null
@@ -399,30 +615,41 @@ export function OverlayHud() {
   }, [allChordVers, pickedVerId, neckZone, anchorFret])
   const curVoicing = activeVer?.voicing ?? null
   const chordLiveHand = useMemo(
-    () => (activeVer ? voicingToLiveHand(activeSymbol, activeVer.voicing, { inversion: activeVer.inversion, nStr: inst.strings }) : null),
-    [activeSymbol, activeVer, inst.strings],
+    () => (activeVer ? voicingToLiveHand(chordCapoBadge, activeVer.voicing, { inversion: activeVer.inversion, nStr: activeTuningMidis.length }) : null),
+    [chordCapoBadge, activeVer, activeTuningMidis.length],
   )
   const riffLiveHand = useMemo(() => {
-    if (liveNoteMidi === null) return null
-    const zoneCenter = neckZone === 'low' ? 2 : neckZone === 'mid' ? 7 : neckZone === 'high' ? 11 : (anchorFret ?? 5)
-    return mapMidisToGuitarLiveHand([liveNoteMidi - capo], inst.midis, zoneCenter, keyPrefersFlats(keyRoot, keyMinor))
-  }, [liveNoteMidi, capo, neckZone, anchorFret, inst.midis, keyRoot, keyMinor])
+    if (!liveMidis.length) return null
+    const zoneCenter = neckZone === 'low' ? 2 : neckZone === 'mid' ? 7 : neckZone === 'high' ? 11 : (anchorFret ?? 4)
+    // Shift sounding MIDI notes down by `capo` so frets shown on the 3D hand are RELATIVE to the capo!
+    const relMidis = liveMidis.map(m => m - capo)
+    return mapMidisToGuitarLiveHand(relMidis, activeTuningMidis, zoneCenter, keyPrefersFlats(keyRoot, keyMinor))
+  }, [liveMidis, capo, neckZone, anchorFret, activeTuningMidis, keyRoot, keyMinor])
+  const tabLiveHand = useMemo(() => {
+    if (!tabSteps.length) return null
+    return stepsToOverlayLiveHand(tabSteps, tabStepIdx, activeTuningMidis, capo, {
+      flats: keyPrefersFlats(keyRoot, keyMinor),
+      showPima: true,
+      handSize,
+      altIndex: altFingerIdx,
+    })
+  }, [tabSteps, tabStepIdx, activeTuningMidis, capo, keyRoot, keyMinor, handSize, altFingerIdx])
   const scaleBoxes = useMemo(
-    () => scaleBoxesToHandGroups(effectiveKeyPc, keyMinor, inst.midis),
-    [effectiveKeyPc, keyMinor, inst.midis],
+    () => scaleBoxesToHandGroups(effectiveKeyPc, keyMinor, activeTuningMidis),
+    [effectiveKeyPc, keyMinor, activeTuningMidis],
   )
   const curScaleBox = scaleBoxes[boxIdx % Math.max(1, scaleBoxes.length)] ?? null
   const stringNames = useMemo(
-    () => Array.from({ length: inst.midis.length }, (_, s) => stringName(inst.midis, s)),
-    [inst.midis],
+    () => Array.from({ length: activeTuningMidis.length }, (_, s) => stringName(activeTuningMidis, s)),
+    [activeTuningMidis],
   )
 
   const floatCtx = useMemo(() => ({
     keyName: `${keyRoot}${keyMinor ? 'm' : ''}`,
     chordNow: activeSymbol,
     bpm,
-    tuning: inst.midis,
-  }), [keyRoot, keyMinor, activeSymbol, bpm, inst.midis])
+    tuning: activeTuningMidis,
+  }), [keyRoot, keyMinor, activeSymbol, bpm, activeTuningMidis])
 
   const changeOpacity = (v: number) => {
     const clamped = Math.max(0.3, Math.min(1, v))
@@ -430,22 +657,42 @@ export function OverlayHud() {
     bridge?.setOpacity(clamped)
   }
 
+  const toggleWaitForMe = () => {
+    setWaitForMe(w => {
+      const next = !w
+      // Wait-for-Me listens to your real guitar through the microphone!
+      if (next && (!listening || audioSource !== 'mic')) void toggleListen('mic')
+      return next
+    })
+  }
+
+  const themeStyle = THEME_BG[theme]
+
   return (
     <div
       className={`ov-root${menuHidden ? ' ov-pure' : ''}`}
-      style={{ opacity: isNative ? 1 : hudOpacity }}
+      style={{
+        opacity: isNative ? 1 : hudOpacity,
+        ...(themeStyle.bg ? { background: themeStyle.bg } : {}),
+        ...(themeStyle.fg ? { color: themeStyle.fg } : {}),
+      }}
       data-testid="overlay-hud"
     >
       {/* Pure Canvas Mode: tiny corner pill brings controls right back */}
       {menuHidden && (
         <button
-          className={`ov-restore-pill${listening ? ' live' : ''}`}
+          className={`ov-restore-pill${listening || tabVisionOn ? ' live' : ''}`}
           onClick={() => setMenuHidden(false)}
           data-testid="ov-show-menu"
           title="Show menu & controls"
           aria-label="Show menu"
         >
-          ☰ {listening ? '● ' : ''}{handMode === 'riff' && riffLiveHand ? riffLiveHand.label : activeSymbol}
+          ☰ {listening || tabVisionOn ? '● ' : ''}
+          {handMode === 'tab' && tabLiveHand
+            ? tabLiveHand.label
+            : handMode === 'riff' && riffLiveHand
+              ? riffLiveHand.label
+              : chordCapoBadge}
         </button>
       )}
 
@@ -467,10 +714,10 @@ export function OverlayHud() {
               className={`ov-chord-pill${chordDrawer ? ' on' : ''}`}
               onClick={() => setChordDrawer(v => !v)}
               data-testid="ov-chord-drawer-btn"
-              title={`Chord ${activeSymbol} · Key ${keyRoot}${keyMinor ? 'm' : ''} (tap for audio source, chord trail, solo scale, manual chord, Capo & + Bubble)`}
+              title={`Chord ${chordCapoBadge} · Key ${keyRoot}${keyMinor ? 'm' : ''} (tap for audio source, chord trail, solo scale, manual chord, Capo & + Bubble)`}
               aria-expanded={chordDrawer}
             >
-              <strong>{activeSymbol}</strong>
+              <strong>{capo > 0 ? effectiveChordSym : activeSymbol}</strong>
               <span className="ov-pill-key">{keyRoot}{keyMinor ? 'm' : ''}{capo > 0 ? ` C${capo}` : ''}</span>
               <span className="ov-caret">{chordDrawer ? '▴' : '▾'}</span>
             </button>
@@ -513,24 +760,52 @@ export function OverlayHud() {
             )}
           </div>
 
-          {/* Opacity & Zoom Strip (collapsible) */}
+          {/* Opacity, Zoom, Themes & Hand Size Strip (collapsible) */}
           {showAppear && (
-            <div className="ov-appear row small">
-              <span className="muted">Opacity</span>
-              <input
-                type="range"
-                min={30}
-                max={100}
-                step={5}
-                value={Math.round(hudOpacity * 100)}
-                onChange={e => changeOpacity(Number(e.target.value) / 100)}
-                style={{ flex: 1, minWidth: 60 }}
-              />
-              <span className="tabular">{Math.round(hudOpacity * 100)}%</span>
-              <span className="muted" style={{ marginLeft: 4 }}>Zoom</span>
-              <button className="fc-op-chip" onClick={() => setHudZoom(z => Math.max(0.75, Math.round((z - 0.1) * 100) / 100))}>−</button>
-              <button className="fc-op-chip tabular" onClick={() => setHudZoom(1)}>{Math.round(hudZoom * 100)}%</button>
-              <button className="fc-op-chip" onClick={() => setHudZoom(z => Math.min(1.4, Math.round((z + 0.1) * 100) / 100))}>+</button>
+            <div className="stack" style={{ gap: 4, padding: '4px 6px' }} data-testid="ov-appear-bar">
+              <div className="ov-appear row small">
+                <span className="muted">Opacity</span>
+                <input
+                  type="range"
+                  min={30}
+                  max={100}
+                  step={5}
+                  value={Math.round(hudOpacity * 100)}
+                  onChange={e => changeOpacity(Number(e.target.value) / 100)}
+                  style={{ flex: 1, minWidth: 60 }}
+                />
+                <span className="tabular">{Math.round(hudOpacity * 100)}%</span>
+                <span className="muted" style={{ marginLeft: 4 }}>Zoom</span>
+                <button className="fc-op-chip" onClick={() => setHudZoom(z => Math.max(0.75, Math.round((z - 0.1) * 100) / 100))}>−</button>
+                <button className="fc-op-chip tabular" onClick={() => setHudZoom(1)}>{Math.round(hudZoom * 100)}%</button>
+                <button className="fc-op-chip" onClick={() => setHudZoom(z => Math.min(1.4, Math.round((z + 0.1) * 100) / 100))}>+</button>
+              </div>
+              <div className="row small" style={{ gap: 4, flexWrap: 'wrap', alignItems: 'center' }}>
+                <span className="muted" style={{ fontSize: 10.5 }}>Theme:</span>
+                {([['glass', 'Glass'], ['wood', 'Wood'], ['neon', 'Neon'], ['bright', 'Bright']] as const).map(([id, label]) => (
+                  <button
+                    key={id}
+                    className={`ov-chip${theme === id ? ' now' : ''}`}
+                    onClick={() => setTheme(id)}
+                    data-testid={`ov-theme-${id}`}
+                  >
+                    {label}
+                  </button>
+                ))}
+                <span className="muted" style={{ fontSize: 10.5, marginLeft: 4 }}>Hand:</span>
+                {([['small', 'S'], ['med', 'M'], ['large', 'L']] as const).map(([sz, label]) => (
+                  <button
+                    key={sz}
+                    className={`ov-chip${handSize === sz ? ' now' : ''}`}
+                    onClick={() => setHandSize(sz)}
+                    data-testid={`ov-handsize-${sz}`}
+                    title={`Hand stretch comfort: ${sz}`}
+                  >
+                    {label}
+                  </button>
+                ))}
+                <span className="muted" style={{ fontSize: 10, marginLeft: 'auto' }} title="M-Vave / Bluetooth pedal: A=Loop, B=Play/Pause, C=Prev, D=Next">🦶 Pedal Ready</span>
+              </div>
             </div>
           )}
 
@@ -576,9 +851,6 @@ export function OverlayHud() {
                     {t.symbol}
                   </button>
                 ))}
-                <button className="ov-chip jam" onClick={sendTrailToJam} title="Send detected chords straight into KGuitar Jam">
-                  → Jam
-                </button>
               </div>
               <div className="row" style={{ gap: 4, flexWrap: 'wrap', alignItems: 'center' }}>
                 <select
@@ -608,7 +880,7 @@ export function OverlayHud() {
                     onChange={e => setCapo(Number(e.target.value))}
                     style={{ minHeight: 24, padding: '1px 4px', fontSize: 11 }}
                   >
-                    {[0, 1, 2, 3, 4, 5, 6, 7].map(c => <option key={c} value={c}>{c === 0 ? 'Off' : `Fret ${c}`}</option>)}
+                    {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(c => <option key={c} value={c}>{c === 0 ? 'Off' : `Fret ${c}`}</option>)}
                   </select>
                 </label>
               </div>
@@ -647,10 +919,13 @@ export function OverlayHud() {
         )}
 
         {tab === 'hand' && (
-          <div className="ov-hand-wrap stack" style={{ gap: 4 }} data-testid="ov-hand-panel">
+          <div className="ov-hand-wrap stack" style={{ gap: 5 }} data-testid="ov-hand-panel">
             {!menuHidden && (
               <div className="row" style={{ gap: 4, alignItems: 'center', flexWrap: 'nowrap', overflowX: 'auto' }}>
                 <div className="seg" role="group" aria-label="Hand diagram mode" style={{ flexShrink: 0 }}>
+                  <button aria-pressed={handMode === 'tab'} onClick={() => setHandMode('tab')} style={{ minHeight: 22, fontSize: 10.5, padding: '1px 6px' }} data-testid="ov-hand-mode-tab">
+                    Tab
+                  </button>
                   <button aria-pressed={handMode === 'chord'} onClick={() => setHandMode('chord')} style={{ minHeight: 22, fontSize: 10.5, padding: '1px 6px' }} data-testid="ov-hand-mode-chord">
                     Chord
                   </button>
@@ -662,6 +937,46 @@ export function OverlayHud() {
                   </button>
                 </div>
 
+                {/* Front-and-center Capo (0–12) right on the Hand bar! */}
+                <select
+                  className="select sm"
+                  value={capo}
+                  onChange={e => { setCapo(Number(e.target.value)); setDetectedCapo(null) }}
+                  aria-label="Capo fret"
+                  data-testid="ov-hand-capo"
+                  style={{ minHeight: 22, padding: '1px 4px', fontSize: 10.5, width: 'auto', flexShrink: 0 }}
+                >
+                  {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(c => (
+                    <option key={c} value={c}>{c === 0 ? 'Capo 0' : `Capo ${c}`}</option>
+                  ))}
+                </select>
+
+                {/* Multi-Instrument Switcher (6-Str / 7-Str / Bass / Ukulele) */}
+                <select
+                  className="select sm"
+                  value={instPresetId}
+                  onChange={e => setInstPresetId(e.target.value as 'guitar6' | 'guitar7' | 'bass4' | 'uke4')}
+                  aria-label="Instrument"
+                  data-testid="ov-hand-inst"
+                  style={{ minHeight: 22, padding: '1px 4px', fontSize: 10.5, width: 'auto', flexShrink: 0 }}
+                >
+                  {OVERLAY_INSTRUMENTS.map(p => <option key={p.id} value={p.id}>{p.short}</option>)}
+                </select>
+
+                {/* Quick Tuning selector (6-string guitar) */}
+                {instPresetId === 'guitar6' && (
+                  <select
+                    className="select sm"
+                    value={tuningId}
+                    onChange={e => setTuningId(e.target.value)}
+                    aria-label="Guitar tuning"
+                    data-testid="ov-hand-tuning"
+                    style={{ minHeight: 22, padding: '1px 4px', fontSize: 10.5, width: 'auto', flexShrink: 0 }}
+                  >
+                    {OVERLAY_TUNINGS.map(t => <option key={t.id} value={t.id}>{t.short}</option>)}
+                  </select>
+                )}
+
                 {handMode === 'chord' && allChordVers.length > 0 && (
                   <select
                     className="select sm"
@@ -672,7 +987,7 @@ export function OverlayHud() {
                     }}
                     aria-label="Chord version"
                     data-testid="ov-hand-version"
-                    style={{ minHeight: 22, padding: '1px 4px', fontSize: 10.5, width: 'auto', maxWidth: 112 }}
+                    style={{ minHeight: 22, padding: '1px 4px', fontSize: 10.5, width: 'auto', maxWidth: 96 }}
                   >
                     {allChordVers.map(v => <option key={v.id} value={v.id}>{v.shortLabel}</option>)}
                   </select>
@@ -691,12 +1006,49 @@ export function OverlayHud() {
                   </select>
                 )}
 
+                {/* Alternate Fingering cycle button */}
+                {handMode === 'tab' && tabSteps.length > 0 && (
+                  <button
+                    className={`ov-chip${altFingerIdx % 3 !== 0 ? ' now' : ''}`}
+                    onClick={() => setAltFingerIdx(i => (i + 1) % 3)}
+                    data-testid="ov-alt-fingers"
+                    title="Cycle alternate left-hand fingerings for this passage"
+                    style={{ flexShrink: 0 }}
+                  >
+                    Alt{(altFingerIdx % 3) > 0 ? ` ${altFingerIdx % 3}` : ''}
+                  </button>
+                )}
+
+                {/* Play/Pause YouTube media key right on the Hand bar */}
+                {isNative && bridge?.toggleMediaPlayPause && (
+                  <button
+                    className="ov-chip"
+                    onClick={() => bridge.toggleMediaPlayPause?.()}
+                    data-testid="ov-media-playpause"
+                    title="Play / Pause YouTube or Spotify behind this widget"
+                    style={{ flexShrink: 0 }}
+                  >
+                    ⏯
+                  </button>
+                )}
+
+                {/* Left-Handed flip toggle */}
+                <button
+                  className={`ov-chip${leftHanded ? ' now' : ''}`}
+                  onClick={() => setLeftHanded(l => !l)}
+                  data-testid="ov-lefty-toggle"
+                  title={leftHanded ? 'Left-handed view ON' : 'Switch to left-handed view'}
+                  style={{ flexShrink: 0 }}
+                >
+                  {leftHanded ? 'LH' : 'RH'}
+                </button>
+
                 <select
                   className="select sm"
                   value={camPreset}
                   onChange={e => setCamPreset(e.target.value as CameraPreset)}
                   aria-label="Camera angle"
-                  style={{ minHeight: 22, padding: '1px 4px', fontSize: 10.5, width: 'auto', marginLeft: 'auto' }}
+                  style={{ minHeight: 22, padding: '1px 4px', fontSize: 10.5, width: 'auto', marginLeft: 'auto', flexShrink: 0 }}
                 >
                   <option value="default">Front</option>
                   <option value="player">POV</option>
@@ -708,7 +1060,7 @@ export function OverlayHud() {
                     className="btn sm"
                     style={{ minHeight: 22, padding: '1px 6px', fontSize: 10.5, flexShrink: 0 }}
                     onClick={() => {
-                      const midis = curVoicing.frets.map((f, i) => (f < 0 ? -1 : inst.midis[i] + f + capo)).filter(x => x >= 0)
+                      const midis = curVoicing.frets.map((f, i) => (f < 0 ? -1 : (activeTuningMidis[i] ?? 40) + f + capo)).filter(x => x >= 0)
                       if (midis.length) strum(midis, audio().currentTime, { spread: 0.03, gain: 0.75, sound: activeSound() })
                     }}
                     title="Strum this chord version"
@@ -719,7 +1071,72 @@ export function OverlayHud() {
               </div>
             )}
 
-            {handMode === 'chord' ? (
+            {handMode === 'tab' ? (
+              <>
+                {tabLiveHand ? (
+                  <div className="ov-hand-stage">
+                    <FingerNeck
+                      group={tabLiveHand.liveHand.group}
+                      next={null}
+                      shiftSoon={false}
+                      expected={[]}
+                      nowNotes={tabLiveHand.liveHand.activeNow}
+                      nextNotes={tabLiveHand.liveHand.nextNotes}
+                      holdNotes={tabLiveHand.liveHand.holdNotes}
+                      cue={tabLiveHand.liveHand.cue}
+                      nStr={activeTuningMidis.length}
+                      stringNames={stringNames}
+                      label={tabLiveHand.label}
+                      chordLabel={tabLiveHand.label}
+                      compact3d
+                      height3d={menuHidden ? 255 : 210}
+                      hideModeRow
+                      minimalOverlay
+                      presetOverride={camPreset}
+                      leftHandedOverride={leftHanded}
+                    />
+                  </div>
+                ) : null}
+
+                {!menuHidden && (
+                  <TabEyeDeck
+                    isNative={isNative}
+                    supportsTabVision={supportsTabVision}
+                    tabVisionOn={tabVisionOn}
+                    aimBoxLocked={aimBoxLocked}
+                    visionStatus={visionStatus}
+                    steps={tabSteps}
+                    stepIdx={tabStepIdx}
+                    onStepIdx={setTabStepIdx}
+                    onLoadSteps={(nextSteps, opts) => {
+                      setTabSteps(nextSteps)
+                      setTabStepIdx(0)
+                      if (opts?.capo !== undefined) setCapo(opts.capo)
+                      if (opts?.tuningId) setTuningId(opts.tuningId)
+                      if (opts?.bpm) setBpm(opts.bpm)
+                      if (opts?.frozen !== undefined) setTabFrozen(opts.frozen)
+                    }}
+                    frozen={tabFrozen}
+                    onSetFrozen={setTabFrozen}
+                    capo={capo}
+                    detectedCapo={detectedCapo}
+                    onApplyDetectedCapo={c => { setCapo(c); setDetectedCapo(null); capoVotesRef.current = { val: -1, count: 0 } }}
+                    onDismissDetectedCapo={() => { dismissedCapoRef.current = detectedCapo ?? -1; setDetectedCapo(null) }}
+                    tuningId={tuningId}
+                    tuningMidis={activeTuningMidis}
+                    bpm={bpm}
+                    onToggleVision={toggleTabVision}
+                    onOpenAimBox={() => bridge?.openAimBox?.()}
+                    onClearAimBox={() => bridge?.clearAimBox?.()}
+                    onPauseVideo={() => bridge?.toggleMediaPlayPause?.()}
+                    pcmRing={pcmRingRef.current}
+                    waitForMe={waitForMe}
+                    onToggleWaitForMe={toggleWaitForMe}
+                    pedalAction={pedalAction}
+                  />
+                )}
+              </>
+            ) : handMode === 'chord' ? (
               chordLiveHand && curVoicing ? (
                 <div className="ov-hand-stage">
                   <FingerNeck
@@ -728,20 +1145,21 @@ export function OverlayHud() {
                     shiftSoon={false}
                     expected={[]}
                     nowNotes={chordLiveHand.activeNow}
-                    nStr={inst.midis.length}
+                    nStr={activeTuningMidis.length}
                     stringNames={stringNames}
-                    label={`${activeSymbol} chord`}
-                    chordLabel={activeSymbol}
+                    label={`${chordCapoBadge} chord`}
+                    chordLabel={chordCapoBadge}
                     mutedStrings={chordLiveHand.mutedStrings}
                     compact3d
                     height3d={menuHidden ? 260 : 230}
                     hideModeRow
                     minimalOverlay
                     presetOverride={camPreset}
+                    leftHandedOverride={leftHanded}
                   />
                 </div>
               ) : (
-                <span className="small muted">No chord shape found for {activeSymbol}.</span>
+                <span className="small muted">No chord shape found for {chordCapoBadge}.</span>
               )
             ) : handMode === 'riff' ? (
               riffLiveHand ? (
@@ -752,21 +1170,22 @@ export function OverlayHud() {
                     shiftSoon={false}
                     expected={[]}
                     nowNotes={riffLiveHand.liveHand.activeNow}
-                    cue={riffLiveHand.liveHand.cue}
-                    nStr={inst.midis.length}
+                    cue={capo > 0 ? `Capo ${capo} · ${riffLiveHand.liveHand.cue ?? ''}` : riffLiveHand.liveHand.cue}
+                    nStr={activeTuningMidis.length}
                     stringNames={stringNames}
-                    label={`Live note ${riffLiveHand.label}`}
-                    chordLabel={riffLiveHand.label}
+                    label={capo > 0 ? `Capo ${capo} · ${riffLiveHand.label}` : `Live ${riffLiveHand.label}`}
+                    chordLabel={capo > 0 ? `C${capo} · ${riffLiveHand.label}` : riffLiveHand.label}
                     compact3d
                     height3d={menuHidden ? 260 : 230}
                     hideModeRow
                     minimalOverlay
                     presetOverride={camPreset}
+                    leftHandedOverride={leftHanded}
                   />
                 </div>
               ) : (
                 <div className="small muted" style={{ padding: '12px 6px' }}>
-                  Tap <b>Ear</b> (or open the chord bar → <b>App Audio</b>) and play a clean guitar riff or YouTube/Songsterr demo — the 3D hand will track each note live.
+                  Tap <b>Ear</b> (or open the chord bar → <b>App Audio</b>) — polyphonic capo-aware note tracking follows single notes, double-stops &amp; arpeggios live!
                 </div>
               )
             ) : (
@@ -779,7 +1198,7 @@ export function OverlayHud() {
                       shiftSoon={false}
                       expected={[]}
                       nowNotes={curScaleBox.group.notes.slice(0, 1)}
-                      nStr={inst.midis.length}
+                      nStr={activeTuningMidis.length}
                       stringNames={stringNames}
                       label={curScaleBox.label}
                       chordLabel={curScaleBox.label}
@@ -788,6 +1207,7 @@ export function OverlayHud() {
                       hideModeRow
                       minimalOverlay
                       presetOverride={camPreset}
+                      leftHandedOverride={leftHanded}
                     />
                   </div>
                   {!menuHidden && (
