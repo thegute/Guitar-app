@@ -562,6 +562,7 @@ export function Hand3DView({
       guitarRef.current = null
       envTex.dispose()
       pmrem.dispose()
+      renderer.forceContextLoss()
       renderer.dispose()
       renderer.domElement.remove()
     }
