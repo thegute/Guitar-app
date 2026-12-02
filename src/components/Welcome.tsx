@@ -21,14 +21,14 @@ export function needsWelcome() {
 export function resetWelcome() { try { localStorage.removeItem(KEY) } catch { /* storage unavailable */ } }
 function done() { try { localStorage.setItem(KEY, '1') } catch { /* storage unavailable */ } }
 
-export function Welcome({ onDone }: { onDone: (then?: 'guide' | 'play') => void }) {
+export function Welcome({ onDone }: { onDone: (then?: 'guide' | 'play' | 'tour') => void }) {
   const inst = useInstrument()
   const [step, setStep] = useState(0)
   const [gear, setGear] = useState(false)
   const [goal, setGoal] = useState(dailyGoalMin())
   const [remind, setRemind] = useState(true)
   const [time, setTime] = useState('18:00')
-  const finish = async (then?: 'guide' | 'play') => {
+  const finish = async (then?: 'guide' | 'play' | 'tour') => {
     setDailyGoalMin(goal)
     if (remind) await enableReminders({ ...reminderSettings(), on: true, time })
     done()
@@ -108,10 +108,11 @@ export function Welcome({ onDone }: { onDone: (then?: 'guide' | 'play') => void 
         {step === 5 && (
           <>
             <h2>You're set</h2>
-            <p>Start with the tour (two minutes, shows what everything does), or jump in: open a song from the <b>Songbook</b> in <b>Play</b>, tap <b>Listen</b> and play.</p>
+            <p>Take the live interactive guided tour (with Sulafat AI voice highlighting the real buttons), read the guide, or jump right into playing.</p>
             <div className="stack" style={{ gap: 8 }}>
-              <button className="btn primary big" onClick={() => void finish('guide')}>Show me around</button>
+              <button className="btn primary big" onClick={() => void finish('tour')}>▶ Interactive guided tour</button>
               <button className="btn big" onClick={() => void finish('play')}>Start playing</button>
+              <button className="btn ghost" onClick={() => void finish('guide')}>Read the manual instead</button>
             </div>
           </>
         )}

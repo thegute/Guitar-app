@@ -39,7 +39,7 @@ import { GROOVES, GROOVE_GROUPS, KITS, grooveOf, kitInfo, loadKit, kitLoaded, ty
 import { shapesFor as shapesForChord } from '../theory/shapes'
 import { Transcriber } from '../components/Transcriber'
 import { saveSong, type SongDoc } from '../tabs/library'
-import { go, learnGo, openExercisesFiltered, openFlowCoach, openInPlay, openJam, openSongsInKey, openStrumGrid, setSubPage } from '../nav'
+import { go, learnGo, openCreate, openExercisesFiltered, openFlowCoach, openInPlay, openJam, openSongsInKey, openStrumGrid, setSubPage } from '../nav'
 import { BackingVolumeBar } from '../jam/BackingVolumeBar'
 import { HarmonicFlowCoach } from '../components/HarmonicFlowCoach'
 import { StrumGrid } from '../components/StrumGrid'
@@ -876,9 +876,20 @@ export function JamScreen(_props: { onOpenScale?: (root: string, scale: string) 
             <p className="small muted" style={{ margin: 0 }}>The shaded slice is your key: its chords sit next to each other. Teal rings are the chords in this progression; the amber one is playing. Tap a key to switch.</p>
             {circle}
           </Win>
-          <Win id="maketab" title="Make a tab from these chords" className="panel" bodyClass="stack" bodyStyle={{ gap: 8 }}>
-            <p className="small muted" style={{ margin: 0 }}>Fingerpicking, licks and solos, chord melody or riffs over <b><ChordList names={prog.map(c => c.symbol)} /></b>: the tab maker is in Learn → Exercises → Make your own, and it uses this progression.</p>
-            <div className="row"><button className="btn" onClick={() => { try { localStorage.setItem('kg:exSection', JSON.stringify('make')); localStorage.setItem('kg:tm:useJam', 'true') } catch { /* private */ } setSubPage('learn', 'exercises'); go('learn'); setTimeout(() => document.querySelector('[data-win="ex-licks"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 400) }} data-testid="jam-make-tab"><Ico n="file" /> Open the tab maker</button></div>
+          <Win id="maketab" title="Arrange in Create Studio" className="panel" bodyClass="stack" bodyStyle={{ gap: 8 }}>
+            <p className="small muted" style={{ margin: 0 }}>Turn <b><ChordList names={prog.map(c => c.symbol)} /></b> into a fingerstyle chord melody (Marco Cirillo, Travis, Boom-Chuck, Folk, Celtic, Jazz or Ballad), Beginner or Regular, with Floating Hand cues.</p>
+            <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+              <button className="btn primary" data-tour="jam-to-create" onClick={() => openCreate({
+                tab: 'write',
+                chords: prog,
+                tonic,
+                mode,
+                bpm,
+                bars: Math.max(4, Math.min(16, prog.length)),
+                banner: `Jam progression (${prog.map(c => c.symbol).join(' – ')}) loaded at ${bpm} BPM`,
+              })} data-testid="jam-make-tab"><Ico n="sparkle" /> Arrange in Create →</button>
+              <button className="btn sm ghost" onClick={() => { try { localStorage.setItem('kg:exSection', JSON.stringify('make')); localStorage.setItem('kg:tm:useJam', 'true') } catch { /* private */ } setSubPage('learn', 'exercises'); go('learn') }}>Picking patterns</button>
+            </div>
           </Win>
           <Win id="famous" title={`Famous progressions in ${tonic}`} className="panel">
             <div className="stack" style={{ gap: 8 }}>
@@ -917,7 +928,17 @@ export function JamScreen(_props: { onOpenScale?: (root: string, scale: string) 
       {page === 'strum' && <StrumGrid />}
       {page === 'improv' && <Suspense fallback={<p className="muted">Loading Melodic Improv Gym…</p>}><MelodicImprovGym /></Suspense>}
       {page === 'flow' && <HarmonicFlowCoach />}
-      {page === 'loop' && <Suspense fallback={<p className="muted">Loading the looper…</p>}><LooperPanel /></Suspense>}
+      {page === 'loop' && (
+        <div className="stack" style={{ gap: 10 }}>
+          <div className="panel row" style={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+            <span className="small muted">Recorded a melody or riff you love? Turn it into a playable fingerstyle tab in Create.</span>
+            <button className="btn sm" data-tour="loop-to-sketch" onClick={() => openCreate({ tab: 'sketch', banner: 'Record or hum your loop idea here — KGuitar auto-harmonizes chords and arranges it!' })}>
+              <Ico n="sparkle" /> Turn loop into tab →
+            </button>
+          </div>
+          <Suspense fallback={<p className="muted">Loading the looper…</p>}><LooperPanel /></Suspense>
+        </div>
+      )}
       {page === 'beats' && <Suspense fallback={<p className="muted">Loading the beat maker…</p>}><StudioScreen active={page === 'beats'} /></Suspense>}
 
       {page === 'find' && (

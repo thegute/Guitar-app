@@ -25,7 +25,7 @@ import { useBooks } from '../books/useBooks'
 import { TeacherBeats } from './TeacherBeats'
 import { WatchHere } from './WatchHere'
 import { LessonSongs } from './LessonSongs'
-import { openExercise } from '../nav'
+import { openCreate, openExercise } from '../nav'
 import { LessonIntegrationBar } from '../link/LessonIntegrationBar'
 import { saveCourseReturn, setActiveLessonPoint, type CourseReturnPoint } from '../link/sessionContext'
 
@@ -315,6 +315,25 @@ function DeepLessonBody({ lesson, inst, onExit, onGo, onExercise }: DeepProps) {
         {inst.id !== 'guitar' && <p className="notice small" style={{ margin: 0 }}>The pictures, tabs and quizzes follow your {inst.label.toLowerCase()}'s tuning; the string names in the text are the guitar's.</p>}
         <div className="deep-key small"><KeyChip home={home} /><span className="muted">Every picture, sound and exercise in this lesson moves to the key you pick.</span></div>
         {circleCh && <button className="btn sm" style={{ alignSelf: 'flex-start' }} onClick={() => { captureReturn(); openCircleForLesson(lesson.id, (home ?? 0) + shift) }} data-testid="lesson-to-circle"><Ico n="target" /> Practise this on the Circle (Ch {circleCh.num}: {circleCh.title})</button>}
+        {lesson.createPractice && (
+          <button
+            className="btn sm primary"
+            style={{ alignSelf: 'flex-start' }}
+            onClick={() => {
+              captureReturn()
+              openCreate({
+                tab: 'write',
+                style: lesson.createPractice!.style,
+                tonic: lesson.createPractice!.tonic,
+                difficulty: lesson.createPractice!.difficulty ?? 'beginner',
+                chordLayer: true,
+              })
+            }}
+            data-testid="lesson-to-create"
+          >
+            <Ico n="sparkle" /> {lesson.createPractice.label ?? 'Practice infinite etudes in Create →'}
+          </button>
+        )}
         <div className="deep-bar" aria-label={`${pct}% done`}><span style={{ width: `${pct}%` }} /></div>
       </header>
       {inst.id === 'guitar' && (

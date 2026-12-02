@@ -15,9 +15,11 @@ export function setYoutubeKey(k: string) { try { if (k.trim()) localStorage.setI
 
 /** His styles: what to search for, and words that mark a Short as one of them (boosted in the feed). */
 export const SHORT_STYLES: { id: string; label: string; query: string; words: RegExp }[] = [
+  { id: 'fingerstyle', label: 'Melodic & boom-chuck fingerstyle', query: 'fingerstyle chord melody guitar tab', words: /marco cirillo|tommy emmanuel|chet atkins|travis pick|boom.?chuck|sungha jung|fingerstyle|chord melody/i },
+  { id: 'celtic', label: 'Celtic & folk fingerpicking', query: 'celtic folk fingerpicking guitar tab', words: /celtic|folk fingerpick|nick drake|paul simon|tony mcmanus|dadgad|standard tuning fingerstyle/i },
   { id: 'prog', label: 'Melodic prog', query: 'melodic prog guitar', words: /melodic (prog|metal)|prog metal|plini|intervals|tim henson|polyphia|ichika|tapping/i },
   { id: 'acoustic', label: 'Acoustic songwriter', query: 'acoustic guitar chord embellishments', words: /acoustic|embellish|singer.?songwriter|americana|fingerstyle|dylan gossett|hammer.?on/i },
-  { id: 'blues', label: 'Blues and jazz', query: 'blues guitar lick', words: /blues|jazz|bb king|srv|neo.?soul/i },
+  { id: 'blues', label: 'Blues and jazz', query: 'blues jazz chord melody guitar lick', words: /blues|jazz|joe pass|ted greene|bb king|srv|neo.?soul/i },
   { id: 'bluegrass', label: 'Bluegrass flatpicking', query: 'bluegrass flatpicking guitar', words: /bluegrass|flatpick|billy strings|crosspick/i },
   { id: 'slack', label: 'Slack key', query: 'slack key guitar', words: /slack key|ki.?ho.?alu|taro patch|open g/i },
 ]

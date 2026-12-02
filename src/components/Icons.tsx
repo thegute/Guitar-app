@@ -63,3 +63,6 @@ export const IconSearch = () => (
 export const IconSing = () => (
   <svg viewBox="0 0 24 24" {...s}><rect x="9" y="3" width="6" height="10" rx="3" /><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0" /><path d="M12 17v4M9 21h6" /></svg>
 )
+export const IconCreate = () => (
+  <svg viewBox="0 0 24 24" {...s}><path d="M12 3l1.8 4.6L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.9z" /><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" /><path d="M5 16l.6 1.5L7 18l-1.4.5L5 20l-.6-1.5L3 18l1.4-.5z" /></svg>
+)

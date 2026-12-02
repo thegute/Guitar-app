@@ -145,14 +145,14 @@ export async function tryGeminiVoice(voice: string): Promise<boolean> {
   return geminiSay('Hi! This is how I sound when Gemini answers your questions.', voice)
 }
 
-/** Read text aloud. `gemini`: the answer came from the Gemini AI, so use Gemini's voice when it can.
+/** Read text aloud. `gemini`: use Gemini's natural AI voice (e.g. Sulafat) when available.
  *  Resolves 'gemini' or 'phone' (which voice read it). */
-export async function speak(text: string, o: { gemini?: boolean } = {}): Promise<'gemini' | 'phone' | null> {
+export async function speak(text: string, o: { gemini?: boolean; voice?: string } = {}): Promise<'gemini' | 'phone' | null> {
   const t = clean(text)
   if (!t) return null
-  if (o.gemini && hasGeminiVoice()) {
+  if (o.gemini && (o.voice ? o.voice !== 'phone' && !!aiSettings().keys.gemini : hasGeminiVoice())) {
     stopSpeaking()
-    if (await geminiSay(t)) return 'gemini'
+    if (await geminiSay(t, o.voice ?? geminiVoice())) return 'gemini'
   }
   await phoneSay(t)
   return 'phone'

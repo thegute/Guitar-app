@@ -43,6 +43,17 @@ export interface SongDoc {
   drillOf?: { id: string; title: string; bar: number }
   /** your own choices, by "track:flat step:string": a finger, or the note moved to another string */
   hand?: Record<string, { finger?: number; string?: number; fret?: number }>
+  /** metadata for tabs created in Create (style, difficulty, chord layer, progression) for Level-Up & Remix */
+  createMeta?: {
+    style: string
+    difficulty: 'beginner' | 'regular'
+    chordLayer: boolean
+    part: 'melody' | 'lead' | 'riff'
+    seed: number
+    tonic?: string
+    mode?: string
+    chords?: string[]
+  }
   updated: number
 }
 

@@ -6772,16 +6772,15 @@ html:not([data-arrange]) .win-zoom { display: none; }
   .win-bar > .win-extra { flex-wrap: wrap; max-width: 100%; }
 }
 
-/* Fix (review item 3): the bottom menu has 7 buttons now (Songs, Learn, Jam, Sing, Tools, Ask, Settings): one column each,
-   and the ◐ / ⌄ pair stacks in the narrow last column instead of dropping below the screen. */
+/* Bottom menu on phones has 8 buttons (Songs, Learn, Jam, Create, Sing, Tools, Ask, Settings) + narrow hide column */
 @media (max-width: 759px) {
-  .nav:not(.drawer) { grid-template-columns: repeat(7, minmax(0, 1fr)) 28px; }
+  .nav:not(.drawer) { grid-template-columns: repeat(8, minmax(0, 1fr)) 24px; }
   .nav:not(.drawer) > .nav-extra { flex-direction: column; gap: 0; justify-content: center; }
-  .nav:not(.drawer) > .nav-extra > .nav-hide { height: auto; min-height: 26px; font-size: 16px; }
-  .nav:not(.drawer) > button { white-space: nowrap; overflow: hidden; text-overflow: clip; }
+  .nav:not(.drawer) > .nav-extra > .nav-hide { height: auto; min-height: 26px; font-size: 16px; min-width: 22px; }
+  .nav:not(.drawer) > button { white-space: nowrap; overflow: hidden; text-overflow: clip; font-size: 10.5px; }
 }
 @media (max-width: 420px) {
-  .nav:not(.drawer) > button { font-size: 11px; letter-spacing: -0.2px; }
+  .nav:not(.drawer) > button { font-size: 10px; letter-spacing: -0.3px; }
 }
 
 /* "A beat for my song" card (float/SongBeatCard.tsx): long chord lists never widen the card */
@@ -6928,6 +6927,48 @@ body:has(.sheet-backdrop, .nav-scrim, .celebrate, .welcome, .art-viewer, .get-re
 .deep-stage-lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .deep-nav-sticky { position: sticky; bottom: 8px; z-index: 5; background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(8px); padding: 8px 10px; border-radius: var(--r-md); border: 1px solid var(--hairline); }
 @media (max-width: 520px) { .deep-stage-btn { padding: 6px 5px; font-size: 11.5px; gap: 4px; } .deep-stage-btn .small { display: none; } }
+
+/* Right-hand fingerstyle p-i-m-a plucking cues under tab bars */
+.tab-pima { font-size: 11px; font-weight: 600; fill: var(--accent); letter-spacing: 0.3px; }
+.badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+
+/* Live Interactive Guided Walkthrough (non-blocking glowing spotlight + floating narrator card) */
+@keyframes guidedTourPulse {
+  0%, 100% { box-shadow: 0 0 0 3px var(--accent), 0 0 24px 6px color-mix(in srgb, var(--accent) 55%, transparent); }
+  50% { box-shadow: 0 0 0 6px var(--accent), 0 0 34px 10px color-mix(in srgb, var(--accent) 75%, transparent); }
+}
+.tour-spotlight {
+  position: fixed;
+  z-index: 95;
+  pointer-events: none;
+  border-radius: 12px;
+  border: 2px solid var(--accent);
+  animation: guidedTourPulse 1.6s ease-in-out infinite;
+  transition: top 220ms ease, left 220ms ease, width 220ms ease, height 220ms ease;
+}
+.guided-tour-card {
+  position: fixed;
+  z-index: 100;
+  left: 12px;
+  right: 12px;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 12px 14px;
+  border-radius: var(--r-lg);
+  border: 2px solid var(--accent);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+  display: grid;
+  gap: 8px;
+}
+.guided-tour-card.bottom { bottom: calc(76px + var(--sab)); }
+.guided-tour-card.top { top: calc(14px + var(--sat)); }
+@media (min-width: 760px) {
+  .guided-tour-card.bottom { bottom: 20px; left: 90px; }
+  .guided-tour-card.top { top: 20px; left: 90px; }
+}
+[data-theme='psy'] .guided-tour-card { background: rgba(20, 0, 43, 0.96); }
 
 
 

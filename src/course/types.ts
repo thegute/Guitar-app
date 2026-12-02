@@ -55,6 +55,10 @@ export interface CourseLesson {
   /** earlier lessons this one builds on */
   builds?: string[]
   topics: string[]
+  /** optional curriculum track tag for multi-track filtering */
+  track?: 'theory' | 'fingerstyle'
+  /** optional one-tap link into Create Studio to generate infinite custom etudes for this lesson */
+  createPractice?: { style: string; tonic?: string; difficulty?: 'beginner' | 'regular'; label?: string }
   steps: Step[]
 }
 

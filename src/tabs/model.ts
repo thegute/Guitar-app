@@ -10,6 +10,8 @@ export interface SongNote {
   midi: number
   /** technique hint shown next to the number: h, p, /, \, b, ~, x */
   tech?: string
+  /** right-hand fingerstyle plucking cue: p (thumb), i (index), m (middle), a (ring) */
+  pima?: 'p' | 'i' | 'm' | 'a'
   /** read off a picture and the reader wasn't sure of the number: shown with an amber ring until you check it */
   unsure?: boolean
   /** runner-up fret guesses from the scanner (e.g. [6, 0] when an 8 was read on a blurry frame) */

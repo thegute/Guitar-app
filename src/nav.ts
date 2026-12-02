@@ -8,10 +8,11 @@ import { lickMinor } from './licks/chain'
 import { keyOptionId } from './tabs/transpose'
 import type { StrumChart } from './theory/harmonicFlow'
 import { openFloatingCard, setFloatTabDoc, type CardId } from './float/bus'
+import { emitCreateIntent, type CreateIntent } from './create/store'
 
 /** The main sections in the nav bar. */
-export type Tab = 'play' | 'songs' | 'learn' | 'progressions' | 'sing' | 'tools'
-export const TAB_IDS: Tab[] = ['play', 'songs', 'learn', 'progressions', 'sing', 'tools']
+export type Tab = 'play' | 'songs' | 'learn' | 'progressions' | 'create' | 'sing' | 'tools'
+export const TAB_IDS: Tab[] = ['play', 'songs', 'learn', 'progressions', 'create', 'sing', 'tools']
 /** The pages inside Tools. */
 export type ToolPage = 'tuner' | 'metronome' | 'chords' | 'scales'
 export type Destination = Tab | ToolPage
@@ -51,10 +52,16 @@ export function takePendingDoc(): SongDoc | null {
 
 /** Open the Songs tab at one of its pages ('mine', 'songbook', 'practice' or 'add'). */
 /** Choose the page (sub-tab) a screen opens on next time it appears. */
-export function setSubPage(screen: 'songs' | 'learn' | 'jam' | 'sing' | 'settings', page: string) {
+export function setSubPage(screen: 'songs' | 'learn' | 'jam' | 'create' | 'sing' | 'settings', page: string) {
   try { localStorage.setItem(`kg:sub:${screen}`, JSON.stringify(page)) } catch { /* storage unavailable */ }
   // a screen that's already open switches too
   if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') window.dispatchEvent(new CustomEvent('kg-subpage', { detail: { screen, page } }))
+}
+/** Open Create Studio directly, optionally pre-filled with a style, progression, melody, YouTube query, or Sketchpad notes. */
+export function openCreate(intent: CreateIntent = {}) {
+  emitCreateIntent(intent)
+  if (intent.tab) setSubPage('create', intent.tab)
+  go('create')
 }
 /** Open the Sing Vocal Studio, optionally jumping to a sub-tab or attaching a shared YouTube URL. */
 export function openSing(page: 'home' | 'lessons' | 'songs' | 'workouts' | 'game' | 'voice' = 'home', ytUrl?: string) {

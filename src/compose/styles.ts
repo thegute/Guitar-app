@@ -9,7 +9,7 @@ export type StyleId =
   | 'neosoul' | 'funk' | 'jazz'
   | 'country' | 'bluegrass' | 'billy' | 'acoustic'
   | 'reggaerock' | 'slackkey' | 'hawaiian'
-  | 'fingerstyle' | 'classical'
+  | 'fingerstyle' | 'travis' | 'emmanuel' | 'popfinger' | 'folkfinger' | 'celtic' | 'jazzcm' | 'ballad' | 'classical'
 
 export type Group = 'Prog & shred' | 'Blues, rock & pop' | 'Soul, funk & jazz' | 'Country & bluegrass' | 'Island' | 'Fingerstyle & classical'
 /** which notes the lead leans on over each chord */
@@ -23,7 +23,7 @@ export type Palette =
   | 'minpent'    // the key's minor pentatonic
 export type Ending = 'bend' | 'grun' | 'vamp' | 'harmonics' | 'chicken' | 'octave' | 'legato' | 'cadence' | 'enclosure' | 'pedal'
 export type RiffKind = 'djent' | 'gallop' | 'power' | 'funk16' | 'skank' | 'hybrid' | 'boomchick' | 'crosspick' | 'arpeggio' | 'dub'
-export type MelodyBacking = 'travis' | 'slack' | 'classical' | 'cirillo' | 'jazz' | 'island' | 'country' | 'ballad' | 'blues' | 'pop' | 'neosoul'
+export type MelodyBacking = 'travis' | 'boomchuck' | 'slack' | 'classical' | 'cirillo' | 'jazz' | 'island' | 'country' | 'ballad' | 'blues' | 'pop' | 'neosoul' | 'folk' | 'celtic'
 
 /** Rhythm cells: one bar of 4 beats, [start, length] in beats. Rests are the gaps. */
 type Cell = [number, number][]
@@ -376,9 +376,9 @@ export const STYLES: StyleDef[] = [
   },
   // ───────────── Fingerstyle & classical
   {
-    id: 'fingerstyle', label: 'Melodic fingerstyle', group: 'Fingerstyle & classical',
-    artists: 'Marco Cirillo, Sungha Jung, Tommy Emmanuel, Andy McKee', minor: false,
-    feel: 'A melody that sings over open strings ringing like a harp: add9 and sus colours, hammer-ons and pull-offs to open strings, harmonics at the end. Slow down and let every note ring into the next.',
+    id: 'fingerstyle', label: 'Melodic fingerstyle (Marco Cirillo)', group: 'Fingerstyle & classical',
+    artists: 'Marco Cirillo, Sungha Jung, Gareth Pearson', minor: false,
+    feel: 'A melody that sings over open strings ringing like a harp: cascading p-i-m-a add9 and sus2 chords, hammer-ons to open strings, and shimmering harmonics at the end.',
     prog: { major: [[0, 'add9'], [7, ''], [9, 'm7'], [5, 'maj7']], minor: [[0, 'm9'], [8, 'maj7'], [3, 'add9'], [10, 'sus4']] },
     bpm: 76, swing: 0, palette: 'chord', colors: [2, 11, 9], chromatic: .02,
     cells: [
@@ -387,8 +387,113 @@ export const STYLES: StyleDef[] = [
       [e8, [[0, .5], [.5, .25], [.75, .25], [1, .5], [1.5, .5], ...s16(2, 3), [3, 1]], [[0, .75], [.75, .25], [1, .5], [1.5, .5], [2, .5], [2.5, .5], [3, 1]]],
     ],
     space: .15, arpeggio: .4, sequence: .05, doubles: { third: .12, sixth: .12 },
-    tech: { legato: .55, slide: .25, harm: .2, vibrato: .3 },
-    zone: [0, 12], moves: 'open', open: .75, ending: 'harmonics', riff: 'arpeggio', melody: 'cirillo', pick: ['cirillo', 'arp-maj7', 'travis'], program: 25,
+    tech: { legato: .55, slide: .25, harm: .22, vibrato: .3 },
+    zone: [0, 12], moves: 'open', open: .8, ending: 'harmonics', riff: 'arpeggio', melody: 'cirillo', pick: ['cirillo', 'arp-maj7', 'travis'], program: 25,
+  },
+  {
+    id: 'travis', label: 'Travis / Chet Atkins', group: 'Fingerstyle & classical',
+    artists: 'Chet Atkins, Merle Travis, Doc Watson', minor: false,
+    feel: 'Steady alternating thumb bass on every beat (root–fifth–octave) while the melody dances on top with crisp pinches and off-beat syncopation.',
+    prog: { major: [[0, ''], [9, 'm'], [5, ''], [7, '7']], minor: [[0, 'm'], [5, 'm'], [7, '7'], [0, 'm']] },
+    bpm: 104, swing: .1, palette: 'majpent', colors: [9, 2], chromatic: .06,
+    cells: [
+      [[[0, 1], [1, 1], [2, 2]], [[0, 1], [1, 1], [2, 1], [3, 1]], [[0, 1.5], [1.5, .5], [2, 2]]],
+      [[[0, .5], [.5, 1], [1.5, .5], [2, 1], [3, 1]], [[0, 1], [1, .5], [1.5, 1], [2.5, .5], [3, 1]], [[0, .5], [.5, .5], [1, .5], [1.5, .5], [2, 1], [3, 1]]],
+      [[[0, .5], [.5, .5], [1, .5], [1.5, .5], [2, .5], [2.5, .5], [3, 1]], [[0, .5], [.5, 1], [1.5, .5], [2, .5], [2.5, .5], [3, .5], [3.5, .5]], e8],
+    ],
+    space: .1, arpeggio: .2, sequence: .08, doubles: { third: .18, sixth: .15 },
+    tech: { legato: .35, slide: .25, pm: .45, vibrato: .2 },
+    zone: [0, 9], moves: 'open', open: .75, ending: 'grun', riff: 'boomchick', melody: 'travis', pick: ['travis', 'pinch2'], program: 25,
+  },
+  {
+    id: 'emmanuel', label: 'Boom-Chuck (Tommy Emmanuel)', group: 'Fingerstyle & classical',
+    artists: 'Tommy Emmanuel, Jerry Reed, Buster B. Jones', minor: false,
+    feel: 'Driving palm-muted boom-chuck thumb engine on beats 1–2–3–4 with snappy backbeat chucks, walking bass transitions, lively syncopated melody leaps, and cascade harmonic endings.',
+    prog: { major: [[0, '6'], [9, '7'], [2, '7'], [7, '7']], minor: [[0, 'm6'], [5, 'm7'], [7, '7'], [0, 'm']] },
+    bpm: 118, swing: .15, palette: 'mixblues', colors: [9, 4, 2], chromatic: .14,
+    cells: [
+      [[[0, 1], [1, .5], [1.5, .5], [2, 1], [3, 1]], [[0, 1.5], [1.5, .5], [2, 1], [3, 1]], [[0, 1], [1, 1], [2, .5], [2.5, 1.5]]],
+      [[[0, .5], [.5, 1], [1.5, .5], [2, .5], [2.5, 1], [3.5, .5]], [[0, .5], [.5, .5], [1, .5], [1.5, 1], [2.5, .5], [3, 1]], [[0, .5], [.5, .5], [1, 1], [2, .5], [2.5, .5], [3, 1]]],
+      [[[0, .5], [.5, .25], [.75, .25], [1, .5], [1.5, .5], [2, .5], [2.5, .5], [3, 1]], [[0, .5], [.5, 1], [1.5, .5], ...s16(2, 3), [3, 1]], e8],
+    ],
+    space: .08, arpeggio: .25, sequence: .15, doubles: { sixth: .25, third: .2 },
+    tech: { pm: .75, slide: .35, legato: .4, harm: .18, bend: .1, vibrato: .25 },
+    zone: [0, 12], moves: 'open', open: .65, ending: 'harmonics', riff: 'boomchick', melody: 'boomchuck', pick: ['travis', 'pinch2'], program: 25,
+  },
+  {
+    id: 'popfinger', label: 'Pop fingerstyle', group: 'Fingerstyle & classical',
+    artists: 'Sungha Jung, Eddie van der Meer, Gabriella Quevedo', minor: false,
+    feel: 'Modern acoustic song covers: a crisp vocal-style melody on the top strings over a steady rhythmic groove, clean bass on 1 and 3, and catchy repeating hooks.',
+    prog: { major: [[0, ''], [7, ''], [9, 'm'], [5, '']], minor: [[0, 'm'], [8, ''], [3, ''], [10, '']] },
+    bpm: 94, swing: 0, palette: 'key', colors: [2, 9], chromatic: .02,
+    cells: [
+      [[[0, 1], [1, 1], [2, 1], [3, 1]], [[0, 1.5], [1.5, .5], [2, 2]], [[0, .5], [.5, .5], [1, 1], [2, 2]]],
+      [[[0, .5], [.5, .5], [1, .5], [1.5, 1], [2.5, .5], [3, 1]], [[0, .75], [.75, .75], [1.5, .5], [2, 1], [3, 1]], [[0, .5], [.5, 1], [1.5, .5], [2, .5], [2.5, 1.5]]],
+      [[[0, .5], [.5, .5], [1, .25], [1.25, .25], [1.5, .5], [2, .5], [2.5, .5], [3, 1]], e8, [[0, .5], [.5, .5], [1, .5], [1.5, .5], [2, .75], [2.75, .25], [3, 1]]],
+    ],
+    space: .18, arpeggio: .2, sequence: .15, doubles: { third: .15, octave: .1 },
+    tech: { slide: .3, legato: .35, harm: .08, vibrato: .25 },
+    zone: [0, 10], moves: 'open', open: .7, ending: 'cadence', riff: 'arpeggio', melody: 'pop', pick: ['pinch2', 'travis', 'arp-maj7'], program: 25,
+  },
+  {
+    id: 'folkfinger', label: 'Folk fingerpicking', group: 'Fingerstyle & classical',
+    artists: 'Paul Simon, Nick Drake, Iron & Wine, James Taylor', minor: false,
+    feel: 'Warm rolling arpeggios, ringing open drone strings, and gentle hammer-ons inside familiar open chords — intimate, hypnotic, and unhurried.',
+    prog: { major: [[0, ''], [5, 'maj7'], [0, ''], [7, 'sus4']], minor: [[0, 'm'], [3, ''], [10, ''], [5, 'm']] },
+    bpm: 88, swing: 0, palette: 'key', colors: [2, 9], chromatic: .01,
+    cells: [
+      [[[0, 1], [1, 1], [2, 2]], [[0, .5], [.5, .5], [1, 1], [2, 1], [3, 1]], [[0, 1.5], [1.5, .5], [2, 2]]],
+      [[[0, .5], [.5, .5], [1, .5], [1.5, .5], [2, 1], [3, 1]], [[0, .5], [.5, .5], [1, 1], [2, .5], [2.5, .5], [3, 1]], e8],
+      [e8, [[0, .5], [.5, .5], [1, .5], [1.5, .5], [2, .5], [2.5, .25], [2.75, .25], [3, 1]], [[0, .5], [.5, .5], [1, .5], [1.5, .5], [2, .5], [2.5, .5], [3, .5], [3.5, .5]]],
+    ],
+    space: .14, arpeggio: .5, sequence: .05, doubles: { third: .1 },
+    tech: { legato: .5, slide: .2, vibrato: .2 },
+    zone: [0, 7], moves: 'open', open: .9, ending: 'cadence', riff: 'arpeggio', melody: 'folk', pick: ['travis', 'pima', 'cirillo'], program: 25,
+  },
+  {
+    id: 'celtic', label: 'Celtic (standard tuning)', group: 'Fingerstyle & classical',
+    artists: 'Tony McManus, John Renbourn, Pierre Bensusan (standard)', minor: true,
+    feel: 'Modal Dorian and Mixolydian melodies singing over ringing open E, A, and D bass drones, decorated with crisp hammer-on and pull-off ornaments.',
+    prog: { major: [[0, 'sus2'], [10, ''], [5, ''], [0, 'sus2']], minor: [[0, 'm'], [10, ''], [5, ''], [0, 'm']] },
+    bpm: 92, swing: .08, palette: 'key', colors: [2, 9, 10], chromatic: .02,
+    cells: [
+      [[[0, 1.5], [1.5, .5], [2, 1], [3, 1]], [[0, 1], [1, .5], [1.5, .5], [2, 2]], [[0, 1], [1, 1], [2, 2]]],
+      [[[0, .5], [.5, .5], [1, .5], [1.5, .5], [2, 1.5], [3.5, .5]], [[0, 1], [1, .5], [1.5, .5], [2, .5], [2.5, .5], [3, 1]], [[0, .5], [.5, .5], [1, 1], [2, .5], [2.5, .5], [3, 1]]],
+      [[[0, .5], [.5, .5], ...trip(1, 2), [2, .5], [2.5, .5], [3, 1]], [e8[0], e8[1], e8[2], e8[3], ...trip(2, 3), [3, 1]], e8],
+    ],
+    space: .1, arpeggio: .25, sequence: .2, doubles: { fourth: .18, octave: .1 },
+    tech: { legato: .75, slide: .25, harm: .1, vibrato: .2 },
+    zone: [0, 9], moves: 'open', open: .92, ending: 'pedal', riff: 'arpeggio', melody: 'celtic', pick: ['pima', 'cirillo'], program: 25,
+  },
+  {
+    id: 'jazzcm', label: 'Jazz chord melody', group: 'Fingerstyle & classical',
+    artists: 'Joe Pass, Ted Greene, Martin Taylor, Wes Montgomery', minor: false,
+    feel: 'Rich 7th, 9th, and 13th chord voicings tucked directly beneath the melody line, with shell voicings for beginners and walking bass + passing chords in regular mode.',
+    prog: { major: [[2, 'm9'], [7, '13'], [0, 'maj7'], [9, 'm7']], minor: [[2, 'm7b5'], [7, '7alt'], [0, 'm9'], [5, 'm7']] },
+    bpm: 86, swing: .55, palette: 'chord', colors: [11, 2, 9, 6], chromatic: .2,
+    cells: [
+      [[[0, 1], [1, 1], [2, 2]], [[0, 1.5], [1.5, .5], [2, 1], [3, 1]], [[0, 1], [1, 1], [2, 1], [3, 1]]],
+      [[[0, .5], [.5, 1], [1.5, .5], [2, 1], [3, 1]], [[0, 1], [1, .5], [1.5, .5], [2, .5], [2.5, 1.5]], [[0, .5], [.5, .5], [1, 1], [2, .5], [2.5, .5], [3, 1]]],
+      [[[0, .5], [.5, .5], [1, .5], [1.5, .5], [2, .5], [2.5, .5], [3, 1]], [e8[0], e8[1], ...trip(1, 2), [2, 1], [3, 1]], e8],
+    ],
+    space: .16, arpeggio: .35, sequence: .15, doubles: { third: .2, sixth: .2 },
+    tech: { slide: .3, legato: .3, vibrato: .25 },
+    zone: [5, 14], moves: 'box', open: .15, ending: 'enclosure', riff: 'arpeggio', melody: 'jazz', pick: ['arp-maj7', 'pima'], program: 26,
+  },
+  {
+    id: 'ballad', label: 'Ballad / lyrical', group: 'Fingerstyle & classical',
+    artists: 'Tommy Emmanuel (ballads), Chet Atkins, Andy McKee', minor: false,
+    feel: 'Slow, spacious, and emotional: wide singing melody notes with generous sustain, gentle root bass on beat 1, and warm inner voicings that swell and breathe.',
+    prog: { major: [[0, 'maj7'], [9, 'm7'], [5, 'maj7'], [7, 'sus4']], minor: [[0, 'm9'], [5, 'm7'], [8, 'maj7'], [7, '7']] },
+    bpm: 66, swing: 0, palette: 'chord', colors: [11, 2, 9], chromatic: .03,
+    cells: [
+      [[[0, 2], [2, 2]], [[0, 1.5], [1.5, .5], [2, 2]], [[0, 1], [1, 1], [2, 2]]],
+      [[[0, 1], [1, .5], [1.5, .5], [2, 2]], [[0, 1.5], [1.5, .5], [2, 1], [3, 1]], [[0, .5], [.5, .5], [1, 1], [2, 1.5], [3.5, .5]]],
+      [[[0, .5], [.5, .5], [1, .5], [1.5, .5], [2, 2]], [[0, .75], [.75, .25], [1, 1], [2, .5], [2.5, .5], [3, 1]], [[0, 1], [1, .5], [1.5, .5], [2, .5], [2.5, 1.5]]],
+    ],
+    space: .32, arpeggio: .3, sequence: .05, doubles: { sixth: .2, third: .18 },
+    tech: { slide: .35, legato: .4, vibrato: .6, harm: .12 },
+    zone: [0, 10], moves: 'open', open: .7, ending: 'harmonics', riff: 'arpeggio', melody: 'ballad', pick: ['cirillo', 'arp-maj7'], program: 25,
   },
   {
     id: 'classical', label: 'Classical guitar', group: 'Fingerstyle & classical',
@@ -407,11 +512,16 @@ export const STYLES: StyleDef[] = [
   },
 ]
 
+/** All fingerstyle & classical style ids, in display order. */
+export const FINGERSTYLE_IDS: StyleId[] = ['fingerstyle', 'travis', 'emmanuel', 'popfinger', 'folkfinger', 'celtic', 'jazzcm', 'ballad', 'classical']
+export const isFingerstyle = (id: string): boolean => (FINGERSTYLE_IDS as string[]).includes(id)
+
 export const style = (id: string): StyleDef => STYLES.find(s => s.id === id) ?? STYLES.find(s => s.id === ALIAS[id]) ?? STYLES[0]
 /** older style names (lick styles, Jam styles) → composer styles */
 export const ALIAS: Record<string, StyleId> = {
-  altrock: 'rock', classic: 'rock', bluesrock: 'mayer', popsoul: 'pop', popballad: 'pop', funkpop: 'funk', mathrock: 'polyphia',
-  island: 'reggaerock', jawaiian: 'reggaerock', reggae: 'reggaerock', folk: 'acoustic', grunge: 'rock', punk: 'rock', indie: 'pop',
-  gospel: 'neosoul', motown: 'funk', lofi: 'neosoul', epic: 'progclean', sad: 'pop', happy: 'pop', any: 'pop',
+  altrock: 'rock', classic: 'rock', bluesrock: 'mayer', popsoul: 'pop', popballad: 'ballad', funkpop: 'funk', mathrock: 'polyphia',
+  island: 'reggaerock', jawaiian: 'reggaerock', reggae: 'reggaerock', folk: 'folkfinger', grunge: 'rock', punk: 'rock', indie: 'pop',
+  gospel: 'neosoul', motown: 'funk', lofi: 'neosoul', epic: 'progclean', sad: 'ballad', happy: 'pop', any: 'pop',
+  cirillo: 'fingerstyle', tommy: 'emmanuel', boomchuck: 'emmanuel', chet: 'travis', sungha: 'popfinger', joepass: 'jazzcm',
 }
-export const GROUPS: Group[] = ['Prog & shred', 'Blues, rock & pop', 'Soul, funk & jazz', 'Country & bluegrass', 'Island', 'Fingerstyle & classical']
+export const GROUPS: Group[] = ['Fingerstyle & classical', 'Prog & shred', 'Blues, rock & pop', 'Soul, funk & jazz', 'Country & bluegrass', 'Island']

@@ -39,11 +39,53 @@ function weighted<T>(r: Rng, items: T[], w: number[]): T {
 
 type Cell = [number, number][]
 type Section = 'A' | 'A2' | 'B' | 'C' | 'end'
+export type SongForm = 'auto' | 'aaba' | 'verse-chorus'
+
+/** Saved motif shape (from Motif Vault): semitone intervals from note 0 + durations in beats. */
+export interface SeedMotif {
+  durs: number[]
+  intervals: number[]
+}
+
+/** Taste memory weights nudged by 👍/👎 ratings in Create. */
+export interface TasteWeights {
+  /** prefer busier (+1) or sparser (-1) lines */
+  density: number
+  /** prefer wider intervals (+1) or stepwise motion (-1) */
+  leapBias: number
+  /** prefer brighter/higher (+1) or warmer/mid (-1) register */
+  liftBias: number
+}
+
 /** The shape of the whole thing, bar by bar: a statement, its repeat, a development, a climax, an ending. */
-export function formFor(bars: number): Section[] {
+export function formFor(bars: number, form: SongForm = 'auto'): Section[] {
   if (bars <= 1) return ['end']
   if (bars === 2) return ['A', 'end']
   if (bars === 3) return ['A', 'A2', 'end']
+  if (form === 'aaba' && bars >= 8) {
+    // 8-bar AABA (2 bars A, 2 bars A2, 2 bars B bridge, 2 bars A return + end)
+    const out: Section[] = []
+    for (let b = 0; b < bars; b++) {
+      const q = Math.floor((b * 4) / bars)
+      if (b === bars - 1) out.push('end')
+      else if (q === 0) out.push(b % 2 === 0 ? 'A' : 'A2')
+      else if (q === 1) out.push('A2')
+      else if (q === 2) out.push(b % 2 === 0 ? 'B' : 'C')
+      else out.push('A2')
+    }
+    return out
+  }
+  if (form === 'verse-chorus' && bars >= 8) {
+    // First half = Verse (A / A2 / B / A2), second half = Chorus (lifted C / C / B / end)
+    const half = Math.floor(bars / 2)
+    const out: Section[] = []
+    for (let b = 0; b < bars; b++) {
+      if (b === bars - 1) out.push('end')
+      else if (b < half) out.push(b % 4 === 0 ? 'A' : b % 4 === 2 ? 'B' : 'A2')
+      else out.push((b - half) % 4 === 2 ? 'B' : 'C')
+    }
+    return out
+  }
   const out: Section[] = []
   for (let b = 0; b < bars; b++) {
     const last = b === bars - 1
@@ -66,6 +108,9 @@ export interface LineOptions {
   /** where melodies sit (MIDI), and the singable mode for chord melodies (narrower, more stepwise, longer notes) */
   center: number
   singable?: boolean
+  form?: SongForm
+  taste?: TasteWeights
+  seedMotif?: SeedMotif
 }
 
 interface Slot { at: number; dur: number; strong: boolean }
@@ -296,27 +341,57 @@ function ending(r: Rng, o: LineOptions, bar0: number, prev: number): { notes: LN
   }
 }
 
+/** Convert a saved Motif Vault seed into an internal Motif ready for replay over bar 0. */
+function seedToMotif(seed: SeedMotif, o: LineOptions): Motif | null {
+  if (!seed.durs.length) return null
+  let t = 0
+  const slots: Slot[] = []
+  const steps: number[] = []
+  for (let i = 0; i < seed.durs.length && t < o.meter - 1e-6; i++) {
+    const dur = Math.min(seed.durs[i], o.meter - t)
+    slots.push({ at: Math.round(t * 1000) / 1000, dur, strong: Math.abs(t - Math.round(t)) < 1e-6 && (Math.round(t) % 2 === 0 || dur >= 1) })
+    if (i > 0) steps.push(Math.round((seed.intervals[i] ?? 0) / 2))
+    t += dur
+  }
+  if (slots.length < 2) return null
+  return { slots, steps, firstDeg: 4 }
+}
+
+/** Extract a reusable SeedMotif (first 1-2 bars) from a melody so it can be stored in the Motif Vault. */
+export function extractSeedMotif(notes: { at: number; dur: number; midi: number }[], meter = 4): SeedMotif | null {
+  const barNotes = notes.filter(n => n.at < meter - 1e-6)
+  const src = barNotes.length >= 2 ? barNotes : notes.slice(0, 6)
+  if (src.length < 2) return null
+  const durs = src.map(n => Math.max(0.25, Math.round(n.dur * 4) / 4))
+  const intervals = src.map((n, i) => (i === 0 ? 0 : n.midi - src[i - 1].midi))
+  return { durs, intervals }
+}
+
 /** Write the line (one try). */
 export function writeLine(r: Rng, o: LineOptions): LNote[] {
-  const form = formFor(o.bars)
+  const form = formFor(o.bars, o.form ?? 'auto')
   const out: LNote[] = []
-  let prev = o.center + Math.round((r() - .5) * 6)
+  const lift = (o.taste?.liftBias ?? 0) * 3
+  let prev = o.center + lift + Math.round((r() - .5) * 6)
   let lastMove = 0
-  let motif: Motif | null = null
+  let motif: Motif | null = o.seedMotif ? seedToMotif(o.seedMotif, o) : null
   const levelCells = (lv: number) => o.st.cells[Math.max(0, Math.min(2, lv - 1))]
   const peakBar = Math.max(0, Math.floor(o.bars * .6) - (o.bars > 2 ? 1 : 0))
-  const exactRepeat = ['pop', 'reggaerock', 'funk', 'hawaiian'].includes(o.st.id)
+  const exactRepeat = ['pop', 'popfinger', 'reggaerock', 'funk', 'hawaiian'].includes(o.st.id)
   for (let b = 0; b < o.bars; b++) {
     const sec = form[b]
     const bar0 = b * o.meter
-    // goal: rise to the peak bar, then come down; the climax bar goes highest
-    const goal = o.center + (b < peakBar ? (b / Math.max(1, peakBar)) * 5 : b === peakBar || sec === 'C' ? 7 : 5 - (b - peakBar) * 2) + (sec === 'B' ? 2 : 0)
+    // goal: rise to the peak bar (or Chorus/C lift in verse-chorus form), then resolve down
+    const chorusLift = o.form === 'verse-chorus' && b >= Math.floor(o.bars / 2) ? 4 : 0
+    const goal = o.center + lift + chorusLift + (b < peakBar ? (b / Math.max(1, peakBar)) * 5 : b === peakBar || sec === 'C' ? 7 : 5 - (b - peakBar) * 2) + (sec === 'B' ? 2 : 0)
     let notes: LNote[] = []
-    if ((sec === 'A2' || (sec === 'A' && b > 0)) && motif) {
+    if ((sec === 'A2' || (sec === 'A' && (b > 0 || !!o.seedMotif))) && motif) {
       notes = replay(r, motif, bar0, o, prev, exactRepeat && r() < .6, sec === 'A2' && r() < .6)
     }
     if (!notes.length) {
-      const busy = sec === 'B' || sec === 'C' ? Math.min(3, o.level + 1) : o.level
+      const denseShift = (o.taste?.density ?? 0) > 0.35 ? 1 : (o.taste?.density ?? 0) < -0.35 ? -1 : 0
+      const baseLv = Math.max(1, Math.min(3, o.level + denseShift))
+      const busy = sec === 'B' || sec === 'C' ? Math.min(3, baseLv + (o.form === 'verse-chorus' && sec === 'C' ? 0 : 1)) : baseLv
       const cell = pick(r, levelCells(o.singable ? Math.min(busy, 2) : busy))
       let slots = cellSlots(cell, bar0, o.meter)
       const endPart = sec === 'end' ? ending(r, o, bar0, prev) : null
@@ -406,27 +481,43 @@ function swingIt(o: LineOptions, notes: LNote[]): LNote[] {
   return notes
 }
 
-/** How musical a line is (higher is better). */
+/** How musical a line is (higher is better). Includes taste memory weights and tension-release scoring. */
 export function scoreLine(notes: LNote[], o: LineOptions): number {
   const ms = notes.filter(n => n.want !== 'x').map(n => n.midi)
   if (ms.length < 3) return -99
-  let steps = 0, leaps = 0, unresolved = 0, repeats = 0, strongOk = 0, strong = 0
+  let steps = 0, leaps = 0, unresolved = 0, repeats = 0, strongOk = 0, strong = 0, resBonus = 0
   for (let i = 1; i < ms.length; i++) {
     const d = ms[i] - ms[i - 1]
     if (Math.abs(d) <= 2 && d !== 0) steps++
     if (Math.abs(d) > 7) { leaps++; if (i + 1 < ms.length && Math.sign(ms[i + 1] - ms[i]) === Math.sign(d) && Math.abs(ms[i + 1] - ms[i]) > 2) unresolved++ }
     if (d === 0 && i > 1 && ms[i - 2] === ms[i]) repeats++
   }
-  for (const n of notes) if (n.strong && n.want !== 'x') { strong++; if (n.role === 'chord' || n.role === 'col') strongOk++ }
+  for (let i = 0; i < notes.length; i++) {
+    const n = notes[i]
+    if (n.strong && n.want !== 'x') {
+      strong++
+      if (n.role === 'chord' || n.role === 'col') strongOk++
+      // tension-release bonus: moving by step (1-2 semitones) onto a chord tone when the chord changes
+      if (o.singable && i > 0) {
+        const prevC = chordAt(o.tl, notes[i - 1].at)
+        const curC = chordAt(o.tl, n.at)
+        if (prevC !== curC && Math.abs(n.midi - notes[i - 1].midi) <= 2 && curC.pcs.includes(mod(n.midi))) resBonus += 0.35
+      }
+    }
+  }
   const arp = o.st.arpeggio
   const stepRatio = steps / (ms.length - 1)
-  const wantSteps = o.singable ? .7 : .55 - arp * .3
+  const leapPref = o.taste?.leapBias ?? 0
+  const wantSteps = Math.max(.2, Math.min(.85, (o.singable ? .7 : .55 - arp * .3) - leapPref * .15))
   const span = Math.max(...ms) - Math.min(...ms)
   const distinct = new Set(ms).size
   const last = notes[notes.length - 1]
   const lastChord = chordAt(o.tl, last.at)
   const endsHome = mod(last.midi) === lastChord.root ? 1.2 : lastChord.pcs.includes(mod(last.midi)) ? .5 : -1
   const allowRepeats = o.st.id === 'funk' || o.st.id === 'reggaerock' || o.st.id === 'metal' || o.st.id === 'progmetal'
+  const notesPerBar = ms.length / Math.max(1, o.bars)
+  const densityPref = o.taste?.density ?? 0
+  const densityScore = densityPref * Math.max(-1, Math.min(1, (notesPerBar - 5) / 4)) * 0.8
   return -Math.abs(stepRatio - wantSteps) * 4 - leaps * (.3 - arp * .2) - unresolved * 1 - repeats * (allowRepeats ? .1 : .7)
-    + (strong ? (strongOk / strong) * 3 : 0) + (span >= 5 && span <= (o.singable ? 14 : 22) ? 1 : -1) + Math.min(distinct, 8) * .2 + endsHome
+    + (strong ? (strongOk / strong) * 3 : 0) + (span >= 5 && span <= (o.singable ? 14 : 22) ? 1 : -1) + Math.min(distinct, 8) * .2 + endsHome + resBonus + densityScore
 }

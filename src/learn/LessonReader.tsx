@@ -11,7 +11,8 @@ import { INTERVAL_LABELS, SHARPS, FLATS, pc } from '../theory/notes'
 import type { Instrument } from '../instrument'
 import { CHAPTERS, LESSONS, chaptersFor, lessonById, lessonsFor, type Block, type Lesson } from './lessons'
 import { Ico } from '../components/Icon'
-import { COURSE, PATHS, PATH_NAMES } from '../course'
+import { COURSE, FINGERSTYLE_COURSE, PATHS, PATH_NAMES } from '../course'
+import { FingerstyleCourseCard } from '../course/FingerstyleCourseCard'
 import { lessonProgress } from '../course/progress'
 import { InYourBooks } from '../books/InYourBooks'
 import { addXp, bump, logDone, usePracticeTimer } from './progress'
@@ -346,7 +347,7 @@ function CourseLevels({ onOpen }: { onOpen: (id: string) => void }) {
 
 /** a pathway course is listed once its lessons have their teachers' videos (owner: every lesson has verified videos);
  *  `kg:previewPaths` shows it earlier, for checking */
-export const PATH_READY: Record<string, boolean> = { technique: true, bluegrass: true, acoustic: true, prog: true, fingerstyle: true, slackkey: true, funk: true, neosoul: true, reggae: true, improv: true, beats: true }
+export const PATH_READY: Record<string, boolean> = { technique: true, bluegrass: true, acoustic: true, prog: true, fingerstyle: true, fsMastery: true, slackkey: true, funk: true, neosoul: true, reggae: true, improv: true, beats: true }
 const previewPaths = () => { try { return localStorage.getItem('kg:previewPaths') === '1' } catch { return false } }
 
 /** A pathway course (technique, bluegrass, acoustic): Continue + its units with progress. */
@@ -392,7 +393,7 @@ function PathCourse({ course, onOpen }: { course: keyof typeof PATHS; onOpen: (i
   )
 }
 
-type CourseCardKey = 'theory' | keyof typeof PATHS
+type CourseCardKey = 'theory' | 'fsMastery' | keyof typeof PATHS
 type CourseCategory = 'all' | 'core' | 'styles' | 'beats'
 
 const COURSE_CARD_META: Record<CourseCardKey, { cat: Exclude<CourseCategory, 'all'>; icon: Parameters<typeof Ico>[0]['n']; blurb: string }> = {
@@ -403,6 +404,7 @@ const COURSE_CARD_META: Record<CourseCardKey, { cat: Exclude<CourseCategory, 'al
   bluegrass: { cat: 'styles', icon: 'guitar', blurb: 'Flatpicking, boom-chick rhythm, G-runs & crosspicking' },
   acoustic: { cat: 'styles', icon: 'guitar', blurb: 'Strumming grooves, dynamics, embellishing open chords' },
   fingerstyle: { cat: 'styles', icon: 'hand', blurb: 'Alternating thumb, Travis picking & chord-melody independence' },
+  fsMastery: { cat: 'styles', icon: 'sparkles', blurb: '16-lesson Beginner → Advanced mastery: Marco Cirillo, Travis, Boom-Chuck, Pop, Folk, Celtic, Jazz & Ballad' },
   slackkey: { cat: 'styles', icon: 'music', blurb: 'Hawaiian open tunings, vamp bass & sweet island melodies' },
   funk: { cat: 'styles', icon: 'zap', blurb: '16th-note pocket, scratch strums, 9th chords & tight muting' },
   neosoul: { cat: 'styles', icon: 'sparkles', blurb: 'Lush 9th/11th voicings, double-stops, slides & pocket phrasing' },
@@ -428,7 +430,7 @@ export function LessonList({ onOpen, onExit, instId, embedded = false }: { onOpe
   const [focused, setFocused] = useState<CourseCardKey | null>(() => {
     try {
       const v = sessionStorage.getItem(FOCUS_COURSE_KEY) as CourseCardKey | null
-      return v && (v === 'theory' || v in PATHS) ? v : null
+      return v && (v === 'theory' || v === 'fsMastery' || v in PATHS) ? v : null
     } catch { return null }
   })
   const focusCourse = (key: CourseCardKey | null) => {
@@ -466,6 +468,19 @@ export function LessonList({ onOpen, onExit, instId, embedded = false }: { onOpe
       })
     }
     if (isGuitar) {
+      if (FINGERSTYLE_COURSE.length > 0) {
+        const done = FINGERSTYLE_COURSE.filter(l => lessonProgress(l.id).done).length
+        const next = FINGERSTYLE_COURSE.find(l => !lessonProgress(l.id).done) ?? FINGERSTYLE_COURSE[0]
+        items.push({
+          key: 'fsMastery',
+          title: 'Fingerstyle Mastery (8 Styles)',
+          ...COURSE_CARD_META.fsMastery,
+          done,
+          total: FINGERSTYLE_COURSE.length,
+          nextId: next.id,
+          nextTitle: next.title,
+        })
+      }
       for (const key of Object.keys(PATHS) as (keyof typeof PATHS)[]) {
         const list = PATHS[key]
         if (!list.length || !(PATH_READY[key] || previewPaths())) continue
@@ -489,7 +504,7 @@ export function LessonList({ onOpen, onExit, instId, embedded = false }: { onOpe
   const visibleCards = cat === 'all' ? courseCards : courseCards.filter(c => c.cat === cat)
 
   // Focused Single-Course View: zero scrolling past 11 unrelated courses!
-  if (focused && (focused === 'theory' || (isGuitar && focused in PATHS))) {
+  if (focused && (focused === 'theory' || (isGuitar && (focused === 'fsMastery' || focused in PATHS)))) {
     return (
       <div className="stack" data-testid="focused-course-view">
         <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -498,6 +513,8 @@ export function LessonList({ onOpen, onExit, instId, embedded = false }: { onOpe
         </div>
         {focused === 'theory' ? (
           <CourseLevels onOpen={onOpen} />
+        ) : focused === 'fsMastery' ? (
+          <FingerstyleCourseCard onOpen={onOpen} />
         ) : (
           <PathCourse course={focused} onOpen={onOpen} />
         )}
@@ -541,7 +558,7 @@ export function LessonList({ onOpen, onExit, instId, embedded = false }: { onOpe
             {visibleCards.map(c => {
               const pct = c.total > 0 ? Math.round((c.done / c.total) * 100) : 0
               return (
-                <div key={c.key} className={`course-card${c.done > 0 ? ' started' : ''}`} data-testid={`course-card-${c.key}`}>
+                <div key={c.key} className={`course-card${c.done > 0 ? ' started' : ''}`} data-testid={`course-card-${c.key}`} data-tour={c.key === 'fsMastery' ? 'fingerstyle-course' : undefined}>
                   <button type="button" className="course-card-main" onClick={() => focusCourse(c.key)}>
                     <div className="course-card-top">
                       <span className="course-card-ico" aria-hidden="true"><Ico n={c.icon} /></span>

@@ -5,6 +5,8 @@ import { lessonsAvailable } from '../lessons/folders'
 import type { Go } from './path'
 import { resetWelcome } from '../components/Welcome'
 import { saveManual } from './manualFile'
+import { startTour } from '../tour/bus'
+import { TOUR_CHAPTERS } from '../tour/chapters'
 
 export function GuideScreen({ onExit, onGo, initial, embedded }: { onExit: () => void; onGo: (g: Go) => void; initial?: string; /** inside Settings → Manual: no Back button of its own */ embedded?: boolean }) {
   const [saved, setSaved] = useState('')
@@ -19,7 +21,8 @@ export function GuideScreen({ onExit, onGo, initial, embedded }: { onExit: () =>
     <div className="stack guide">
       <div className="row" style={{ justifyContent: embedded ? 'flex-end' : 'space-between' }}>
         {!embedded && <button className="btn sm" onClick={onExit}>← Back</button>}
-        <span className="row" style={{ gap: 6 }}>
+        <span className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+          <button className="btn sm primary" onClick={() => startTour()} data-testid="guide-start-tour">▶ Watch Interactive Guided Tour</button>
           <button className="btn sm" onClick={() => void saveManual().then(setSaved, () => setSaved('The manual file isn\'t in this build yet.'))} data-testid="save-manual">Save the manual (PDF)</button>
           <button className="btn sm ghost" onClick={() => { resetWelcome(); location.reload() }}>Replay the welcome</button>
         </span>
@@ -28,6 +31,20 @@ export function GuideScreen({ onExit, onGo, initial, embedded }: { onExit: () =>
         <img src="art.jpg" alt="" />
         <h1>How to use KGuitar</h1>
       </div>
+      <section className="panel stack" style={{ gap: 8 }} data-testid="guide-tour-card">
+        <b>Live Interactive Walkthrough (with Sulafat AI Voice)</b>
+        <p className="small muted" style={{ margin: 0 }}>
+          Learn KGuitar by tapping the real live buttons while a warm voice guides you step by step. Always stays in sync with the latest features — hit Next whenever you're ready.
+        </p>
+        <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+          <button className="btn primary sm" onClick={() => startTour()}>Start from Chapter 1</button>
+          {TOUR_CHAPTERS.map((c, idx) => (
+            <button key={c.id} className="btn sm" onClick={() => startTour(c.id)}>
+              {idx + 1}. {c.title}
+            </button>
+          ))}
+        </div>
+      </section>
       <p className="small muted" style={{ margin: 0 }}>Tap a section to open it. "Show me" takes you straight to that feature. The PDF manual (a 2-minute Quick Start with pictures, then all of this) is good to send to someone who's new.</p>
       {saved && <p className="small" role="status">{saved}</p>}
       {GUIDE.map((sec, n) => {
