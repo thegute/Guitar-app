@@ -329,11 +329,11 @@ export function playheadX(g: Gray, prev?: Gray): number | null {
   const narrow = runs.filter(([a, b]) => b - a < maxW)
   if (narrow.length === 1) return (narrow[0][0] + narrow[0][1]) / 2
 
-  // 2. Colored playhead / highlight bar (Songsterr green/blue cursor, red/orange/cyan line)
+  // 2. Colored playhead / highlight bar or glowing active note (Songsterr green/blue cursor, YouTube yellow/red/cyan highlight)
   if (g.chroma) {
     const sorted = Float32Array.from(g.chroma).sort()
     const med = sorted[g.w >> 1] ?? 0
-    const thr = Math.max(0.25, med + 0.18)
+    const thr = Math.max(0.11, med + 0.12)
     const cRuns: [number, number, number][] = []
     let cs = -1, cPeak = 0
     for (let x = 0; x <= g.w; x++) {
@@ -345,39 +345,60 @@ export function playheadX(g: Gray, prev?: Gray): number | null {
         cs = -1; cPeak = 0
       }
     }
-    const maxColorW = Math.max(24, g.w * 0.04)
+    const maxColorW = Math.max(30, g.w * 0.06)
     const validC = cRuns.filter(([a, b]) => b - a <= maxColorW)
     if (validC.length === 1) return (validC[0][0] + validC[0][1]) / 2
     if (validC.length > 1) {
       validC.sort((a, b) => b[2] - a[2])
-      if (validC[0][2] > validC[1][2] * 1.6) return (validC[0][0] + validC[0][1]) / 2
+      if (validC[0][2] > validC[1][2] * 1.35) return (validC[0][0] + validC[0][1]) / 2
     }
   }
 
-  // 3. Frame-difference playhead on a static card (when `prev` has the same dimensions)
+  // 3. Polarity-aware frame-difference playhead on static cards (picks where the cursor ARRIVED on both light & dark YouTube tabs!)
   if (prev && prev.w === g.w && prev.h === g.h) {
-    const y0 = Math.floor(g.h * 0.15), y1 = Math.ceil(g.h * 0.78), bh = Math.max(1, y1 - y0)
-    // Where `g` became darker (or distinctly changed) relative to `prev` along a vertical band
-    const dRuns: [number, number][] = []
-    let ds = -1
+    const y0 = Math.floor(g.h * 0.08), y1 = Math.ceil(g.h * 0.92), bh = Math.max(1, y1 - y0)
+    let sumBg = 0, cntBg = 0
+    for (let i = 0; i < g.px.length; i += 17) { sumBg += g.px[i]; cntBg++ }
+    const darkBg = (sumBg / Math.max(1, cntBg)) < 0.5
+    const dRuns: [number, number, number][] = []
+    let ds = -1, dPeak = 0
     for (let x = 0; x <= g.w; x++) {
       let chg = 0
       if (x < g.w) {
         for (let y = y0; y < y1; y++) {
-          const dv = prev.px[y * g.w + x] - g.px[y * g.w + x]
-          if (dv > 0.14) chg++
+          const i = y * g.w + x
+          const dv = darkBg ? (g.px[i] - prev.px[i]) : (prev.px[i] - g.px[i])
+          if (dv > 0.13) chg++
         }
       }
-      const on = x < g.w && chg > bh * 0.55
-      if (on && ds < 0) ds = x
-      if (!on && ds >= 0) { dRuns.push([ds, x - 1]); ds = -1 }
+      const frac = chg / bh
+      const on = x < g.w && frac > 0.22
+      if (on && ds < 0) { ds = x; dPeak = frac }
+      else if (on && ds >= 0) { if (frac > dPeak) dPeak = frac }
+      if (!on && ds >= 0) { dRuns.push([ds, x - 1, dPeak]); ds = -1; dPeak = 0 }
     }
-    const maxDiffW = Math.max(24, g.w * 0.035)
+    const maxDiffW = Math.max(32, g.w * 0.065)
     const validD = dRuns.filter(([a, b]) => b - a <= maxDiffW)
     if (validD.length === 1) return (validD[0][0] + validD[0][1]) / 2
+    if (validD.length > 1) {
+      validD.sort((a, b) => b[2] - a[2])
+      if (validD[0][2] > validD[1][2] * 1.25) return (validD[0][0] + validD[0][1]) / 2
+    }
   }
 
   return null
+}
+
+/** Vertically crop a Gray image to [y0..y1] so playhead detection focuses strictly on the 6 tab lines. */
+export function cropGrayY(g: Gray, y0: number, y1: number): Gray {
+  const top = Math.max(0, Math.min(g.h - 2, Math.floor(y0)))
+  const bot = Math.max(top + 2, Math.min(g.h, Math.ceil(y1)))
+  const nh = bot - top
+  const px = new Float32Array(g.w * nh)
+  for (let y = 0; y < nh; y++) {
+    px.set(g.px.subarray((top + y) * g.w, (top + y + 1) * g.w), y * g.w)
+  }
+  return { w: g.w, h: nh, px, chroma: g.chroma }
 }
 
 /** Columns tainted by a playhead line or colored cursor bar in `g` (1 = tainted, 0 = clean); null when none found. */

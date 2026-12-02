@@ -6,7 +6,7 @@
 //   3. Step-by-Step Hand Planner with Next-Note Ghost Preview, Hold Anchors & p-i-m-a cues
 //   4. Rolling 25-second PCM Ring Buffer for instant Grab & Loop over YouTube
 //   5. Self-contained Saved Riff Pocket + Quick Tuning Presets
-import { inkDark, playheadX, stretchContrast, type Gray } from '../scan/image'
+import { cropGrayY, inkDark, playheadX, stretchContrast, type Gray } from '../scan/image'
 import { readTab } from '../scan/tabRead'
 import { singleStepToLiveHand, type LiveHandData } from '../hand/voicingHand'
 import { recognizeChordSymbol } from '../hand/liveAudioHand'
@@ -94,17 +94,21 @@ export function pimaForString(stringIdx: number, nStr = 6): 'p' | 'i' | 'm' | 'a
 export function readOverlayTabFrame(g: Gray, prev?: Gray, nStr = 6): TabVisionResult {
   const darkG = inkDark(g)
   let reading = readTab(darkG, { strings: nStr })
-  if (!reading.systems.length || reading.notes === 0) {
+  if (!reading.systems.length || reading.notes < 2) {
     const stretched = stretchContrast(darkG)
     const alt = readTab(stretched, { strings: nStr })
     if (alt.notes > reading.notes) reading = alt
+  }
+  if (!reading.systems.length || reading.notes < 2) {
+    const inv: Gray = { w: g.w, h: g.h, px: g.px.map(v => 1 - v), chroma: g.chroma }
+    const altInv = readTab(stretchContrast(inv), { strings: nStr })
+    if (altInv.notes > reading.notes) reading = altInv
   }
 
   if (!reading.systems.length) {
     return { found: false, steps: [], playheadX: null, activeIdx: 0, staffBounds: null, noteCount: 0 }
   }
 
-  // Pick the system with the most cleanly read notes (avoids tiny false positives in thumbnails)
   let bestSys = reading.systems[0]
   let bestCount = 0
   for (const sys of reading.systems) {
@@ -119,7 +123,6 @@ export function readOverlayTabFrame(g: Gray, prev?: Gray, nStr = 6): TabVisionRe
         .filter(n => !n.dead && Number.isFinite(n.fret) && n.fret >= 0 && n.fret <= 24 && n.string >= 0 && n.string < nStr)
         .map(n => ({ string: n.string, fret: Math.round(n.fret) }))
       if (!clean.length) continue
-      // Deduplicate same-string notes in a column
       const byStr = new Map<number, OverlayTabNote>()
       for (const n of clean) byStr.set(n.string, n)
       steps.push({
@@ -137,19 +140,19 @@ export function readOverlayTabFrame(g: Gray, prev?: Gray, nStr = 6): TabVisionRe
 
   steps.sort((a, b) => a.x - b.x)
 
-  // Detect moving playhead / colored highlight bar across the staff crop
-  const top = Math.max(0, Math.round((bestSys.lines[0] ?? 0) - bestSys.gap * 1.5))
-  const bottom = Math.min(g.h - 1, Math.round((bestSys.lines[bestSys.lines.length - 1] ?? g.h - 1) + bestSys.gap * 1.5))
+  const top = Math.max(0, Math.round((bestSys.lines[0] ?? 0) - bestSys.gap * 1.3))
+  const bottom = Math.min(g.h - 1, Math.round((bestSys.lines[bestSys.lines.length - 1] ?? g.h - 1) + bestSys.gap * 1.3))
   const staffBounds = { top, bottom, left: bestSys.left, right: bestSys.right }
-  const ph = playheadX(g, prev)
+  const staffCrop = cropGrayY(g, top, bottom)
+  const prevCrop = prev && prev.w === g.w && prev.h === g.h ? cropGrayY(prev, top, bottom) : undefined
+  const ph = playheadX(staffCrop, prevCrop) ?? playheadX(g, prev)
 
   let activeIdx = 0
   if (ph !== null) {
-    // Pick the step column at or just to the left of the playhead (within half a beat tolerance)
     let bestDist = Infinity
     for (let i = 0; i < steps.length; i++) {
       const dx = ph - steps[i].x
-      const score = dx >= -8 ? Math.abs(dx) : Math.abs(dx) * 2.2
+      const score = dx >= -10 ? Math.abs(dx) : Math.abs(dx) * 2.2
       if (score < bestDist) { bestDist = score; activeIdx = i }
     }
   }

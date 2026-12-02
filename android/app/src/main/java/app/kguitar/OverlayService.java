@@ -741,12 +741,25 @@ public class OverlayService extends Service {
         startActivity(i);
     }
 
+    private void refreshScreenBounds() {
+        DisplayMetrics dm = getResources().getDisplayMetrics();
+        int physW = dm.widthPixels;
+        int physH = dm.heightPixels;
+        if (wm != null && Build.VERSION.SDK_INT >= 30) {
+            Rect b = wm.getCurrentWindowMetrics().getBounds();
+            if (b.width() > 0 && b.height() > 0) {
+                physW = b.width();
+                physH = b.height();
+            }
+        }
+        screenW = Math.max(320, physW);
+        screenH = Math.max(320, physH);
+    }
+
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
-        DisplayMetrics dm = getResources().getDisplayMetrics();
-        screenW = dm.widthPixels;
-        screenH = dm.heightPixels;
+        refreshScreenBounds();
         for (OverlayWindow w : windows) {
             if (w.hudParams != null && w.hudRoot != null) {
                 w.hudParams.width = Math.max(dp(210), Math.min(w.hudParams.width, Math.round(screenW * 0.95f)));
@@ -767,6 +780,26 @@ public class OverlayService extends Service {
             aimBoxParams.x = Math.max(0, Math.min(Math.max(0, screenW - aimBoxParams.width), aimBoxParams.x));
             aimBoxParams.y = Math.max(dp(18), Math.min(Math.max(dp(18), screenH - aimBoxParams.height), aimBoxParams.y));
             safeUpdate(aimBoxRoot, aimBoxParams);
+        }
+        if (visionRunning && visionDisplay != null && visionHandler != null) {
+            final int dpi = getResources().getDisplayMetrics().densityDpi;
+            final float k = Math.min(1f, 1080f / Math.max(screenW, screenH));
+            final int nw = Math.max(320, Math.round(screenW * k) & ~1);
+            final int nh = Math.max(320, Math.round(screenH * k) & ~1);
+            if (nw != visionW || nh != visionH) {
+                visionHandler.post(() -> {
+                    try {
+                        ImageReader oldReader = visionReader;
+                        visionW = nw;
+                        visionH = nh;
+                        visionReader = ImageReader.newInstance(visionW, visionH, PixelFormat.RGBA_8888, 2);
+                        visionDisplay.resize(visionW, visionH, dpi);
+                        visionDisplay.setSurface(visionReader.getSurface());
+                        lastVisionHash = 0L;
+                        if (oldReader != null) oldReader.close();
+                    } catch (Exception ignored) {}
+                });
+            }
         }
     }
 
@@ -1173,9 +1206,7 @@ public class OverlayService extends Service {
     @SuppressLint("ClickableViewAccessibility")
     private void openAimBox() {
         closeAimBoxView();
-        DisplayMetrics dm = getResources().getDisplayMetrics();
-        screenW = dm.widthPixels;
-        screenH = dm.heightPixels;
+        refreshScreenBounds();
 
         aimBoxRoot = new FrameLayout(this);
         GradientDrawable bg = new GradientDrawable();
@@ -1191,7 +1222,7 @@ public class OverlayService extends Service {
         bar.setBackgroundColor(Color.parseColor("#DD0A192F"));
 
         TextView title = new TextView(this);
-        title.setText("🎯 Drag over Tab Strip");
+        title.setText("🎯 Frame the 6 Tab Lines");
         title.setTextColor(Color.parseColor("#7CEEFF"));
         title.setTextSize(11.5f);
         title.setTypeface(Typeface.DEFAULT_BOLD);
@@ -1201,11 +1232,13 @@ public class OverlayService extends Service {
         lockBtn.setTextColor(Color.parseColor("#4ADE80"));
         lockBtn.setOnClickListener(v -> {
             if (aimBoxParams != null) {
-                aimRx = Math.max(0f, Math.min(0.9f, (float) aimBoxParams.x / Math.max(1, screenW)));
-                aimRy = Math.max(0f, Math.min(0.9f, (float) aimBoxParams.y / Math.max(1, screenH)));
-                aimRw = Math.max(0.15f, Math.min(1f - aimRx, (float) aimBoxParams.width / Math.max(1, screenW)));
-                aimRh = Math.max(0.08f, Math.min(1f - aimRy, (float) aimBoxParams.height / Math.max(1, screenH)));
+                refreshScreenBounds();
+                aimRx = Math.max(0f, Math.min(0.92f, (float) aimBoxParams.x / Math.max(1, screenW)));
+                aimRy = Math.max(0f, Math.min(0.92f, (float) aimBoxParams.y / Math.max(1, screenH)));
+                aimRw = Math.max(0.12f, Math.min(1f - aimRx, (float) aimBoxParams.width / Math.max(1, screenW)));
+                aimRh = Math.max(0.06f, Math.min(1f - aimRy, (float) aimBoxParams.height / Math.max(1, screenH)));
                 hasAimBox = true;
+                lastVisionHash = 0L;
             }
             closeAimBoxView();
             notifyAimBoxState(true, "Aim Box locked");
@@ -1216,6 +1249,7 @@ public class OverlayService extends Service {
         TextView autoBtn = makeBarBtn("Auto", "Reset to full-screen auto tab detection");
         autoBtn.setOnClickListener(v -> {
             hasAimBox = false;
+            lastVisionHash = 0L;
             closeAimBoxView();
             notifyAimBoxState(false, "Auto full screen");
         });

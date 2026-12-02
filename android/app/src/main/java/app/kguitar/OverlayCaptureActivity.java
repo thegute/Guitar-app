@@ -3,13 +3,15 @@ package app.kguitar;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.media.projection.MediaProjectionConfig;
 import android.media.projection.MediaProjectionManager;
 import android.os.Build;
 import android.os.Bundle;
 
 /**
  * Tiny transparent Activity launched from OverlayService so the user can grant Android's 1-tap
- * MediaProjection consent for internal audio capture (Songsterr, YouTube, Spotify) without leaving their app.
+ * MediaProjection consent for internal audio & Tab Eye capture without leaving their app.
+ * On Android 14+ (API 34+), requests default full-display config so YouTube/Songsterr tabs capture cleanly.
  */
 public class OverlayCaptureActivity extends Activity {
     private static final int REQ_CAPTURE = 4109;
@@ -29,10 +31,20 @@ public class OverlayCaptureActivity extends Activity {
             return;
         }
         try {
-            startActivityForResult(mpm.createScreenCaptureIntent(), REQ_CAPTURE);
+            Intent intent;
+            if (Build.VERSION.SDK_INT >= 34) {
+                intent = mpm.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay());
+            } else {
+                intent = mpm.createScreenCaptureIntent();
+            }
+            startActivityForResult(intent, REQ_CAPTURE);
         } catch (Exception e) {
-            OverlayService.onProjectionResult(RESULT_CANCELED, null);
-            finish();
+            try {
+                startActivityForResult(mpm.createScreenCaptureIntent(), REQ_CAPTURE);
+            } catch (Exception ignored) {
+                OverlayService.onProjectionResult(RESULT_CANCELED, null);
+                finish();
+            }
         }
     }
 
