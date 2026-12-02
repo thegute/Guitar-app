@@ -62,12 +62,12 @@ jobs:
             --notes "On your phone: open this page, tap KGuitar-${{ github.run_number }}.apk, then Install. Each new build installs over the old one and keeps your settings." \
             --latest
 
-      - name: Publish a test build page (big-update, before "ship it")
-        if: github.ref == 'refs/heads/big-update'
+      - name: Publish a test build page (test branch, before "ship it")
+        if: github.ref == 'refs/heads/big-update' || github.ref == 'refs/heads/create-fingerstyle-tour'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "test-${{ github.run_number }}" "KGuitar-${{ github.run_number }}.apk" \
-            --target big-update --prerelease \
-            --title "KGuitar TEST build ${{ github.run_number }} (big update, not final)" \
-            --notes "Test build of the big update, for trying before it ships. On your phone: open this page, tap KGuitar-${{ github.run_number }}.apk, then Install. It installs over your current KGuitar and keeps your songs and settings."
+            --target "${{ github.ref_name }}" --prerelease \
+            --title "KGuitar TEST build ${{ github.run_number }} (Create Studio + Fingerstyle Mastery + Guided Tour)" \
+            --notes "Test build of Create Studio (8 fingerstyle styles incl. Boom-Chuck, YouTube Song → Tab, Sketchpad, Motif Vault), 4-Level Fingerstyle Mastery Course, and Live Interactive Guided Tour (Sulafat AI Voice). On your phone: open this page, tap KGuitar-${{ github.run_number }}.apk, then Install. It installs over your current KGuitar and keeps your songs and settings."
