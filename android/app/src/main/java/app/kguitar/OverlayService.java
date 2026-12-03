@@ -1010,10 +1010,11 @@ public class OverlayService extends Service {
     private static long fastBitmapHash(Bitmap bmp) {
         int w = bmp.getWidth(), h = bmp.getHeight();
         long hash = 1125899906842597L;
-        for (int gy = 1; gy <= 8; gy++) {
-            int y = Math.min(h - 1, (gy * h) / 9);
-            for (int gx = 1; gx <= 8; gx++) {
-                int x = Math.min(w - 1, (gx * w) / 9);
+        // 16 columns x 6 rows catches thin 2px YouTube/Songsterr playhead cursors sliding left-to-right!
+        for (int gy = 1; gy <= 6; gy++) {
+            int y = Math.min(h - 1, (gy * h) / 7);
+            for (int gx = 1; gx <= 16; gx++) {
+                int x = Math.min(w - 1, (gx * w) / 17);
                 // Quantize slightly to ignore 1-LSB video compression flicker
                 int px = bmp.getPixel(x, y) & 0x00F0F0F0;
                 hash = hash * 31L + px;
