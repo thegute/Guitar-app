@@ -250,3 +250,33 @@ export class PerformFx {
     this.dry.gain.setTargetAtTime(1, now, 0.01)
   }
 }
+
+// ---- Recorded effect moves (from Liquid Looper's "Rec FX", 2026-12-07): your finger on the effects pad, recorded for one
+// time round the loop and played back every time round. Positions are fractions of the loop, so a tempo change keeps them
+// on the same beats.
+export interface FxMove { at: number; type: 'down' | 'move' | 'up'; kind: FxKind; x: number; y: number }
+
+/** Pure: the moves due between two loop positions (0..1), allowing for the loop wrapping round. */
+export function dueMoves(moves: FxMove[], prev: number, cur: number): FxMove[] {
+  if (cur === prev) return []
+  if (cur > prev) return moves.filter(m => m.at > prev && m.at <= cur)
+  return [...moves.filter(m => m.at > prev), ...moves.filter(m => m.at <= cur)]
+}
+
+/** Pure: tidy a recording: time order, close a finger still down at the end, and thin moves closer than 1/400 of the loop. */
+export function tidyMoves(moves: FxMove[]): FxMove[] {
+  const out: FxMove[] = []
+  let down: FxMove | null = null
+  for (const m of [...moves].sort((a, b) => a.at - b.at)) {
+    if (m.type === 'move') {
+      if (!down) continue
+      const last = out[out.length - 1]
+      if (last && last.type === 'move' && m.at - last.at < 1 / 400) { out[out.length - 1] = m; continue }
+    }
+    if (m.type === 'down') down = m
+    if (m.type === 'up') { if (!down) continue; down = null }
+    out.push(m)
+  }
+  if (down) { const last = out[out.length - 1]; out.push({ ...last, type: 'up', at: Math.min(0.9999, last.at + 0.001) }) }
+  return out
+}

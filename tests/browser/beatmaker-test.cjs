@@ -178,6 +178,28 @@ async function hold(page, sel, ms) {
       await page.mouse.up()
       if (await page.locator('.st-xy.on').count()) bad(`${k}: still on after letting go`)
     }
+    // record my moves: one time round the loop, kept and played back
+    {
+      await page.locator('[data-testid=fx-rec-moves]').click()
+      await page.locator('.st-fx-kinds button:has-text("Filter")').click().catch(() => {})
+      const b = await pad.boundingBox()
+      await page.mouse.move(b.x + b.width * 0.2, b.y + b.height * 0.5)
+      await page.mouse.down()
+      await page.mouse.move(b.x + b.width * 0.8, b.y + b.height * 0.5, { steps: 10 })
+      await page.waitForTimeout(300)
+      await page.mouse.up()
+      const loopMs = await page.evaluate(() => { const b = JSON.parse(localStorage.getItem('kg:studioBeat') || '{}'); return (60 / (b.bpm || 90)) * 4 * (b.bars || 1) * 1000 })
+      await page.waitForTimeout(loopMs + 600)
+      const n = await page.evaluate(() => (JSON.parse(localStorage.getItem('kg:studioFxMoves') || '[]')).length)
+      console.log(`fx ${vp.width}: recorded ${n} moves`)
+      if (n < 3) bad(`recorded moves: only ${n}`)
+      // played back: the effect comes on by itself during the next time round
+      let seen = false
+      for (let k = 0; k < Math.ceil(loopMs / 100) + 5 && !seen; k++) { await page.waitForTimeout(100); seen = (await page.locator('.st-xy.on').count()) > 0 }
+      if (!seen) bad('recorded moves never played back')
+      await page.locator('[data-testid=fx-moves-clear]').click()
+      await page.waitForTimeout(200)
+    }
     // latch keeps it on
     await page.locator('label:has-text("Latch") input').check()
     const b = await pad.boundingBox()

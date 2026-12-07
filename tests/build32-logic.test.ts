@@ -40,7 +40,7 @@ function plucks(times: number[], midis: number[], dur = 3) {
 }
 
 // ---- effects pad mapping
-import { fxParams, tapeLag } from '../src/studio/fx'
+import { fxParams, tapeLag, dueMoves, tidyMoves, type FxMove } from '../src/studio/fx'
 {
   const sd = 0.125
   const f0 = fxParams('filter', 0, 0, sd) as { type: string; freq: number }, f1 = fxParams('filter', 1, 1, sd) as { type: string; freq: number; q: number }
@@ -55,6 +55,13 @@ import { fxParams, tapeLag } from '../src/studio/fx'
   const q = fxParams('tapestop', 0, 0, sd) as { stop: number }, sl = fxParams('tapestop', 1, 1, 0.25) as { stop: number }
   assert.equal(q.stop, 0.5); assert.ok(sl.stop <= 3.8 && tapeLag(sl.stop, sl.stop) < 2)
   assert.equal(tapeLag(2, 2), 1); assert.ok(tapeLag(0.5, 2) < tapeLag(1, 2) && tapeLag(5, 2) === 1)
+  // recorded moves: due between two loop positions (with the wrap), a finger left down is closed
+  const mv = (at: number, type: FxMove['type']): FxMove => ({ at, type, kind: 'filter', x: 0.5, y: 0.5 })
+  const ms = tidyMoves([mv(0.9, 'down'), mv(0.95, 'move'), mv(0.1, 'move'), mv(0.2, 'move')])
+  assert.equal(ms[ms.length - 1].type, 'up')
+  assert.deepEqual(dueMoves([mv(0.1, 'down'), mv(0.5, 'up')], 0.4, 0.6).map(m => m.at), [0.5])
+  assert.deepEqual(dueMoves([mv(0.05, 'down'), mv(0.95, 'up')], 0.9, 0.1).map(m => m.at), [0.95, 0.05])
+  assert.equal(tidyMoves([mv(0.1, 'move'), mv(0.2, 'up')]).length, 0)
   console.log('effects pad: ok')
 }
 
