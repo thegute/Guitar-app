@@ -184,4 +184,13 @@ test('parseHeadstockDisplay shows live Chord/Key when playing and Chrome Brandy 
 })
 
 
+test('The floating hand uses the hand brain: a G chord gets two different fingers on its two 3rd-fret notes', () => {
+  const st = (notes: [number, number][]) => ({ x: 0, dur: 0.5, barIdx: 0, notes: notes.map(([string, fret]) => ({ string, fret })) })
+  const steps = [st([[0, 3], [1, 2], [2, 0], [3, 0], [4, 0], [5, 3]])] as any
+  const r = stepsToOverlayLiveHand(steps, 0, STD6)!
+  const f = Object.fromEntries(r.liveHand.activeNow.map(n => [n.string, n.finger]))
+  assert.notEqual(f[0], f[5], 'low and high G are different fingers')
+  assert.ok(f[1] < f[0], 'the A-string 2 is a lower finger than the low-E 3')
+})
+
 console.log(`tab-eye: ${passed} passed`)

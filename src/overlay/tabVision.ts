@@ -22,6 +22,8 @@ import {
 import { readTab, stemOnPage } from '../scan/tabRead'
 import { singleStepToLiveHand, type LiveHandData } from '../hand/voicingHand'
 import { recognizeChordSymbol } from '../hand/liveAudioHand'
+import { planFingers, type HandPlan } from '../hand/engine'
+import { scaleFor } from '../hand/neck'
 import { midiName } from '../theory/notes'
 
 export type OverlayHandSize = 'small' | 'med' | 'large'
@@ -787,6 +789,20 @@ export function formatStepsAsAsciiTab(
 }
 
 /** Build a complete 3D Floating Hand pose from a sequence of read tab steps, with Hold Anchors, Next-Note preview, Hand Size, Alt Fingering & p-i-m-a. */
+const planCache = new WeakMap<OverlayTabStep[], { key: string; plan: HandPlan }>()
+/** the hand brain's plan for these steps (kept while the same staff is on screen) */
+function planFor(steps: OverlayTabStep[], nStr: number, size?: OverlayHandSize): HandPlan {
+  const key = `${nStr}|${size ?? 'med'}`
+  const hit = planCache.get(steps)
+  if (hit && hit.key === key) return hit.plan
+  let plan: HandPlan
+  try {
+    plan = planFingers(steps.map(st => ({ notes: st.notes.map(n => ({ string: n.string, fret: n.fret })), dur: 0.5 })), { scale: scaleFor(nStr), size: size === 'small' ? 'small' : size === 'large' ? 'large' : 'medium' })
+  } catch { plan = { steps: [], cost: 0 } }
+  planCache.set(steps, { key, plan })
+  return plan
+}
+
 export function stepsToOverlayLiveHand(
   steps: OverlayTabStep[],
   stepIdx: number,
@@ -802,13 +818,20 @@ export function stepsToOverlayLiveHand(
   // Gather a local window so the hand box stays steady instead of jittering every note!
   const winStart = Math.max(0, idx - 2)
   const winEnd = Math.min(steps.length, idx + 4)
-  const boxNotes: { string: number; fret: number }[] = []
+  const boxNotes: { string: number; fret: number; finger?: number }[] = []
   for (let i = winStart; i < winEnd; i++) {
     for (const n of steps[i].notes) boxNotes.push({ string: n.string, fret: n.fret })
   }
 
-  const active = cur.notes.map(n => ({ string: n.string, fret: n.fret }))
-  const next = (nextStep?.notes ?? []).map(n => ({ string: n.string, fret: n.fret }))
+  // KGuitar's hand brain plans the whole visible staff at once (positions, real stretches for your hand size, barres,
+  // fewer jumps), so each finger is the one a guitarist would use, not just "fret minus the lowest fret"
+  const plan = planFor(steps, tuning.length, opts.handSize)
+  const fingerOf = (si: number, ni: number): number | undefined => { const f = plan.steps[si]?.fingers[ni]; return f !== undefined && f > 0 ? f : undefined }
+  const withFinger = (si: number) => (n: OverlayTabNote, ni: number) => ({ string: n.string, fret: n.fret, finger: fingerOf(si, ni) })
+  for (let k = 0, i = winStart; i < winEnd; i++) steps[i].notes.forEach((n, ni) => { boxNotes[k++].finger = fingerOf(i, ni) })
+  const active = cur.notes.map(withFinger(idx))
+  const nextIdx = (idx + 1) % steps.length
+  const next = (nextStep?.notes ?? []).map(withFinger(nextIdx))
 
   // Anchor notes: fretted notes that stay on the exact same string & fret in the next step!
   const hold = active.filter(a => a.fret > 0 && next.some(nx => nx.string === a.string && nx.fret === a.fret))
@@ -831,6 +854,7 @@ export function stepsToOverlayLiveHand(
 
   const liveHand = singleStepToLiveHand({
     label,
+    ...(plan.steps[idx]?.anchor ? { base: plan.steps[idx]!.anchor } : {}),
     boxNotes: boxNotes.length ? boxNotes : active,
     active,
     next,
