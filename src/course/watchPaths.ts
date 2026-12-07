@@ -14,12 +14,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 95,
      "to": 138,
      "what": "Bryan Sutton plays boom-chuck slowly with a metronome: watch how the picking hand keeps flowing between bass note and strum."
-    },
-    {
-     "step": "Practice goals",
-     "from": 235,
-     "to": 286,
-     "what": "Boom-Chuck Chord Transitions: Practice the boom-chuck rhythm while switching between common bluegrass chords like G and C."
     }
    ]
   },
@@ -52,12 +46,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 72,
      "to": 151,
      "what": "The alternating bass under the strums, the base you need before adding walks between chords."
-    },
-    {
-     "step": "Practice goals",
-     "from": 223,
-     "to": 248,
-     "what": "G to C Ascending Chromatic Walk: Play a chromatic walk from G to C with strums between each bass note. Focus on maintaining the boom-chuck feel while the bass line moves."
     }
    ]
   }
@@ -118,19 +106,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "what": "Extended G-Run with Slide #3: Add a quick slide from the 1st to 2nd fret on the A string, followed by an open D, 2nd fret D, and open G."
     }
    ]
-  },
-  {
-   "id": "j_hWoVydhhA",
-   "title": "How To Spice Up Your G Runs 2 - Bluegrass Guitar Lesson",
-   "teacher": "Lessons With Marcel",
-   "parts": [
-    {
-     "step": "2 · The G run",
-     "from": 246,
-     "to": 314,
-     "what": "Del McCoury's triplet G run, played with all downstrokes: a lesson in drive and timing."
-    }
-   ]
   }
  ],
  "b3-carter": [
@@ -140,60 +115,10 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "teacher": "Music With Ryan",
    "parts": [
     {
-     "step": "1 · Melody low, strums high",
-     "from": 37,
-     "to": 92,
-     "what": "Wildwood Flower played Carter style: melody on the bass strings, strums in the gaps. This is the sound you're aiming for."
-    },
-    {
-     "step": "Practice goals",
-     "from": 185,
-     "to": 218,
-     "what": "Wildwood Flower: First 3 Measures: Practice the opening melody phrase starting on the D string, transitioning into the C chord shape with the characteristic down-up…"
-    },
-    {
      "step": "Practice goals",
      "from": 284,
      "to": 304,
      "what": "The Hammer-on Phrase: Practice the eighth-note hammer-on from the open D to the 2nd fret while maintaining the G chord rhythm."
-    }
-   ]
-  },
-  {
-   "id": "XhHgn-3Hihk",
-   "title": "Wildwood Flower - Guitar Lesson Tutorial - Country Bluegrass Flatpicking",
-   "teacher": "Country Guitar Online",
-   "parts": [
-    {
-     "step": "1 · Melody low, strums high",
-     "from": 225,
-     "to": 309,
-     "what": "Slow close-up of both hands with the tab, so you can see how melody and strum fit together."
-    },
-    {
-     "step": "Practice goals",
-     "from": 314,
-     "to": 362,
-     "what": "Wildwood Flower - Traditional Version (Faster): Play the same traditional version at a more fluid, musical tempo to develop speed and accuracy in the Carter style."
-    }
-   ]
-  },
-  {
-   "id": "_68KKZrRSD4",
-   "title": "Wildwood Flower | Beginner Bluegrass Guitar Lesson With Tab",
-   "teacher": "Mike Hedding",
-   "parts": [
-    {
-     "step": "2 · Hammer-ons from open strings",
-     "from": 36,
-     "to": 65,
-     "what": "The beginner version of Carter style: melody plus simple strums, all downstrokes."
-    },
-    {
-     "step": "Practice goals",
-     "from": 191,
-     "to": 224,
-     "what": "Basic Melody: First 5 Measures: Play the core melody of the first five measures using only downstrokes."
     }
    ]
   }
@@ -204,12 +129,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "title": "“Old Joe Clark” | Doc Watson – Beginner/Intermediate BLUEGRASS Guitar Lesson with TAB",
    "teacher": "Brandon Johnson",
    "parts": [
-    {
-     "step": "3 · Learning a tune",
-     "from": 598,
-     "to": 638,
-     "what": "Old Joe Clark's A part at 80 and 100 bpm with the tab on screen: play along at the slower speed first."
-    },
     {
      "step": "Practice goals",
      "from": 102,
@@ -240,24 +159,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 329,
      "to": 354,
      "what": "Why bluegrass players pick down on the beat and up on the off-beat, and how that makes the groove."
-    },
-    {
-     "step": "Practice goals",
-     "from": 245,
-     "to": 292,
-     "what": "Salt Creek Rhythm: Play the rhythm accompaniment using a classic boom-chuck strumming pattern over the chord changes (G, C, F, D)."
-    },
-    {
-     "step": "Practice goals",
-     "from": 355,
-     "to": 379,
-     "what": "Salt Creek A Part Melody: Play the A Part melody slowly, focusing on the specific down-up pick strokes indicated above the tab."
-    },
-    {
-     "step": "Practice goals",
-     "from": 412,
-     "to": 436,
-     "what": "Salt Creek B Part Melody: Play the B Part melody, which includes syncopated strumming and higher melodic lines."
     }
    ]
   },
@@ -271,18 +172,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 78,
      "to": 273,
      "what": "How a bluegrass jam works: who starts, how breaks are passed around and the signals players use."
-    },
-    {
-     "step": "Practice goals",
-     "from": 479,
-     "to": 546,
-     "what": "Old Joe Clark Rhythm: Play the rhythm part for Old Joe Clark in the key of A (Capo 2, G shapes)."
-    },
-    {
-     "step": "Practice goals",
-     "from": 733,
-     "to": 799,
-     "what": "Old Joe Clark Simple Melody: Play the quarter-note based melody of Old Joe Clark."
     }
    ]
   }
@@ -343,37 +232,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "what": "Reverse Roll (G Major): Play the reverse roll pattern (string order 4-2-3-4-2-3-4-2). Note the quarter note on the first beat of each measure."
     }
    ]
-  },
-  {
-   "id": "gaWEjUtloqw",
-   "title": "Bluegrass Guitar Lesson: Rhythm with Crosspicking with Bryan Sutton || ArtistWorks",
-   "teacher": "ArtistWorks",
-   "parts": [
-    {
-     "step": "3 · Let it ring",
-     "from": 70,
-     "to": 101,
-     "what": "Bryan Sutton moves from boom-chuck into crosspicked rolls in two keys, letting the notes ring into each other."
-    },
-    {
-     "step": "Practice goals",
-     "from": 193,
-     "to": 224,
-     "what": "1-4-5-1 Rhythm/Crosspicking Hybrid (Key of G): Play a 1-4-5-1 progression (G, C, D, G)."
-    },
-    {
-     "step": "Practice goals",
-     "from": 432,
-     "to": 462,
-     "what": "1-4-5-1 Rhythm/Crosspicking Hybrid (Key of C): Play a 1-4-5-1 progression in C (C, F, G, C). Alternate between strumming and crosspicking rolls every measure."
-    },
-    {
-     "step": "Practice goals",
-     "from": 484,
-     "to": 514,
-     "what": "1-4-5-1 Rhythm/Crosspicking Hybrid (Key of D): Play a 1-4-5-1 progression in D (D, G, A, D). Focus on the transition between the strum and the roll."
-    }
-   ]
   }
  ],
  "b6-licks": [
@@ -426,19 +284,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "what": "Treble String G Lick: A syncopated lick using the higher strings. Includes a slide/hammer-on on the 3rd string and a pull-off on the 4th."
     }
    ]
-  },
-  {
-   "id": "xGm8qZYGw58",
-   "title": "How To Play Billy Strings' Dust In A Baggie - Advanced Bluegrass Guitar Lesson",
-   "teacher": "Lessons With Marcel",
-   "parts": [
-    {
-     "step": "3 · Modern flavour",
-     "from": 454,
-     "to": 491,
-     "what": "A modern bluegrass break at full speed with the tab scrolling along: hear how the licks join up."
-    }
-   ]
   }
  ],
  "b7-fiddle2": [
@@ -452,24 +297,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 551,
      "to": 600,
      "what": "How Blackberry Blossom is built, and how to make your own variations by leaving notes out or flipping them."
-    },
-    {
-     "step": "Practice goals",
-     "from": 224,
-     "to": 248,
-     "what": "A Part Rhythm: Play the A part chord progression using 'boom-chuck' style rhythm. Focus on clean chord changes between G, D, C, and A7."
-    },
-    {
-     "step": "Practice goals",
-     "from": 249,
-     "to": 275,
-     "what": "B Part Rhythm: Play the B part chord progression. Note the shift to E minor and the use of B7."
-    },
-    {
-     "step": "Practice goals",
-     "from": 360,
-     "to": 403,
-     "what": "A Part Melody: Play the standard A part melody slowly. Focus on strict alternating picking for the eighth-note runs."
     }
    ]
   },
@@ -478,12 +305,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "title": "“Beaumont Rag” | Doc Watson Style – Intermediate/Advanced Bluegrass Guitar Lesson with TAB",
    "teacher": "Brandon Johnson",
    "parts": [
-    {
-     "step": "2 · Up the neck",
-     "from": 0,
-     "to": 40,
-     "what": "Beaumont Rag at full speed, Doc Watson style, split screen: the goal for this lesson."
-    },
     {
      "step": "Practice goals",
      "from": 102,
@@ -508,24 +329,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 404,
      "to": 617,
      "what": "Variations for every phrase of Whiskey Before Breakfast: how players move beyond one fixed arrangement."
-    },
-    {
-     "step": "Practice goals",
-     "from": 181,
-     "to": 226,
-     "what": "Rhythm Accompaniment: Play the chord progression for the A and B parts using standard boom-chuck rhythm. Focus on clean transitions between D, G, A, and Em."
-    },
-    {
-     "step": "Practice goals",
-     "from": 264,
-     "to": 287,
-     "what": "Basic Melody (A Part): Play the standard melody for the A part. Pay close attention to the pick stroke indicators above the tab."
-    },
-    {
-     "step": "Practice goals",
-     "from": 315,
-     "to": 338,
-     "what": "Basic Melody (B Part): Play the melody for the B part, which features a longer development without immediate phrase repetition."
     }
    ]
   }
@@ -536,12 +339,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "title": "Bluegrass Improv Exercises - Guitar Lesson",
    "teacher": "Lessons With Marcel",
    "parts": [
-    {
-     "step": "2 · Fill the long notes",
-     "from": 718,
-     "to": 780,
-     "what": "A simple melody dressed up with the earlier exercises: fills in the long notes, still clearly the tune."
-    },
     {
      "step": "Practice goals",
      "from": 126,
@@ -572,18 +369,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 121,
      "to": 240,
      "what": "Chord Visualization Drill: Sing a simple bluegrass standard (e.g., 'How Mountain Girls Can Love') and write down the chord changes, doubling the letter for every two…"
-    },
-    {
-     "step": "Practice goals",
-     "from": 402,
-     "to": 432,
-     "what": "Improvise vs. Strum Drill: Using 'Rolling in My Sweet Baby's Arms', improvise simple pentatonic melodies over the first two measures of each phrase (where the vocal is…"
-    },
-    {
-     "step": "Practice goals",
-     "from": 930,
-     "to": 967,
-     "what": "Metronome Phrasing Exercise: Set a metronome to 140 BPM (feeling it as quarter notes)."
     }
    ]
   },
@@ -593,22 +378,10 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "teacher": "Brandon Johnson",
    "parts": [
     {
-     "step": "3 · End with a run",
-     "from": 662,
-     "to": 699,
-     "what": "A finished bluegrass break built from simple scale ideas, ending with a run."
-    },
-    {
      "step": "Practice goals",
      "from": 232,
      "to": 255,
      "what": "G Major Scale (Ascending/Descending): Play the G major scale slowly across the first position, following the on-screen tab."
-    },
-    {
-     "step": "Practice goals",
-     "from": 337,
-     "to": 375,
-     "what": "Targeting Chord Tones: Play the G major scale over a I-IV-V backing track, starting the scale on the root of the current chord (G for the I chord, C for the IV chord, D…"
     }
    ]
   }
@@ -645,18 +418,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "teacher": "Acoustic Guitar Magazine",
    "parts": [
     {
-     "step": "1 · Tone",
-     "from": 317,
-     "to": 343,
-     "what": "Molly Tuttle shows how Tony Rice mixes bass runs, rhythm and fills into one accompaniment."
-    },
-    {
-     "step": "Practice goals",
-     "from": 70,
-     "to": 85,
-     "what": "Old Train Solo (Slow): Play the lead break for 'Old Train' slowly, focusing on the syncopated timing and clean transitions between strings."
-    },
-    {
      "step": "Practice goals",
      "from": 160,
      "to": 180,
@@ -686,31 +447,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
  ],
  "b10-speed": [
   {
-   "id": "oaAi09AXl1c",
-   "title": "You’re ready for a bluegrass jam. Seriously.",
-   "teacher": "Lessons With Marcel",
-   "parts": [
-    {
-     "step": "2 · How a jam works",
-     "from": 540,
-     "to": 637,
-     "what": "A pretend jam session: practise rhythm and lead with the video as your band."
-    },
-    {
-     "step": "Practice goals",
-     "from": 258,
-     "to": 279,
-     "what": "The Boom-Chuck Rhythm: Practice alternating between a bass note and a chord strum (G, C, and D chords)."
-    },
-    {
-     "step": "Practice goals",
-     "from": 422,
-     "to": 454,
-     "what": "Arkansas Traveler (Simple Melody): Play a simplified quarter-note version of the Arkansas Traveler melody (A part and B part) with a capo on the 2nd fret."
-    }
-   ]
-  },
-  {
    "id": "F3mCPuAraZ4",
    "title": "How Does Billy Strings Play So Fast?! // Bluegrass Guitar Lesson",
    "teacher": "Hayes Griffin ",
@@ -720,12 +456,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 221,
      "to": 254,
      "what": "Close-up of the picking motion Billy Strings uses for speed (the pick escaping the strings after each note)."
-    },
-    {
-     "step": "Practice goals",
-     "from": 300,
-     "to": 336,
-     "what": "The Billy Strings Chromatic Lick: A chromatic descending phrase in G Mixolydian that uses 4 notes per string to practice USX mechanics."
     }
    ]
   },
@@ -735,28 +465,10 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "teacher": "Acoustic Guitar Magazine",
    "parts": [
     {
-     "step": "1 · The tempo ladder",
-     "from": 57,
-     "to": 140,
-     "what": "Why flatpickers alternate pick, and how it gives the punchy bluegrass sound."
-    },
-    {
      "step": "Practice goals",
      "from": 269,
      "to": 298,
      "what": "Alternating Picking Foundation: Play a sequence of quarter notes followed by eighth notes on a single string (G) to a metronome."
-    },
-    {
-     "step": "Practice goals",
-     "from": 419,
-     "to": 437,
-     "what": "The G-Run: A classic bluegrass transition lick. Practice slowly, focusing on the slide from the 1st to 2nd fret on the A string."
-    },
-    {
-     "step": "Practice goals",
-     "from": 494,
-     "to": 512,
-     "what": "Tony Rice Style Ending Lick: A melodic G major pentatonic lick with a 'blue' note (Bb). Practice with consistent alternating picking."
     }
    ]
   }
@@ -914,43 +626,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 155,
      "to": 205,
      "what": "How a song lifts from a quiet verse into a loud chorus just with how hard you strum."
-    },
-    {
-     "step": "Practice goals",
-     "from": 455,
-     "to": 495,
-     "what": "Dynamic Song Structure Practice: Record yourself playing a song with a flat dynamic."
-    }
-   ]
-  },
-  {
-   "id": "rdpmCXdm3aM",
-   "title": "5 MUST KNOW tips for your acoustic playing!",
-   "teacher": "Paul Davids",
-   "parts": [
-    {
-     "step": "2 · Accents",
-     "from": 265,
-     "to": 374,
-     "what": "Clean transition strums between chords, instead of hiding the change with open strings."
-    },
-    {
-     "step": "Practice goals",
-     "from": 151,
-     "to": 168,
-     "what": "Dynamic Strumming (String Selection): Play an F-C-G-Am progression, but instead of full strums, focus on hitting specific bass notes and higher string clusters to create…"
-    },
-    {
-     "step": "Practice goals",
-     "from": 192,
-     "to": 209,
-     "what": "Melodic Chord Fills: Incorporate hammer-ons and pull-offs into the F-C-G-Am progression to create a melody while maintaining the rhythm."
-    },
-    {
-     "step": "Practice goals",
-     "from": 497,
-     "to": 515,
-     "what": "Percussive Strumming (The Snare): Add a percussive slap on beats 2 and 4 by muting the strings with the palm of the right hand while strumming."
     }
    ]
   }
@@ -991,12 +666,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 311,
      "to": 365,
      "what": "Palm muting for the quiet-to-loud feel of Americana songs."
-    },
-    {
-     "step": "Practice goals",
-     "from": 348,
-     "to": 365,
-     "what": "Verse Strumming with Palm Mute: Practice the D - - UD - strumming pattern while applying palm muting at the bridge, focusing on the top strings."
     }
    ]
   },
@@ -1116,12 +785,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "title": "3 MUST-KNOW Walk-Ups and Walk-Downs for Acoustic Guitar",
    "teacher": "Good Guitarist",
    "parts": [
-    {
-     "step": "1 · The common walks",
-     "from": 184,
-     "to": 235,
-     "what": "Why chromatic walks (one fret at a time) sound so good in country and blues."
-    },
     {
      "step": "Practice goals",
      "from": 98,
@@ -1287,12 +950,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 160,
      "to": 215,
      "what": "D Shape Slide (8 Days a Week): Slide the standard D major shape up the neck. Play at the 2nd fret (D), 4th fret (E), and 7th fret (G). Strum only the top 3 strings."
-    },
-    {
-     "step": "Practice goals",
-     "from": 1260,
-     "to": 1365,
-     "what": "C Shape Slide (D add 11): Slide the standard C major shape up 2 frets to create a D voicing. Keep the G and high E strings open to create a 'shimmering' effect."
     }
    ]
   },
@@ -1301,12 +958,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "title": "OPEN D: The most beautiful tuning for guitar!",
    "teacher": "Paul Davids",
    "parts": [
-    {
-     "step": "2 · Why it works",
-     "from": 174,
-     "to": 225,
-     "what": "Bass, chords and melody together in open D tuning."
-    },
     {
      "step": "Practice goals",
      "from": 33,
@@ -1328,12 +979,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "title": "How To Sing And Play Guitar At The Same Time - 10 Step Method Guitar Lesson Singing Tutorial",
    "teacher": "JustinGuitar",
    "parts": [
-    {
-     "step": "1 · Autopilot first",
-     "from": 42,
-     "to": 98,
-     "what": "Why the guitar part has to run on autopilot before you can sing over it."
-    },
     {
      "step": "Practice goals",
      "from": 223,
@@ -1398,12 +1043,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
     },
     {
      "step": "Practice goals",
-     "from": 75,
-     "to": 96,
-     "what": "Chord Change Identification: Listen to the song with a lyric/chord sheet. Mark exactly which word or syllable the chord changes on. Do not play the guitar yet."
-    },
-    {
-     "step": "Practice goals",
      "from": 154,
      "to": 175,
      "what": "Single Strum Singing: Sing the song while playing only one downward strum exactly when the chord changes occur."
@@ -1428,12 +1067,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 311,
      "to": 381,
      "what": "Palm muting in the verse, opening up in the chorus: a simple plan that makes a song build."
-    },
-    {
-     "step": "Practice goals",
-     "from": 348,
-     "to": 365,
-     "what": "Verse with Palm Muting: Play the verse progression (Em, D/F#, G) using palm muting. Focus on hitting only the 6th and 5th strings with a small range of motion."
     }
    ]
   },
@@ -1489,12 +1122,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "teacher": "Marty Music",
    "parts": [
     {
-     "step": "2 · Short phrases",
-     "from": 465,
-     "to": 507,
-     "what": "Moving from playing the scale to making music with it over a backing track."
-    },
-    {
      "step": "Practice goals",
      "from": 228,
      "to": 292,
@@ -1514,12 +1141,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "teacher": "Learning Guitar Now",
    "parts": [
     {
-     "step": "1 · Five safe notes",
-     "from": 31,
-     "to": 214,
-     "what": "A whole solo over a 12-bar in A, with the chords shown as they change: the goal for this lesson."
-    },
-    {
      "step": "Practice goals",
      "from": 215,
      "to": 245,
@@ -1530,12 +1151,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 408,
      "to": 443,
      "what": "Lick 2: Albert King Style Bends: Practice the double bend on the 10th fret of the high E string. Strike once, bend up, release, and bend back up."
-    },
-    {
-     "step": "Practice goals",
-     "from": 550,
-     "to": 585,
-     "what": "Lick 3: Minor Pentatonic Descent: A descending run in the first position minor pentatonic box. Includes a 'quarter-tone' bend on the 5th fret of the G string."
     }
    ]
   },
@@ -1544,12 +1159,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "title": "Blues Guitar Lessons -  The First Scale You Should Learn How to Solo - E minor Pentatonic Scale",
    "teacher": "Marty Music",
    "parts": [
-    {
-     "step": "3 · Rhythm first",
-     "from": 580,
-     "to": 645,
-     "what": "The E minor pentatonic over a real blues rhythm: simple notes, musical timing."
-    },
     {
      "step": "Practice goals",
      "from": 433,
@@ -1630,12 +1239,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "title": "How to Play More Expressive Blues Solos",
    "teacher": "Learning Guitar Now",
    "parts": [
-    {
-     "step": "2 · Vibrato on long notes",
-     "from": 812,
-     "to": 883,
-     "what": "Three kinds of vibrato on the same note, including B.B. King's: hear how each changes the lick."
-    },
     {
      "step": "Practice goals",
      "from": 311,
@@ -1724,12 +1327,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 519,
      "to": 544,
      "what": "G Major Fretboard Navigation: Improvise in G Major using the connected shapes (Pattern 4, Pattern 1, and House of Blues) over the provided backing track."
-    },
-    {
-     "step": "Practice goals",
-     "from": 640,
-     "to": 662,
-     "what": "C# Minor Navigation: Practice connecting the shapes in the key of C# minor, focusing on moving between the lower and higher octaves using the 'House of Blues' bridge."
     }
    ]
   },
@@ -1743,18 +1340,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 946,
      "to": 1034,
      "what": "A real solo over a backing track, naming each box and CAGED shape as he slides between them."
-    },
-    {
-     "step": "Practice goals",
-     "from": 631,
-     "to": 678,
-     "what": "Single String Shape Transitions: Pick two adjacent pentatonic shapes (e.g., G shape and E shape)."
-    },
-    {
-     "step": "Practice goals",
-     "from": 724,
-     "to": 746,
-     "what": "Multi-Shape Horizontal Slides: Map out a path across three or more shapes using slides."
     }
    ]
   }
@@ -1776,12 +1361,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 228,
      "to": 291,
      "what": "Targeting Major 3rds in Pattern 1: Play through the 12-bar blues progression in A, landing on the major 3rd of each chord as it changes."
-    },
-    {
-     "step": "Practice goals",
-     "from": 185,
-     "to": 224,
-     "what": "House of Blues Targeting: Using the 'House of Blues' extension (frets 7-10), play short phrases that land on the 'door' (I chord), 'balcony' (IV chord), and 'window' (V…"
     }
    ]
   },
@@ -1809,19 +1388,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "what": "Pattern 1 Major/Minor Mix Jam: Improvise over the provided backing track loop using the combined Pattern 1 (G/Em shape) map shown on screen."
     }
    ]
-  },
-  {
-   "id": "Oco-lfsJy5M",
-   "title": "Blend the major and minor pentatonic scales in 1 position - Guitar Lesson - ML074",
-   "teacher": "Active Melody",
-   "parts": [
-    {
-     "step": "2 · Major and minor",
-     "from": 300,
-     "to": 330,
-     "what": "A major lick, a minor lick, then both blended over the same backing: hear the difference."
-    }
-   ]
   }
  ],
  "i6-changes": [
@@ -1830,12 +1396,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "title": "Improvising In Major Is Insanely Fun. Here's How To Do It! [GUITAR LESSON]",
    "teacher": "Signals Music Studio",
    "parts": [
-    {
-     "step": "1 · Target the 3rd",
-     "from": 284,
-     "to": 344,
-     "what": "Jamming over a full progression while landing on chord tones."
-    },
     {
      "step": "Practice goals",
      "from": 46,
@@ -1885,12 +1445,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 23,
      "to": 110,
      "what": "The Three-Note Core: Identify and play the G Major triad at the 12th fret."
-    },
-    {
-     "step": "Practice goals",
-     "from": 523,
-     "to": 573,
-     "what": "The Diagonal Scale Exercise: A descending and ascending sequence that moves diagonally across the neck, mixing scale steps with triad leaps. Focus on the triplet feel."
     }
    ]
   }
@@ -1956,18 +1510,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 71,
      "to": 146,
      "what": "C Mixolydian over C7 (E-root): Play C Mixolydian scale shape 4 over a C7 barre chord (8th fret E-string root). Practice ascending and descending with the backing loop."
-    },
-    {
-     "step": "Practice goals",
-     "from": 215,
-     "to": 298,
-     "what": "C Mixolydian (A-root): Play C Mixolydian scale shape 2 over a C7 barre chord (3rd fret A-string root). Focus on connecting the scale to the chord voicing."
-    },
-    {
-     "step": "Practice goals",
-     "from": 701,
-     "to": 793,
-     "what": "E Mixolydian over E9: Solo using E Mixolydian over an E9 funk vamp. Focus on the 'color' notes of the 9th chord."
     }
    ]
   }
@@ -2005,47 +1547,10 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    ]
   },
   {
-   "id": "XceHccli9DI",
-   "title": "Motif Development: My Secret To (Good) Guitar Solos",
-   "teacher": "JustinGuitar",
-   "parts": [
-    {
-     "step": "1 · Develop the motif",
-     "from": 53,
-     "to": 165,
-     "what": "Why repeating an idea lets the listener follow the story of your solo."
-    },
-    {
-     "step": "Practice goals",
-     "from": 195,
-     "to": 230,
-     "what": "Basic Motif Repetition: Take a simple 4-note phrase in G Major and repeat it over a backing track, slightly adjusting the final note to fit the changing chords."
-    },
-    {
-     "step": "Practice goals",
-     "from": 439,
-     "to": 493,
-     "what": "Rhythmic Motif Development: Pick a specific rhythm and apply it to different notes across the scale, maintaining the rhythmic 'thread' while changing the melody."
-    },
-    {
-     "step": "Practice goals",
-     "from": 608,
-     "to": 662,
-     "what": "Technique-Focused Improv (Slides): Improvise a solo where every phrase must include a slide. This forces you to think about the 'how' rather than just the 'what'."
-    }
-   ]
-  },
-  {
    "id": "fwyn5tQdF4k",
    "title": "Stop Thinking in Scales: why your solos sound boring",
    "teacher": "Paul Davids",
    "parts": [
-    {
-     "step": "2 · The arc",
-     "from": 314,
-     "to": 371,
-     "what": "Bends and phrasing that make a solo sound like a voice rather than a scale."
-    },
     {
      "step": "Practice goals",
      "from": 65,
@@ -2057,12 +1562,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 132,
      "to": 184,
      "what": "Adding the Octave and Slide: Expand the shape by sliding to the 16th fret on the G string and adding the high G octave at the 15th fret of the high E string."
-    },
-    {
-     "step": "Practice goals",
-     "from": 540,
-     "to": 573,
-     "what": "The Descending Sequence: A specific melodic sequence that descends through the pattern using triplets. Practice slowly to ensure clean articulation."
     }
    ]
   }
@@ -2123,19 +1622,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "what": "Vocal Melody Transcription: Hum a short vocal phrase from a song."
     }
    ]
-  },
-  {
-   "id": "UbIv3AKmNl0",
-   "title": "The Interval Lesson I wish someone had given me!  How to both HEAR and USE Intervals in music EP492",
-   "teacher": "Active Melody",
-   "parts": [
-    {
-     "step": "3 · Hear the intervals",
-     "from": 220,
-     "to": 583,
-     "what": "Every interval played over a backing track, so you hear what each one feels like."
-    }
-   ]
   }
  ],
  "i10-jam": [
@@ -2161,12 +1647,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 166,
      "to": 195,
      "what": "Trading Ones: Rapid-fire trading of 1-bar phrases. This requires quick thinking and staying very locked into the beat."
-    },
-    {
-     "step": "Practice goals",
-     "from": 196,
-     "to": 255,
-     "what": "Jamming Together: Both players solo at the same time. Focus on listening so you don't clash;"
     }
    ]
   },
@@ -2201,12 +1681,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "teacher": "Tim Daley Guitar",
    "parts": [
     {
-     "step": "2 · Dynamics",
-     "from": 592,
-     "to": 625,
-     "what": "Listening to the band and adjusting how loud and busy you play."
-    },
-    {
      "step": "Practice goals",
      "from": 390,
      "to": 421,
@@ -2226,12 +1700,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 126,
      "to": 198,
      "what": "Thumb out ahead of the fingers and following through, so thumb and fingers never collide."
-    },
-    {
-     "step": "Practice goals",
-     "from": 342,
-     "to": 463,
-     "what": "5-Finger Sequential Pattern: Assign one finger to each string (Thumb on E, Index on A, Middle on D, Ring on G, Pinky on B). Play sequentially from low to high and back."
     },
     {
      "step": "Practice goals",
@@ -2263,18 +1731,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 289,
      "to": 316,
      "what": "Spell Out the Chord (Step 2): Maintain the alternating thumb bass while plucking the top three strings (G, B, E) together on the off-beats (beats 2 and 4)."
-    },
-    {
-     "step": "Practice goals",
-     "from": 340,
-     "to": 358,
-     "what": "Rhythmic Chord Accents (Step 3): Play the chord on the 'and' of beat 1 (syncopation) while the thumb continues the steady quarter-note bass line."
-    },
-    {
-     "step": "Practice goals",
-     "from": 393,
-     "to": 435,
-     "what": "Chord Arpeggios (Step 4): The final step: play the alternating bass while arpeggiating the chord with individual fingers (P-I-M-A style) in a continuous flow."
     }
    ]
   },
@@ -2283,18 +1739,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "title": "How to Play Fingerstyle Guitar",
    "teacher": "Cordoba Guitars",
    "parts": [
-    {
-     "step": "3 · Even tone",
-     "from": 158,
-     "to": 192,
-     "what": "The same chord in different picking groupings, keeping every note even."
-    },
-    {
-     "step": "Practice goals",
-     "from": 76,
-     "to": 92,
-     "what": "3-Beat Pattern (P-I-M): Play a triplet pattern using Thumb, Index, and Middle fingers across three strings."
-    },
     {
      "step": "Practice goals",
      "from": 93,
@@ -2327,12 +1771,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 399,
      "to": 432,
      "what": "Thumb and First Finger (Syncopated): Maintain the 6-4 alternating thumb. Add the index finger on the 3rd string on every 'and' beat (1 & 2 & 3 & 4 &)."
-    },
-    {
-     "step": "Practice goals",
-     "from": 794,
-     "to": 822,
-     "what": "The 6-String Full Pattern (G and Em): A full 4/4 bar pattern using thumb, index, and middle fingers. Thumb alternates 6-4-5-4. Fingers play on the off-beats."
     }
    ]
   },
@@ -2406,22 +1844,10 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "teacher": "Marco Cirillo",
    "parts": [
     {
-     "step": "1 · Melody on top",
-     "from": 416,
-     "to": 446,
-     "what": "A melody flowing over a picked accompaniment: the goal for this lesson."
-    },
-    {
      "step": "Practice goals",
      "from": 139,
      "to": 163,
      "what": "Basic Arpeggio Pattern: Play the P-i-m-i-a-i-m-i pattern over an Am chord. Focus on finger independence and even timing."
-    },
-    {
-     "step": "Practice goals",
-     "from": 306,
-     "to": 342,
-     "what": "Full Chord Progression Arpeggio: Play the arpeggio pattern twice for each chord in the progression: Am, Dm, G, C, Fmaj7, Dm, Esus4, E."
     },
     {
      "step": "Practice goals",
@@ -2437,22 +1863,10 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "teacher": "Marco Cirillo",
    "parts": [
     {
-     "step": "2 · Independence",
-     "from": 159,
-     "to": 207,
-     "what": "Bass, percussion and melody layered together, with the tab on screen."
-    },
-    {
      "step": "Practice goals",
      "from": 16,
      "to": 41,
      "what": "Basic Alternating Pattern: Practice alternating the index finger on the B string and the middle finger on the high E string as 16th notes."
-    },
-    {
-     "step": "Practice goals",
-     "from": 76,
-     "to": 92,
-     "what": "Adding Melody Notes: Play the same alternating pattern but replace the open B string with fretted notes (G at fret 8 and F# at fret 7) to create a melody."
     }
    ]
   }
@@ -2489,12 +1903,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "teacher": "Paul Davids 2",
    "parts": [
     {
-     "step": "1 · The method",
-     "from": 0,
-     "to": 56,
-     "what": "A finished solo-guitar blues arrangement first, so you see where the method goes."
-    },
-    {
      "step": "Practice goals",
      "from": 95,
      "to": 132,
@@ -2520,12 +1928,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "teacher": "Paul Davids",
    "parts": [
     {
-     "step": "1 · The method",
-     "from": 359,
-     "to": 406,
-     "what": "Bass, chords and melody together, close up and slow."
-    },
-    {
      "step": "Practice goals",
      "from": 33,
      "to": 58,
@@ -2536,12 +1938,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 59,
      "to": 81,
      "what": "The Bass Progression: Move the bass pattern through the progression: B (9th fret 6th string), G (5th fret 6th string), D (open), and A (7th fret 6th string)."
-    },
-    {
-     "step": "Practice goals",
-     "from": 135,
-     "to": 159,
-     "what": "The Melody Layer: Practice the melody independently over the chord shapes before trying to integrate the alternating bass."
     }
    ]
   }
@@ -2569,12 +1965,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 233,
      "to": 251,
      "what": "Step 2: Add One String: Add one melody note (usually on the 2nd string) to the start of each chord, then continue with the thumb slap and bass note pattern."
-    },
-    {
-     "step": "Practice goals",
-     "from": 400,
-     "to": 423,
-     "what": "Step 3: Thumb-Slap & PIMA: Pluck the full chord (4 strings) on beat 1, followed by the slap on beat 2, a bass note on beat 3, and another slap on beat 4."
     }
    ]
   },
@@ -2588,12 +1978,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 427,
      "to": 480,
      "what": "Kick, snare and fretting hand together in one percussive riff."
-    },
-    {
-     "step": "Practice goals",
-     "from": 447,
-     "to": 480,
-     "what": "The Billie Jean Exercise: Combine left-hand hammer-ons for the bassline with right-hand kick and snare hits. Start at 60 BPM and increase in 5-10 BPM increments."
     }
    ]
   },
@@ -2613,12 +1997,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 342,
      "to": 358,
      "what": "Basic Slap: Alternating a thumb pluck on the 5th string (3rd fret) with a thumb slap across the strings. Play for 4 bars."
-    },
-    {
-     "step": "Practice goals",
-     "from": 390,
-     "to": 406,
-     "what": "Alternating Bass Slap: Alternating plucks between the 5th and 6th strings (both 3rd fret), each followed by a slap."
     },
     {
      "step": "Practice goals",
@@ -2769,12 +2147,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "teacher": "Paul Davids",
    "parts": [
     {
-     "step": "1 · Drop D",
-     "from": 355,
-     "to": 405,
-     "what": "An open tuning arrangement played slowly: bass, chords and melody."
-    },
-    {
      "step": "Practice goals",
      "from": 33,
      "to": 56,
@@ -2790,22 +2162,10 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "teacher": "Marco Cirillo",
    "parts": [
     {
-     "step": "1 · Simple harmony, singing top",
-     "from": 416,
-     "to": 446,
-     "what": "Moving smoothly between the picking pattern and the melody."
-    },
-    {
      "step": "Practice goals",
      "from": 138,
      "to": 163,
      "what": "The Basic Fingerpicking Pattern: Play the Am chord using the P-i-m-i-a-i-m-i pattern. Focus on assigning one finger per string and keeping the timing even."
-    },
-    {
-     "step": "Practice goals",
-     "from": 306,
-     "to": 342,
-     "what": "Full Chord Progression Drill: Play the full progression (Am, Dm, G, C, Fmaj7, Dm, Esus4, E) using the fingerpicking pattern twice per chord."
     },
     {
      "step": "Practice goals",
@@ -2821,28 +2181,10 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "teacher": "Marco Cirillo",
    "parts": [
     {
-     "step": "2 · Dynamics and space",
-     "from": 262,
-     "to": 321,
-     "what": "Simple building blocks over a backing track, sounding like a finished piece."
-    },
-    {
      "step": "Practice goals",
      "from": 16,
      "to": 41,
      "what": "Basic Alternating Pattern: Alternate index finger on the B string and middle finger on the high E string. Practice as 16th notes (4 notes per beat)."
-    },
-    {
-     "step": "Practice goals",
-     "from": 76,
-     "to": 93,
-     "what": "Two-Measure Melodic Pattern: Play the alternating pattern while fretting the 8th fret (G) and 7th fret (F#) on the B string."
-    },
-    {
-     "step": "Practice goals",
-     "from": 159,
-     "to": 180,
-     "what": "Adding Bass Notes: Combine the melodic pattern with bass notes on the 1st beat of each measure (E, D, C)."
     }
    ]
   },
@@ -2889,12 +2231,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 584,
      "to": 665,
      "what": "The Two-Cut Method: Play the main note, perform a quick cut with the 3rd finger, then immediately perform a second cut by briefly lifting the 1st finger."
-    },
-    {
-     "step": "Practice goals",
-     "from": 542,
-     "to": 580,
-     "what": "Scale Roll Practice: Practice playing a major scale (D major shown), performing a long roll on every note of the scale except the open strings. Go up and then back down."
     }
    ]
   },
@@ -2935,12 +2271,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "teacher": "GtrWorkShp",
    "parts": [
     {
-     "step": "2 · Rolls and triplets",
-     "from": 625,
-     "to": 719,
-     "what": "Tony McManus plays a Celtic arrangement slowly, both hands on screen."
-    },
-    {
      "step": "Practice goals",
      "from": 357,
      "to": 372,
@@ -2955,12 +2285,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "title": "The Perfect Fingerpicking Guitar Exercise For a FIVE MINUTE Practice!",
    "teacher": "Marco Cirillo",
    "parts": [
-    {
-     "step": "1 · The plan",
-     "from": 416,
-     "to": 446,
-     "what": "The whole piece played through: arpeggios and melody together."
-    },
     {
      "step": "Practice goals",
      "from": 138,
@@ -2980,12 +2304,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "title": "The LEGENDARY picking pattern - 'Travis Picking'",
    "teacher": "Paul Davids",
    "parts": [
-    {
-     "step": "1 · The plan",
-     "from": 306,
-     "to": 360,
-     "what": "The full pattern with melody, hammer-ons and slaps: a clear goal to build towards."
-    },
     {
      "step": "Practice goals",
      "from": 18,
@@ -3012,12 +2330,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "teacher": "Marco Cirillo",
    "parts": [
     {
-     "step": "1 · The plan",
-     "from": 261,
-     "to": 321,
-     "what": "From a simple exercise to a finished performance over a backing track."
-    },
-    {
      "step": "Practice goals",
      "from": 16,
      "to": 41,
@@ -3028,12 +2340,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 42,
      "to": 125,
      "what": "Adding Melody Notes: Keep the high E string open. Use the index finger to play fretted notes on the B string (8th and 7th frets) while maintaining the alternating…"
-    },
-    {
-     "step": "Practice goals",
-     "from": 159,
-     "to": 208,
-     "what": "Adding Bass and Percussion: Add bass notes on the low E and A strings on beat 1, and a percussive 'slap' on beats 2 and 4."
     }
    ]
   }
@@ -3049,12 +2355,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 172,
      "to": 238,
      "what": "Chord inversions for ambient swells: the same chord in a new place on the neck, a new colour."
-    },
-    {
-     "step": "Practice goals",
-     "from": 494,
-     "to": 509,
-     "what": "Partial Chord Swell Progression: Practice the Em - D - G - Cadd9 progression using only two-note voicings."
     },
     {
      "step": "Practice goals",
@@ -3110,22 +2410,10 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "teacher": "Marco Cirillo",
    "parts": [
     {
-     "step": "1 · The colours",
-     "from": 0,
-     "to": 75,
-     "what": "The finished piece first: lush, open chords with every trick in the lesson."
-    },
-    {
      "step": "Practice goals",
      "from": 154,
      "to": 230,
      "what": "Section A Intro Chords: Play the basic chord progression: F#m7, G#m7, and C#m9. Focus on clean fingerpicking and letting the notes ring."
-    },
-    {
-     "step": "Practice goals",
-     "from": 358,
-     "to": 375,
-     "what": "Section A Rhythmic Progression: Play the Section A progression with thumb slaps on beats 2 and 4. Use the thumb for bass notes and fingers for the higher strings."
     },
     {
      "step": "Practice goals",
@@ -3160,12 +2448,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "teacher": "Signals Music Studio",
    "parts": [
     {
-     "step": "2 · Open strings",
-     "from": 469,
-     "to": 495,
-     "what": "Minor add9 arpeggios in a real progression, the open, ringing sound of Plini-style prog."
-    },
-    {
      "step": "Practice goals",
      "from": 99,
      "to": 145,
@@ -3192,12 +2474,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "title": "This One Exercise Will LEVEL UP Your LEGATO Playing - TOM QUAYLE",
    "teacher": "Tom Quayle",
    "parts": [
-    {
-     "step": "1 · Runs into long notes",
-     "from": 163,
-     "to": 230,
-     "what": "Why legato drifts out of time (no pick to keep the beat) and the rhythm exercise that fixes it."
-    },
     {
      "step": "Practice goals",
      "from": 381,
@@ -3282,12 +2558,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "teacher": "fretjam",
    "parts": [
     {
-     "step": "2 · Shapes across the neck",
-     "from": 304,
-     "to": 470,
-     "what": "The same hexatonic shapes giving Lydian, Dorian and other mode colours."
-    },
-    {
      "step": "Practice goals",
      "from": 97,
      "to": 153,
@@ -3305,12 +2575,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 101,
      "to": 143,
      "what": "Plini moves the root under a pentatonic shape you know, and the mood changes completely."
-    },
-    {
-     "step": "Practice goals",
-     "from": 217,
-     "to": 233,
-     "what": "A Minor Pentatonic over F: Play the A minor pentatonic shape over an F Major 7 chord. This highlights the Major 7th and the 9th of the F chord."
     }
    ]
   },
@@ -3387,12 +2651,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "teacher": "Sarah Longfield",
    "parts": [
     {
-     "step": "2 · Flourishes",
-     "from": 348,
-     "to": 388,
-     "what": "A full solo at speed over a backing track: tapping, harmonics and flourishes together."
-    },
-    {
      "step": "Practice goals",
      "from": 57,
      "to": 73,
@@ -3411,12 +2669,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "title": "Odd Meter Tapping Lesson with @Skillshare !",
    "teacher": "Sarah Longfield",
    "parts": [
-    {
-     "step": "1 · Tap the chord tones",
-     "from": 4,
-     "to": 31,
-     "what": "The tapping lick at full speed: the sound you're aiming for."
-    },
     {
      "step": "Practice goals",
      "from": 143,
@@ -3443,12 +2695,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 48,
      "to": 100,
      "what": "Counting 3 against 4, heard and seen: the simplest way into polymeter."
-    },
-    {
-     "step": "Practice goals",
-     "from": 435,
-     "to": 455,
-     "what": "7/8 Metal Riff over 4/4: Play a heavy riff in 7/8 while the drums maintain a steady 4/4 pulse on the hi-hat/snare. The kick drum should follow the guitar's 7/8 pattern."
     }
    ]
   },
@@ -3481,12 +2727,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 54,
      "to": 138,
      "what": "Splitting a bar into uneven groups (3+3+2 and so on), clapped and shown."
-    },
-    {
-     "step": "Practice goals",
-     "from": 409,
-     "to": 430,
-     "what": "3+5 Rhythmic Subdivision: Play the tapping riff with a 3+5 subdivision. This creates a longer 'lopsided' feel within the bar."
     }
    ]
   }
@@ -3502,12 +2742,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 288,
      "to": 388,
      "what": "How to split odd rhythms into groups, the basis of syncopated djent riffs."
-    },
-    {
-     "step": "Practice goals",
-     "from": 582,
-     "to": 617,
-     "what": "The 'Future' Riff: Play the full syncopated riff combining power chords and single notes in a 7+7+7+9 pattern. Use heavy palm muting on the open strings."
     }
    ]
   },
@@ -3579,12 +2813,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 99,
      "to": 195,
      "what": "Pink Floyd 'Dogs' Analysis: Play the melodic phrase from 'Dogs' and observe how it moves from Dm to C. Practice the bends and the slow release to match the vocal quality."
-    },
-    {
-     "step": "Practice goals",
-     "from": 605,
-     "to": 640,
-     "what": "Motif Displacement: Take the same rhythmic motif from the previous drill and move it up the E minor diagonal pentatonic scale."
     }
    ]
   },
@@ -3593,12 +2821,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "title": "Plini Shows You How to Solo Over Prog Chord Progressions",
    "teacher": "Guitar World",
    "parts": [
-    {
-     "step": "3 · The arc",
-     "from": 210,
-     "to": 288,
-     "what": "Plini turns a plain run of notes into a vocal melody with slides and bends."
-    },
     {
      "step": "Practice goals",
      "from": 148,
@@ -3620,12 +2842,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "title": "Lydian + 7/4 = Writing Dreamy Instrumental Prog Rock [RIFFING WITH MODES #4]",
    "teacher": "Signals Music Studio",
    "parts": [
-    {
-     "step": "2 · Building it",
-     "from": 1161,
-     "to": 1305,
-     "what": "A finished prog instrumental (Lydian, 7/4) with tab on screen: hear how the ideas fit together."
-    },
     {
      "step": "Practice goals",
      "from": 160,
@@ -3686,12 +2902,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "teacher": "Harry's Guitar",
    "parts": [
     {
-     "step": "2 · Chords in open G",
-     "from": 446,
-     "to": 522,
-     "what": "Papakolea slowly from start to end with tabs, in Taro Patch tuning."
-    },
-    {
      "step": "Practice goals",
      "from": 70,
      "to": 105,
@@ -3742,12 +2952,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 222,
      "to": 253,
      "what": "The Alternating Bass: Maintain a steady 4/4 rhythm with the thumb, alternating between the 5th and 4th strings, then switching to the 6th and 4th strings."
-    },
-    {
-     "step": "Practice goals",
-     "from": 373,
-     "to": 428,
-     "what": "Slack Key Scale Exercise: Play the alternating bass (5-4-5-4) while moving through melody positions on the 3rd and 1st strings."
     }
    ]
   },
@@ -3756,12 +2960,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "title": "This Beautiful Hawaiian Melody Will Make You Happy!",
    "teacher": "Marco Cirillo",
    "parts": [
-    {
-     "step": "1 · The pattern",
-     "from": 0,
-     "to": 42,
-     "what": "A Hawaiian-style melody over the alternating thumb: the sound you're after."
-    },
     {
      "step": "Practice goals",
      "from": 96,
@@ -3782,28 +2980,10 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "teacher": "Feedback Guitar Academy",
    "parts": [
     {
-     "step": "1 · The pattern",
-     "from": 53,
-     "to": 114,
-     "what": "The alternating bass pattern the rest of this guided practice builds on."
-    },
-    {
-     "step": "Practice goals",
-     "from": 246,
-     "to": 397,
-     "what": "Bass with Heavy Chuck: Add a heavier 'chuck' sound by hitting two strings on the backbeat while maintaining the alternating bass."
-    },
-    {
      "step": "Practice goals",
      "from": 445,
      "to": 596,
      "what": "Bass with Single Finger Pluck: Pluck the top three strings of the A chord on beat 1 of every other measure while keeping the bass going."
-    },
-    {
-     "step": "Practice goals",
-     "from": 632,
-     "to": 786,
-     "what": "Bass with Triple Finger Pluck: Pluck the top strings on beats 1, 2, and 3 of every other measure, challenging the thumb's independence."
     }
    ]
   }
@@ -3815,28 +2995,10 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "teacher": "Harry's Guitar",
    "parts": [
     {
-     "step": "1 · To and from the open strings",
-     "from": 377,
-     "to": 492,
-     "what": "Six hammer-on and pull-off licks, close up with tabs."
-    },
-    {
      "step": "Practice goals",
      "from": 49,
      "to": 73,
      "what": "The Engine (Alternating Bass): Establish a steady 1-2 rhythm with the thumb alternating between the 5th and 4th strings in Open G tuning."
-    },
-    {
-     "step": "Practice goals",
-     "from": 424,
-     "to": 439,
-     "what": "Lick #3 (The X Pattern): A cross-string pattern moving from the 2nd fret to the 5th fret and back."
-    },
-    {
-     "step": "Practice goals",
-     "from": 457,
-     "to": 472,
-     "what": "Lick #5 (The L Shape): An asymmetrical pattern starting on the 5th fret then moving to the 2nd fret twice."
     }
    ]
   },
@@ -3865,28 +3027,10 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "teacher": "guitarlesson",
    "parts": [
     {
-     "step": "1 · To and from the open strings",
-     "from": 392,
-     "to": 474,
-     "what": "Patrick Landeza plays the melody of Kahuku slowly: slides and hammer-ons close up."
-    },
-    {
-     "step": "Practice goals",
-     "from": 105,
-     "to": 133,
-     "what": "Slack Key Scale: Play the G major scale in thirds along the B and high D strings. Focus on the sliding motion between positions."
-    },
-    {
      "step": "Practice goals",
      "from": 135,
      "to": 218,
      "what": "Basic Slack Key Chords: Practice transitioning between the open G, the barred C at the 5th fret, and the D7 chord shape."
-    },
-    {
-     "step": "Practice goals",
-     "from": 490,
-     "to": 510,
-     "what": "The Hawaiian Vamp: Practice the standard turnaround vamp using a hammer-on/slide ornament on the 2nd string."
     }
    ]
   }
@@ -4056,28 +3200,10 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "teacher": "guitarlesson",
    "parts": [
     {
-     "step": "1 · Slides into notes",
-     "from": 390,
-     "to": 474,
-     "what": "The Kahuku melody slowly: how the slides make it sing."
-    },
-    {
-     "step": "Practice goals",
-     "from": 105,
-     "to": 133,
-     "what": "Slack Key Scale: Play the Slack Key scale in thirds, sliding between positions as demonstrated. Focus on clean transitions and letting the notes ring."
-    },
-    {
      "step": "Practice goals",
      "from": 135,
      "to": 218,
      "what": "Basic Slack Key Chords: Practice switching between the G, C, and D7 chords in Open G tuning. Pay attention to the different fingerings shown for the same chord."
-    },
-    {
-     "step": "Practice goals",
-     "from": 490,
-     "to": 510,
-     "what": "Hawaiian Vamp with Slide: Play the D7 to G transition (vamp) including the hammer-on/slide ornament on the second string."
     }
    ]
   }
@@ -4088,12 +3214,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "title": "Jeff Peterson Teaches Slack Key Guitar: Koke'e in C Wahine Tuning Part 1 for Free Lessons",
    "teacher": "JeffPetersonGuitar",
    "parts": [
-    {
-     "step": "2 · New shapes",
-     "from": 0,
-     "to": 170,
-     "what": "Jeff Peterson plays Koke'e in C Wahine: hear the tuning's sound first."
-    },
     {
      "step": "Practice goals",
      "from": 278,
@@ -4136,12 +3256,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 388,
      "to": 460,
      "what": "Hope Melody Section: Play the melody over the steady bassline."
-    },
-    {
-     "step": "Practice goals",
-     "from": 545,
-     "to": 580,
-     "what": "Bluesy Pentatonic Fills: Incorporate C major pentatonic (A minor pentatonic) shapes."
     }
    ]
   },
@@ -4150,12 +3264,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "title": "Jeff Peterson Teaches the Slack Key Song Ka Manu",
    "teacher": "JeffPetersonGuitar",
    "parts": [
-    {
-     "step": "1 · Tuning C Wahine",
-     "from": 90,
-     "to": 127,
-     "what": "A full piece in Wahine tuning: the major 7th sound."
-    },
     {
      "step": "Practice goals",
      "from": 302,
@@ -4177,18 +3285,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "title": "KAHUKU Hawaiian Slack Key Guitar Lessons by Patrick Landeza,",
    "teacher": "guitarlesson",
    "parts": [
-    {
-     "step": "1 · From song to slack key",
-     "from": 392,
-     "to": 474,
-     "what": "A Hawaiian melody slowly, before the bass is added."
-    },
-    {
-     "step": "Practice goals",
-     "from": 105,
-     "to": 133,
-     "what": "Slack Key Scale: Play the basic slack key scale in thirds. Focus on clean slides between the positions."
-    },
     {
      "step": "Practice goals",
      "from": 135,
@@ -4222,12 +3318,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "teacher": "Curtis Kamiya",
    "parts": [
     {
-     "step": "1 · From song to slack key",
-     "from": 373,
-     "to": 428,
-     "what": "Tuning, picking and melody combined in one beginner piece."
-    },
-    {
      "step": "Practice goals",
      "from": 55,
      "to": 125,
@@ -4253,19 +3343,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 225,
      "to": 311,
      "what": "The vamp from Hi'ilawe, very slowly."
-    }
-   ]
-  },
-  {
-   "id": "0Z4E3O2Xoiw",
-   "title": "\"Ku'u Lei Wawpuhi Melemele\" from Keola Beamer's Homespun lesson The Art of Hawaiian Slack Key Guitar",
-   "teacher": "Performances moving to Homespun Music Instruction!",
-   "parts": [
-    {
-     "step": "1 · Listening",
-     "from": 13,
-     "to": 159,
-     "what": "Keola Beamer plays a full piece: listen for his touch and timing."
     }
    ]
   }
@@ -4303,19 +3380,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    ]
   },
   {
-   "id": "DdVkSxZ52eE",
-   "title": "How to Play Funk Guitar for Beginners — Start with This Classic Chord!",
-   "teacher": "Marty Music",
-   "parts": [
-    {
-     "step": "1 · Down-up in sixteenths",
-     "from": 295,
-     "to": 340,
-     "what": "The motor: the strumming hand never stops; the fretting hand decides what sounds."
-    }
-   ]
-  },
-  {
    "id": "jTo1B7ceIWo",
    "title": "Cory Wong Lesson: Funk Rhythm Guitar",
    "teacher": "Guitarist",
@@ -4325,24 +3389,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 42,
      "to": 102,
      "what": "Cory Wong on the motor: sixteenths decide which strokes go down and which go up."
-    },
-    {
-     "step": "Practice goals",
-     "from": 103,
-     "to": 140,
-     "what": "The 16th Note Motor: Maintain a constant 16th-note down-up motion with the right hand while using the left hand to mute and unmute a chord to create rhythmic patterns."
-    },
-    {
-     "step": "Practice goals",
-     "from": 482,
-     "to": 498,
-     "what": "Metronome Accountability - Level 1: Practice a funk rhythm with the metronome clicking on every quarter note (120 BPM). Focus on hitting exactly with the click."
-    },
-    {
-     "step": "Practice goals",
-     "from": 548,
-     "to": 568,
-     "what": "Metronome Accountability - Level 2: Reduce metronome feedback by setting it to 60 BPM, treating the clicks as beats 2 and 4. Maintain the 120 BPM feel internally."
     }
    ]
   }
@@ -4521,18 +3567,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
     },
     {
      "step": "Practice goals",
-     "from": 103,
-     "to": 140,
-     "what": "16th Note Motor Basics: Keep the right hand moving in constant 16th notes."
-    },
-    {
-     "step": "Practice goals",
-     "from": 482,
-     "to": 523,
-     "what": "Metronome Accountability - Level 1: Set the metronome to 120 BPM with a click on every quarter note."
-    },
-    {
-     "step": "Practice goals",
      "from": 548,
      "to": 569,
      "what": "Metronome Accountability - Level 2: Set the metronome to 60 BPM, treating the clicks as beats 2 and 4 (snare hits)."
@@ -4653,12 +3687,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "teacher": "Alex Farran Guitar",
    "parts": [
     {
-     "step": "2 · Where they go",
-     "from": 611,
-     "to": 789,
-     "what": "The same soul double stops found in every part of the neck."
-    },
-    {
      "step": "Practice goals",
      "from": 134,
      "to": 187,
@@ -4693,18 +3721,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
     },
     {
      "step": "Practice goals",
-     "from": 103,
-     "to": 140,
-     "what": "16th Note Motor Exercise: Keep the right hand moving in constant 16th notes. Practice hitting specific subdivisions while keeping the motion fluid and consistent."
-    },
-    {
-     "step": "Practice goals",
-     "from": 482,
-     "to": 498,
-     "what": "Quarter Note Accountability: Play a funk rhythm with the metronome clicking on every quarter note (1, 2, 3, 4)."
-    },
-    {
-     "step": "Practice goals",
      "from": 548,
      "to": 568,
      "what": "Half Accountability (2 and 4): Set the metronome to 60 BPM but treat the clicks as beats 2 and 4 of a 120 BPM groove."
@@ -4717,28 +3733,10 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "teacher": "Paul Davids",
    "parts": [
     {
-     "step": "2 · Space",
-     "from": 305,
-     "to": 379,
-     "what": "All the layers together: a full funk groove to aim for."
-    },
-    {
      "step": "Practice goals",
      "from": 12,
      "to": 35,
      "what": "The Downbeat and Stabs: Play an E minor chord on beat 1. Then add a high 'stab' on beat 2. Focus on the contrast between the low root and the high punchy notes."
-    },
-    {
-     "step": "Practice goals",
-     "from": 40,
-     "to": 60,
-     "what": "Ghost Note Layering: Keep a constant 16th note strumming motion. Mute the strings with your fretting hand to create percussive 'ghost notes' between the accented chords."
-    },
-    {
-     "step": "Practice goals",
-     "from": 227,
-     "to": 270,
-     "what": "The Full Groove with Fills: Combine the Em7 and A7 chords with the syncopated rhythm and the melodic single-line fills."
     }
    ]
   }
@@ -4781,28 +3779,10 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "teacher": "Guitarist",
    "parts": [
     {
-     "step": "2 · Rhythm first",
-     "from": 103,
-     "to": 195,
-     "what": "The picking hand stays the same while the fretting hand changes the rhythm."
-    },
-    {
-     "step": "Practice goals",
-     "from": 482,
-     "to": 498,
-     "what": "Metronome Accountability - Level 1: Set the metronome to 120 BPM with a click on every quarter note."
-    },
-    {
      "step": "Practice goals",
      "from": 548,
      "to": 568,
      "what": "Metronome Accountability - Level 2: Keep the tempo at 120 BPM but set the metronome to 60 BPM (clicks on beats 2 and 4 only)."
-    },
-    {
-     "step": "Practice goals",
-     "from": 594,
-     "to": 612,
-     "what": "Metronome Accountability - Level 3: Keep the tempo at 120 BPM but set the metronome to 30 BPM (one click every measure, e.g., on beat 4)."
     }
    ]
   },
@@ -4816,12 +3796,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 233,
      "to": 288,
      "what": "Intervals and inversions as a map for R&B fills."
-    },
-    {
-     "step": "Practice goals",
-     "from": 190,
-     "to": 208,
-     "what": "E Major Pentatonic Double Stops: Play through the E major pentatonic scale using double stops (3rds and 4ths) along the neck."
     }
    ]
   }
@@ -4832,12 +3806,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "title": "How everyone can play the FUNK! (beginner to PRO)",
    "teacher": "Paul Davids",
    "parts": [
-    {
-     "step": "2 · Variation",
-     "from": 305,
-     "to": 379,
-     "what": "Seven layers combined: a simple note grown into a full groove."
-    },
     {
      "step": "Practice goals",
      "from": 38,
@@ -4857,12 +3825,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "title": "Funk Guitar Strumming Technique & Mechanics: Funk Guitar Lesson Grade 6 part 2",
    "teacher": "JustinGuitar",
    "parts": [
-    {
-     "step": "1 · The recipe",
-     "from": 458,
-     "to": 518,
-     "what": "The circular pick path and loose grip, close up and slowed down."
-    },
     {
      "step": "Practice goals",
      "from": 184,
@@ -4896,18 +3858,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
     },
     {
      "step": "Practice goals",
-     "from": 103,
-     "to": 140,
-     "what": "The 16th Note Motor: Keep the right hand moving in constant 16th notes (down-up-down-up)."
-    },
-    {
-     "step": "Practice goals",
-     "from": 482,
-     "to": 498,
-     "what": "Metronome Accountability - Level 1: Play a funk rhythm with the metronome clicking on every quarter note (1, 2, 3, 4). Focus on being perfectly 'on' the click."
-    },
-    {
-     "step": "Practice goals",
      "from": 548,
      "to": 568,
      "what": "Metronome Accountability - Level 2: Set the metronome to half the tempo (60 BPM) but keep playing at 120 BPM. Treat the clicks as beats 2 and 4 (the snare)."
@@ -4921,12 +3871,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "title": "How To Play Lofi/Neo Soul (in a few simple steps)",
    "teacher": "Paul Davids",
    "parts": [
-    {
-     "step": "2 · Smooth moves",
-     "from": 239,
-     "to": 270,
-     "what": "Lush chords with the melody inside them: the goal sound."
-    },
     {
      "step": "Practice goals",
      "from": 97,
@@ -5066,19 +4010,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    ]
   },
   {
-   "id": "y58kKoiEjQQ",
-   "title": "How to Turn ANY Chord Progression into NEO SOUL",
-   "teacher": "Eric Assarsson",
-   "parts": [
-    {
-     "step": "1 · Slide into the target",
-     "from": 535,
-     "to": 573,
-     "what": "A full progression with sliding double stops and melodies."
-    }
-   ]
-  },
-  {
    "id": "wTybpiiLWfE",
    "title": "Killin Neo-Soul R&B Doublestop Guitar Licks - Lesson",
    "teacher": "Be_RedMusic",
@@ -5100,35 +4031,10 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
  ],
  "n4-triads": [
   {
-   "id": "6njOa0L1jCQ",
-   "title": "Mateus Asato Guitar Techniques Lesson | BukaIlmu",
-   "teacher": "Bukalapak",
-   "parts": [
-    {
-     "step": "1 · Passing triads",
-     "from": 288,
-     "to": 386,
-     "what": "Mateus Asato-style rhythm and lead at once, with triads and slaps."
-    },
-    {
-     "step": "Practice goals",
-     "from": 503,
-     "to": 522,
-     "what": "Horizontal Pentatonic Connection: Play the minor pentatonic scale horizontally across the neck, sliding between positions to create a fluid line rather than staying in…"
-    }
-   ]
-  },
-  {
    "id": "NOafJBXYtL4",
    "title": "Learn to Play Funk Guitar with a Triad Movement RARELY Taught Online! [for ALL Levels]",
    "teacher": "Kerry \"2 Smooth\" Marshall",
    "parts": [
-    {
-     "step": "1 · Passing triads",
-     "from": 381,
-     "to": 431,
-     "what": "Main chords with triad fills between them, the whole sequence."
-    },
     {
      "step": "Practice goals",
      "from": 71,
@@ -5195,12 +4101,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "teacher": "Marco Cirillo",
    "parts": [
     {
-     "step": "1 · The notes",
-     "from": 5,
-     "to": 50,
-     "what": "Four neo-soul licks played first, bluesy to jazzy."
-    },
-    {
      "step": "Practice goals",
      "from": 179,
      "to": 221,
@@ -5247,31 +4147,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
   }
  ],
  "n6-feel": [
-  {
-   "id": "8Xp8sHotqzU",
-   "title": "How To Play Lofi/Neo Soul (in a few simple steps)",
-   "teacher": "Paul Davids",
-   "parts": [
-    {
-     "step": "1 · Swung sixteenths",
-     "from": 239,
-     "to": 270,
-     "what": "Chords and melody together with a lazy neo-soul feel."
-    },
-    {
-     "step": "Practice goals",
-     "from": 13,
-     "to": 41,
-     "what": "Basic Progression to 7th Chords: Play the progression Em - C - D - G. Then, upgrade them to Em7 - Cmaj7 - D7 - Gmaj7."
-    },
-    {
-     "step": "Practice goals",
-     "from": 102,
-     "to": 123,
-     "what": "The 3-Semitone Slide Trick: When playing a diminished chord (acting as a dominant), you can slide the entire shape up or down by 3 frets (a minor third) to maintain the…"
-    }
-   ]
-  },
   {
    "id": "SfWvpVU7Z8g",
    "title": "Beautiful Neo-Soul/Instagram Chords on Guitar",
@@ -5342,75 +4217,19 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "what": "Dmin9 R&B Progression: A classic 2-5-1 style progression using Dmin9, G11, G, and Emin7. Focus on the 'inner voice' movement on the B string from the 1st fret to open."
     }
    ]
-  },
-  {
-   "id": "BAeG5EQ0WSo",
-   "title": "Learn this One Song to Get Started in R&B / Neo Soul Guitar",
-   "teacher": "Kerry \"2 Smooth\" Marshall",
-   "parts": [
-    {
-     "step": "2 · As a part",
-     "from": 84,
-     "to": 128,
-     "what": "A full R&B progression with chord diagrams on screen."
-    }
-   ]
   }
  ],
  "n8-part": [
-  {
-   "id": "8Xp8sHotqzU",
-   "title": "How To Play Lofi/Neo Soul (in a few simple steps)",
-   "teacher": "Paul Davids",
-   "parts": [
-    {
-     "step": "1 · The recipe",
-     "from": 239,
-     "to": 270,
-     "what": "The finished version with chords and melody together: the goal."
-    },
-    {
-     "step": "Practice goals",
-     "from": 58,
-     "to": 85,
-     "what": "Drop-2 Voicings with Embellishments: Play the same progression using drop-2 voicings on the middle strings."
-    },
-    {
-     "step": "Practice goals",
-     "from": 105,
-     "to": 123,
-     "what": "The 3-Semitone Slide Trick: Use a diminished shape (representing a 7b9 chord) and slide it up 3 semitones to create tension and resolution."
-    }
-   ]
-  },
   {
    "id": "YA5d_1AeYT0",
    "title": "Neo Soul Guitar Techniques and Flourishes with Jack Gardiner | Free lesson",
    "teacher": "Musicisum",
    "parts": [
     {
-     "step": "1 · The recipe",
-     "from": 272,
-     "to": 303,
-     "what": "Jack Gardiner's flourishes, the small touches that make a neo-soul part."
-    },
-    {
      "step": "Practice goals",
      "from": 38,
      "to": 88,
      "what": "The Gospel Flick (E Minor 9): Play an Em9 chord shape at the 12th fret and use hammer-ons and pull-offs from the pentatonic/Dorian scale to create a flurry of notes…"
-    },
-    {
-     "step": "Practice goals",
-     "from": 203,
-     "to": 303,
-     "what": "Diatonic Flourish Scale: Move through the C major diatonic scale using 7th chord shapes (Cmaj7, Dm7, Em7, etc.) and apply the 'gospel flick' flourishes to each shape."
-    },
-    {
-     "step": "Practice goals",
-     "from": 372,
-     "to": 399,
-     "what": "Hybrid Picking Bass/Chord Separation: Play a C7 based groove using the pick for the bass line and the middle, ring, and pinky fingers for the upper chord structure to…"
     }
    ]
   },
@@ -5467,31 +4286,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    ]
   },
   {
-   "id": "-y9VqtWzUf0",
-   "title": "Reggae Rhythm Guitar Lesson - How to Play Reggae on Guitar with Steve Golding",
-   "teacher": "Guitar Control",
-   "parts": [
-    {
-     "step": "1 · The chop",
-     "from": 163,
-     "to": 188,
-     "what": "The modern skank: where it lands and how percussive it is."
-    },
-    {
-     "step": "Practice goals",
-     "from": 91,
-     "to": 117,
-     "what": "Mento Strum: Play a C-G-D progression using a rolling finger-style strum without a pick, emphasizing the syncopation."
-    },
-    {
-     "step": "Practice goals",
-     "from": 126,
-     "to": 143,
-     "what": "Ska Strum: Play the same C-G-D progression with a fast, double-upstroke 'skank' on the off-beats."
-    }
-   ]
-  },
-  {
    "id": "h3-q8v3xbxU",
    "title": "How To \"Double Skank\" - Reggae Music Guitar Lesson",
    "teacher": "Billy DeCristofano",
@@ -5543,12 +4337,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "teacher": "Art of Reggae",
    "parts": [
     {
-     "step": "2 · The space",
-     "from": 400,
-     "to": 500,
-     "what": "Straight versus swung reggae feel, side by side."
-    },
-    {
      "step": "Practice goals",
      "from": 277,
      "to": 323,
@@ -5559,12 +4347,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 335,
      "to": 351,
      "what": "The Double Chop (Chicky-Chicky): Play a downstroke followed by a quick upstroke on beats 2 and 4. Keep the motion tight and rhythmic."
-    },
-    {
-     "step": "Practice goals",
-     "from": 370,
-     "to": 395,
-     "what": "The Stuck Line: Play a muted single-note line that doubles the bass part. Use palm muting for a percussive 'stuck' sound."
     }
    ]
   },
@@ -5590,12 +4372,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 353,
      "to": 384,
      "what": "The 'Shuck' (Down-Up Strum): Play a quick down-up strum on beats 2 and 4. Press the strings down on the downstroke and release them on the upstroke to keep it percussive."
-    },
-    {
-     "step": "Practice goals",
-     "from": 445,
-     "to": 468,
-     "what": "Muted Percussive Strum: Rest your fingers lightly over the strings without pressing down to create a purely percussive 'chug' sound on beats 2 and 4."
     }
    ]
   }
@@ -5645,80 +4421,15 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "teacher": "Art of Reggae",
    "parts": [
     {
-     "step": "2 · Steppers",
-     "from": 400,
-     "to": 503,
-     "what": "How the guitar sits with the organ bubble, straight and swung."
-    },
-    {
      "step": "Practice goals",
      "from": 277,
      "to": 308,
      "what": "Single Chop Progression: Play an A major to G major barre chord progression in 4/4 time using single downstrokes."
-    },
-    {
-     "step": "Practice goals",
-     "from": 335,
-     "to": 351,
-     "what": "Double Chop (Chicky-Chicky): Using the same A major to G major progression, apply a down-up 'double chop' motion. Focus on the rhythmic 'chicky' sound."
-    },
-    {
-     "step": "Practice goals",
-     "from": 370,
-     "to": 395,
-     "what": "The Stuck Line: Play a muted single-note line that follows the bass. Use palm muting to keep the notes percussive and tight."
-    }
-   ]
-  }
- ],
- "r4-picking": [
-  {
-   "id": "ml_TBDnYldo",
-   "title": "REGGAE GUITAR LESSON: the Stuck Line - doubling the bass line |Excerpt from lesson 7",
-   "teacher": "Art of Reggae",
-   "parts": [
-    {
-     "step": "1 · Find the bass line",
-     "from": 158,
-     "to": 294,
-     "what": "The guitar doubling the bass line, heard with different pickups."
-    }
-   ]
-  },
-  {
-   "id": "8f73TICkFKE",
-   "title": "How To Play Reggae Guitar with TUFF LION  |  much more at ArtofReggae.com",
-   "teacher": "Art of Reggae",
-   "parts": [
-    {
-     "step": "2 · Muted and short",
-     "from": 370,
-     "to": 395,
-     "what": "The muted, percussive picked line that doubles the bass."
-    },
-    {
-     "step": "Practice goals",
-     "from": 277,
-     "to": 351,
-     "what": "Single vs Double Chop: Practice the single downstroke chop (skank) on beats 2 and 4, then transition to the double chop (down-up) to create a 'chicky' rhythm."
     }
    ]
   }
  ],
  "r5-dub": [
-  {
-   "id": "8vi65Tc5R2Y",
-   "title": "Reggae Effects Part 3 - How to use delay in reggae",
-   "teacher": "How To Play Reggae",
-   "parts": [
-    {
-     "step": "1 · The delay",
-     "from": 76,
-     "to": 108,
-     "what": "Setting the delay to the song's tempo, the heart of the dub sound."
-    }
-   ]
-  },
   {
    "id": "h3-q8v3xbxU",
    "title": "How To \"Double Skank\" - Reggae Music Guitar Lesson",
@@ -5729,12 +4440,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 80,
      "to": 119,
      "what": "The muted double skank, the rhythm the echoes bounce off."
-    },
-    {
-     "step": "Practice goals",
-     "from": 128,
-     "to": 163,
-     "what": "Double Skank with Chords: Incorporate the B minor barre chord."
     }
    ]
   }
@@ -5750,12 +4455,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 177,
      "to": 225,
      "what": "Acoustic reggae strum step by step, with tab."
-    },
-    {
-     "step": "Practice goals",
-     "from": 297,
-     "to": 324,
-     "what": "Simplified Reggae Rhythm: A simplified version for beginners: focus on the bass notes and the staccato up-strums without the complex rake."
     }
    ]
   },
@@ -5775,12 +4474,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
      "from": 294,
      "to": 324,
      "what": "A Major to G Major in 4/4: Practice the 'single chop' technique by playing an A Major chord followed by a G Major chord in 4/4 time, focusing on modulating the pressure…"
-    },
-    {
-     "step": "Practice goals",
-     "from": 547,
-     "to": 584,
-     "what": "C Minor to Bb Major with Slurs: Practice the 'slurs' technique by playing a C Minor chord to a Bb Major chord, incorporating slides and rhythmic fills."
     }
    ]
   },
@@ -5789,18 +4482,6 @@ export const WATCH_PATHS: Record<string, WatchVideo[]> = {
    "title": "Reggae Guitar Lesson - Rhythm Guitar Tips and Chord Progressions with Steve Golding",
    "teacher": "Guitar Control",
    "parts": [
-    {
-     "step": "2 · The island strum",
-     "from": 0,
-     "to": 45,
-     "what": "How to hold the pick for the skank sound."
-    },
-    {
-     "step": "Practice goals",
-     "from": 74,
-     "to": 97,
-     "what": "D to E minor progression: Practice the reggae skank rhythm using a D major chord to an E minor chord. Focus on the staccato, percussive downstroke on the off-beats."
-    },
     {
      "step": "Practice goals",
      "from": 112,

@@ -66,9 +66,6 @@ export const SING_COURSE: SingModule[] = [
         title: 'Mapping Your Range & Vocal Break',
         goal: 'Measure your true Voice Range Profile (low, high, comfort zone & passaggio break) and set effortless singing posture.',
         videos: [
-          { title: 'How to Find Your Range and Voice Type as a Singer', coach: 'Vocal Coach Assessment', youtubeId: 'HI-YMd8iRJs', note: '5 pillars: range, tone, stamina, and locating your transition note.' },
-          { title: 'Ep. 98 Voice Lessons For Beginners — 12 Steps', coach: 'New York Vocal Coaching', youtubeId: '1dPPo3MvTbc' },
-          { title: 'Head Posture For Singing', coach: 'New York Vocal Coaching', youtubeId: 'OdLuyCYUOu8' },
         ],
         keyConcepts: [
           'Voice type is not just your highest note — it is where your voice feels easiest (tessitura) and where your break sits.',
@@ -204,7 +201,6 @@ export const SING_COURSE: SingModule[] = [
         videos: [
           { title: 'Straw Phonation in Water for Vocal Health & Power', coach: 'Healthy Vocal Technique', youtubeId: '2wkrtxQVFHw' },
           { title: 'The Only 10-Minute Vocal Routine You Need', coach: "Dr. Dan's Voice Essentials", youtubeId: 'LshWahubP0k' },
-          { title: '5-Minute Vocal Warm Up', coach: 'Jacobs Vocal Academy', youtubeId: 'YCLyAmXtpfY' },
           { title: 'Vocal Cool Down Exercises', coach: 'Vocal Coach', youtubeId: '4SaweGqe4dA' },
         ],
         keyConcepts: [
@@ -485,7 +481,6 @@ export const SING_COURSE: SingModule[] = [
         videos: [
           { title: 'Vocal Riffs and Runs For Beginner Singers — Pentatonic', coach: '30 Day Singer', youtubeId: 'wj2y6FSdLfg' },
           { title: 'Vocal Agility Exercises', coach: '30 Day Singer', youtubeId: 'kQfuEQhgDTc' },
-          { title: 'I\'ve Taught 1,000s of Students — How I Sing With Emotion', coach: '30 Day Singer', youtubeId: 'p3V8Gif-Uck' },
         ],
         keyConcepts: [
           'Every fast vocal run is just a slow pentatonic scale sped up — nail it at 70 BPM first!',
@@ -517,7 +512,6 @@ export const SING_COURSE: SingModule[] = [
         goal: 'Hold a rock-solid lower or upper 3rd harmony even when the lead singer gets loud.',
         videos: [
           { title: 'How to Sing Vocal Harmony for Beginners (Hearing 3rds)', coach: 'Vocal Coach', youtubeId: 'kV84-ru5SPg' },
-          { title: 'How to Sing Harmonies Without Music Training', coach: 'Singeo', youtubeId: 'rF9ut7BZhqQ' },
           { title: 'Ear Training for Harmony', coach: '30 Day Singer', youtubeId: 'iz6-lsH2YTw' },
         ],
         keyConcepts: [
@@ -541,7 +535,6 @@ export const SING_COURSE: SingModule[] = [
         goal: 'Use lower 3rd & Baritone harmonies to sound amazing with original recordings that sit too high.',
         videos: [
           { title: 'Easy Way To Write Vocal Harmony', coach: 'Vocal Harmony Tutorial', youtubeId: 'sXkNFOPBWHA' },
-          { title: 'How To Harmonize for Beginners', coach: '30 Day Singer', youtubeId: 'SbHmTd4q2Q4' },
         ],
         keyConcepts: [
           'Strong beats (anchor notes) lock to chord tones; passing notes glide smoothly in between.',

@@ -101,12 +101,6 @@ export const WATCH: Record<string, WatchVideo[]> = {
      "what": "Explains the concept of the beat in music and how it relates to tempo, using a metronome."
     },
     {
-     "step": "Quarter notes: one per beat",
-     "from": 88,
-     "to": 135,
-     "what": "Demonstrates quarter notes, explaining that one note is played per beat and how to count them ('1, 2, 3, 4')."
-    },
-    {
      "step": "Eighth notes: \"1 &\"",
      "from": 135,
      "to": 193,
@@ -199,12 +193,6 @@ export const WATCH: Record<string, WatchVideo[]> = {
      "from": 2495,
      "to": 2648,
      "what": "Detailed explanation of the circle of fifths, including sharp and flat key signatures and how to find major scales."
-    },
-    {
-     "step": "The circle",
-     "from": 6635,
-     "to": 6793,
-     "what": "Explains the Circle of Fifths, the order of sharps and flats, and how to identify relative major and minor keys."
     }
    ]
   }
@@ -233,19 +221,6 @@ export const WATCH: Record<string, WatchVideo[]> = {
      "from": 4,
      "to": 68,
      "what": "Demonstrates multiple moveable shapes for the major 6th across different string sets, including adjacent and skipped strings."
-    }
-   ]
-  },
-  {
-   "id": "tF10WArTTIU",
-   "title": "Train Your Ear - Intervals on Guitar (1/15) - Introduction",
-   "teacher": "Signals Music Studio",
-   "parts": [
-    {
-     "step": "",
-     "from": 46,
-     "to": 104,
-     "what": "Definition of intervals as the distance between notes and their application in recognizing riffs."
     }
    ]
   }
@@ -327,19 +302,6 @@ export const WATCH: Record<string, WatchVideo[]> = {
  ],
  "c2-major": [
   {
-   "id": "gbNLhx2eCXs",
-   "title": "Riffing With Modes #1: Writing with Major/Ionian [Rock/Prog style]",
-   "teacher": "Signals Music Studio",
-   "parts": [
-    {
-     "step": "",
-     "from": 0,
-     "to": 132,
-     "what": "The video introduces the concept of writing riffs in the Major (Ionian) mode, starting with a broad idea for the song's feel and then choosing a key (F Major)."
-    }
-   ]
-  },
-  {
    "id": "96cydVB4w-A",
    "title": "Playing In Every Mode with ONE Tiny Scale Shape [GUITAR LESSON - MODES - MUSIC THEORY]",
    "teacher": "Signals Music Studio",
@@ -359,12 +321,6 @@ export const WATCH: Record<string, WatchVideo[]> = {
    "title": "Master Barre Chord Theory and Technique [100% FREE COURSE]",
    "teacher": "Signals Music Studio",
    "parts": [
-    {
-     "step": "Major triad: 1, 3, 5",
-     "from": 995,
-     "to": 1058,
-     "what": "Explains the '6th String Major Shape' (E-shaped barre chord) and how the root note on the 6th string determines the chord name."
-    },
     {
      "step": "Minor triad: 1, ♭3, 5",
      "from": 1490,
@@ -407,12 +363,6 @@ export const WATCH: Record<string, WatchVideo[]> = {
    "teacher": "Signals Music Studio",
    "parts": [
     {
-     "step": "The form: 12 bars, three chords",
-     "from": 295,
-     "to": 370,
-     "what": "Explanation of the 12-bar blues structure, consisting of 12 measures built from I, IV, and V major chords, and its repetitive nature."
-    },
-    {
      "step": "Every chord is a dominant 7th",
      "from": 715,
      "to": 815,
@@ -430,19 +380,6 @@ export const WATCH: Record<string, WatchVideo[]> = {
      "from": 286,
      "to": 336,
      "what": "The teacher demonstrates a I-IV-V blues progression using 7#9 chords, showing how this creates a blues-rock sound reminiscent of Stevie Ray Vaughan."
-    }
-   ]
-  },
-  {
-   "id": "OIggxG7Kon8",
-   "title": "PENTATONIC POSSIBILITIES: What Is The Best Scale For Your Solo, Major or Minor?",
-   "teacher": "Signals Music Studio",
-   "parts": [
-    {
-     "step": "",
-     "from": 670,
-     "to": 803,
-     "what": "Shows how to use both pentatonic major and minor scales over a 12-bar blues progression in G, highlighting the classic blues sound of minor and the sweeter sound of major."
     }
    ]
   }
@@ -526,19 +463,6 @@ export const WATCH: Record<string, WatchVideo[]> = {
      "what": "The concept of the dominant V7 chord is introduced, explaining how making the minor v chord into a major V or dominant V7 creates a strong pulling tension back to the i chord."
     }
    ]
-  },
-  {
-   "id": "ACnHiFzoocI",
-   "title": "LoG Lessons | Chord Soloing in 3 Steps",
-   "teacher": "LoG Sounds",
-   "parts": [
-    {
-     "step": "The chords of a minor key",
-     "from": 959,
-     "to": 1200,
-     "what": "Identifying the seven diatonic chords that belong to the key of A minor and its relative major, C."
-    }
-   ]
   }
  ],
  "c3-minorpent": [
@@ -565,18 +489,6 @@ export const WATCH: Record<string, WatchVideo[]> = {
      "from": 689,
      "to": 818,
      "what": "Derives the minor pentatonic scale by identifying the five notes that lack natural half-step clashes with the minor triad."
-    },
-    {
-     "step": "Making it sound like music",
-     "from": 2400,
-     "to": 2772,
-     "what": "Explains the 'safe' notes of the minor pentatonic scale (1, b3, 4, 5, b7) using a hot sauce analogy for low-impact soloing."
-    },
-    {
-     "step": "The blues scale: one extra note",
-     "from": 3077,
-     "to": 3153,
-     "what": "Introduces the flat 5th (blue note) as a dissonant, 'spicy' addition to the minor sound."
     }
    ]
   },
@@ -585,12 +497,6 @@ export const WATCH: Record<string, WatchVideo[]> = {
    "title": "LoG Power Ups #2 - Minor Pentatonic b5 Part 1",
    "teacher": "LoG Sounds",
    "parts": [
-    {
-     "step": "Five notes: 1 ♭3 4 5 ♭7",
-     "from": 1,
-     "to": 60,
-     "what": "The teacher introduces the concept of the minor pentatonic scale and its notes."
-    },
     {
      "step": "Box 1",
      "from": 54,
@@ -632,35 +538,9 @@ export const WATCH: Record<string, WatchVideo[]> = {
      "what": "Two moveable shapes for the B minor (natural minor) scale."
     }
    ]
-  },
-  {
-   "id": "uy6P4gXccnA",
-   "title": "LoG Lessons | How to play all 12 notes over Minor |",
-   "teacher": "LoG Sounds",
-   "parts": [
-    {
-     "step": "A moveable shape",
-     "from": 2923,
-     "to": 3000,
-     "what": "Shows how to incorporate the flat 6th interval to achieve a natural minor (Aeolian) sound."
-    }
-   ]
   }
  ],
  "c3-progressions": [
-  {
-   "id": "KfohqPqU-Gk",
-   "title": "Patreon Lesson | Featuring the 4 (IV) Chord in your Writing",
-   "teacher": "LoG Sounds",
-   "parts": [
-    {
-     "step": "Writing your own",
-     "from": 105,
-     "to": 1301,
-     "what": "Demonstrates how to construct musical phrases and full pieces by centering the progression around the IV chord."
-    }
-   ]
-  },
   {
    "id": "OdVhA19P4-4",
    "title": "GOD CHORDS - Writing Epic Changes [Composing/Songwriting Lesson]",
@@ -694,12 +574,6 @@ export const WATCH: Record<string, WatchVideo[]> = {
    "title": "Music Theory COMPLETE course - EVERYTHING you need to know (Woochia)",
    "teacher": "",
    "parts": [
-    {
-     "step": "Two notes that want to move",
-     "from": 1775,
-     "to": 1906,
-     "what": "Discusses the tension and resolution between the dominant (V) and tonic (I) chords."
-    },
     {
      "step": "",
      "from": 9981,
@@ -756,12 +630,6 @@ export const WATCH: Record<string, WatchVideo[]> = {
    "title": "LoG Power Ups #16 - Picking 2 Notes Per String - Part 1",
    "teacher": "LoG Sounds",
    "parts": [
-    {
-     "step": "3 · Picking: three ways",
-     "from": 63,
-     "to": 143,
-     "what": "Explanation of why two-notes-per-string patterns are excellent for practicing alternate picking, focusing on the difficulty of string switching."
-    },
     {
      "step": "3 · Picking: three ways",
      "from": 143,
@@ -847,19 +715,6 @@ export const WATCH: Record<string, WatchVideo[]> = {
      "what": "Explains how different triad inversions are derived from larger standard barre chord shapes."
     }
    ]
-  },
-  {
-   "id": "F57Jvf2aGaI",
-   "title": "LoG Quickies #4 | Mixing Harmonics and Normal Notes",
-   "teacher": "LoG Sounds",
-   "parts": [
-    {
-     "step": "7 · Where the 1, 3 and 5 are in every shape",
-     "from": 222,
-     "to": 270,
-     "what": "Analyzes a standard A major barre chord to show how repeated notes (doublings) make the harmonic sequence sound 'thin'."
-    }
-   ]
   }
  ],
  "c4-intervals": [
@@ -892,12 +747,6 @@ export const WATCH: Record<string, WatchVideo[]> = {
      "from": 95,
      "to": 674,
      "what": "Step-by-step demonstration of harmonizing a melody line using thirds, sixths, and fourths, including adjusting notes to fit underlying chords."
-    },
-    {
-     "step": "2 · The shapes on each pair (and the B string again)",
-     "from": 222,
-     "to": 290,
-     "what": "Introduces sixths as inverted thirds and explains their relationship as harmony devices."
     }
    ]
   },
@@ -906,12 +755,6 @@ export const WATCH: Record<string, WatchVideo[]> = {
    "title": "LoG Pants - Turning Exercises into Musical Tools | Part 4 (Finger Independence)",
    "teacher": "LoG Sounds",
    "parts": [
-    {
-     "step": "5 · Harmonising a melody",
-     "from": 840,
-     "to": 1117,
-     "what": "Shows how to apply the dual-melody technique to a major scale to create harmonized lines where two voices move independently."
-    },
     {
      "step": "2 · The shapes on each pair (and the B string again)",
      "from": 2439,
@@ -979,12 +822,6 @@ export const WATCH: Record<string, WatchVideo[]> = {
      "from": 280,
      "to": 2160,
      "what": "The teacher demonstrates how to find and play the 4-flat5-5 note sequence in various positions and octaves across the neck, emphasizing how different fingerings enable different techniques and musical ideas, which is key to soloing over the whole neck."
-    },
-    {
-     "step": "2 · The five boxes, end to end",
-     "from": 2503,
-     "to": 2557,
-     "what": "The teacher emphasizes experimenting with different fingerings and moving notes across strings, which is a core concept of understanding and connecting pentatonic boxes across the neck."
     }
    ]
   },
@@ -1074,21 +911,6 @@ export const WATCH: Record<string, WatchVideo[]> = {
    ]
   }
  ],
- "c4-stringsets": [
-  {
-   "id": "hSWHyJ6mrzg",
-   "title": "LoG Power Ups #20 - Chord Inversions - Part 1 (80-90 bpm)",
-   "teacher": "LoG Sounds",
-   "parts": [
-    {
-     "step": "5 · Voice leading on every set",
-     "from": 439,
-     "to": 610,
-     "what": "Shows how to connect C, F, and G chords using inversions to create smooth transitions and internal melodies."
-    }
-   ]
-  }
- ],
  "c4-toptriads": [
   {
    "id": "yPUr5kXBwj0",
@@ -1104,29 +926,10 @@ export const WATCH: Record<string, WatchVideo[]> = {
    ]
   },
   {
-   "id": "L_La1p8Nq9A",
-   "title": "LoG Power Ups #21 - Small Arpeggios - Part 1 (50-90 bpm)",
-   "teacher": "LoG Sounds",
-   "parts": [
-    {
-     "step": "1 · Three notes, three orders",
-     "from": 154,
-     "to": 247,
-     "what": "Breaks down a major arpeggio into three distinct 3-note triad shapes, explaining the 1-3-5, 3-5-1, and 5-1-3 sequences."
-    }
-   ]
-  },
-  {
    "id": "ACnHiFzoocI",
    "title": "LoG Lessons | Chord Soloing in 3 Steps",
    "teacher": "LoG Sounds",
    "parts": [
-    {
-     "step": "",
-     "from": 457,
-     "to": 670,
-     "what": "Breaking down large barre chords into smaller 3-note triad shapes on specific string sets for better ensemble fitting."
-    },
     {
      "step": "5 · Voice leading: move as little as possible",
      "from": 1486,
@@ -1166,12 +969,6 @@ export const WATCH: Record<string, WatchVideo[]> = {
      "from": 1154,
      "to": 1271,
      "what": "Introduces the #9 (b3) extension on the dominant chord leading to a minor resolution."
-    },
-    {
-     "step": "5 · Altered chords as rootless shapes",
-     "from": 1272,
-     "to": 1389,
-     "what": "Discusses the use of the #5 (b6) extension on dominant chords in a minor context."
     }
    ]
   },
@@ -1345,19 +1142,6 @@ export const WATCH: Record<string, WatchVideo[]> = {
      "what": "A comprehensive guide to building and using various 9th chords, including Dominant 9, Major 9, and Minor 9 variations."
     }
    ]
-  },
-  {
-   "id": "dn7BLJ6TjIQ",
-   "title": "LoG Lessons | Intro to Set Up Chords",
-   "teacher": "LoG Sounds",
-   "parts": [
-    {
-     "step": "",
-     "from": 1120,
-     "to": 1260,
-     "what": "Shows how to add 9th and 13th extensions to dominant 'setup' chords to create a thicker, more sophisticated sound."
-    }
-   ]
   }
  ],
  "c5-key7": [
@@ -1519,12 +1303,6 @@ export const WATCH: Record<string, WatchVideo[]> = {
    "teacher": "Signals Music Studio",
    "parts": [
     {
-     "step": "1 · Chords are voices",
-     "from": 55,
-     "to": 125,
-     "what": "Explains the fundamental concept of voice leading as the motion of individual notes within a progression."
-    },
-    {
      "step": "4 · Full chords, smallest moves: I – vi – ii – V in drop 2",
      "from": 380,
      "to": 520,
@@ -1632,12 +1410,6 @@ export const WATCH: Record<string, WatchVideo[]> = {
      "from": 2400,
      "to": 2601,
      "what": "Shows how to take standard major and minor barre chord shapes and add color notes like the 2nd, 4th, and 6th to create sweepable arpeggio patterns."
-    },
-    {
-     "step": "4 · Practising arpeggios so they turn into music",
-     "from": 3836,
-     "to": 4793,
-     "what": "A comprehensive demonstration of applying sweep picking patterns over a C minor to F7 backing track, focusing on musicality and phrasing."
     }
    ]
   },
@@ -1731,19 +1503,6 @@ export const WATCH: Record<string, WatchVideo[]> = {
      "from": 0,
      "to": 182,
      "what": "The video's core concept is to associate chords with specific words, emotions, or imagery (e.g., 'detective chord' for MinMaj7, 'lounge singer-ish' for Maj7) to enable subconscious recognition and aid in composition, directly aligning with the idea that 'degrees have feelings'."
-    }
-   ]
-  },
-  {
-   "id": "H38yZJRyykw",
-   "title": "Train Your Ear - Intervals on Guitar (15/15) - Final Thoughts",
-   "teacher": "Signals Music Studio",
-   "parts": [
-    {
-     "step": "",
-     "from": 5,
-     "to": 153,
-     "what": "The teacher explains that consistent ear training for intervals leads to a subconscious ability to hear notes in one's head and know how they will sound on the fretboard before playing them, which is crucial for playing what you hear."
     }
    ]
   }
@@ -1841,12 +1600,6 @@ export const WATCH: Record<string, WatchVideo[]> = {
      "from": 1495,
      "to": 2325,
      "what": "Demonstrates targeting specific notes (the 7th and 2nd of the next chord) to resolve diminished runs into the changes."
-    },
-    {
-     "step": "4 · The minor ii – V – i",
-     "from": 3210,
-     "to": 3448,
-     "what": "Musical demonstration of soloing over minor changes using diminished 7th substitutions to target chord tones."
     }
    ]
   },
@@ -1855,12 +1608,6 @@ export const WATCH: Record<string, WatchVideo[]> = {
    "title": "LoG Power Ups #18 - Playing Over Changes - Part 1",
    "teacher": "LoG Sounds",
    "parts": [
-    {
-     "step": "",
-     "from": 65,
-     "to": 695,
-     "what": "The teacher explains the core idea of playing over chord changes by adapting your playing to match each chord, contrasting it with 'autopiloting' a single scale over an entire progression. He emphasizes that this approach gives control over the sound and is beneficial across all music genres."
-    },
     {
      "step": "",
      "from": 827,
@@ -1921,19 +1668,6 @@ export const WATCH: Record<string, WatchVideo[]> = {
      "what": "Detailed Roman numeral analysis of five songs (Plain White T's, Lost, Bruno Mars, and The Beatles) to show how the iii chord functions in context."
     }
    ]
-  },
-  {
-   "id": "kO-m-njwMmc",
-   "title": "Infinite Mobius Chord Loop? Beatles Music Analyzed",
-   "teacher": "Signals Music Studio",
-   "parts": [
-    {
-     "step": "",
-     "from": 52,
-     "to": 255,
-     "what": "A comprehensive analysis of 'I Am the Walrus', breaking down its irregular measure counts, stereo mixing choices, and the complex 7-measure looping chord progression at the end."
-    }
-   ]
   }
  ],
  "c7-borrowed": [
@@ -1942,12 +1676,6 @@ export const WATCH: Record<string, WatchVideo[]> = {
    "title": "How Borrowed Chords Work In Minor Keys [Modal Mixture]",
    "teacher": "Signals Music Studio",
    "parts": [
-    {
-     "step": "3 · Soloing over borrowed chords",
-     "from": 163,
-     "to": 509,
-     "what": "Provides multiple jam examples switching between Aeolian and the scale associated with the borrowed chord."
-    },
     {
      "step": "1 · Where they come from",
      "from": 246,
@@ -2002,18 +1730,6 @@ export const WATCH: Record<string, WatchVideo[]> = {
    "teacher": "Signals Music Studio",
    "parts": [
     {
-     "step": "3 · Half and deceptive: the comma and the surprise",
-     "from": 1,
-     "to": 83,
-     "what": "The video explains the C-Ab-Bb-C progression as the \"Mario Cadence,\" which functions as a surprise or deceptive cadence by not resolving directly to the tonic."
-    },
-    {
-     "step": "1 · Authentic: V → I, the full stop",
-     "from": 1,
-     "to": 83,
-     "what": "The video demonstrates the C-Ab-Bb-C progression, which functions as a type of cadence, specifically a deceptive cadence when viewed from C major, as it doesn't resolve directly to the tonic in the expected way."
-    },
-    {
      "step": "1 · Authentic: V → I, the full stop",
      "from": 138,
      "to": 188,
@@ -2062,12 +1778,6 @@ export const WATCH: Record<string, WatchVideo[]> = {
      "from": 2870,
      "to": 3023,
      "what": "Covers authentic and plagal cadences, explaining their roles in ending musical phrases and facilitating modulation."
-    },
-    {
-     "step": "",
-     "from": 6509,
-     "to": 6629,
-     "what": "Defines and demonstrates various cadence types including Authentic, Plagal, Half, and Deceptive progressions."
     }
    ]
   }
@@ -2079,42 +1789,10 @@ export const WATCH: Record<string, WatchVideo[]> = {
    "teacher": "LoG Sounds",
    "parts": [
     {
-     "step": "3 · Four ways to change key",
-     "from": 0,
-     "to": 80,
-     "what": "Introduction to common tone modulation as a method for smooth key changes."
-    },
-    {
      "step": "4 · Soloing through a key change",
      "from": 200,
      "to": 245,
      "what": "How to target common tones in lead lines when the key shifts to maintain melodic continuity."
-    }
-   ]
-  },
-  {
-   "id": "sC2qXLnVU3A",
-   "title": "Demonstrating 7 Ways that Composers Make Music Using Modes [SONGWRITING / THEORY]",
-   "teacher": "Signals Music Studio",
-   "parts": [
-    {
-     "step": "3 · Four ways to change key",
-     "from": 468,
-     "to": 774,
-     "what": "Explains relative modulation (changing tonal center within the same scale) with examples like Pink Floyd's \"Comfortably Numb\" and Counting Crows' \"Mr. Jones,\" then demonstrates a shift from E Phrygian to A minor. Also explains parallel modulation (changing notes while keeping the same tonal center) with examples like George Harrison's \"While My Guitar Gently Weeps\" and Ace of Base's \"The Sign,\" then demonstrates a shift from A Major to A Lydian."
-    }
-   ]
-  },
-  {
-   "id": "l7zeR5XWpZ8",
-   "title": "LoG Lessons | Dominant Licks Moving to Major OR Minor",
-   "teacher": "LoG Sounds",
-   "parts": [
-    {
-     "step": "4 · Soloing through a key change",
-     "from": 97,
-     "to": 280,
-     "what": "Navigating a solo through a parallel key change from Eb Major to Eb Minor."
     }
    ]
   }
@@ -2233,12 +1911,6 @@ export const WATCH: Record<string, WatchVideo[]> = {
    "title": "LoG's Practical Guide to Diminished 7 | Part 4 (Traveling to Two Different Minor Chords)",
    "teacher": "LoG Sounds",
    "parts": [
-    {
-     "step": "4 · Soloing over secondary dominants",
-     "from": 2325,
-     "to": 2400,
-     "what": "Introduces the concept of thinking about the Dim7 as a secondary dominant (V7) leading to the next chord."
-    },
     {
      "step": "1 · Building V7/x",
      "from": 2400,

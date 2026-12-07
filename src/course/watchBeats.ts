@@ -23,12 +23,6 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
    "teacher": "Jules Drums Academy - Drum Lessons",
    "parts": [
     {
-     "step": "",
-     "from": 16,
-     "to": 38,
-     "what": "The visual and sonic difference when the drummer emphasizes the off-beats."
-    },
-    {
      "step": "Hear it",
      "from": 0,
      "to": 26,
@@ -130,6 +124,75 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
    ]
   }
  ],
+ "bt2-bars": [
+  {
+   "id": "a8riw33J_X8",
+   "title": "5 Drum Fills to Spice Up Your Beat Making & Finger Drumming Tutorial",
+   "teacher": "Nonjuror",
+   "parts": [
+    {
+     "step": "",
+     "from": 54,
+     "to": 133,
+     "what": "The concept of using a fill to lead into a new section, with excellent visual notation."
+    }
+   ]
+  },
+  {
+   "id": "AlzjGppSfgA",
+   "title": "How to Add More VARIATION to Your Grooves",
+   "teacher": "Zahand / LotusTunes",
+   "parts": [
+    {
+     "step": "",
+     "from": 28,
+     "to": 119,
+     "what": "The core concept of using a 3-bar loop against a standard 4/4 time signature."
+    }
+   ]
+  },
+  {
+   "id": "3U7DRukrl3Q",
+   "title": "How to create movement within your drums — 1-Minute Production Tip",
+   "teacher": "Stickz",
+   "parts": [
+    {
+     "step": "Hear it",
+     "from": 0,
+     "to": 45,
+     "what": "Before and after: Basic kick/clap loop vs. loop with rhythmic fills and rolls."
+    }
+   ]
+  }
+ ],
+ "bt2-ear": [
+  {
+   "id": "KXR1NYXk1KA",
+   "title": "How to transcribe any rhythm",
+   "teacher": "Shedthemusic",
+   "parts": [
+    {
+     "step": "",
+     "from": 452,
+     "to": 530,
+     "what": "The actual process of counting 16th notes out loud to find exactly where syncopated hits land."
+    }
+   ]
+  },
+  {
+   "id": "X5G3Pm3cHSQ",
+   "title": "5 must know EAR training exercises for drummers",
+   "teacher": "Stephen Clark",
+   "parts": [
+    {
+     "step": "",
+     "from": 87,
+     "to": 165,
+     "what": "Exercise 1: Creating an ideal listening environment"
+    }
+   ]
+  }
+ ],
  "bt2-hats": [
   {
    "id": "EG7BbBwqzTg",
@@ -141,12 +204,6 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
      "from": 52,
      "to": 149,
      "what": "The difference between robotic and dynamic hi-hats using velocity."
-    },
-    {
-     "step": "Hear it",
-     "from": 15,
-     "to": 62,
-     "what": "Before and after: Flat 8th note hats vs dynamic 16th note hats."
     }
    ]
   },
@@ -155,12 +212,6 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
    "title": "Funky Hi-Hat Pattern Tutorial (With Drum Chart)",
    "teacher": "Drums Noir",
    "parts": [
-    {
-     "step": "",
-     "from": 250,
-     "to": 319,
-     "what": "Variations using toms, ride cymbal, and double bass."
-    },
     {
      "step": "Hear it",
      "from": 54,
@@ -208,17 +259,51 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
      "what": "Detailed breakdown of the 3-2 Son Clave hits."
     }
    ]
+  }
+ ],
+ "bt3-halftime": [
+  {
+   "id": "9Omcv2Gjl0Y",
+   "title": "How to Play an Easy Halftime Groove on Drum Set",
+   "teacher": "John Owens Drums",
+   "parts": [
+    {
+     "step": "Hear it",
+     "from": 41,
+     "to": 58,
+     "what": "Before and after: Standard time (snare on 2 & 4) vs half-time (snare on 3)."
+    }
+   ]
   },
   {
-   "id": "DZok3MaiiD4",
-   "title": "Clave rhythms for beginners Tutorial",
-   "teacher": "Michael de Miranda",
+   "id": "4pPx868sq80",
+   "title": "Half Time & Double Time Grooves",
+   "teacher": "Drummer Connection",
    "parts": [
     {
      "step": "",
-     "from": 486,
-     "to": 508,
-     "what": "The difference between the 4/4 and 6/8 feel using the same pattern structure."
+     "from": 174,
+     "to": 241,
+     "what": "All three concepts back-to-back in a musical context, making the differences immediately obvious."
+    },
+    {
+     "step": "Hear it",
+     "from": 67,
+     "to": 113,
+     "what": "Before and after: Regular time (snare on 2 & 4) vs Half-time (snare on 3)."
+    }
+   ]
+  },
+  {
+   "id": "2jC9sewXi6s",
+   "title": "Half Time Groove #1",
+   "teacher": "Juan Carlito Mendoza (Carlito)",
+   "parts": [
+    {
+     "step": "",
+     "from": 117,
+     "to": 151,
+     "what": "A clever physical technique for playing syncopated hats that translates well to programming complex patterns."
     }
    ]
   }
@@ -267,45 +352,25 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
      "what": "Before and after: Straight kick on 3 vs syncopated kick on 2-and."
     }
    ]
-  },
-  {
-   "id": "vNSX3PqJ65M",
-   "title": "Exploring Breakbeat + Drum and Bass as a Drummer on the Nord Drum 3P",
-   "teacher": "Jannis Le Wolff",
-   "parts": [
-    {
-     "step": "",
-     "from": 134,
-     "to": 212,
-     "what": "The visual breakdown of the Amen Break clearly shows how ghost notes and snare displacement create the genre's signature energy."
-    }
-   ]
   }
  ],
  "bt4-colour": [
   {
-   "id": "5oWlYRKwLx4",
-   "title": "Open/Closed Hi-Hat Technique – 10 Drum Grooves to Practice Along (Play-Along Video)",
-   "teacher": "Sight Read Drums",
+   "id": "2WQEo2ziZ_o",
+   "title": "Work Smarter Not Harder - Shaker & Tambourine Loops!",
+   "teacher": "Spinlight Studio",
    "parts": [
     {
      "step": "",
-     "from": 0,
-     "to": 77,
-     "what": "Where the open hi-hat goes, shown as notation and played."
-    }
-   ]
-  },
-  {
-   "id": "vyeaII1n6QI",
-   "title": "Groove Ideas: Adding Shaker & Mounted Tambourine To Drum Patterns/Grooves",
-   "teacher": "ESSENTIAL PERCUSSION FOR DRUMMERS",
-   "parts": [
+     "from": 175,
+     "to": 199,
+     "what": "The 'before and after' effect of how a simple shaker loop transforms a flat beat into something with movement."
+    },
     {
-     "step": "",
-     "from": 0,
-     "to": 99,
-     "what": "The whole lesson: shaker and tambourine on top of a groove."
+     "step": "Hear it",
+     "from": 298,
+     "to": 316,
+     "what": "Before and after: Full mix vs soloed percussion layers."
     }
    ]
   }
@@ -511,6 +576,59 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
    ]
   }
  ],
+ "bt6-poly": [
+  {
+   "id": "ZDtGO0uk8Hc",
+   "title": "Programming Unique Drums Using a Polymeter (5/16 over 4/4)",
+   "teacher": "Hack Music Theory",
+   "parts": [
+    {
+     "step": "",
+     "from": 50,
+     "to": 126,
+     "what": "The math and visual layout of the 5/16 pattern on a 4/4 grid."
+    },
+    {
+     "step": "Hear it",
+     "from": 141,
+     "to": 261,
+     "what": "Before and after: Drums only vs. drums with matching polymeter bass line."
+    }
+   ]
+  },
+  {
+   "id": "VKjfUt8a608",
+   "title": "This is a Basic Polyrhythm Lesson for the Drums",
+   "teacher": "Drum Tip Tuesday",
+   "parts": [
+    {
+     "step": "",
+     "from": 51,
+     "to": 180,
+     "what": "It provides the clearest mathematical explanation of how to construct a complex polyrhythm from simple subdivisions."
+    },
+    {
+     "step": "Hear it",
+     "from": 235,
+     "to": 251,
+     "what": "Before and after: Straight 16th notes vs. accented 5:4 polyrhythm."
+    }
+   ]
+  },
+  {
+   "id": "BoUa6CFJ3RI",
+   "title": "Unlock Killer Drum Fills With 3 Over 4 Polyrhythms!",
+   "teacher": "Brad Allen Drums",
+   "parts": [
+    {
+     "step": "",
+     "from": 105,
+     "to": 166,
+     "what": "The math and feel of the 3-against-4 grouping with a slow, clear demonstration."
+    }
+   ]
+  }
+ ],
  "bt6-rolls": [
   {
    "id": "Q2aK5LobRhc",
@@ -559,6 +677,53 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
      "from": 599,
      "to": 685,
      "what": "Before and after: Clean 808 vs saturated 808."
+    }
+   ]
+  }
+ ],
+ "bt6-sync": [
+  {
+   "id": "GHdwyjes8V8",
+   "title": "16th Note Syncopation Drum Lesson",
+   "teacher": "Drummer101",
+   "parts": [
+    {
+     "step": "",
+     "from": 125,
+     "to": 201,
+     "what": "Moving the kick drum is essential to making a syncopated snare hit feel 'natural' rather than just 'wrong'."
+    }
+   ]
+  },
+  {
+   "id": "rUiCPofldAI",
+   "title": "5 Cool Syncopated Beats For Newbies!",
+   "teacher": "Rob Brown",
+   "parts": [
+    {
+     "step": "",
+     "from": 15,
+     "to": 93,
+     "what": "Excellent plain-English explanation of what syncopation actually is for a beginner."
+    },
+    {
+     "step": "Hear it",
+     "from": 172,
+     "to": 220,
+     "what": "Before and after: Basic pattern vs adding off-beat hi-hat stomps for coordination."
+    }
+   ]
+  },
+  {
+   "id": "9ZQymWvSOzs",
+   "title": "Syncopated Pop/Dance Drum Beat: Drum Lesson",
+   "teacher": "John Owens Drums",
+   "parts": [
+    {
+     "step": "",
+     "from": 268,
+     "to": 317,
+     "what": "The complex sticking pattern very slowly and clearly, making it easy to transcribe to a grid."
     }
    ]
   }
@@ -616,17 +781,51 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
      "what": "Before and after: Empty transition gap vs. snare riser fill."
     }
    ]
-  },
+  }
+ ],
+ "bt7-song": [
   {
-   "id": "OnhcRnQHsIg",
-   "title": "How to Make Drum Fills - Music Theory Hacks for Programming MIDI Drums",
-   "teacher": "Hack Music Theory",
+   "id": "4UlMRdniQZo",
+   "title": "The EASIEST way to ARRANGE/STRUCTURE beats",
+   "teacher": "ChrisPunsalanTV",
    "parts": [
     {
      "step": "",
-     "from": 101,
-     "to": 166,
-     "what": "The three different 'endings' for a fill and how they change the feel of the transition."
+     "from": 112,
+     "to": 161,
+     "what": "The visual process of deleting clips to create musical movement."
+    }
+   ]
+  },
+  {
+   "id": "M1FgVdU9Eg0",
+   "title": "How to arrange your beats for better Song Structure",
+   "teacher": "MrDifferentTV",
+   "parts": [
+    {
+     "step": "",
+     "from": 9,
+     "to": 137,
+     "what": "Introduction to arrangement and the 8-second attention span."
+    }
+   ]
+  },
+  {
+   "id": "D0xPB8LdgfA",
+   "title": "How To ACTUALLY Arrange Beats | Ultimate Arrangement Guide",
+   "teacher": "rly Beats",
+   "parts": [
+    {
+     "step": "",
+     "from": 35,
+     "to": 173,
+     "what": "The core logic of building energy from a pre-chorus into a hook."
+    },
+    {
+     "step": "Hear it",
+     "from": 184,
+     "to": 230,
+     "what": "Before and after: Dry intro vs. intro with automated filter effect."
     }
    ]
   }
@@ -637,12 +836,6 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
    "title": "Make Your Perfect Kick - Part 1 - Ableton Drum Rack & Sample Selection",
    "teacher": "Soundflow Music Academy",
    "parts": [
-    {
-     "step": "",
-     "from": 170,
-     "to": 210,
-     "what": "The three parts every good kick needs."
-    },
     {
      "step": "Hear it",
      "from": 279,
@@ -661,12 +854,6 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
      "from": 308,
      "to": 370,
      "what": "Kick and bass drawn on top of each other: why the length of each sound matters."
-    },
-    {
-     "step": "Hear it",
-     "from": 78,
-     "to": 102,
-     "what": "Before and after: Muted kick vs. processed kick with high-end presence."
     },
     {
      "step": "Hear it",
@@ -692,12 +879,6 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
      "from": 26,
      "to": 43,
      "what": "Before and after: Wrong kick vs right kick in a drum and bass track."
-    },
-    {
-     "step": "Hear it",
-     "from": 38,
-     "to": 54,
-     "what": "Before and after: Weak kick vs punchy kick in a house track."
     }
    ]
   }
@@ -753,12 +934,6 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
    "teacher": "Andrew Lepard",
    "parts": [
     {
-     "step": "",
-     "from": 446,
-     "to": 472,
-     "what": "How compression shapes the punch at the start of a drum hit."
-    },
-    {
      "step": "Hear it",
      "from": 129,
      "to": 146,
@@ -797,12 +972,6 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
      "from": 141,
      "to": 211,
      "what": "The 'why' and 'how' of layering a kick drum for both power and character."
-    },
-    {
-     "step": "Hear it",
-     "from": 50,
-     "to": 107,
-     "what": "Before and after: Generic samples vs. custom layered drum sounds."
     }
    ]
   },
@@ -816,6 +985,47 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
      "from": 176,
      "to": 223,
      "what": "Layering two drum sounds so each covers the other's weak spot."
+    }
+   ]
+  }
+ ],
+ "bt9-pro": [
+  {
+   "id": "8ufSGa78RBM",
+   "title": "The Best Way to Use Reference Tracks",
+   "teacher": "Thomann Bedroom Producers",
+   "parts": [
+    {
+     "step": "",
+     "from": 93,
+     "to": 155,
+     "what": "A very practical way to 'deconstruct' a professional sound into manageable parts."
+    }
+   ]
+  },
+  {
+   "id": "4jpWL4qDOoo",
+   "title": "Using Reference Tracks Makes Production EASIER and FASTER!",
+   "teacher": "Music With Mike",
+   "parts": [
+    {
+     "step": "",
+     "from": 81,
+     "to": 185,
+     "what": "How to select the right reference track based on bass, vocals, and drums."
+    }
+   ]
+  },
+  {
+   "id": "M9HTO8RnbFs",
+   "title": "How I Use Reference Tracks - 5 Uses In Under 5 Minutes",
+   "teacher": "MPark Mixing & Mastering",
+   "parts": [
+    {
+     "step": "",
+     "from": 118,
+     "to": 158,
+     "what": "The 'palette cleanser' concept."
     }
    ]
   }
@@ -893,225 +1103,10 @@ export const WATCH_BEATS: Record<string, WatchVideo[]> = {
    "teacher": "CotePercussion",
    "parts": [
     {
-     "step": "",
-     "from": 184,
-     "to": 210,
-     "what": "The finished groove seen from above: how hands and feet fit together."
-    },
-    {
      "step": "Hear it",
      "from": 70,
      "to": 194,
      "what": "Before and after: Flat hi-hat velocity vs. accented upbeats to match the guitar."
-    }
-   ]
-  },
-  {
-   "id": "XgKMzKCeoWw",
-   "title": "How To Play Reggae Drums Lesson # 1 - One Drop",
-   "teacher": "How To Play Reggae",
-   "parts": [
-    {
-     "step": "",
-     "from": 26,
-     "to": 51,
-     "what": "The foot camera shows the drop on beat one and the heavy hit on three."
-    }
-   ]
-  }
- ],
- "bt3-halftime": [
-  {
-   "id": "9Omcv2Gjl0Y",
-   "title": "How to Play an Easy Halftime Groove on Drum Set",
-   "teacher": "John Owens Drums",
-   "parts": [
-    {
-     "step": "",
-     "from": 0,
-     "to": 141,
-     "what": "The whole lesson: an easy half-time groove, step by step."
-    }
-   ]
-  },
-  {
-   "id": "4pPx868sq80",
-   "title": "Half Time & Double Time Grooves",
-   "teacher": "Drummer Connection",
-   "parts": [
-    {
-     "step": "",
-     "from": 0,
-     "to": 258,
-     "what": "The whole lesson: the same beat in half time and double time."
-    }
-   ]
-  }
- ],
- "bt6-sync": [
-  {
-   "id": "GHdwyjes8V8",
-   "title": "16th Note Syncopation Drum Lesson",
-   "teacher": "Drummer101",
-   "parts": [
-    {
-     "step": "",
-     "from": 0,
-     "to": 377,
-     "what": "The whole lesson: syncopated 16th-note kicks and snares."
-    }
-   ]
-  },
-  {
-   "id": "rUiCPofldAI",
-   "title": "5 Cool Syncopated Beats For Newbies!",
-   "teacher": "Rob Brown",
-   "parts": [
-    {
-     "step": "",
-     "from": 0,
-     "to": 681,
-     "what": "The whole lesson: five beginner syncopated beats."
-    }
-   ]
-  }
- ],
- "bt6-poly": [
-  {
-   "id": "ZDtGO0uk8Hc",
-   "title": "Programming Unique Drums Using a Polymeter (5/16 over 4/4)",
-   "teacher": "Hack Music Theory",
-   "parts": [
-    {
-     "step": "",
-     "from": 0,
-     "to": 268,
-     "what": "The whole lesson: a 5-step pattern over a 4/4 beat in a drum programmer."
-    }
-   ]
-  },
-  {
-   "id": "VKjfUt8a608",
-   "title": "This is a Basic Polyrhythm Lesson for the Drums",
-   "teacher": "Drum Tip Tuesday",
-   "parts": [
-    {
-     "step": "",
-     "from": 0,
-     "to": 495,
-     "what": "The whole lesson: a first polyrhythm, slowly."
-    }
-   ]
-  }
- ],
- "bt7-song": [
-  {
-   "id": "M1FgVdU9Eg0",
-   "title": "How to arrange your beats for better Song Structure",
-   "teacher": "MrDifferentTV",
-   "parts": [
-    {
-     "step": "",
-     "from": 0,
-     "to": 1454,
-     "what": "The whole lesson: turning a loop into a song with parts."
-    }
-   ]
-  },
-  {
-   "id": "4UlMRdniQZo",
-   "title": "The EASIEST way to ARRANGE/STRUCTURE beats",
-   "teacher": "ChrisPunsalanTV",
-   "parts": [
-    {
-     "step": "",
-     "from": 0,
-     "to": 644,
-     "what": "The whole lesson: a simple way to lay out a beat as a song."
-    }
-   ]
-  }
- ],
- "bt9-pro": [
-  {
-   "id": "4jpWL4qDOoo",
-   "title": "Using Reference Tracks Makes Production EASIER and FASTER!",
-   "teacher": "Music With Mike",
-   "parts": [
-    {
-     "step": "",
-     "from": 0,
-     "to": 936,
-     "what": "The whole lesson: comparing your beat with a song you love."
-    }
-   ]
-  },
-  {
-   "id": "M9HTO8RnbFs",
-   "title": "How I Use Reference Tracks - 5 Uses In Under 5 Minutes",
-   "teacher": "MPark Mixing & Mastering",
-   "parts": [
-    {
-     "step": "",
-     "from": 0,
-     "to": 272,
-     "what": "The whole lesson: five ways to use a reference track."
-    }
-   ]
-  }
- ],
- "bt2-ear": [
-  {
-   "id": "KXR1NYXk1KA",
-   "title": "How to transcribe any rhythm",
-   "teacher": "Shedthemusic",
-   "parts": [
-    {
-     "step": "",
-     "from": 0,
-     "to": 622,
-     "what": "The whole lesson: hearing a rhythm and writing it down."
-    }
-   ]
-  },
-  {
-   "id": "X5G3Pm3cHSQ",
-   "title": "5 must know EAR training exercises for drummers",
-   "teacher": "Stephen Clark",
-   "parts": [
-    {
-     "step": "",
-     "from": 0,
-     "to": 1442,
-     "what": "The whole lesson: ear training for beats and grooves."
-    }
-   ]
-  }
- ],
- "bt2-bars": [
-  {
-   "id": "AlzjGppSfgA",
-   "title": "How to Add More VARIATION to Your Grooves",
-   "teacher": "Zahand / LotusTunes",
-   "parts": [
-    {
-     "step": "",
-     "from": 0,
-     "to": 917,
-     "what": "The whole lesson: small changes that keep a loop moving."
-    }
-   ]
-  },
-  {
-   "id": "3U7DRukrl3Q",
-   "title": "How to create movement within your drums — 1-Minute Production Tip",
-   "teacher": "Stickz",
-   "parts": [
-    {
-     "step": "",
-     "from": 0,
-     "to": 54,
-     "what": "The whole tip: small changes that make a loop move."
     }
    ]
   }

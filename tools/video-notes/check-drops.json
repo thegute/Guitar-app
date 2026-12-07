@@ -1,0 +1,588 @@
+{
+ "beats:bt1-backbeat": [
+  "6lSQVBiHZ0g|16"
+ ],
+ "beats:bt2-ear": [
+  "X5G3Pm3cHSQ|0"
+ ],
+ "beats:bt2-hats": [
+  "EG7BbBwqzTg|15",
+  "OEERt2Yt71k|250"
+ ],
+ "beats:bt3-clave": [
+  "DZok3MaiiD4|486"
+ ],
+ "beats:bt3-skeletons": [
+  "vNSX3PqJ65M|134"
+ ],
+ "beats:bt4-colour": [
+  "5oWlYRKwLx4|0",
+  "vyeaII1n6QI|0"
+ ],
+ "beats:bt6-sync": [
+  "rUiCPofldAI|0"
+ ],
+ "beats:bt7-fills": [
+  "OnhcRnQHsIg|101"
+ ],
+ "beats:bt8-lowend": [
+  "rYvbLfrac6A|170",
+  "fmrNSZRVJKY|78",
+  "I_4d4U3Ti9k|38"
+ ],
+ "beats:bt8-mix": [
+  "8QfpaSMeQco|446"
+ ],
+ "beats:bt8-sounds": [
+  "2JnaEZ9Z6a8|50"
+ ],
+ "beats:bt9-pro": [
+  "M9HTO8RnbFs|0"
+ ],
+ "beats:bt9-styles": [
+  "dSDmzwQTXLo|184",
+  "XgKMzKCeoWw|26"
+ ],
+ "paths:a10-song": [
+  "Rp5pdmBnUls|348"
+ ],
+ "paths:a3-strum": [
+  "mP4knhljqj0|455",
+  "rdpmCXdm3aM|265",
+  "rdpmCXdm3aM|151",
+  "rdpmCXdm3aM|192",
+  "rdpmCXdm3aM|497"
+ ],
+ "paths:a4-country": [
+  "Rp5pdmBnUls|348"
+ ],
+ "paths:a6-walk": [
+  "TeaYl58slKY|184"
+ ],
+ "paths:a8-drone": [
+  "sb6sizxgkas|1260",
+  "9vbVwK9jqfk|174"
+ ],
+ "paths:a9-sing": [
+  "29w4RyBjugo|42",
+  "ttSjXUlsuxA|75"
+ ],
+ "paths:b1-rhythm": [
+  "qHVXnOpyqMs|235",
+  "0q9CsTLxuiE|223"
+ ],
+ "paths:b10-speed": [
+  "oaAi09AXl1c|540",
+  "oaAi09AXl1c|258",
+  "oaAi09AXl1c|422",
+  "F3mCPuAraZ4|300",
+  "iOUActFY-nk|57",
+  "iOUActFY-nk|419",
+  "iOUActFY-nk|494"
+ ],
+ "paths:b2-runs": [
+  "j_hWoVydhhA|246"
+ ],
+ "paths:b3-carter": [
+  "YwBqaKAaCNk|37",
+  "YwBqaKAaCNk|185",
+  "XhHgn-3Hihk|225",
+  "XhHgn-3Hihk|314",
+  "_68KKZrRSD4|36",
+  "_68KKZrRSD4|191"
+ ],
+ "paths:b4-fiddle1": [
+  "g0caxiDTudw|598",
+  "Rfk8spoNOW4|245",
+  "Rfk8spoNOW4|355",
+  "Rfk8spoNOW4|412",
+  "lz9l_uQ1mBM|479",
+  "lz9l_uQ1mBM|733"
+ ],
+ "paths:b5-cross": [
+  "gaWEjUtloqw|70",
+  "gaWEjUtloqw|193",
+  "gaWEjUtloqw|432",
+  "gaWEjUtloqw|484"
+ ],
+ "paths:b6-licks": [
+  "xGm8qZYGw58|454"
+ ],
+ "paths:b7-fiddle2": [
+  "1vXngjvPrYo|224",
+  "1vXngjvPrYo|249",
+  "1vXngjvPrYo|360",
+  "ZS2Wb6nIjlU|0",
+  "3fYc_nl8f-E|181",
+  "3fYc_nl8f-E|264",
+  "3fYc_nl8f-E|315"
+ ],
+ "paths:b8-break": [
+  "DTTQxjNc5Bk|718",
+  "937xtuqtMvs|402",
+  "937xtuqtMvs|930",
+  "XZcmTnvIOTU|662",
+  "XZcmTnvIOTU|337"
+ ],
+ "paths:b9-doc": [
+  "D_EkCSDdz3w|317",
+  "D_EkCSDdz3w|70"
+ ],
+ "paths:f1-pima": [
+  "JWSSS7tJ2wQ|342",
+  "u0ocjT3gObE|340",
+  "u0ocjT3gObE|393",
+  "M-9O9RNLskw|158",
+  "M-9O9RNLskw|76"
+ ],
+ "paths:f10-piece": [
+  "4SIqf6ktnYg|416",
+  "m6b371mNkCw|306",
+  "HRv365ZSKd0|261",
+  "HRv365ZSKd0|159"
+ ],
+ "paths:f2-travis": [
+  "UUFiV3RJHPA|794"
+ ],
+ "paths:f3-melody": [
+  "4SIqf6ktnYg|416",
+  "4SIqf6ktnYg|306",
+  "HRv365ZSKd0|159",
+  "HRv365ZSKd0|76"
+ ],
+ "paths:f4-arrange": [
+  "_Ds_Ibgm8lQ|0",
+  "9vbVwK9jqfk|359",
+  "9vbVwK9jqfk|135"
+ ],
+ "paths:f5-perc": [
+  "wnlw8zxZEfs|400",
+  "y2IE_AsaBbg|447",
+  "F1uXNtotVsg|390"
+ ],
+ "paths:f7-tunings": [
+  "9vbVwK9jqfk|355"
+ ],
+ "paths:f8-melodic": [
+  "4SIqf6ktnYg|416",
+  "4SIqf6ktnYg|306",
+  "HRv365ZSKd0|262",
+  "HRv365ZSKd0|76",
+  "HRv365ZSKd0|159"
+ ],
+ "paths:f9-celtic": [
+  "RA2zwPPozzE|542",
+  "-DLJYk7LI0s|625"
+ ],
+ "paths:i1-pent": [
+  "0zE_VkM8fI8|465",
+  "btoooVk54LY|31",
+  "btoooVk54LY|550",
+  "yzdCNSm_BU4|580"
+ ],
+ "paths:i10-jam": [
+  "oi8HWyCXAvM|196",
+  "Pvk-jKmYxAY|592"
+ ],
+ "paths:i3-expr": [
+  "QAxnrJjmW5M|812"
+ ],
+ "paths:i4-neck": [
+  "suhPR7YIkGo|640",
+  "0Qp26KcDrGw|631",
+  "0Qp26KcDrGw|724"
+ ],
+ "paths:i5-blues": [
+  "dxqfxKe5-PU|185",
+  "Oco-lfsJy5M|300"
+ ],
+ "paths:i6-changes": [
+  "xKbtQM-qzSM|284",
+  "fwyn5tQdF4k|523"
+ ],
+ "paths:i7-modal": [
+  "DBp7KZFEv7A|215",
+  "DBp7KZFEv7A|701"
+ ],
+ "paths:i8-motif": [
+  "XceHccli9DI|53",
+  "XceHccli9DI|195",
+  "XceHccli9DI|439",
+  "XceHccli9DI|608",
+  "fwyn5tQdF4k|314",
+  "fwyn5tQdF4k|540"
+ ],
+ "paths:i9-ear": [
+  "UbIv3AKmNl0|220"
+ ],
+ "paths:k1-motor": [
+  "DdVkSxZ52eE|295",
+  "jTo1B7ceIWo|103",
+  "jTo1B7ceIWo|482",
+  "jTo1B7ceIWo|548"
+ ],
+ "paths:k4-single": [
+  "jTo1B7ceIWo|103",
+  "jTo1B7ceIWo|482"
+ ],
+ "paths:k5-double": [
+  "w-kZDO-IyQ4|611"
+ ],
+ "paths:k6-pocket": [
+  "jTo1B7ceIWo|103",
+  "jTo1B7ceIWo|482",
+  "ADR4-sIXoPE|305",
+  "ADR4-sIXoPE|40",
+  "ADR4-sIXoPE|227"
+ ],
+ "paths:k7-licks": [
+  "jTo1B7ceIWo|103",
+  "jTo1B7ceIWo|482",
+  "jTo1B7ceIWo|594",
+  "pUrCElZtN0E|190"
+ ],
+ "paths:k8-part": [
+  "ADR4-sIXoPE|305",
+  "hKFwe3BgFUI|458",
+  "jTo1B7ceIWo|103",
+  "jTo1B7ceIWo|482"
+ ],
+ "paths:n1-chords": [
+  "8Xp8sHotqzU|239"
+ ],
+ "paths:n3-slides": [
+  "y58kKoiEjQQ|535"
+ ],
+ "paths:n4-triads": [
+  "6njOa0L1jCQ|288",
+  "6njOa0L1jCQ|503",
+  "NOafJBXYtL4|381"
+ ],
+ "paths:n5-licks": [
+  "z0jZTC_FogM|5"
+ ],
+ "paths:n6-feel": [
+  "8Xp8sHotqzU|239",
+  "8Xp8sHotqzU|13",
+  "8Xp8sHotqzU|102"
+ ],
+ "paths:n7-voices": [
+  "BAeG5EQ0WSo|84"
+ ],
+ "paths:n8-part": [
+  "8Xp8sHotqzU|239",
+  "8Xp8sHotqzU|58",
+  "8Xp8sHotqzU|105",
+  "YA5d_1AeYT0|272",
+  "YA5d_1AeYT0|203",
+  "YA5d_1AeYT0|372"
+ ],
+ "paths:p1-tone": [
+  "rdo9W16AnVc|494"
+ ],
+ "paths:p10-compose": [
+  "i7X4YAoHEow|1161"
+ ],
+ "paths:p2-chords": [
+  "SfWvpVU7Z8g|0",
+  "SfWvpVU7Z8g|358",
+  "cV3QmBreMhs|469"
+ ],
+ "paths:p3-legato": [
+  "fk8kBaeFuhs|163"
+ ],
+ "paths:p4-hexatonic": [
+  "cILpyEiZCKI|304",
+  "x7SUyLU7RKI|217"
+ ],
+ "paths:p6-tapping": [
+  "lDi9VC6FGfk|348",
+  "ha4Mif8dRQY|4"
+ ],
+ "paths:p7-odd": [
+  "MqyrPzvN3Zc|435",
+  "JsJsekA4yq0|409"
+ ],
+ "paths:p8-djent": [
+  "5ElP19vESkY|582"
+ ],
+ "paths:p9-melody": [
+  "WcGxlAacJus|605",
+  "MBne4CtBGkU|210"
+ ],
+ "paths:r1-skank": [
+  "-y9VqtWzUf0|163",
+  "-y9VqtWzUf0|91",
+  "-y9VqtWzUf0|126"
+ ],
+ "paths:r2-onedrop": [
+  "8f73TICkFKE|400",
+  "8f73TICkFKE|370",
+  "pTve0E9qE74|445"
+ ],
+ "paths:r3-bubble": [
+  "8f73TICkFKE|400",
+  "8f73TICkFKE|335",
+  "8f73TICkFKE|370"
+ ],
+ "paths:r4-picking": [
+  "ml_TBDnYldo|158",
+  "8f73TICkFKE|370",
+  "8f73TICkFKE|277"
+ ],
+ "paths:r5-dub": [
+  "8vi65Tc5R2Y|76",
+  "h3-q8v3xbxU|128"
+ ],
+ "paths:r6-rock": [
+  "ixNbsIN0qDM|297",
+  "8f73TICkFKE|547",
+  "szD-obQYy9E|0",
+  "szD-obQYy9E|74"
+ ],
+ "paths:s1-tuning": [
+  "1rclaPTuUjs|446"
+ ],
+ "paths:s10-style": [
+  "0Z4E3O2Xoiw|13"
+ ],
+ "paths:s2-thumb": [
+  "WfEk0HH9zGA|373",
+  "NKsXoz0uWgc|0",
+  "wAftid-ApEI|53",
+  "wAftid-ApEI|246",
+  "wAftid-ApEI|632"
+ ],
+ "paths:s3-hammer": [
+  "FIpjXcbiGhc|377",
+  "FIpjXcbiGhc|424",
+  "FIpjXcbiGhc|457",
+  "8WO7Lgj3Sm8|392",
+  "8WO7Lgj3Sm8|105",
+  "8WO7Lgj3Sm8|490"
+ ],
+ "paths:s7-slides": [
+  "8WO7Lgj3Sm8|390",
+  "8WO7Lgj3Sm8|105",
+  "8WO7Lgj3Sm8|490"
+ ],
+ "paths:s8-wahine": [
+  "52pLQ-XOoRg|0",
+  "tC0hKMzKGQQ|545",
+  "7w_P5QhKn3k|90"
+ ],
+ "paths:s9-songs": [
+  "8WO7Lgj3Sm8|392",
+  "8WO7Lgj3Sm8|105",
+  "WfEk0HH9zGA|373"
+ ],
+ "sing:m1-l1": [
+  "HI-YMd8iRJs|",
+  "1dPPo3MvTbc|",
+  "OdLuyCYUOu8|"
+ ],
+ "sing:m3-l2": [
+  "YCLyAmXtpfY|"
+ ],
+ "sing:m8-l2": [
+  "p3V8Gif-Uck|"
+ ],
+ "sing:m9-l1": [
+  "rF9ut7BZhqQ|"
+ ],
+ "sing:m9-l2": [
+  "SbHmTd4q2Q4|"
+ ],
+ "tech:t1-alt1": [
+  "-6Vvm91kTIM|546",
+  "9kPbPINTGK4|68"
+ ],
+ "tech:t1-cross": [
+  "y1Na-NdRrOQ|233",
+  "y1Na-NdRrOQ|331",
+  "9B4Ta6tyxr4|112"
+ ],
+ "tech:t1-grip": [
+  "4EaT2-BYT6o|399"
+ ],
+ "tech:t1-seq": [
+  "etlY4PgbioU|71",
+  "7h-G2mSRSfA|126"
+ ],
+ "tech:t10-etude": [
+  "r1f769qgSuc|62"
+ ],
+ "tech:t10-odd": [
+  "_K6_kPKtix4|70",
+  "_K6_kPKtix4|205"
+ ],
+ "tech:t10-speed": [
+  "31BJ2R8BhV8|662",
+  "5iswt4io9VI|132",
+  "5iswt4io9VI|283"
+ ],
+ "tech:t2-indep": [
+  "AvCr6buykz0|225"
+ ],
+ "tech:t2-stretch": [
+  "yUdSLcWOjH8|72",
+  "yUdSLcWOjH8|31",
+  "1eksOeYJ5xY|220",
+  "1eksOeYJ5xY|98"
+ ],
+ "tech:t2-sync": [
+  "i_UJU1Yb1jM|364",
+  "i_UJU1Yb1jM|387",
+  "i_UJU1Yb1jM|602",
+  "i_UJU1Yb1jM|661"
+ ],
+ "tech:t3-flow": [
+  "jpakeVW1qXI|444",
+  "7AhMywJFVlA|128"
+ ],
+ "tech:t3-hopo": [
+  "pTlq3lY595M|784"
+ ],
+ "tech:t3-runs": [
+  "8a5yZHmRVxA|81"
+ ],
+ "tech:t4-bend": [
+  "m2C3Yjmie20|441",
+  "3rACLmS4roU|385"
+ ],
+ "tech:t4-vib": [
+  "ck2uxWh4qvo|429"
+ ],
+ "tech:t5-hyb2": [
+  "zY7Ir7ZVTdI|374"
+ ],
+ "tech:t5-hyb3": [
+  "ZP_wnBx4ylw|7",
+  "XL9TYmwkHWs|950"
+ ],
+ "tech:t6-econ": [
+  "QUkQ6ujYAEQ|117"
+ ],
+ "tech:t6-sweep5": [
+  "e_S6zmLeg0s|379"
+ ],
+ "tech:t7-skip": [
+  "fHbbTVE_UMA|600"
+ ],
+ "tech:t7-wide": [
+  "Xx3YjGXY10o|422"
+ ],
+ "tech:t8-tap2": [
+  "jlpduB9FmA0|552",
+  "lDi9VC6FGfk|348"
+ ],
+ "tech:t9-funk": [
+  "b_AIuA28W_E|441",
+  "jTo1B7ceIWo|42",
+  "jTo1B7ceIWo|103",
+  "jTo1B7ceIWo|482",
+  "QGLY-bWAG-c|182",
+  "QGLY-bWAG-c|220"
+ ],
+ "tech:t9-mute": [
+  "xJIRmnpTFRc|549"
+ ],
+ "tech:t9-rud": [
+  "QJApA3qodjQ|64",
+  "lMRiNYuhu24|86"
+ ],
+ "theory:c1-rhythm": [
+  "TGn81wrh5-w|88"
+ ],
+ "theory:c2-circle": [
+  "_VvKeiwddPI|6635"
+ ],
+ "theory:c2-intervals": [
+  "tF10WArTTIU|46"
+ ],
+ "theory:c2-major": [
+  "gbNLhx2eCXs|0"
+ ],
+ "theory:c2-triads": [
+  "xG3rd1dvTJI|995"
+ ],
+ "theory:c3-blues": [
+  "c8e3IyBWCfM|295",
+  "OIggxG7Kon8|670"
+ ],
+ "theory:c3-minorkeys": [
+  "ACnHiFzoocI|959"
+ ],
+ "theory:c3-minorpent": [
+  "uy6P4gXccnA|2400",
+  "uy6P4gXccnA|3077",
+  "3ocJyZcGFH0|1"
+ ],
+ "theory:c3-natminor": [
+  "uy6P4gXccnA|2923"
+ ],
+ "theory:c3-progressions": [
+  "KfohqPqU-Gk|105"
+ ],
+ "theory:c3-pull": [
+  "_VvKeiwddPI|1775"
+ ],
+ "theory:c4-3nps": [
+  "1ZBwZfVkqpk|63"
+ ],
+ "theory:c4-caged": [
+  "F57Jvf2aGaI|222"
+ ],
+ "theory:c4-intervals": [
+  "8lCf7q_VPHA|222",
+  "NJh4yMTRLA4|840"
+ ],
+ "theory:c4-pentboxes": [
+  "SfveCQGn86w|2503"
+ ],
+ "theory:c4-stringsets": [
+  "hSWHyJ6mrzg|439"
+ ],
+ "theory:c4-toptriads": [
+  "L_La1p8Nq9A|154",
+  "ACnHiFzoocI|457"
+ ],
+ "theory:c5-altered": [
+  "nBLIWx0bia4|1272"
+ ],
+ "theory:c5-ext": [
+  "dn7BLJ6TjIQ|1120"
+ ],
+ "theory:c5-voicelead": [
+  "UkatcvIuF4U|55"
+ ],
+ "theory:c6-arps": [
+  "PB0Z4eqeKh8|3836"
+ ],
+ "theory:c6-ear": [
+  "H38yZJRyykw|5"
+ ],
+ "theory:c6-targets": [
+  "tW33J30_1dk|3210",
+  "A2qo0gK86Yg|65"
+ ],
+ "theory:c7-analysis": [
+  "kO-m-njwMmc|52"
+ ],
+ "theory:c7-borrowed": [
+  "tezgdZTKlwU|163"
+ ],
+ "theory:c7-cadences": [
+  "jx7BcbS15tU|1",
+  "jx7BcbS15tU|1",
+  "_VvKeiwddPI|6509"
+ ],
+ "theory:c7-keys": [
+  "4hGhTlEpa94|0",
+  "sC2qXLnVU3A|468",
+  "l7zeR5XWpZ8|97"
+ ],
+ "theory:c7-secdom": [
+  "tW33J30_1dk|2325"
+ ]
+}

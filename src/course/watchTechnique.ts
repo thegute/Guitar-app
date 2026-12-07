@@ -58,12 +58,6 @@ export const WATCH_TECH: Record<string, WatchVideo[]> = {
      "from": 364,
      "to": 384,
      "what": "Dead Note Rhythms: Mute the strings with your fretting hand and practice rhythmic groupings of 2 and 3 strokes using only wrist motion."
-    },
-    {
-     "step": "Practice goals",
-     "from": 399,
-     "to": 414,
-     "what": "Two-Note-Per-String E Minor Arpeggio: Play an E minor chord shape, picking every note twice."
     }
    ]
   }
@@ -85,12 +79,6 @@ export const WATCH_TECH: Record<string, WatchVideo[]> = {
      "from": 104,
      "to": 229,
      "what": "Bleed Picking Pattern: Practise the 5-note pattern (down-up-down-up-down) on a single note."
-    },
-    {
-     "step": "Practice goals",
-     "from": 546,
-     "to": 673,
-     "what": "Full Speed-Up Drill: Play the pattern along with the backing track as it gradually increases from 60 BPM to 110 BPM."
     }
    ]
   },
@@ -117,12 +105,6 @@ export const WATCH_TECH: Record<string, WatchVideo[]> = {
      "from": 453,
      "to": 706,
      "what": "The six kinds of pick stroke, and why string changes need the right ones."
-    },
-    {
-     "step": "Practice goals",
-     "from": 68,
-     "to": 103,
-     "what": "Nuclear Nines: Play 9 notes per string (3 groups of 3) across the G, B, and high E strings using strict alternate picking. Focus on the string change mechanics."
     }
    ]
   }
@@ -163,18 +145,6 @@ export const WATCH_TECH: Record<string, WatchVideo[]> = {
      "from": 384,
      "to": 413,
      "what": "Slow motion: inside and outside picking are the same motion run in reverse."
-    },
-    {
-     "step": "Practice goals",
-     "from": 233,
-     "to": 259,
-     "what": "The Paul Gilbert Lick: A six-note sequence moving between the E and B strings. Focus on the outside picking motion (downstroke on B, upstroke on E)."
-    },
-    {
-     "step": "Practice goals",
-     "from": 331,
-     "to": 346,
-     "what": "The Inverted Gilbert Lick (Inside Picking): Play the same Gilbert lick but starting with an upstroke or on a different note to force inside picking transitions."
     }
    ]
   },
@@ -188,12 +158,6 @@ export const WATCH_TECH: Record<string, WatchVideo[]> = {
      "from": 291,
      "to": 456,
      "what": "Extreme close-up of the pick escaping the strings: trapped strokes next to escaped ones."
-    },
-    {
-     "step": "Practice goals",
-     "from": 112,
-     "to": 143,
-     "what": "The Two-Way Pickslanting Lick: A 3-note-per-string E minor scale run that requires switching pick slants."
     }
    ]
   }
@@ -205,29 +169,10 @@ export const WATCH_TECH: Record<string, WatchVideo[]> = {
    "teacher": "LoGsounds",
    "parts": [
     {
-     "step": "1 · Groups of 3 and 4",
-     "from": 71,
-     "to": 207,
-     "what": "A staggered pattern: walk up, walk back, walk further. Sequences as melody, not drills."
-    },
-    {
      "step": "Practice goals",
      "from": 301,
      "to": 483,
      "what": "Staggered Suspended Sequence: Play the staggered sequence over F#m and Fm. The pattern involves walking up to a note, walking back, then walking up further."
-    }
-   ]
-  },
-  {
-   "id": "7h-G2mSRSfA",
-   "title": "Weekend Wankshop 55: Sexy Scale Sequences",
-   "teacher": "Ben Eller",
-   "parts": [
-    {
-     "step": "Practice goals",
-     "from": 126,
-     "to": 147,
-     "what": "The 'Sexy' Scale Sequence: Play the C major scale sequence slowly: for every note in the scale, play that note followed by the note immediately below it in the scale."
     }
    ]
   },
@@ -257,12 +202,6 @@ export const WATCH_TECH: Record<string, WatchVideo[]> = {
    "title": "LoG Pants - Turning Exercises into Musical Tools | Part 2 (Chords and Finger Switching)",
    "teacher": "LoGsounds",
    "parts": [
-    {
-     "step": "1 · One finger per fret",
-     "from": 225,
-     "to": 275,
-     "what": "Why independence matters: chord changes need fingers that move at the same moment, separately."
-    },
     {
      "step": "Practice goals",
      "from": 42,
@@ -360,18 +299,6 @@ export const WATCH_TECH: Record<string, WatchVideo[]> = {
    "teacher": "LoGsounds",
    "parts": [
     {
-     "step": "3 · Where to shift",
-     "from": 72,
-     "to": 97,
-     "what": "One fingering change turns a lick stuck in one box into a run across the neck."
-    },
-    {
-     "step": "Practice goals",
-     "from": 31,
-     "to": 77,
-     "what": "Horizontal Pentatonic Shift: Play a descending C# minor pentatonic group-of-four sequence. First, play it vertically in one position."
-    },
-    {
      "step": "Practice goals",
      "from": 148,
      "to": 183,
@@ -384,59 +311,9 @@ export const WATCH_TECH: Record<string, WatchVideo[]> = {
      "what": "Economy Picking Optimization: Take a fast pentatonic run and move one note to an adjacent string to create a 2-1-3 note-per-string distribution, allowing for a…"
     }
    ]
-  },
-  {
-   "id": "1eksOeYJ5xY",
-   "title": "Position Shifting and Meandering Across the Fretboard (Guitar Lesson)",
-   "teacher": "GuitarZoom.com",
-   "parts": [
-    {
-     "step": "2 · Shifting",
-     "from": 220,
-     "to": 245,
-     "what": "Shifting through several pentatonic positions, played up to speed."
-    },
-    {
-     "step": "Practice goals",
-     "from": 98,
-     "to": 157,
-     "what": "Scale Meandering: Play slowly over a backing track, consciously switching between the minor and major pentatonic shapes to hear the difference in 'color'."
-    }
-   ]
   }
  ],
  "t2-sync": [
-  {
-   "id": "i_UJU1Yb1jM",
-   "title": "Your Hand Synchronization SUCKS! This is Why You Suck at Guitar, Lesson 11",
-   "teacher": "Ben Eller",
-   "parts": [
-    {
-     "step": "1 · The fretting finger lands first",
-     "from": 364,
-     "to": 515,
-     "what": "'Chunking': lock both hands to the first note of each beat, with sixteenth-note examples."
-    },
-    {
-     "step": "Practice goals",
-     "from": 387,
-     "to": 406,
-     "what": "16th Note Chromatic Chunking: Play a 4-note chromatic sequence (5-6-7-8) as 16th notes. Focus on the '1' of every beat."
-    },
-    {
-     "step": "Practice goals",
-     "from": 602,
-     "to": 634,
-     "what": "Fretting Hand Rhythm Check: Dampen the strings with your right hand at the nut."
-    },
-    {
-     "step": "Practice goals",
-     "from": 661,
-     "to": 703,
-     "what": "Paul Gilbert Triplet Chunking: Play a 6-note pattern (16th note triplets)."
-    }
-   ]
-  },
   {
    "id": "D9tD_uOTJQc",
    "title": "Log Quickies #5 | Synchronizing your Hands",
@@ -531,12 +408,6 @@ export const WATCH_TECH: Record<string, WatchVideo[]> = {
      "from": 694,
      "to": 779,
      "what": "The 8-Note Legato Pattern: On each string, play a pattern of hammer-ons and pull-offs (e.g., F# to G to A and back)."
-    },
-    {
-     "step": "Practice goals",
-     "from": 784,
-     "to": 801,
-     "what": "Ascending/Descending Legato Scale: Play through a full scale across the strings, hammer-ons only while ascending, pull-offs only while descending. Use no right hand."
     }
    ]
   }
@@ -593,12 +464,6 @@ export const WATCH_TECH: Record<string, WatchVideo[]> = {
     },
     {
      "step": "Practice goals",
-     "from": 81,
-     "to": 98,
-     "what": "The Twist Workout: A 4-note-per-string pattern that forces you to lift the index finger slightly when not in use."
-    },
-    {
-     "step": "Practice goals",
      "from": 189,
      "to": 206,
      "what": "Sandwiched String Exercise: Play the same 4-note pattern on the G string."
@@ -617,12 +482,6 @@ export const WATCH_TECH: Record<string, WatchVideo[]> = {
      "from": 1066,
      "to": 1287,
      "what": "Fretting-hand-only hammer-ons: independent fingers and exact timing."
-    },
-    {
-     "step": "Practice goals",
-     "from": 444,
-     "to": 602,
-     "what": "Rhythmic Constraint Drill: Choose a specific number of notes (e.g., 9 or 17) and improvise a legato phrase that starts on beat 1 and ends exactly on the target beat."
     },
     {
      "step": "Practice goals",
@@ -652,12 +511,6 @@ export const WATCH_TECH: Record<string, WatchVideo[]> = {
    "parts": [
     {
      "step": "Practice goals",
-     "from": 128,
-     "to": 153,
-     "what": "Wide Interval Pentatonic Legato: Play the first section of the lick in C# minor."
-    },
-    {
-     "step": "Practice goals",
      "from": 203,
      "to": 225,
      "what": "C#m7 Arpeggio with Tapping/Legato: Ascending arpeggio starting from the 16th fret of the A string."
@@ -666,32 +519,6 @@ export const WATCH_TECH: Record<string, WatchVideo[]> = {
   }
  ],
  "t4-bend": [
-  {
-   "id": "m2C3Yjmie20",
-   "title": "The Best Guitar STRING BENDING EXERCISES To Master The Technique",
-   "teacher": "Best Blues Guitar Lessons Videos",
-   "parts": [
-    {
-     "step": "Practice goals",
-     "from": 441,
-     "to": 456,
-     "what": "Pre-bend Accuracy Drill: Perform the same C major scale sequence, but as pre-bends."
-    }
-   ]
-  },
-  {
-   "id": "3rACLmS4roU",
-   "title": "Guitar Bending Tips - Bend like the pros",
-   "teacher": "Sound Guitar Lessons With Jared",
-   "parts": [
-    {
-     "step": "1 · How to bend",
-     "from": 385,
-     "to": 423,
-     "what": "Hook the string next to the one you bend, so it can't slip under your fingers."
-    }
-   ]
-  },
   {
    "id": "fo_AVNh3VKg",
    "title": "LoG Quickies #3 | Mini-Bends",
@@ -762,12 +589,6 @@ export const WATCH_TECH: Record<string, WatchVideo[]> = {
    "title": "How To Add Vibrato To String Bends, Technique & Exercises: Blues Lead Guitar Lesson Tutorial s2p4",
    "teacher": "JustinGuitar",
    "parts": [
-    {
-     "step": "2 · Width and speed",
-     "from": 429,
-     "to": 459,
-     "what": "The four mixes of width and speed, so you hear how each changes the note."
-    },
     {
      "step": "Practice goals",
      "from": 292,
@@ -988,12 +809,6 @@ export const WATCH_TECH: Record<string, WatchVideo[]> = {
    "teacher": "Guitar Gathering",
    "parts": [
     {
-     "step": "3 · The cluck",
-     "from": 374,
-     "to": 400,
-     "what": "Johnny Hiland puts it together: hybrid picking, double stops and bends at full speed."
-    },
-    {
      "step": "Practice goals",
      "from": 26,
      "to": 77,
@@ -1034,12 +849,6 @@ export const WATCH_TECH: Record<string, WatchVideo[]> = {
    "teacher": "Rick Graham",
    "parts": [
     {
-     "step": "2 · Arpeggios that leap",
-     "from": 7,
-     "to": 42,
-     "what": "The whole wide-interval arpeggio workout at speed: hear where you're heading first."
-    },
-    {
      "step": "Practice goals",
      "from": 104,
      "to": 242,
@@ -1053,12 +862,6 @@ export const WATCH_TECH: Record<string, WatchVideo[]> = {
    "teacher": "Paul Davids",
    "parts": [
     {
-     "step": "Why this matters",
-     "from": 950,
-     "to": 1130,
-     "what": "Matteo Mancuso with Paul Davids: wide intervals (3rds, 6ths) and spread triads in his own playing."
-    },
-    {
      "step": "Practice goals",
      "from": 387,
      "to": 445,
@@ -1068,19 +871,6 @@ export const WATCH_TECH: Record<string, WatchVideo[]> = {
   }
  ],
  "t6-econ": [
-  {
-   "id": "QUkQ6ujYAEQ",
-   "title": "THIS Is the Economy Picking Workout You NEED!",
-   "teacher": "Ben Eller",
-   "parts": [
-    {
-     "step": "Practice goals",
-     "from": 117,
-     "to": 151,
-     "what": "The Big Economy Workout: A 3-note-per-string A minor scale pattern played in sextuplets. Play through each section twice, pausing on the final note of the sequence."
-    }
-   ]
-  },
   {
    "id": "K3ZXE1sZbOM",
    "title": "First Class Economy Picking | Learn THIS Lick! | Weekend Wankshop 242 |",
@@ -1260,12 +1050,6 @@ export const WATCH_TECH: Record<string, WatchVideo[]> = {
    "teacher": "LoGsounds",
    "parts": [
     {
-     "step": "3 · Muting",
-     "from": 379,
-     "to": 493,
-     "what": "Extreme close-up, slowed down: the picking hand through a chord arpeggio."
-    },
-    {
      "step": "Practice goals",
      "from": 111,
      "to": 159,
@@ -1347,12 +1131,6 @@ export const WATCH_TECH: Record<string, WatchVideo[]> = {
      "from": 161,
      "to": 341,
      "what": "The Ultimate String Skipping Workout: Play the sequence of three-note bursts across non-adjacent strings."
-    },
-    {
-     "step": "Practice goals",
-     "from": 600,
-     "to": 627,
-     "what": "Adjacent String Variation: If the skipping is too difficult, practice the exact same fingerings and picking patterns on adjacent strings (e.g., E and A strings) to…"
     }
    ]
   }
@@ -1405,12 +1183,6 @@ export const WATCH_TECH: Record<string, WatchVideo[]> = {
      "from": 102,
      "to": 166,
      "what": "Major Scale Modes 3x3 Cycle: Cycle through the 3x3 shapes for all 7 modes of the C Major scale (Ionian through Locrian) starting from the 5th string."
-    },
-    {
-     "step": "Practice goals",
-     "from": 422,
-     "to": 465,
-     "what": "3x3 Shape over Metronome: Practice the C Major 3x3 shape over a metronome, focusing on clean string skips and consistent timing."
     }
    ]
   },
@@ -1565,12 +1337,6 @@ export const WATCH_TECH: Record<string, WatchVideo[]> = {
      "from": 378,
      "to": 469,
      "what": "The Harpsichord Tapping Pattern: Practice the core rhythmic cell: 1 note from the left hand followed by 3 notes from the right hand (Middle, Index, Middle)."
-    },
-    {
-     "step": "Practice goals",
-     "from": 552,
-     "to": 572,
-     "what": "Full Harpsichord Etude: Play the full neoclassical etude following the provided tab, moving through the chord shapes while maintaining the L-R-R-R pattern."
     }
    ]
   },
@@ -1579,12 +1345,6 @@ export const WATCH_TECH: Record<string, WatchVideo[]> = {
    "title": "What? An actual lesson video?!",
    "teacher": "Sarah Longfield",
    "parts": [
-    {
-     "step": "3 · Chords and melody",
-     "from": 348,
-     "to": 388,
-     "what": "A whole tapped piece at a moderate tempo with both hands in view."
-    },
     {
      "step": "Practice goals",
      "from": 57,
@@ -1697,12 +1457,6 @@ export const WATCH_TECH: Record<string, WatchVideo[]> = {
    "teacher": "Ben Eller",
    "parts": [
     {
-     "step": "1 · Palm muting",
-     "from": 549,
-     "to": 584,
-     "what": "A camera looking up the neck from the bridge: where the palm sits for a palm mute."
-    },
-    {
      "step": "Practice goals",
      "from": 445,
      "to": 584,
@@ -1759,12 +1513,6 @@ export const WATCH_TECH: Record<string, WatchVideo[]> = {
      "from": 202,
      "to": 244,
      "what": "Level 1: 16th Note Accents: Strum continuous 16th notes (D-U-D-U) while muting with the left hand."
-    },
-    {
-     "step": "Practice goals",
-     "from": 441,
-     "to": 459,
-     "what": "The 'Pigeons' Funk Groove: A syncopated B minor funk pattern. Focus on the 'pop' of the accents against the dead scratches."
     }
    ]
   },
@@ -1773,24 +1521,6 @@ export const WATCH_TECH: Record<string, WatchVideo[]> = {
    "title": "Cory Wong Lesson: Funk Rhythm Guitar",
    "teacher": "Guitarist",
    "parts": [
-    {
-     "step": "1 · The hand never stops",
-     "from": 42,
-     "to": 102,
-     "what": "Cory Wong's 'motor': the strumming hand that never stops."
-    },
-    {
-     "step": "Practice goals",
-     "from": 103,
-     "to": 140,
-     "what": "The 16th-Note Motor: Keep the right hand moving in constant 16th notes."
-    },
-    {
-     "step": "Practice goals",
-     "from": 482,
-     "to": 498,
-     "what": "Metronome Accountability - Quarter Notes: Play a funk rhythm with the metronome clicking on every quarter note (1, 2, 3, 4)."
-    },
     {
      "step": "Practice goals",
      "from": 548,
@@ -1809,18 +1539,6 @@ export const WATCH_TECH: Record<string, WatchVideo[]> = {
      "from": 134,
      "to": 163,
      "what": "Cory Wong on hitting the strings the funk way, versus careful single-string picking."
-    },
-    {
-     "step": "Practice goals",
-     "from": 182,
-     "to": 202,
-     "what": "The Cartilage Wrist: Keep a constant 16th-note motion while keeping the wrist completely loose."
-    },
-    {
-     "step": "Practice goals",
-     "from": 220,
-     "to": 237,
-     "what": "16th-note Accent Grid: Practice shifting accents between the '1', the 'e', the '&', and the 'a' of the 16th-note beat while maintaining a constant strumming motion."
     }
    ]
   }
@@ -1846,19 +1564,6 @@ export const WATCH_TECH: Record<string, WatchVideo[]> = {
    ]
   },
   {
-   "id": "QJApA3qodjQ",
-   "title": "Incorporating PARADIDDLES into your Guitar Playing",
-   "teacher": "Del Puckett - Guitar",
-   "parts": [
-    {
-     "step": "Practice goals",
-     "from": 64,
-     "to": 87,
-     "what": "Pentatonic Paradiddle Scale: Apply the paradiddle pattern to every pair of notes in the E minor pentatonic scale, ascending and descending."
-    }
-   ]
-  },
-  {
    "id": "lMRiNYuhu24",
    "title": "Guitar Paradiddle Lesson By Steve Cunningham",
    "teacher": "emusicworkshop.com",
@@ -1868,12 +1573,6 @@ export const WATCH_TECH: Record<string, WatchVideo[]> = {
      "from": 45,
      "to": 61,
      "what": "Basic G Octave Paradiddle: Play the paradiddle pattern using G octaves on the 4th and 2nd strings. The picking/string order is 4-2-4-4-2-4-2-2."
-    },
-    {
-     "step": "Practice goals",
-     "from": 86,
-     "to": 102,
-     "what": "Chromatic Contrary Motion Paradiddle: Apply the paradiddle rhythm while moving through four shapes: G octaves, then raise the low note/lower the high note by a half step…"
     }
    ]
   }
@@ -1911,34 +1610,9 @@ export const WATCH_TECH: Record<string, WatchVideo[]> = {
     },
     {
      "step": "Practice goals",
-     "from": 662,
-     "to": 747,
-     "what": "Stage 1: Performance Continuity: Practice the riff without a metronome. Focus on memorization and the mental flow of sections."
-    },
-    {
-     "step": "Practice goals",
      "from": 1403,
      "to": 1513,
      "what": "Stage 3: Speed Ramping: Set the speed trainer to increase by 1% every 2 repetitions."
-    }
-   ]
-  },
-  {
-   "id": "5iswt4io9VI",
-   "title": "How To Raise Your Speed To Play ANYTHING YOU WANT",
-   "teacher": "BERNTH Guitar Academy",
-   "parts": [
-    {
-     "step": "2 · Ramps and the clean-speed log",
-     "from": 132,
-     "to": 206,
-     "what": "The speed wall, and why adding 1 BPM a day stops working."
-    },
-    {
-     "step": "Practice goals",
-     "from": 283,
-     "to": 303,
-     "what": "Release + Reset: Immediately after the fast burst, play the same pattern at exactly half the tempo."
     }
    ]
   }
@@ -1960,25 +1634,6 @@ export const WATCH_TECH: Record<string, WatchVideo[]> = {
      "from": 135,
      "to": 150,
      "what": "Mission Impossible Riff (5/4): Play the iconic riff using a subdivision of 3+3+2+2 eighth notes (dotted quarter, dotted quarter, quarter, quarter)."
-    }
-   ]
-  },
-  {
-   "id": "_K6_kPKtix4",
-   "title": "How to \"speak\" in odd time signatures",
-   "teacher": "Adam Neely",
-   "parts": [
-    {
-     "step": "1 · Groups of 2 and 3",
-     "from": 70,
-     "to": 110,
-     "what": "Short and long beats: hearing odd meters as groups of 2 and 3."
-    },
-    {
-     "step": "Practice goals",
-     "from": 205,
-     "to": 220,
-     "what": "5/8 Vocabulary Building: Play through the 5/8 rhythm sheet provided on screen. Start with 1 attack per measure, then 2, etc."
     }
    ]
   },
@@ -2032,12 +1687,6 @@ export const WATCH_TECH: Record<string, WatchVideo[]> = {
      "from": 34,
      "to": 1632,
      "what": "The whole 25-minute play-along workout: alternate picking, sweeps, legato and tapping in one session."
-    },
-    {
-     "step": "Practice goals",
-     "from": 62,
-     "to": 101,
-     "what": "2NPS Alternate Picking: two notes per string up and down the neck with strict alternate picking; clean string changes, steady time."
     }
    ]
   }
