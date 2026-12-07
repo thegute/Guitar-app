@@ -42,6 +42,7 @@ import { Win, WinArea } from '../components/Win'
 import { handSize, setHandSize, type HandSize } from '../hand/neck'
 import { isAndroidApp, overlayStatus, toggleSystemOverlay } from '../overlay/bridge'
 import { SoundFontPanel } from '../studio/SoundFontPanel'
+import { FastPadsPanel } from '../studio/FastPadsPanel'
 
 
 /** The gear page: everything about how the app is set up, the floating cards, and the manual. Opened from the menu's
@@ -213,6 +214,7 @@ export function Settings({ inst, onExit, onGo, guideSec }: { inst: Instrument; o
       </Win>
 
       <Win id="packs" title="My sound packs" hint="Real recordings of your own instruments, rendered from your plugins on your Mac. Choose which KGuitar sound each pack replaces; everything that plays that sound (Hear it, Jam, Game, lessons) uses it."><SoundPacks /></Win>
+      <Win id="fastpads" title="Fast pads" hint="Finger drumming on the phone: pads can play straight through Android for less delay. Run the speed test to see if it helps on your phone."><FastPadsPanel /></Win>
       <Win id="soundfonts" title="SoundFonts" hint="Recorded instruments from a .sf2 file (from Liquid Looper): keep the ones you like for the beat maker, or put a drum kit on your pads."><SoundFontPanel /></Win>
       <Win id="rig" title="Audio setup" hint="How KGuitar's sound reaches your ears. With the Pocket Master plugged in, everything is mono so its wireless (which only hears the left side) gets all of it. With a USB amp like the Pulze Mini it's stereo, and Mono is one tap for a wireless headset in its headphone jack. KGuitar never plays your guitar back through a pedal or amp (they do that with no delay). Each setup keeps its own timing correction."><AudioSetup /></Win>
 

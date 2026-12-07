@@ -65,6 +65,22 @@ import { fxParams, tapeLag, dueMoves, tidyMoves, type FxMove } from '../src/stud
   console.log('effects pad: ok')
 }
 
+// ---- fast pads: when a tap may skip the mixer, and the speed test's sums
+import { fastAllowed, heardAfter, median } from '../src/studio/fastPads'
+{
+  const base = { on: true, native: true, effectOn: false, recordingMix: false, oneshot: true, ownStrip: false }
+  assert.ok(fastAllowed(base))
+  assert.ok(!fastAllowed({ ...base, effectOn: true }) && !fastAllowed({ ...base, recordingMix: true }) && !fastAllowed({ ...base, ownStrip: true }) && !fastAllowed({ ...base, oneshot: false }) && !fastAllowed({ ...base, on: false }) && !fastAllowed({ ...base, native: false }))
+  const sr = 8000, x = new Float32Array(sr)
+  for (let i = 0; i < x.length; i++) x[i] = (Math.random() - 0.5) * 0.004
+  for (let i = 0; i < 40; i++) x[Math.round(0.462 * sr) + i] = 0.5 * Math.sin(i)
+  const d = heardAfter(x, sr, 0.4, 0.7)!
+  assert.ok(Math.abs(d - 0.062) < 0.003, `heard after ${d}`)
+  assert.equal(heardAfter(x, sr, 0.6, 0.9), null)
+  assert.equal(median([30, 90, 32, 31]), 31.5)
+  console.log('fast pads: ok')
+}
+
 // ---- parts A–D and the song chain
 import { STARTERS, switchPart, partsMade, playOrder, beatInPart, setBars, deletePart, curPart } from '../src/studio/beat'
 {

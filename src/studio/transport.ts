@@ -2,13 +2,14 @@
 // audio clock (so timing is exact even when the screen is busy) and tells the screen where the playhead is.
 import { liveSound, quietSound } from '../audio/stopAll'
 import { audio, masterInput, setDelayTempo } from '../audio/engine'
-import { playDrum, prepareKit, type Voice } from '../audio/drums'
+import { kitBuffer, playDrum, prepareKit, type Voice } from '../audio/drums'
 import { playClick, scheduleCountIn } from '../audio/metronome'
 import type { Handle } from '../audio/pluck'
 import { allRows, stepsPerBar, timeOf, stripIsFlat, beatInPart, curPart, partsMade, playOrder, totalSteps, type Beat, type PartId } from './beat'
 import { instr, loadInstr, playInstr } from './sounds'
 import { isPlain, isUserPad, type PadDef } from './pads'
-import { playPad } from './padPlay'
+import { padBuffer, playPad } from './padPlay'
+import { fastHit, fastPadsOn } from './fastPads'
 import { loadSampleBuf } from './padSamples'
 import { PerformFx } from './fx'
 import { planCountIn, subscribeScheduler, updateClockState } from '../engine/clock'
@@ -624,7 +625,42 @@ export class StudioTransport {
     if (ctx.state === 'suspended') void ctx.resume()
     const now = ctx.currentTime
     this.beatBus.gain.setTargetAtTime(1, now, 0.01)
-    return this.drum(voice, now, Math.min(1.5, vel * (this.beat.voiceVol?.[voice] ?? 1)), false)
+    const v = Math.min(1.5, vel * (this.beat.voiceVol?.[voice] ?? 1))
+    const fast = this.fastHit(voice, v)
+    if (fast) { this.duckFor(voice, now); return fast }
+    return this.drum(voice, now, v, false)
+  }
+  private fastOpen: Handle | null = null
+  /** Fast pads (fastPads.ts): the tap straight through Android when nothing needs it inside the mix. */
+  private fastHit(voice: string, v: number): Handle | null {
+    if (!fastPadsOn()) return null
+    const def: PadDef | undefined = this.beat.pads?.[voice]
+    const ownStrip = !stripIsFlat(this.beat.strip?.[voice])
+    const effectOn = this.fx.kind !== null
+    let pb: { buf: AudioBuffer; start: number; end: number } | null = null
+    let rate = 1, reverse = false, oneshot = true
+    if (isPlain(def)) {
+      if (isUserPad(voice) || this.custom.get(voice as Voice) || (this.beat.stack?.[voice]?.length ?? 0) > 0) return null
+      const k = kitBuffer(voice as Voice, this.beat.kit)
+      if (!k) return null
+      pb = { buf: k.buf, start: k.off, end: k.buf.duration }
+      rate = Math.pow(2, (this.beat.tune?.[voice] ?? 0) / 12)
+    } else {
+      const d = def!
+      if (d.src === 'note' || d.src === 'chord' || d.choke || d.fadeIn || (d.pitchMode === 'keep' && Math.abs(d.pitch ?? 0) > 0.005)) return null
+      pb = padBuffer(d, voice, this.beat.kit, this.files)
+      if (!pb) return null
+      oneshot = (d.mode ?? 'oneshot') === 'oneshot'
+      rate = Math.pow(2, ((d.pitch ?? 0) + (d.keyShift ?? 0)) / 12)
+      reverse = !!d.reverse
+      v *= d.vol ?? 1
+    }
+    const h = fastHit({ buf: pb.buf, start: pb.start, end: pb.end, reverse, vol: 0.9 * v * v * (this.beat.drumVol ?? 1), rate, oneshot, ownStrip, effectOn })
+    if (!h) return null
+    // the hi-hats cut each other off, like the kit does
+    if (voice === 'hat' || voice === 'pedal') { this.fastOpen?.stop(); this.fastOpen = null }
+    if (voice === 'open') { this.fastOpen?.stop(); this.fastOpen = h }
+    return h
   }
   /** Press a key now; returns the note so it can be released. */
   press(trackId: string, inst: string, midi: number, vel = 0.8): Handle {

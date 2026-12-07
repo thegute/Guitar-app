@@ -24,6 +24,10 @@ registerProcessor('kg-tap', KgTap)
 let ready: Promise<void> | null = null
 interface Chunk { f: number; l: Float32Array; r: Float32Array }
 
+/** how many recordings of KGuitar's own sound are running (bounce, resample, save mix): fast pads stay off meanwhile */
+let tapping = 0
+export const tapsRunning = () => tapping > 0
+
 export class TapRecorder {
   private node: AudioNode | null = null
   private sink: GainNode | null = null
@@ -31,8 +35,10 @@ export class TapRecorder {
   private last = 0
   private waiters: { end: number; resolve: () => void }[] = []
   /** Start listening to a node (it keeps playing to wherever it already goes). */
+  private counted = false
   async start(src: AudioNode) {
     const ctx = audio()
+    if (!this.counted) { this.counted = true; tapping++ }
     this.sink = ctx.createGain()
     this.sink.gain.value = 0
     this.sink.connect(ctx.destination)
@@ -72,6 +78,7 @@ export class TapRecorder {
     return { l, r }
   }
   stop() {
+    if (this.counted) { this.counted = false; tapping = Math.max(0, tapping - 1) }
     if (this.node instanceof AudioWorkletNode) this.node.port.postMessage('stop')
     try { this.node?.disconnect() } catch { /* noop */ }
     try { this.sink?.disconnect() } catch { /* noop */ }
