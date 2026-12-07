@@ -5,6 +5,7 @@ import { audio, route } from '../audio/engine'
 import { loadBank, loadSound, playBass, playFromBank, playNote, type Handle, type SoundId } from '../audio/pluck'
 import { notifyLiveAudioNotes } from '../hand/liveAudioHand'
 import { BASS_LABEL, BASS_PACK, bassPacks, packSounds, type BassKind } from '../audio/packSounds'
+import { loadSf, playSf, sfInstrs } from './sfInstr'
 
 export type SynthKind =
   | 'supersaw' | 'pluck' | 'warmpad' | 'ambient' | 'sawlead' | 'squarelead' | 'sub808' | 'synthbass' | 'organ'
@@ -29,6 +30,8 @@ export interface Instr {
   slide?: boolean
   /** how much of it goes to the reverb by default */
   space: number
+  /** a preset kept from a SoundFont (sfInstr.ts) */
+  sf?: boolean
 }
 
 const I = (id: string, label: string, group: Instr['group'], o: Partial<Instr>): Instr => ({ id, label, group, release: 0.12, gain: 0.8, lo: 48, hi: 84, space: 0.15, ...o })
@@ -109,7 +112,8 @@ export function allInstrs(): Instr[] {
         space: 0.04,
       }),
     )
-  return [...INSTRS, ...extraGuitars, ...extraBasses]
+  const fromSoundFonts: Instr[] = sfInstrs().map(x => I(x.id, x.name, x.group, { sf: true, gain: 1, lo: x.group === 'Bass' ? 28 : 36, hi: 96, space: 0.14 }))
+  return [...INSTRS, ...extraGuitars, ...extraBasses, ...fromSoundFonts]
 }
 export const instr = (id: string) => {
   const all = allInstrs()
@@ -124,6 +128,7 @@ export const instr = (id: string) => {
 /** Load an instrument's samples (synths need nothing). */
 export function loadInstr(id: string): Promise<void> {
   const d = instr(id)
+  if (d.sf) return loadSf(id)
   if (d.guitar) return loadSound(d.guitar)
   if (d.bank) return loadBank(d.bank)
   return Promise.resolve()
@@ -396,7 +401,10 @@ export function playInstr(id: string, midi: number, when: number, vel = 0.8, o: 
   const dest = o.dest ?? route('any', 'keys')
   const gain = vel * d.gain
   let h: Handle
-  if (d.synth) {
+  if (d.sf) {
+    h = playSf(id, midi, when, gain, dest)
+    notifyLiveAudioNotes(when, [midi], { source: 'synth' })
+  } else if (d.synth) {
     h = synth(d.synth, midi, when, gain, dest, d.synth === 'sub808' ? o.from : undefined)
     notifyLiveAudioNotes(when, [midi], { source: d.synth === 'sub808' ? 'bass' : 'synth' })
   } else if (d.guitar) {
