@@ -298,3 +298,16 @@ console.log('fitRhythm: ok')
   console.log('rhythm stems are not 1s: ok')
 }
 
+
+// guitarist-brain check (from Fretly): impossible chord spans and lone far-off notes are marked unsure, never dropped
+{
+  const { markImplausible } = await import('../src/scan/sanity')
+  const st = (...fs: [number, number][]) => ({ dur: 0.5, notes: fs.map(([string, fret]) => ({ string, fret, midi: 40 + fret })) })
+  const bars = [{ steps: [st([5, 0], [4, 2]), st([4, 3]), st([3, 2], [0, 14]), st([3, 19]), st([4, 2]), st([2, 0], [1, 3]), st([5, 0])] }] as any
+  const n = markImplausible(bars)
+  const flagged = bars[0].steps.flatMap((s: any) => s.notes.filter((x: any) => x.unsure).map((x: any) => `${x.string}:${x.fret}`))
+  assert.deepEqual(flagged, ['0:14', '3:19'], 'the 14 in an impossible chord and the lone 19 are marked')
+  assert.equal(n, 2)
+  assert.equal(bars[0].steps.flatMap((s: any) => s.notes).length, 10, 'nothing removed')
+  console.log('guitarist-brain check: ok')
+}

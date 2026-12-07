@@ -2,6 +2,7 @@
 // PDF, screenshots) are read here first, with no AI and no key: the line a number sits on is the string, so the strings
 // are never guessed. Numbers the reader wasn't sure of are kept and marked (`unsure`): the tab shows them with an amber
 // ring so you can check them against the page.
+import { markImplausible } from './sanity'
 import { deskew, inkDark, type Gray } from './image'
 import { readTab, graceLead, type TabReading } from './tabRead'
 import { readVectorTab, type VectorReading } from './vectorTab'
@@ -317,6 +318,7 @@ export function readingSong(readings: TabReading[], tuning: number[], title: str
     if (own && own.join() !== tun.join()) for (const b of p.bars) for (const st of b.steps) for (const n of st.notes) n.midi = own[n.string] + capo + n.fret
     return { name, tuning: [...(own ?? tun)], capo, bars: p.bars }
   }).filter(t => t.bars.length)
+  for (const t of tracks) unsure += markImplausible(t.bars)
   const durs = tracks[0].bars.flatMap(b => b.steps.filter(st => st.notes.length).map(st => st.dur))
   const song: Song = {
     title,
