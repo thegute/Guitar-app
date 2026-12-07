@@ -11,7 +11,7 @@ import { padLabel, voiceLabel, type Beat } from './beat'
 import { isUserPad, type PadDef, type PadMode, type PadSrc } from './pads'
 import { loadSampleBuf, sampleNow } from './padSamples'
 import { padBuffer, shiftId } from './padPlay'
-import { CHORD_TYPES, INSTRS, INSTR_GROUPS, instr, keyChord, loadInstr } from './sounds'
+import { CHORD_TYPES, INSTR_GROUPS, allInstrs, instr, keyChord, loadInstr } from './sounds'
 import type { StudioTransport } from './transport'
 import type { MySounds } from './mySounds'
 import { loadSample } from './mySounds'
@@ -106,7 +106,7 @@ export function PadEditor({ pad, beat, setBeat, t, mine, onClose, onRecord, reco
           <div className="stack" style={{ gap: 8 }}>
             <label className="field st-field"><span>Instrument</span>
               <select className="select" value={def.inst ?? ''} onChange={e => { void loadInstr(e.target.value); set({ inst: e.target.value }, true) }}>
-                {INSTR_GROUPS.map(g => <optgroup key={g} label={g}>{INSTRS.filter(i => i.group === g).map(i => <option key={i.id} value={i.id}>{i.label}</option>)}</optgroup>)}
+                {INSTR_GROUPS.map(g => <optgroup key={g} label={g}>{allInstrs().filter(i => i.group === g).map(i => <option key={i.id} value={i.id}>{i.label}</option>)}</optgroup>)}
               </select>
             </label>
             <div className="row" style={{ gap: 6 }}>
