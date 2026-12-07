@@ -9,7 +9,7 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import type { HandGroup, LiveHandNote } from '../play/handShape'
-import { buildStratGuitar3D, FINGER_HEX, type BuiltGuitar3D } from '../hand/guitar3dScene'
+import { buildStratGuitar3D, FINGER_HEX, parseHeadstockDisplay, type BuiltGuitar3D } from '../hand/guitar3dScene'
 import { createHand3DRig, type Hand3DRig } from '../hand/hand3dRig'
 
 export type CameraPreset = 'default' | 'player' | 'back' | 'top'
@@ -574,10 +574,22 @@ export function Hand3DView({
     if (!rig || !guitar) return
     rig.setPoseTarget({ group, activeNow, holdNotes, nextNotes, nStr }, false)
     const lit = [...holdNotes, ...activeNow]
-    guitar.highlightNotes(lit.length ? lit : group.notes, mutedStrings)
+    const shown = lit.length ? lit : group.notes
+    guitar.highlightNotes(shown, mutedStrings)
+    // (from Fretly) the headstock badge shows the chord / key while you play, Brandy's medallion when idle
+    const hs = parseHeadstockDisplay(chordLabel, shown.length > 0)
+    guitar.setHeadstockDisplay(hs.text, hs.isKey)
     setPostureCue(rig.postureCue)
     followFocusShift()
-  }, [poseKey])
+  }, [poseKey, chordLabel])
+
+  useEffect(() => {
+    const guitar = guitarRef.current
+    if (!guitar) return
+    const shown = holdNotes.length || activeNow.length || group.notes.length
+    const hs = parseHeadstockDisplay(chordLabel, shown > 0)
+    guitar.setHeadstockDisplay(hs.text, hs.isKey)
+  }, [ready, chordLabel, activeNow.length, holdNotes.length, group.notes.length])
 
   useEffect(() => {
     rigRef.current?.setGlass(localGlass, glassOpacity)

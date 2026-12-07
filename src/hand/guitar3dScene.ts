@@ -4,7 +4,7 @@
 // Headstock silhouette & 6-in-line tuner post coordinates are extracted directly from a 1:1 millimeter
 // Fender Stratocaster luthier CAD blueprint (180 mm headstock, 42.8 mm nut, straight nut-to-post string pull,
 // authentic stepped Fender face, recessed truss rod plug, chrome butterfly string tree, 6-in-line Fender keys).
-// Finished in clean matte black / dark gray / silver with the owner's mirror-chrome circular Brandy medallion.
+// Finished in clean matte black / dark gray / silver with the owner's mirror-chrome circular Brandy medallion (live chord / key badge while playing).
 import * as THREE from 'three'
 
 export const SCALE_LENGTH = 0.6477 // 25.5 inches in meters
@@ -51,6 +51,7 @@ export interface BuiltGuitar3D {
   dotMeshes: Map<string, THREE.Mesh>
   highlightNotes: (notes: { string: number; fret: number; finger: number }[], mutedStrings?: number[]) => void
   setLabelOrientation: (stageTiltZ: number, mirrorX: number, visible?: boolean) => void
+  setHeadstockDisplay: (label?: string | null, isKey?: boolean) => void
   dispose: () => void
 }
 
@@ -64,9 +65,9 @@ const STRAT_TUNERS: [number, number][] = [
   [0.14794, -0.01200], // High e
 ]
 
-/** Builds a jet-black & silver Fender Stratocaster neck + exact 1:1 CAD Strat headstock with chrome Brandy badge. */
 const DEFAULT_BADGE_URL = `${import.meta.env?.BASE_URL ?? './'}models/brandy-headstock-badge.png`
 
+/** Builds a matte obsidian & silver electric guitar neck + Strat headstock with dynamic Chord/Key display & chrome Brandy medallion when idle. */
 export function buildStratGuitar3D(nStr = 6, badgeUrl = DEFAULT_BADGE_URL): BuiltGuitar3D {
   const root = new THREE.Group()
   const disposables: { dispose: () => void }[] = []
@@ -335,11 +336,56 @@ export function buildStratGuitar3D(nStr = 6, badgeUrl = DEFAULT_BADGE_URL): Buil
   root.add(plugMesh)
   disposables.push(plugGeo)
 
-  // 5. Owner's Exact Mirror-Chrome Circular Brandy Medallion on the clean open Stratocaster logo face (below High-e!)
-  const badgeTex = new THREE.TextureLoader().load(badgeUrl)
-  badgeTex.colorSpace = THREE.SRGBColorSpace
+  // 5. Dynamic Headstock Medallion: Mirror-Chrome Brandy Face when idle, Live Chord / Key badge when playing!
+  const brandyBadgeTex = new THREE.TextureLoader().load(badgeUrl)
+  brandyBadgeTex.colorSpace = THREE.SRGBColorSpace
+
+  const chordCanvas = document.createElement('canvas')
+  chordCanvas.width = 160
+  chordCanvas.height = 160
+  const chordCtx = chordCanvas.getContext('2d')!
+  const chordBadgeTex = new THREE.CanvasTexture(chordCanvas)
+  chordBadgeTex.colorSpace = THREE.SRGBColorSpace
+
+  const drawHeadstockBadge = (text: string, isKey: boolean) => {
+    const ctx = chordCtx
+    ctx.clearRect(0, 0, 160, 160)
+    // Glossy obsidian disc
+    ctx.beginPath()
+    ctx.arc(80, 80, 74, 0, Math.PI * 2)
+    ctx.fillStyle = '#0a0f1d'
+    ctx.fill()
+    // Glowing outer ring: cyan for active chord, amber for song key
+    ctx.lineWidth = 6
+    ctx.strokeStyle = isKey ? '#f59e0b' : '#38bdf8'
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.arc(80, 80, 62, 0, Math.PI * 2)
+    ctx.lineWidth = 2
+    ctx.strokeStyle = 'rgba(226,232,240,0.36)'
+    ctx.stroke()
+
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    if (isKey) {
+      ctx.fillStyle = '#fcd34d'
+      ctx.font = '800 22px system-ui, -apple-system, sans-serif'
+      ctx.fillText('KEY', 80, 50)
+      ctx.fillStyle = '#ffffff'
+      const sz = text.length >= 4 ? 42 : 54
+      ctx.font = `900 ${sz}px system-ui, -apple-system, sans-serif`
+      ctx.fillText(text, 80, 96)
+    } else {
+      ctx.fillStyle = '#f8fafc'
+      const sz = text.length >= 5 ? 36 : text.length === 4 ? 44 : text.length === 3 ? 52 : text.length === 2 ? 62 : 74
+      ctx.font = `900 ${sz}px system-ui, -apple-system, sans-serif`
+      ctx.fillText(text, 80, 84)
+    }
+    chordBadgeTex.needsUpdate = true
+  }
+
   const badgeMat = new THREE.MeshStandardMaterial({
-    map: badgeTex,
+    map: brandyBadgeTex,
     transparent: true,
     alphaTest: 0.12,
     metalness: 0.94,
@@ -347,13 +393,50 @@ export function buildStratGuitar3D(nStr = 6, badgeUrl = DEFAULT_BADGE_URL): Buil
     color: 0xeef3f8,
     envMapIntensity: 1.45,
   })
-  // Placed cleanly in the classic Strat lower-face logo zone so ZERO strings obscure Brandy's portrait!
-  const badgeGeo = new THREE.CircleGeometry(0.0132, 48)
+  const badgeGeo = new THREE.CircleGeometry(0.0138, 48)
   const badgeMesh = new THREE.Mesh(badgeGeo, badgeMat)
   badgeMesh.position.set(0.060, -0.0326 * yScale, -0.0050)
   badgeMesh.rotation.z = -Math.PI * 0.5
   root.add(badgeMesh)
-  disposables.push(badgeTex, badgeMat, badgeGeo)
+  disposables.push(brandyBadgeTex, chordBadgeTex, badgeMat, badgeGeo)
+
+  let lastHeadstockKey = '__brandy__'
+  let currentStageTiltZ = (36 * Math.PI) / 180
+  let isTextBadge = false
+  const applyBadgeRotation = () => {
+    // Keep Brandy's portrait oriented along the Strat headstock (-90 deg),
+    // and keep live Chord/Key text 100% upright & horizontal to the viewer (-stageTiltZ)!
+    badgeMesh.rotation.z = isTextBadge ? -currentStageTiltZ : -Math.PI * 0.5
+  }
+
+  const setHeadstockDisplay = (label?: string | null, isKey = false) => {
+    const clean = (label || '').trim()
+    const key = clean ? `${isKey ? 'K:' : 'C:'}${clean}` : '__brandy__'
+    if (key === lastHeadstockKey) return
+    lastHeadstockKey = key
+    if (!clean) {
+      isTextBadge = false
+      badgeMat.map = brandyBadgeTex
+      badgeMat.metalness = 0.94
+      badgeMat.roughness = 0.14
+      badgeMat.emissive.setHex(0x000000)
+      badgeMat.emissiveIntensity = 0
+      badgeMat.toneMapped = true
+      badgeMat.needsUpdate = true
+      applyBadgeRotation()
+    } else {
+      isTextBadge = true
+      drawHeadstockBadge(clean, isKey)
+      badgeMat.map = chordBadgeTex
+      badgeMat.metalness = 0.18
+      badgeMat.roughness = 0.32
+      badgeMat.emissive.setHex(0x0f172a)
+      badgeMat.emissiveIntensity = 0.45
+      badgeMat.toneMapped = false
+      badgeMat.needsUpdate = true
+      applyBadgeRotation()
+    }
+  }
 
   // 6. 6 Authentic Fender Chrome 6-in-Line Tuners (at exact CAD hole centers, keys perpendicular to top edge!)
   const pegPosts: THREE.Vector3[] = []
@@ -624,8 +707,12 @@ export function buildStratGuitar3D(nStr = 6, badgeUrl = DEFAULT_BADGE_URL): Buil
     }
   }
 
-  const setLabelOrientation = (_stageTiltZ: number, _mirrorX: number, visible = true) => {
+  const setLabelOrientation = (stageTiltZ: number, mirrorX: number, visible = true) => {
     fretLabelGroup.visible = visible
+    currentStageTiltZ = stageTiltZ
+    // Keep headstock medallion text upright when flipped left-handed or switching camera presets!
+    badgeMesh.scale.x = mirrorX < 0 ? -1 : 1
+    applyBadgeRotation()
   }
 
   return {
@@ -635,8 +722,38 @@ export function buildStratGuitar3D(nStr = 6, badgeUrl = DEFAULT_BADGE_URL): Buil
     dotMeshes,
     highlightNotes,
     setLabelOrientation,
+    setHeadstockDisplay,
     dispose: () => {
       disposables.forEach(d => d.dispose())
     },
   }
+}
+
+/**
+ * Pure parser for the 3D headstock medallion display:
+ *   - Idle (no active notes or no label) -> { text: null } -> shows the Mirror-Chrome Brandy medallion!
+ *   - Scale / Solo Box / Key label -> { text: 'Am', isKey: true } -> amber KEY badge
+ *   - Active chord / fret label -> { text: 'G', isKey: false } -> glowing cyan Chord badge
+ */
+export function parseHeadstockDisplay(
+  chordLabel?: string | null,
+  hasActiveNotes = true,
+): { text: string | null; isKey: boolean } {
+  if (!hasActiveNotes || !chordLabel) return { text: null, isKey: false }
+  const trimmed = chordLabel.trim()
+  if (!trimmed) return { text: null, isKey: false }
+
+  const keyMatch = trimmed.match(/^(?:key\s+)?([A-G][#b♭♯]?m?)\s+(?:box|3nps|pent|diag|triad|caged|scale|mode|shell)/i)
+  if (keyMatch) return { text: keyMatch[1], isKey: true }
+
+  const explicitKey = trimmed.match(/^key\s+([A-G][#b♭♯]?m?)/i)
+  if (explicitKey) return { text: explicitKey[1], isKey: true }
+
+  // Strip trailing "(Capo 2)", "(Barre)", "· Fr 5", etc. to keep the circular badge crisp & readable
+  const head = trimmed
+    .replace(/\s*\([^)]*\)/g, '')
+    .split(/\s*[·•—–]\s*/)[0]
+    .trim()
+  if (!head || head.length > 7) return { text: null, isKey: false }
+  return { text: head, isKey: false }
 }

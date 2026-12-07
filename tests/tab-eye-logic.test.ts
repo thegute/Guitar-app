@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict'
 import { coloredNoteX, cropGrayY, isUniformBrightnessFade, playheadX, shadedBarRange, toGray, type Gray } from '../src/scan/image'
 import { stemOnPage } from '../src/scan/tabRead'
+import { parseHeadstockDisplay } from '../src/hand/guitar3dScene'
 import {
   DEMO_CAPO_TAB,
   detectCapoFromTabAndAudio,
@@ -173,5 +174,14 @@ test('Rhythm stems crossing empty strings are not fret 1s (built-in reader and M
   assert.ok(!stemOnPage(g, 200, lines[5], gap, 0.5), 'a printed 1 with its stem is a number')
   assert.ok(!stemOnPage(g, 100, lines[1], gap, 0.5), 'a printed 1 at the top of the chord is a number')
 })
+
+test('parseHeadstockDisplay shows live Chord/Key when playing and Chrome Brandy medallion when idle', () => {
+  assert.deepEqual(parseHeadstockDisplay('G (Capo 2)', true), { text: 'G', isKey: false })
+  assert.deepEqual(parseHeadstockDisplay('Am7', true), { text: 'Am7', isKey: false })
+  assert.deepEqual(parseHeadstockDisplay('A Box 1', true), { text: 'A', isKey: true })
+  assert.deepEqual(parseHeadstockDisplay('G', false), { text: null, isKey: false })
+  assert.deepEqual(parseHeadstockDisplay('', true), { text: null, isKey: false })
+})
+
 
 console.log(`tab-eye: ${passed} passed`)
