@@ -19,6 +19,24 @@ automatically), then `notes/next-build.md` (every change waiting for "ship it", 
   Keep everything gathered from the books for that.
 - Stage 2 is not finished until he hears so; NO test APK and NO Gemini handoff until he says.
 
+## 2026-12-06/07: tab reader fixes, Fretly ↔ KGuitar, Liquid Looper (on `gemini-week`, test-116+)
+- Rhythm stems no longer read as fret 1 (both readers + Google's digits; `isStemAt` in scan/crnnRead.ts, `stemOnPage`),
+  `scan/sanity.ts` marks impossible notes unsure. Same fixes went to Fretly (branches claude/stems-and-ports,
+  claude/tab-accuracy-plus = fretly-17/18).
+- The floating Tab Eye is Fretly's (src/overlay/tabTracker.ts tab memory + clock, trainedReader/trainedModel = tab_crnn on the
+  phone via TabCrnnNative.java, inkCheck, marks, OverlayService.java from Fretly with KGuitar names). Video frames use
+  `scan/videoTabRead.ts` (Fretly's reader); page scans / PDFs / Riff Scanner keep `scan/tabRead.ts` (better on blurred scans).
+  Both apps' floating hands use KGuitar's hand brain (`planFor` in tabVision). Tests: tab-eye-logic, tab-eye-video (3 fake videos).
+- Video strict check: 306 weak parts dropped; 25 lessons short of 2 good videos → technique-logic "2+ videos" fails (10) until the
+  replacements (Mac: "Start replacement videos.command", review-9-replace) run; waiting on his OK to raise the Gemini brake to $16.
+  When parts are dropped, also drop orphan WATCH_EXTRAS entries (watch-play test).
+- Liquid Looper (github.com/thegute/liquid-looper, v2 in PR #2 by someone else) compared with KGuitar: KGuitar records better
+  (worklet, frame-stamped, measured latency, layered overdubs, rig/mono for the Spark); LL has 30 s recall, native SoundPool pads,
+  SoundFonts (+ GeneralUser GS 32 MB), dub FX deck with recorded moves, stems. Ported into KGuitar so far: Dub + Tape stop on the
+  effects pad (studio/fx.ts), Beat follows my loop (looper/followBeat.ts), Export each track (stems; WAV exports now use the
+  share sheet on Android). Still open: native fast pads (they'd bypass effects/Bounce: ask), SoundFont import, recording FX moves,
+  30 s recall → pad. LL side waits on his answer (build on v2 or wait for the merge).
+
 ## Beat maker big job (2026-11-29/30, on `gemini-week`) — see notes/RESUME-beats.md for the full log
 - Making beats course (28 lessons, src/course/beats.ts) now has: a "Start here" lesson, "Do it with me" guided tours for every
   beat-maker function (src/tour/, 21 tours, the beat maker floats over the lesson), videos in every lesson (watchBeats.ts) and 70
