@@ -1320,7 +1320,7 @@ export function BeatMakerDeck({
                   )}
                 </div>
                 <div className="row" style={{ gap: 4, flexWrap: 'wrap' }}>
-                  {FX.filter(f => f.id !== 'stutter').map(f => (
+                  {FX.filter(f => f.id !== 'stutter' && f.id !== 'tapestop').map(f => (
                     <button
                       key={f.id}
                       type="button"

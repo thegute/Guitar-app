@@ -5,10 +5,13 @@
 //   Stutter — repeats the slice under your finger (snapped to the beat); left→right = 1/4 down to 1/32
 //   Crush   — lo-fi bit crush; left→right = fewer bits; up = more of it
 //   Gate    — chops the sound on and off in 16ths; up = deeper
+//   Dub     — a dub "throw": a dotted-8th echo whose repeats get thinner and darker; left→right = dark → bright; up = more repeats
+//   Tape stop — the whole thing slows to a stop like a tape machine switched off; left→right = quick → slow (1 beat → 1 bar)
+//               Let go and it starts again at once. (From Liquid Looper's FX deck, 2026-12-07.)
 // Let go and it goes back to normal (echo and reverb tails ring out), unless Latch is on.
 import { audio } from '../audio/engine'
 
-export type FxKind = 'filter' | 'echo' | 'reverb' | 'stutter' | 'crush' | 'gate'
+export type FxKind = 'filter' | 'echo' | 'reverb' | 'stutter' | 'crush' | 'gate' | 'dub' | 'tapestop'
 export const FX: { id: FxKind; label: string; x: string; y: string }[] = [
   { id: 'filter', label: 'Filter', x: '← muffled · thin →', y: 'resonance' },
   { id: 'echo', label: 'Echo', x: '1/8 · 3/16 · 1/4', y: 'repeats' },
@@ -16,7 +19,16 @@ export const FX: { id: FxKind; label: string; x: string; y: string }[] = [
   { id: 'stutter', label: 'Stutter', x: '1/4 → 1/32', y: 'level' },
   { id: 'crush', label: 'Crush', x: '← gentle · harsh →', y: 'amount' },
   { id: 'gate', label: 'Gate', x: '1/8 · 1/16 · 1/32', y: 'depth' },
+  { id: 'dub', label: 'Dub', x: '← dark · bright →', y: 'repeats' },
+  { id: 'tapestop', label: 'Tape stop', x: '← quick · slow →', y: 'level' },
 ]
+
+/** Pure: how far behind the tape is (seconds) after `t` seconds of a stop that takes `T`: the speed falls 1 → 0 in a
+ *  straight line, so the delay grows as t²/2T (it reaches T/2 at the stop). */
+export function tapeLag(t: number, T: number): number {
+  const u = Math.max(0, Math.min(T, t))
+  return (u * u) / (2 * T)
+}
 
 function room(ctx: AudioContext) {
   const len = Math.floor(ctx.sampleRate * 3.2)
@@ -42,6 +54,8 @@ export function fxParams(kind: FxKind, x: number, y: number, stepDur: number) {
     case 'stutter': return { slice: stepDur * [4, 2, 1, 0.5][Math.min(3, Math.floor(x * 4))], level: 0.5 + y * 0.5 }
     case 'crush': return { bits: Math.round(10 - x * 8), mix: 0.4 + y * 0.6 }
     case 'gate': return { rate: [2, 1, 0.5][Math.min(2, Math.floor(x * 3))] * stepDur, depth: 0.4 + y * 0.6 }
+    case 'dub': return { time: stepDur * 3, feedback: 0.45 + y * 0.4, tone: 500 * Math.pow(3000 / 500, x), wet: 0.85 }
+    case 'tapestop': return { stop: Math.min(3.8, stepDur * 4 * Math.pow(4, x)), level: 0.6 + y * 0.4 }
   }
 }
 
@@ -63,6 +77,12 @@ export class PerformFx {
   private st: DelayNode
   private stFb: GainNode
   private stOut: GainNode
+  private dubIn: GainNode
+  private dub: DelayNode
+  private dubTone: BiquadFilterNode
+  private dubFb: GainNode
+  private tsIn: GainNode
+  private ts: DelayNode
   private gateTimer: ReturnType<typeof setInterval> | null = null
   kind: FxKind | null = null
   constructor(dest: AudioNode, private clock: () => { stepDur: number; t0: number; playing: boolean }) {
@@ -99,6 +119,18 @@ export class PerformFx {
     this.input.connect(this.stIn).connect(this.st)
     this.st.connect(this.stFb).connect(this.st)
     this.st.connect(this.stOut).connect(dest)
+    // dub throw: dotted-8th echo, each repeat through a band-pass so it thins out (feedback < 1: it always dies away)
+    this.dubIn = ctx.createGain(); this.dubIn.gain.value = 0
+    this.dub = ctx.createDelay(2)
+    this.dubTone = ctx.createBiquadFilter(); this.dubTone.type = 'bandpass'; this.dubTone.Q.value = 0.9; this.dubTone.frequency.value = 1200
+    this.dubFb = ctx.createGain(); this.dubFb.gain.value = 0
+    this.input.connect(this.dubIn).connect(this.dub).connect(this.dubTone)
+    this.dubTone.connect(this.dubFb).connect(this.dub)
+    this.dubTone.connect(dest)
+    // tape stop: the music read through a delay whose time grows (a slower and slower tape), the dry sound muted
+    this.tsIn = ctx.createGain(); this.tsIn.gain.value = 0
+    this.ts = ctx.createDelay(2)
+    this.input.connect(this.tsIn).connect(this.ts).connect(dest)
   }
   /** The next 16th on the beat's grid (now if the beat isn't playing). */
   private nextStep(at: number) {
@@ -127,6 +159,22 @@ export class PerformFx {
       this.dry.gain.setValueAtTime(0, t + p.slice)
       return
     }
+    if (kind === 'tapestop') {
+      const p = fxParams('tapestop', x, y, stepDur) as { stop: number; level: number }
+      const n = 64, curve = new Float32Array(n)
+      for (let i = 0; i < n; i++) curve[i] = tapeLag((i / (n - 1)) * p.stop, p.stop)
+      this.ts.delayTime.cancelScheduledValues(now)
+      this.ts.delayTime.setValueAtTime(0, now)
+      this.ts.delayTime.setValueCurveAtTime(curve, now + 0.005, p.stop)
+      this.tsIn.gain.cancelScheduledValues(now)
+      this.tsIn.gain.setValueAtTime(p.level, now)
+      // the last bit fades (a real tape goes quiet as it stops)
+      this.tsIn.gain.setValueAtTime(p.level, now + p.stop * 0.7)
+      this.tsIn.gain.linearRampToValueAtTime(0, now + p.stop)
+      this.dry.gain.cancelScheduledValues(now)
+      this.dry.gain.setValueAtTime(0, now + 0.005)
+      return
+    }
     if (kind === 'gate') this.startGate(x, y)
     this.move(x, y)
   }
@@ -153,6 +201,12 @@ export class PerformFx {
       this.crush.curve = crushCurve(p.bits)
       this.crushWet.gain.setTargetAtTime(p.mix, now, 0.02)
       this.crushDry.gain.setTargetAtTime(1 - p.mix * 0.8, now, 0.02)
+    } else if (k === 'dub') {
+      const p = fxParams('dub', x, y, stepDur) as { time: number; feedback: number; tone: number; wet: number }
+      this.dub.delayTime.setTargetAtTime(p.time, now, 0.05)
+      this.dubFb.gain.setTargetAtTime(p.feedback, now, 0.03)
+      this.dubTone.frequency.setTargetAtTime(p.tone, now, 0.04)
+      this.dubIn.gain.setTargetAtTime(p.wet, now, 0.01)
     } else if (k === 'gate') {
       this.gateOpts = fxParams('gate', x, y, stepDur) as { rate: number; depth: number }
     }
@@ -182,6 +236,13 @@ export class PerformFx {
     this.gate.gain.cancelScheduledValues(now); this.gate.gain.setTargetAtTime(1, now, 0.01)
     if (k === 'filter') { this.filt.frequency.setTargetAtTime(k === 'filter' && this.filt.type === 'lowpass' ? 20000 : 10, now, 0.04); setTimeout(() => { if (this.kind !== 'filter') this.filt.type = 'allpass' }, 250) }
     this.echoIn.gain.setTargetAtTime(0, now, 0.02)
+    this.dubIn.gain.setTargetAtTime(0, now, 0.02)
+    if (k === 'tapestop') {
+      // the tape starts again at once
+      this.ts.delayTime.cancelScheduledValues(now); this.tsIn.gain.cancelScheduledValues(now)
+      this.tsIn.gain.setTargetAtTime(0, now, 0.01)
+      this.ts.delayTime.setValueAtTime(0, now + 0.06)
+    }
     this.revIn.gain.setTargetAtTime(0, now, 0.05)
     this.crushWet.gain.setTargetAtTime(0, now, 0.02); this.crushDry.gain.setTargetAtTime(1, now, 0.02)
     for (const g of [this.stIn.gain, this.stFb.gain, this.stOut.gain, this.dry.gain]) g.cancelScheduledValues(now)

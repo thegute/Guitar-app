@@ -20,7 +20,7 @@ async function newPage(browser, viewport = { width: 412, height: 915 }, seed = {
     try { if (window.top !== window || sessionStorage.getItem('seeded')) return } catch { return }
     localStorage.clear()
     localStorage.setItem('kg:welcomed', '1'); localStorage.setItem('kg:psyDefault', '1'); localStorage.setItem('kg:navHidden', '0'); localStorage.setItem('kg:askBubble', 'false'); localStorage.setItem('kg:looperBubble', 'false'); localStorage.setItem('kg:getReady', '0')
-    localStorage.setItem('kg:tab2', '"progressions"'); localStorage.setItem('kg:sub:jam', '"beats"'); localStorage.setItem('kg:studioCockpit', 'false')
+    localStorage.setItem('kg:tab2', '"progressions"'); localStorage.setItem('kg:sub:jam', '"beats"'); localStorage.setItem('kg:studioCockpit', 'false'); localStorage.setItem('kg:studioDeckDefaultV1', '1'); localStorage.setItem('kg:studioStage', '"studio"')
     for (const [k, v] of Object.entries(s)) localStorage.setItem(k, JSON.stringify(v))
     sessionStorage.setItem('seeded', '1')
   }, seed)
@@ -167,7 +167,7 @@ async function hold(page, sel, ms) {
     const pad = page.locator('[data-testid=fx-pad]')
     await pad.evaluate(e => e.scrollIntoView({ block: 'center' }))
     await page.waitForTimeout(300)
-    for (const k of ['Filter', 'Echo', 'Reverb', 'Stutter', 'Crush', 'Gate']) {
+    for (const k of ['Filter', 'Echo', 'Reverb', 'Stutter', 'Crush', 'Gate', 'Dub', 'Tape stop']) {
       await page.locator(`.st-fx-kinds button:has-text("${k}")`).click()
       const b = await pad.boundingBox()
       await page.mouse.move(b.x + b.width * 0.2, b.y + b.height * 0.7)

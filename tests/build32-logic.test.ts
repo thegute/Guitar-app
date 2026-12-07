@@ -40,7 +40,7 @@ function plucks(times: number[], midis: number[], dur = 3) {
 }
 
 // ---- effects pad mapping
-import { fxParams } from '../src/studio/fx'
+import { fxParams, tapeLag } from '../src/studio/fx'
 {
   const sd = 0.125
   const f0 = fxParams('filter', 0, 0, sd) as { type: string; freq: number }, f1 = fxParams('filter', 1, 1, sd) as { type: string; freq: number; q: number }
@@ -49,6 +49,12 @@ import { fxParams } from '../src/studio/fx'
   assert.equal((fxParams('stutter', 1, 0, sd) as { slice: number }).slice, 0.0625)
   assert.equal((fxParams('echo', 0.5, 0, sd) as { time: number }).time, 0.375)
   assert.ok((fxParams('crush', 1, 1, sd) as { bits: number }).bits <= 2)
+  // dub throw: dotted 8th, repeats always die away; tape stop: 1 beat → 1 bar, never past the 2 s delay line
+  const d = fxParams('dub', 1, 1, sd) as { time: number; feedback: number }
+  assert.equal(d.time, 0.375); assert.ok(d.feedback < 0.9)
+  const q = fxParams('tapestop', 0, 0, sd) as { stop: number }, sl = fxParams('tapestop', 1, 1, 0.25) as { stop: number }
+  assert.equal(q.stop, 0.5); assert.ok(sl.stop <= 3.8 && tapeLag(sl.stop, sl.stop) < 2)
+  assert.equal(tapeLag(2, 2), 1); assert.ok(tapeLag(0.5, 2) < tapeLag(1, 2) && tapeLag(5, 2) === 1)
   console.log('effects pad: ok')
 }
 

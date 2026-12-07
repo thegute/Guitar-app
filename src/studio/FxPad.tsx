@@ -1,4 +1,4 @@
-// The effects pad: pick an effect, touch and drag (filter, echo, reverb, stutter, crush, gate) over the beat and the
+// The effects pad: pick an effect, touch and drag (filter, echo, reverb, stutter, crush, gate, dub, tape stop) over the beat and the
 // loops; Latch keeps it on. Used in the beat maker and the looper.
 import { useEffect, useRef, useState } from 'react'
 import { audio } from '../audio/engine'
@@ -45,7 +45,7 @@ export function FxPad({ t, playing, play }: { t: StudioTransport; playing: boole
         <label className="ex-check"><input type="checkbox" checked={latch} onChange={e => { setLatch(e.target.checked); if (!e.target.checked) { t.fx.release(); setOn(false); setPos(null) } }} /> Latch: keep it on when I let go</label>
         {latch && on && <button className="btn sm" onClick={() => { t.fx.release(); setOn(false); setPos(null) }}>Effect off</button>}
       </div>
-      <p className="small muted" style={{ margin: 0 }}>The effect goes over the whole beat and your loops while your finger is down, then back to normal (echo and reverb ring out). Stutter repeats the bit you touched, on the beat.</p>
+      <p className="small muted" style={{ margin: 0 }}>The effect goes over the whole beat and your loops while your finger is down, then back to normal (echo and reverb ring out). Stutter repeats the bit you touched, on the beat. Dub throws a dub-reggae echo; Tape stop slows everything to a halt.</p>
         </>
   )
 }
