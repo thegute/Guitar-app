@@ -10,6 +10,8 @@ import * as THREE from 'three'
 export const SCALE_LENGTH = 0.6477 // 25.5 inches in meters
 export const NUM_FRETS = 19
 export const FINGER_HEX = ['#e5e7eb', '#3b82f6', '#22c55e', '#f59e0b', '#ef4444']
+/** a note tapped with the picking hand (finger 5 in the hand data, a "T" in the tab) */
+export const TAP_HEX = '#e879f9'
 
 /** Exact X coordinate of fret wire `f` (nut = 0, higher frets go left along -X). */
 export function fretWireX(f: number): number {
@@ -678,7 +680,7 @@ export function buildStratGuitar3D(nStr = 6, badgeUrl = DEFAULT_BADGE_URL): Buil
         mat.needsUpdate = true
       } else if (n.fret > 0) {
         // Exact vivid saturated KGuitar chord-diagram color (toneMapped: false prevents ACES Filmic pastel washout!)
-        const hex = FINGER_HEX[Math.max(1, Math.min(4, n.finger))]
+        const hex = n.finger === 5 ? TAP_HEX : FINGER_HEX[Math.max(1, Math.min(4, n.finger))]
         const col = new THREE.Color(hex)
         mat.color.copy(col)
         mat.emissive.copy(col)

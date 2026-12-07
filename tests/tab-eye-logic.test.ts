@@ -193,4 +193,11 @@ test('The floating hand uses the hand brain: a G chord gets two different finger
   assert.ok(f[1] < f[0], 'the A-string 2 is a lower finger than the low-E 3')
 })
 
+test('A tapped note ("T") gets its own dot and the fretting hand leaves it alone', () => {
+  const steps = [{ x: 0, dur: 0.5, barIdx: 0, notes: [{ string: 5, fret: 12, tech: 'T' }, { string: 4, fret: 5 }] }] as any
+  const r = stepsToOverlayLiveHand(steps, 0, STD6)!
+  assert.deepEqual(r.liveHand.tapNotes, [{ string: 5, fret: 12, finger: 5 }])
+  assert.ok(!r.liveHand.activeNow.some(n => n.fret === 12), 'the fretting hand does not reach for the tap')
+})
+
 console.log(`tab-eye: ${passed} passed`)

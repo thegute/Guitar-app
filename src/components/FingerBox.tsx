@@ -11,6 +11,8 @@ import { FloatCard } from './FloatCard'
 import { Hand3DView, type CameraPreset } from './Hand3DView'
 import type { HandStepControls } from '../hand/voicingHand'
 import { Ico } from './Icon'
+/** the tapped-note colour (same as guitar3dScene's TAP_HEX; kept here so this file doesn't pull in the 3D code) */
+const TAP_HEX = '#e879f9'
 
 const FULL_HAND_KEY = 'kg:hand3dMode'
 const FULL_HAND_GLASS_KEY = 'kg:fullHandGlass'
@@ -261,6 +263,7 @@ export function FingerNeck({
   label,
   chordLabel,
   mutedStrings,
+  tapNotes = [],
   compact3d = true,
   height3d = 236,
   hideModeRow = false,
@@ -285,6 +288,8 @@ export function FingerNeck({
   label: string
   chordLabel?: string
   mutedStrings?: number[]
+  /** notes tapped with the picking hand (a "T" in the tab): their own dot, the fretting hand ignores them */
+  tapNotes?: LiveHandNote[]
   compact3d?: boolean
   height3d?: number
   hideModeRow?: boolean
@@ -424,6 +429,7 @@ export function FingerNeck({
           nStr={nStr}
           chordLabel={chordLabel}
           mutedStrings={mutedStrings}
+          tapNotes={tapNotes}
           cue={cue}
           compact={compact3d}
           height={height3d}
@@ -603,6 +609,16 @@ export function FingerNeck({
             markerEnd="url(#fbx-head)"
           />
         )}
+        {/* notes tapped with the picking hand: their own colour, marked T */}
+        {tapNotes.map((n, k) => {
+          if (n.string < 0 || n.string >= nStr || n.fret < lo || n.fret > hi) return null
+          return (
+            <g key={`tap-${k}`} data-testid="fbx-tap">
+              <circle cx={x(n.fret)} cy={y(n.string)} r={6.5} fill={TAP_HEX} stroke="#fff" strokeWidth={1.2} />
+              <text x={x(n.fret)} y={y(n.string) + 3} textAnchor="middle" fill="#fff" fontSize={8} fontWeight={900}>T</text>
+            </g>
+          )
+        })}
       </svg>
       )}
 

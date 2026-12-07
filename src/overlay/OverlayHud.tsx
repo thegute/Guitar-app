@@ -1326,6 +1326,7 @@ export function OverlayHud() {
                       nowNotes={tabLiveHand.liveHand.activeNow}
                       nextNotes={tabLiveHand.liveHand.nextNotes}
                       holdNotes={tabLiveHand.liveHand.holdNotes}
+                      tapNotes={tabLiveHand.liveHand.tapNotes}
                       cue={tabLiveHand.liveHand.cue}
                       nStr={activeTuningMidis.length}
                       stringNames={stringNames}

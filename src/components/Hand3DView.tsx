@@ -23,6 +23,8 @@ export interface Hand3DViewProps {
   chordLabel?: string
   /** Optional muted strings list (e.g. [0] for Open C, [0, 1] for Open D) */
   mutedStrings?: number[]
+  /** notes tapped with the picking hand: lit in their own colour, the fretting hand doesn't reach for them */
+  tapNotes?: LiveHandNote[]
   glass?: boolean
   /** Optional ghost/glass opacity (0.25..0.95, default 0.74) */
   glassOpacity?: number
@@ -298,6 +300,7 @@ export function Hand3DView({
   nStr = 6,
   chordLabel,
   mutedStrings,
+  tapNotes = [],
   glass = true,
   glassOpacity = 0.74,
   onToggleGlass,
@@ -344,12 +347,12 @@ export function Hand3DView({
   const onReadyRef = useRef(onReady)
   onReadyRef.current = onReady
 
-  const latestPoseRef = useRef({ group, activeNow, holdNotes, nextNotes, nStr, mutedStrings })
-  latestPoseRef.current = { group, activeNow, holdNotes, nextNotes, nStr, mutedStrings }
+  const latestPoseRef = useRef({ group, activeNow, holdNotes, nextNotes, nStr, mutedStrings, tapNotes })
+  latestPoseRef.current = { group, activeNow, holdNotes, nextNotes, nStr, mutedStrings, tapNotes }
 
   const poseKey = useMemo(
-    () => `${nStr}|${group.base}|${group.barre ? `${group.barre.fret}:${group.barre.finger}:${group.barre.strings.join(',')}` : ''}|${activeNow.map(n => `${n.string}:${n.fret}:${n.finger}`).join(',')}|${holdNotes.map(n => `${n.string}:${n.fret}`).join(',')}|${(mutedStrings ?? []).join(',')}`,
-    [nStr, group, activeNow, holdNotes, mutedStrings],
+    () => `${nStr}|${group.base}|${group.barre ? `${group.barre.fret}:${group.barre.finger}:${group.barre.strings.join(',')}` : ''}|${activeNow.map(n => `${n.string}:${n.fret}:${n.finger}`).join(',')}|${holdNotes.map(n => `${n.string}:${n.fret}`).join(',')}|${(mutedStrings ?? []).join(',')}|${tapNotes.map(n => `${n.string}:${n.fret}`).join(',')}`,
+    [nStr, group, activeNow, holdNotes, mutedStrings, tapNotes],
   )
 
   const snapCameraToPreset = (p: CameraPreset, mirror: boolean, immediate = false) => {
@@ -494,7 +497,7 @@ export function Hand3DView({
       rig.setPoseTarget(p, true)
       ;(window as unknown as { __hand3dDiagnostics?: unknown }).__hand3dDiagnostics = rig.getDiagnostics()
       const lit = [...p.holdNotes, ...p.activeNow]
-      guitar.highlightNotes(lit.length ? lit : p.group.notes, p.mutedStrings)
+      guitar.highlightNotes([...(lit.length ? lit : p.group.notes), ...p.tapNotes], p.mutedStrings)
       setPostureCue(rig.postureCue)
       snapCameraToPreset(presetRef.current, leftRef.current, true)
       setReady(true)
@@ -575,7 +578,7 @@ export function Hand3DView({
     rig.setPoseTarget({ group, activeNow, holdNotes, nextNotes, nStr }, false)
     const lit = [...holdNotes, ...activeNow]
     const shown = lit.length ? lit : group.notes
-    guitar.highlightNotes(shown, mutedStrings)
+    guitar.highlightNotes([...shown, ...tapNotes], mutedStrings)
     // (from Fretly) the headstock badge shows the chord / key while you play, Brandy's medallion when idle
     const hs = parseHeadstockDisplay(chordLabel, shown.length > 0)
     guitar.setHeadstockDisplay(hs.text, hs.isKey)
