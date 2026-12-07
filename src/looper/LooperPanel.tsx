@@ -359,6 +359,7 @@ export function LooperPanel() {
           <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
             <button className="btn primary" onClick={() => setShowMyLoops(true)} data-testid="lp-open-saved">💾 Save / Load My Loops</button>
             <button className="btn" disabled={empty} onClick={() => void st.exportFullMixWav().then(setMsg)} data-testid="lp-export-wav">⬇ Export WAV Mix</button>
+            <button className="btn" disabled={empty} onClick={() => void st.exportStems().then(setMsg)} data-testid="lp-export-stems" title="Each track as its own WAV file, all the same length">Export each track</button>
             <button className="btn" disabled={!!busy} onClick={() => void run('Resampling', resampleToPad)} data-testid="lp-resample-pad"><Ico n="disc" /> Onto a pad</button>
             <button className="btn" disabled={!!busy} onClick={() => void run('Resampling', resampleToTrack)} data-testid="lp-resample-track"><Ico n="layers" /> Onto an empty track</button>
             <button className="btn" disabled={!!busy} onClick={() => void run('Saving', saveMix)} data-testid="lp-save"><Ico n="save" /> Save to My recordings</button>

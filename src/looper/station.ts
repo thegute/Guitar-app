@@ -23,7 +23,7 @@ import { bufferOf, each, levelTake, midOf, mixStereo, stretchTake, sub, trimDead
 import { bassLine, notesIn, type BassNote } from './smartBass'
 import { applyBufferTrackFx, bufferFxSig, TRACK_FX_PRESETS, TrackFxRack, type TrackFxState } from './fxChain'
 import { analyzeLoopAudio, buildLoopBassNotes, buildLoopInstrumentLayer, type DetectedLoopInfo } from './harmonyDetect'
-import { exportWavBlob, getLoopSession, saveLoopSession } from './sessions'
+import { exportWavBlob, exportWavFiles, getLoopSession, saveLoopSession } from './sessions'
 import { synthPracticeClip, type PracticeClipSpec } from './practiceKit'
 import { playBass, type Handle } from '../audio/pluck'
 
@@ -1426,6 +1426,32 @@ export class LoopStation {
     buf.getChannelData(0).set(outL)
     buf.getChannelData(1).set(outR)
     const msg = await exportWavBlob(buf, name)
+    this.note = msg
+    this.changed(false)
+    return msg
+  }
+
+  /** Every track as its own WAV (stems, from Liquid Looper), all the same length so they line up in any recording app. */
+  async exportStems(name = 'KGuitar-Loop'): Promise<string> {
+    const bars = this.longest()
+    const ctx = audio(), sr = ctx.sampleRate
+    const n = Math.max(1024, Math.round(bars * this.barDur * sr))
+    const files: { name: string; buf: AudioBuffer }[] = []
+    for (let i = 0; i < 4; i++) {
+      const tr = this.s.tracks[i]
+      const r = this.readyFor(i)
+      if (!r) continue
+      const chL = r.buf.getChannelData(0)
+      const chR = r.buf.numberOfChannels > 1 ? r.buf.getChannelData(1) : chL
+      const g = tr.vol * (this.s.loopVol ?? 1.25) * 0.65
+      const panL = Math.cos(((tr.pan + 1) * Math.PI) / 4), panR = Math.sin(((tr.pan + 1) * Math.PI) / 4)
+      const buf = ctx.createBuffer(2, n, sr)
+      const L = buf.getChannelData(0), R = buf.getChannelData(1)
+      for (let k = 0; k < n; k++) { const idx = k % chL.length; L[k] = Math.max(-1, Math.min(1, chL[idx] * g * panL)); R[k] = Math.max(-1, Math.min(1, chR[idx] * g * panR)) }
+      files.push({ name: `${name} - Track ${i + 1} ${ROLES.find(x => x.role === tr.role)?.label ?? ''}`, buf })
+    }
+    if (!files.length) return 'Record at least one track first.'
+    const msg = await exportWavFiles(files)
     this.note = msg
     this.changed(false)
     return msg

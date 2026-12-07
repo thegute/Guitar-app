@@ -132,6 +132,17 @@ const takes = (s, i, part = 'A') => s?.tracks?.[i]?.parts?.[part]?.takes?.length
       if (!(await page.locator('[data-testid=lp-follow-undo]').count())) bad(`${vp.n}: no "Put my beat back"`)
       else await page.locator('[data-testid=lp-follow-undo]').click()
     } else bad(`${vp.n}: no "Beat follows my loop" button`)
+    // each track as its own WAV
+    {
+      const got = []
+      const onDl = d => got.push(d.suggestedFilename())
+      page.on('download', onDl)
+      const b = page.locator('[data-testid=lp-export-stems]')
+      if (await b.count()) { await b.scrollIntoViewIfNeeded(); await b.click(); await page.waitForTimeout(1500) } else bad(`${vp.n}: no "Export each track"`)
+      page.off('download', onDl)
+      console.log(`${vp.n}: stems → ${got.join(', ')}`)
+      if (got.length < 2 || !got.every(n => n.endsWith('.wav'))) bad(`${vp.n}: stems export gave ${got.length} files`)
+    }
     // after a reload everything is back
     await page.evaluate(() => sessionStorage.setItem('seeded', '1'))
     await page.reload()

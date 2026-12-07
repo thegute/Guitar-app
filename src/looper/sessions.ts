@@ -3,6 +3,7 @@
 import type { Beat } from '../studio/beat'
 import type { StoredTake } from './store'
 import { encodeWav } from '../audio/tap'
+import { shareFiles } from '../audio/shareFiles'
 
 export interface SavedLoopSessionMeta {
   id: string
@@ -73,13 +74,17 @@ export async function exportWavBlob(buf: AudioBuffer, filename: string): Promise
   const chs = Array.from({ length: buf.numberOfChannels }, (_, c) => buf.getChannelData(c))
   const blob = encodeWav(chs, buf.sampleRate)
   const safe = `${filename.replace(/[^a-z0-9\-_ ]+/gi, '').trim() || 'KGuitar-Loop'}.wav`
-  if (typeof document !== 'undefined') {
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = safe
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(url), 4000)
-  }
+  // the phone's share sheet on Android (a download link does nothing in the app), a download in a browser
+  if (typeof document !== 'undefined') await shareFiles([{ name: safe, blob }], 'Save your loop')
   return `Exported ${safe} (${Math.round(blob.size / 1024)} KB).`
+}
+
+/** Several loops as their own WAV files (stems), shared together. */
+export async function exportWavFiles(files: { name: string; buf: AudioBuffer }[]): Promise<string> {
+  const out = files.map(f => {
+    const chs = Array.from({ length: f.buf.numberOfChannels }, (_, c) => f.buf.getChannelData(c))
+    return { name: `${f.name.replace(/[^a-z0-9\-_ ]+/gi, '').trim() || 'KGuitar-Loop'}.wav`, blob: encodeWav(chs, f.buf.sampleRate) }
+  })
+  if (typeof document !== 'undefined') await shareFiles(out, 'Save your loops')
+  return `Exported ${out.length} track${out.length === 1 ? '' : 's'} as separate WAV files (${Math.round(out.reduce((a, f) => a + f.blob.size, 0) / 1024)} KB).`
 }
