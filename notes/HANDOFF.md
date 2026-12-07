@@ -36,6 +36,20 @@ automatically), then `notes/next-build.md` (every change waiting for "ship it", 
   effects pad (studio/fx.ts), Beat follows my loop (looper/followBeat.ts), Export each track (stems; WAV exports now use the
   share sheet on Android). Still open: native fast pads (they'd bypass effects/Bounce: ask), SoundFont import, recording FX moves,
   30 s recall → pad. LL side waits on his answer (build on v2 or wait for the merge).
+- Later on 12-07 (owner: "Yes, and the other things"; Pocket Master going back, Hotone Pulze Mini coming; "don't increase the
+  budget"): rig.ts knows the Pulze Mini (USB amp: stereo, never plays your guitar back) and a GENERAL Mono switch (owner: generic
+  name, the Spark NEO only as an example; `kg:rig` mono, kept, own timing = kind 'pedal'); "Does KGuitar hear itself?" loopback
+  check (audio/selfHear.ts); tapped notes get a pink T dot (FingerBox / Hand3DView tapNotes); looper Recall (looper/recall.ts, last
+  30 s → pad or My recordings); effects pad Record my moves (fx.ts dueMoves/tidyMoves, `kg:studioFxMoves`); SoundFonts (studio/sf2.ts
+  reader, sfInstr.ts store kg-sf + `sf:` instruments, sfKit.ts kit → pads, Settings → Sound panel; tests/sf2-make.ts makes a tiny
+  .sf2); Fast pads middle way (FastPadsPlugin.java SoundPool, studio/fastPads.ts, transport.hit fast path, speed test in Settings →
+  Sound; off by default; ask him for the speed test result). Builds test-117/118.
+- Liquid Looper PR #3 (branch claude/kguitar-engine → feat/liquid-looper-v2): stamped recorder (takes on the bar line; browser
+  test 114 ms late before, 21.7 ms device delay after), timing check per input, layered overdubs with undo/redo, exact-length
+  takes, general Mono. Fretly branch claude/licks-and-chords: Licks drawer in Tab Eye (KGuitar lick library) + chord lookup
+  (chords-db shapes for every chord type).
+- Gemini: December spend $11.13 of the $12 brake; he said don't raise it. "Start replacement videos.command" is set to $12 (review
+  + check); what doesn't fit runs after the reset on January 1. He double-clicks it.
 
 ## Beat maker big job (2026-11-29/30, on `gemini-week`) — see notes/RESUME-beats.md for the full log
 - Making beats course (28 lessons, src/course/beats.ts) now has: a "Start here" lesson, "Do it with me" guided tours for every
