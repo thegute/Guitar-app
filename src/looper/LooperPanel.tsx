@@ -26,6 +26,7 @@ import { LOOPER_FX_KEY, ROLES, station, type JamSceneId, type LenChoice, type Lo
 import { useScreenCommands, useScreenInfo } from '../assistant/screen'
 import { looperCommand } from './commands'
 import { chopToPads, resampleToPad, resampleToTrack, saveMix, toScanner } from './bridges'
+import { recallLast } from './recall'
 import { TrackFxDrawer } from './TrackFxDrawer'
 import { JamSoloPanel } from './JamSoloPanel'
 import { MyLoopsDrawer } from './MyLoopsDrawer'
@@ -220,6 +221,12 @@ export function LooperPanel() {
             {st.beforeFollow && <button className="btn sm" onClick={() => setMsg(st.putBeatBack())} data-testid="lp-follow-undo">Put my beat back</button>}
             <button className="btn sm" onClick={() => void st.keepDashcam(4, 3).then(setMsg)} data-testid="lp-dashcam" title="Save the last 4 bars you just soloed onto Track 4!">
               🎬 Keep Last 4 Bars
+            </button>
+            <button className="btn sm" onClick={() => void recallLast('pad').then(setMsg)} data-testid="lp-recall-pad" title="The last 30 seconds you played (the quiet trimmed off) onto a free pad">
+              Last 30 s onto a pad
+            </button>
+            <button className="btn sm" onClick={() => void recallLast('recordings').then(setMsg)} data-testid="lp-recall-keep" title="The last 30 seconds you played into My recordings">
+              Last 30 s to My recordings
             </button>
             <button className={`btn sm${showMyLoops ? ' primary' : ''}`} onClick={() => setShowMyLoops(s => !s)} data-testid="lp-my-loops">
               💾 My Loops

@@ -1338,6 +1338,25 @@ export class LoopStation {
     }
   }
 
+  /** The last `secs` seconds you played (mono, timing-corrected), for Recall. While the looper is on screen KGuitar is
+   *  already listening; otherwise it starts listening now and says so. */
+  async lastPlayed(secs: number): Promise<{ x: Float32Array; sr: number } | string> {
+    if (!this.recorder?.open) {
+      try { await this.openInput() } catch { return 'Allow the mic (or plug in your amp) first.' }
+      return 'KGuitar is listening now. Play something, then tap again to keep it.'
+    }
+    const ctx = audio(), sr = ctx.sampleRate
+    const end = ctx.currentTime - 0.05
+    const start = Math.max(0, end - secs)
+    try {
+      const raw = await this.recorder.captureStereo(start + this.latency(), end - start)
+      const x = raw.r ? raw.l.map((v, i) => (v + raw.r![i]) * 0.5) : raw.l
+      return { x, sr }
+    } catch {
+      return 'Nothing to keep yet: play for a few seconds first.'
+    }
+  }
+
   /** Save this entire 4-track loop + Beat Maker beat + FX + Key into "My Loops" (IndexedDB). */
   async saveNamedSession(name: string): Promise<string> {
     const id = `loop-${Date.now().toString(36)}-${newId()}`

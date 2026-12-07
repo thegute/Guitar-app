@@ -132,6 +132,14 @@ const takes = (s, i, part = 'A') => s?.tracks?.[i]?.parts?.[part]?.takes?.length
       if (!(await page.locator('[data-testid=lp-follow-undo]').count())) bad(`${vp.n}: no "Put my beat back"`)
       else await page.locator('[data-testid=lp-follow-undo]').click()
     } else bad(`${vp.n}: no "Beat follows my loop" button`)
+    // Recall: the last 30 s onto a pad
+    {
+      await page.locator('[data-testid=lp-recall-pad]').click()
+      await page.waitForTimeout(1200)
+      const pads = await page.evaluate(() => { const b = JSON.parse(localStorage.getItem('kg:studioBeat') || '{}'); return Object.values(b.pads || {}).filter(p => p && p.name === 'Recall').length })
+      console.log(`${vp.n}: recall → ${pads} pad(s)`)
+      if (pads < 1) bad(`${vp.n}: "Last 30 s onto a pad" made no pad`)
+    }
     // each track as its own WAV
     {
       const got = []

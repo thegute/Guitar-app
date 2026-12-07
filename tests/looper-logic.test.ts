@@ -160,3 +160,15 @@ import { accentsPerStep, followRows } from '../src/looper/followBeat'
   console.log('beat follows my loop:', ok ? 'ok' : 'WRONG ' + JSON.stringify({ acc: acc.map(v => +v.toFixed(2)), kick, snare }))
   if (!ok) process.exitCode = 1
 }
+
+// ---- Recall: only the playing is kept
+import { playedPart } from '../src/looper/recall'
+{
+  const sr = 8000, x = new Float32Array(sr * 10)
+  for (let i = Math.round(sr * 3); i < sr * 6; i++) x[i] = 0.3 * Math.sin(i * 0.2) * Math.exp(-(i - sr * 3) / (sr * 2))
+  for (let i = 0; i < x.length; i++) x[i] += (Math.random() - 0.5) * 0.001
+  const p = playedPart(x, sr)
+  const ok = !!p && Math.abs(p.start - 2.94) < 0.05 && p.end > 5 && p.end < 6.4 && playedPart(new Float32Array(sr * 5), sr) === null
+  console.log('recall keeps only the playing:', ok ? 'ok' : 'WRONG ' + JSON.stringify(p))
+  if (!ok) process.exitCode = 1
+}
