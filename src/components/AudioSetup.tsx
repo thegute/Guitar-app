@@ -9,6 +9,7 @@ import { GearSetup } from './GearSetup'
 import { listInputs, filtersStillOn, type InputDevice } from '../audio/input'
 import { ampPlugged, boxName, isPedal, knownByName, markPedal, monitorVol, monoChoice, pedalPlugged, rigLabel, setMonitor, setMonitorVol, setMono, setStereoWithPedal, stereoOverride, switchedAt, useRig, onRig } from '../audio/rig'
 import { latencyMs, timingChecked, useGear, type InputKind } from '../audio/gear'
+import { checkHearsItself } from '../audio/selfHear'
 import { BODY_CAB_IRS, liveBodyIrChoice, setLiveBodyIrChoice, type BodyCabIrId } from '../engine/bodyCabIr'
 
 function useMonitor() {
@@ -24,6 +25,7 @@ export function AudioSetup({ compact = false }: { compact?: boolean }) {
   const monitorOn = useMonitor()
   const [devs, setDevs] = useState<InputDevice[]>([])
   const [check, setCheck] = useState(false)
+  const [selfHear, setSelfHear] = useState<'' | 'busy' | 'yes' | 'no' | 'mic' | 'err'>('')
   useEffect(() => {
     let alive = true
     const refresh = () => void listInputs().then(d => { if (alive) setDevs(d) }).catch(() => {})
@@ -85,6 +87,21 @@ export function AudioSetup({ compact = false }: { compact?: boolean }) {
         </div>
       ))}
 
+      {(pedal || devs.some(d => d.external)) && (
+        <div className="stack" style={{ gap: 4 }}>
+          <div className="row small" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+            <span>Does KGuitar hear itself through {pedal ? boxName() : 'your USB input'}?</span>
+            <button className="btn sm" disabled={selfHear === 'busy'} data-testid="rig-selfhear"
+              onClick={() => { setSelfHear('busy'); void checkHearsItself().then(setSelfHear).catch(() => setSelfHear('err')) }}>
+              {selfHear === 'busy' ? 'Listening…' : 'Check (keep the strings quiet)'}
+            </button>
+          </div>
+          {selfHear === 'yes' && <p className="small notice" style={{ margin: 0 }} data-testid="rig-selfhear-yes"><b>Yes: loopback is on.</b> Your {pedal ? boxName() : 'input'} sends the phone's sound back in, so KGuitar would hear its own backing, click and Hear it as your playing, and your loops would record the backing twice. Turn off Loopback (it may be called USB monitor or Re-amp) in its settings or its app, then check again.</p>}
+          {selfHear === 'no' && <p className="small muted" style={{ margin: 0 }} data-testid="rig-selfhear-no">No: KGuitar only hears your guitar. All good.</p>}
+          {selfHear === 'mic' && <p className="small muted" style={{ margin: 0 }}>The phone's mic is the input right now (it always hears the speaker). Choose your USB input first.</p>}
+          {selfHear === 'err' && <p className="small muted" style={{ margin: 0 }}>Couldn't open the input. Allow the microphone and try again.</p>}
+        </div>
+      )}
       <div className="row small" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
         <span>Timing for this setup: <b data-testid="rig-timing">{latencyMs(kind)} ms</b> {timingChecked(kind) ? '(checked)' : '(a guess)'}</span>
         <button className={`btn sm${timingChecked(kind) ? ' ghost' : ' primary'}`} onClick={() => setCheck(true)}>{timingChecked(kind) ? 'Check again' : 'Check the timing'}</button>

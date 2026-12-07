@@ -155,3 +155,22 @@ import { analyseLoopbackSamples, analyseStrumSamples } from '../src/audio/looper
 
 console.log(`audio setups: ${checks} checks, 0 failed`)
 
+
+// ---- "Does KGuitar hear itself?" (loopback on a USB amp): the beeps are found at any small delay, a strum isn't a beep
+import { heardBeeps, BEEPS, BEEP_HZ, BEEP_LEN } from '../src/audio/selfHear'
+{
+  const sr = 48000, len = Math.round(1.3 * sr)
+  const withBeeps = (lag: number, amp: number) => {
+    const x = new Float32Array(len)
+    for (let i = 0; i < len; i++) x[i] = (Math.random() - 0.5) * 0.002
+    for (const t of BEEPS) for (let i = 0; i < BEEP_LEN * sr; i++) { const k = Math.round((t + lag) * sr) + i; if (k < len) x[k] += amp * Math.sin((2 * Math.PI * BEEP_HZ * i) / sr) }
+    return x
+  }
+  ok(heardBeeps(withBeeps(0.004, 0.2), sr).heard, 'loopback heard (4 ms delay)')
+  ok(heardBeeps(withBeeps(0.06, 0.02), sr).heard, 'loopback heard, quiet and later (60 ms)')
+  ok(!heardBeeps(withBeeps(0, 0), sr).heard, 'silence: no loopback')
+  const strum = new Float32Array(len)
+  for (let i = 0; i < len; i++) strum[i] = 0.3 * Math.sin((2 * Math.PI * 196 * i) / sr) * Math.exp(-i / sr)
+  ok(!heardBeeps(strum, sr).heard, 'a ringing guitar note is not the beeps')
+  console.log('does KGuitar hear itself: ok')
+}
