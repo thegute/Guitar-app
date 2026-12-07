@@ -28,6 +28,7 @@ import { synthPracticeClip, type PracticeClipSpec } from './practiceKit'
 import { playBass, type Handle } from '../audio/pluck'
 
 import { ROLES, type Role } from './roles'
+import { accentsPerStep, followRows } from './followBeat'
 export { ROLES, type Role }
 export type LoopPart = 'A' | 'B'
 /** Auto (close it by hand) or a length in bars */
@@ -1166,6 +1167,38 @@ export class LoopStation {
     this.s.beatOn = true
     this.applyBeat()
     this.note = `Auto-Bass added in ${info.key}${info.minor ? 'm' : ''} (${chords.join(' – ')})!`
+    this.changed()
+    return this.note
+  }
+
+  /** The beat before "Beat follows my loop" (for "Put my beat back"). */
+  beforeFollow: Beat | null = null
+  /** A beat that follows your loop (from Liquid Looper): the kick lands where you dig in, snare on 2 and 4, hi-hat 8ths. */
+  beatFollowsLoop(i?: number): string {
+    const idx = i ?? [0, 1, 2, 3].find(k => !!this.loopOf(k))
+    const raw = idx === undefined ? null : this.rawOf(idx)
+    if (!raw) { this.note = 'Record a loop first: the beat listens to where you dig in.'; this.changed(); return this.note }
+    const b = this.t.beat
+    if (b.time && b.time !== '4/4') { this.note = 'This works on a 4/4 beat: switch the beat maker\'s time to 4/4 first.'; this.changed(); return this.note }
+    const acc = accentsPerStep(raw.x, raw.sr, Math.max(1, Math.round(raw.bars)), 16)
+    const rows = followRows(acc, b.bars)
+    const keep = b.rows.filter(r => r.voice !== 'kick' && r.voice !== 'snare' && r.voice !== 'hat' && r.voice !== 'open')
+    this.beforeFollow = b
+    this.useBeat({ ...b, name: 'Follows my loop', rows: [...rows, ...keep], layers: [] })
+    this.s.beatOn = true
+    this.applyBeat()
+    const kicks = rows[0].steps.slice(0, 16).filter(v => v > 0).length
+    this.note = `Beat follows Track ${(idx ?? 0) + 1}: ${kicks} kick${kicks === 1 ? '' : 's'} a bar where you dig in, snare on 2 and 4.`
+    this.changed()
+    return this.note
+  }
+  /** Undo "Beat follows my loop". */
+  putBeatBack(): string {
+    if (!this.beforeFollow) return ''
+    this.useBeat(this.beforeFollow)
+    this.beforeFollow = null
+    this.applyBeat()
+    this.note = 'Your beat is back.'
     this.changed()
     return this.note
   }

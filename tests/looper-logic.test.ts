@@ -141,3 +141,22 @@ import { findAttack, PlayTrigger, wrapPreRoll } from '../src/looper/logic'
   console.log('smart bass line:', ok ? 'ok' : 'WRONG ' + JSON.stringify(line))
   if (!ok) process.exitCode = 1
 }
+
+// ---- the beat that follows your loop (from Liquid Looper)
+import { accentsPerStep, followRows } from '../src/looper/followBeat'
+{
+  const sr = 8000, bars = 2, bpm = 120, stepSec = 60 / bpm / 4
+  const x = new Float32Array(Math.round(bars * 16 * stepSec * sr))
+  // strums on steps 0, 3, 6 and 10 of each bar (loud), a soft one on 8
+  for (let b = 0; b < bars; b++) for (const [k, a] of [[0, 1], [3, 0.9], [6, 0.85], [10, 0.9], [8, 0.2]] as const) {
+    const at = Math.round((b * 16 + k) * stepSec * sr)
+    for (let i = 0; i < 800 && at + i < x.length; i++) x[at + i] = a * Math.sin(i * 0.3) * Math.exp(-i / 300)
+  }
+  const acc = accentsPerStep(x, sr, bars)
+  const rows = followRows(acc, 2)
+  const kick = rows[0].steps.slice(0, 16).map((v, k) => (v > 0 ? k : -1)).filter(k => k >= 0)
+  const snare = rows[1].steps.slice(0, 16).map((v, k) => (v > 0 ? k : -1)).filter(k => k >= 0)
+  const ok = acc[3] > 0.6 && acc[8] < 0.4 && kick.join() === '0,3,6,10' && snare.join() === '4,12' && rows[0].steps.length === 32
+  console.log('beat follows my loop:', ok ? 'ok' : 'WRONG ' + JSON.stringify({ acc: acc.map(v => +v.toFixed(2)), kick, snare }))
+  if (!ok) process.exitCode = 1
+}

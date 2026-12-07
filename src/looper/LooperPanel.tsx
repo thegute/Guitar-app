@@ -214,6 +214,10 @@ export function LooperPanel() {
             <button className="btn sm" onClick={() => setMsg(st.addAutoBass())} data-testid="lp-auto-bass" title="Generate a punchy bassline locked to your riff's chords">
               🎸 Auto-Bass
             </button>
+            <button className="btn sm" onClick={() => setMsg(st.beatFollowsLoop())} data-testid="lp-follow-beat" title="A beat whose kick lands where you dig in on your loop">
+              Beat follows my loop
+            </button>
+            {st.beforeFollow && <button className="btn sm" onClick={() => setMsg(st.putBeatBack())} data-testid="lp-follow-undo">Put my beat back</button>}
             <button className="btn sm" onClick={() => void st.keepDashcam(4, 3).then(setMsg)} data-testid="lp-dashcam" title="Save the last 4 bars you just soloed onto Track 4!">
               🎬 Keep Last 4 Bars
             </button>

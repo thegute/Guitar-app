@@ -122,6 +122,16 @@ const takes = (s, i, part = 'A') => s?.tracks?.[i]?.parts?.[part]?.takes?.length
     const ids = await page.evaluate(() => new Promise(res => { const r = indexedDB.open('kg-looper', 1); r.onsuccess = () => { const g = r.result.transaction('takes').objectStore('takes').getAllKeys(); g.onsuccess = () => res(g.result.length) } }))
     console.log(`${vp.n}: ${ids} takes stored`)
     if (ids < 3) bad(`${vp.n}: only ${ids} takes stored`)
+    // a beat that follows the loop, and back
+    if (await page.locator('[data-testid=lp-follow-beat]').count()) {
+      await page.locator('[data-testid=lp-follow-beat]').click()
+      await page.waitForTimeout(300)
+      const kicks = await page.evaluate(() => { const b = JSON.parse(localStorage.getItem('kg:studioBeat') || '{}'); const k = (b.rows || []).find(r => r.voice === 'kick'); return k ? k.steps.slice(0, 16).filter(v => v > 0).length : -1 })
+      console.log(`${vp.n}: beat follows my loop → ${kicks} kicks a bar`)
+      if (kicks < 1) bad(`${vp.n}: beat follows my loop made no kick row`)
+      if (!(await page.locator('[data-testid=lp-follow-undo]').count())) bad(`${vp.n}: no "Put my beat back"`)
+      else await page.locator('[data-testid=lp-follow-undo]').click()
+    } else bad(`${vp.n}: no "Beat follows my loop" button`)
     // after a reload everything is back
     await page.evaluate(() => sessionStorage.setItem('seeded', '1'))
     await page.reload()
