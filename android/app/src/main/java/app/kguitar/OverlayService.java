@@ -8,6 +8,7 @@ import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ServiceInfo;
 import android.content.res.AssetManager;
@@ -46,6 +47,7 @@ import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
@@ -64,13 +66,20 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import org.json.JSONObject;
 import com.google.android.gms.tasks.Tasks;
 import com.google.mlkit.vision.common.InputImage;
 import com.google.mlkit.vision.text.Text;
@@ -290,6 +299,22 @@ public class OverlayService extends Service {
         return Math.round(v * density);
     }
 
+    /** Minimum safe top Y coordinate well below Android's status bar & notification pull-down gesture zone. */
+    private int safeTopY() {
+        int top = 0;
+        if (wm != null && Build.VERSION.SDK_INT >= 30) {
+            try {
+                top = wm.getCurrentWindowMetrics().getWindowInsets()
+                    .getInsetsIgnoringVisibility(WindowInsets.Type.statusBars() | WindowInsets.Type.displayCutout()).top;
+            } catch (Exception ignored) {}
+        }
+        if (top <= 0) {
+            int resId = getResources().getIdentifier("status_bar_height", "dimen", "android");
+            if (resId > 0) top = getResources().getDimensionPixelSize(resId);
+        }
+        return Math.max(dp(40), top + dp(10));
+    }
+
     private int overlayType() {
         return Build.VERSION.SDK_INT >= 26
             ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
@@ -421,6 +446,7 @@ public class OverlayService extends Service {
                             int mid = win.bubbleParams.x + v.getWidth() / 2;
                             win.bubbleParams.x = mid < screenW / 2 ? dp(6) : Math.max(dp(6), screenW - v.getWidth() - dp(6));
                             safeUpdate(win.bubbleRoot, win.bubbleParams);
+                            dodgeAimBox(win.bubbleRoot, win.bubbleParams);
                         }
                         return true;
                 }
@@ -428,8 +454,114 @@ public class OverlayService extends Service {
             }
         });
 
-        // 2. Expanded HUD Window
-        win.hudRoot = new LinearLayout(this);
+        // 2. Expanded HUD Window (with Smart X/Y Two-Finger Pinch-to-Resize anywhere on the floating box!)
+        final TextView[] bottomHintHolder = new TextView[1];
+        win.hudRoot = new LinearLayout(this) {
+            private boolean pinching = false;
+            private float initSpanX, initSpanY, initDist;
+            private int startW, startH, startX, startY;
+
+            private void beginPinch(MotionEvent e) {
+                if (win.hudParams == null || e.getPointerCount() < 2) return;
+                pinching = true;
+                initSpanX = Math.abs(e.getX(1) - e.getX(0));
+                initSpanY = Math.abs(e.getY(1) - e.getY(0));
+                initDist = (float) Math.hypot(initSpanX, initSpanY);
+                startW = win.hudParams.width;
+                startH = win.hudParams.height;
+                startX = win.hudParams.x;
+                startY = win.hudParams.y;
+                if (bottomHintHolder[0] != null) {
+                    float d = getResources().getDisplayMetrics().density;
+                    bottomHintHolder[0].setText("⤢ " + Math.round(startW / d) + "×" + Math.round(startH / d));
+                }
+            }
+
+            private void endPinch() {
+                if (!pinching) return;
+                pinching = false;
+                if (bottomHintHolder[0] != null) {
+                    bottomHintHolder[0].setText("⠿ Drag · Pinch to resize");
+                }
+                if (win.hudParams != null) {
+                    String orient = screenW > screenH ? "land" : "port";
+                    SharedPreferences sp = getSharedPreferences("kguitar_overlay", MODE_PRIVATE);
+                    sp.edit()
+                        .putInt("hud_w_" + orient, win.hudParams.width)
+                        .putInt("hud_h_" + orient, win.hudParams.height)
+                        .apply();
+                }
+            }
+
+            @Override
+            public boolean onInterceptTouchEvent(MotionEvent e) {
+                if (e.getActionMasked() == MotionEvent.ACTION_POINTER_DOWN && e.getPointerCount() == 2) {
+                    beginPinch(e);
+                    return true;
+                }
+                return pinching || super.onInterceptTouchEvent(e);
+            }
+
+            @Override
+            public boolean onTouchEvent(MotionEvent e) {
+                int act = e.getActionMasked();
+                if (act == MotionEvent.ACTION_POINTER_DOWN && e.getPointerCount() == 2) {
+                    beginPinch(e);
+                    return true;
+                }
+                if (pinching) {
+                    if (act == MotionEvent.ACTION_MOVE && e.getPointerCount() >= 2 && win.hudParams != null) {
+                        float curSpanX = Math.abs(e.getX(1) - e.getX(0));
+                        float curSpanY = Math.abs(e.getY(1) - e.getY(0));
+                        float curDist = (float) Math.hypot(curSpanX, curSpanY);
+                        float dxSpan = curSpanX - initSpanX;
+                        float dySpan = curSpanY - initSpanY;
+                        float dDiag = curDist - initDist;
+
+                        float targetW = startW;
+                        float targetH = startH;
+                        if (initSpanY <= dp(26) && Math.abs(dySpan) < dp(20)) {
+                            targetW = startW + dDiag * 1.25f;
+                        } else if (initSpanX <= dp(26) && Math.abs(dxSpan) < dp(20)) {
+                            targetH = startH + dDiag * 1.25f;
+                        } else {
+                            targetW = startW + dxSpan * 1.25f;
+                            targetH = startH + dySpan * 1.25f;
+                        }
+
+                        int minW = dp(210);
+                        int maxW = Math.round(screenW * 0.98f);
+                        int minH = dp(160);
+                        int maxH = Math.round(screenH * 0.88f);
+                        int nw = Math.max(minW, Math.min(maxW, Math.round(targetW)));
+                        int nh = Math.max(minH, Math.min(maxH, Math.round(targetH)));
+
+                        // Center-anchored growth that automatically expands UPWARD when near the bottom of the screen!
+                        int topSafe = safeTopY();
+                        int nx = Math.max(dp(4), Math.min(screenW - nw - dp(4), startX - (nw - startW) / 2));
+                        int maxY = Math.max(topSafe, screenH - nh - dp(8));
+                        int ny = Math.max(topSafe, Math.min(maxY, startY - (nh - startH) / 2));
+
+                        win.hudParams.width = nw;
+                        win.hudParams.height = nh;
+                        win.hudParams.x = nx;
+                        win.hudParams.y = ny;
+                        safeUpdate(win.hudRoot, win.hudParams);
+                        if (bottomHintHolder[0] != null) {
+                            float d = getResources().getDisplayMetrics().density;
+                            bottomHintHolder[0].setText("⤢ " + Math.round(nw / d) + "×" + Math.round(nh / d));
+                        }
+                        return true;
+                    }
+                    if (act == MotionEvent.ACTION_POINTER_UP || act == MotionEvent.ACTION_UP || act == MotionEvent.ACTION_CANCEL) {
+                        endPinch();
+                        dodgeAimBox(win.hudRoot, win.hudParams);
+                        return true;
+                    }
+                }
+                return super.onTouchEvent(e);
+            }
+        };
         win.hudRoot.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable hudBg = new GradientDrawable();
         hudBg.setColor(Color.parseColor("#F2120824"));
@@ -481,15 +613,20 @@ public class OverlayService extends Service {
 
         win.hudRoot.addView(topBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        // Body container with WebView + bottom-right resize grip
+        // Body container with scrollable WebView
         FrameLayout bodyWrap = new FrameLayout(this);
         win.webView = new WebView(this);
         win.webView.setBackgroundColor(Color.TRANSPARENT);
+        win.webView.setVerticalScrollBarEnabled(true);
+        win.webView.setScrollbarFadingEnabled(false);
         WebSettings ws = win.webView.getSettings();
         ws.setJavaScriptEnabled(true);
         ws.setDomStorageEnabled(true);
         ws.setMediaPlaybackRequiresUserGesture(false);
         ws.setDatabaseEnabled(true);
+        ws.setSupportZoom(false);
+        ws.setBuiltInZoomControls(false);
+        ws.setDisplayZoomControls(false);
         win.webView.setWebViewClient(new OverlayAssetClient(this));
         win.webView.setWebChromeClient(new WebChromeClient() {
             @Override
@@ -504,17 +641,41 @@ public class OverlayService extends Service {
         win.webView.addJavascriptInterface(new OverlayJsBridge(win), "KGOverlayBridge");
         bodyWrap.addView(win.webView, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-        TextView resizeHandle = new TextView(this);
-        resizeHandle.setText("◢");
-        resizeHandle.setTextColor(Color.parseColor("#CCB68CFF"));
-        resizeHandle.setTextSize(14f);
-        resizeHandle.setGravity(Gravity.CENTER);
-        FrameLayout.LayoutParams rhLp = new FrameLayout.LayoutParams(dp(28), dp(28), Gravity.BOTTOM | Gravity.END);
-        bodyWrap.addView(resizeHandle, rhLp);
-
         win.hudRoot.addView(bodyWrap, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
-        // Smart non-overlapping starting position & size per device form-factor & bubble slot
+        // Ultra-tidy native bottom bar: drag from bottom + pinch hint + shrink + bottom-right X close
+        LinearLayout bottomBar = new LinearLayout(this);
+        bottomBar.setOrientation(LinearLayout.HORIZONTAL);
+        bottomBar.setGravity(Gravity.CENTER_VERTICAL);
+        bottomBar.setPadding(dp(8), dp(2), dp(5), dp(3));
+        bottomBar.setBackgroundColor(Color.parseColor("#E61A0A33"));
+
+        TextView bottomDragHint = new TextView(this);
+        bottomDragHint.setText("⠿ Drag · Pinch to resize");
+        bottomDragHint.setTextColor(Color.parseColor("#B8A4DF"));
+        bottomDragHint.setTextSize(10.5f);
+        bottomDragHint.setTypeface(Typeface.DEFAULT_BOLD);
+        bottomHintHolder[0] = bottomDragHint;
+        bottomBar.addView(bottomDragHint, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView bottomMinBtn = makeBarBtn("–", "Shrink to bubble");
+        bottomMinBtn.setOnClickListener(v -> setWindowExpanded(win, false));
+        bottomBar.addView(bottomMinBtn);
+
+        TextView bottomCloseBtn = makeBarBtn("×", "Close floating window");
+        bottomCloseBtn.setTextColor(Color.parseColor("#FECACA"));
+        bottomCloseBtn.setPadding(dp(10), dp(2), dp(10), dp(2));
+        GradientDrawable closeBg = new GradientDrawable();
+        closeBg.setColor(Color.parseColor("#66EF4444"));
+        closeBg.setCornerRadius(dp(6));
+        bottomCloseBtn.setBackground(closeBg);
+        bottomCloseBtn.setOnClickListener(v -> removeWindow(win));
+        bottomBar.addView(bottomCloseBtn);
+
+        win.hudRoot.addView(bottomBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        // Smart non-overlapping starting position & size per device form-factor (restores user's last pinched size for slot 0!)
+        final int minTopY = safeTopY();
         boolean isTablet = Math.min(screenW, screenH) >= dp(600);
         boolean isLandscape = screenW > screenH;
         int initW, initH, initX, initY;
@@ -522,36 +683,46 @@ public class OverlayService extends Service {
             if (isTablet) {
                 initW = Math.min(Math.round(screenW * 0.56f), dp(520));
                 initH = Math.min(Math.round(screenH * 0.52f), dp(440));
-                initX = Math.max(dp(12), screenW - initW - dp(16));
-                initY = Math.max(dp(44), screenH - initH - dp(48));
             } else if (isLandscape) {
-                // Landscape phone (watching YouTube full-screen): dock cleanly on the right side so video stays visible!
                 initW = Math.min(Math.round(screenW * 0.46f), dp(360));
                 initH = Math.min(Math.round(screenH * 0.84f), dp(330));
-                initX = Math.max(dp(8), screenW - initW - dp(8));
-                initY = Math.max(dp(16), (screenH - initH) / 2);
             } else {
-                // Compact & standard portrait phones (320dp–450dp)
                 initW = Math.min(Math.round(screenW * 0.94f), dp(430));
                 initH = Math.min(Math.round(screenH * 0.46f), dp(380));
+            }
+            String orient = isLandscape ? "land" : "port";
+            SharedPreferences sp = getSharedPreferences("kguitar_overlay", MODE_PRIVATE);
+            int savedW = sp.getInt("hud_w_" + orient, -1);
+            int savedH = sp.getInt("hud_h_" + orient, -1);
+            if (savedW >= dp(210) && savedH >= dp(160)) {
+                initW = Math.max(dp(210), Math.min(Math.round(screenW * 0.98f), savedW));
+                initH = Math.max(dp(160), Math.min(Math.round(screenH * 0.88f), savedH));
+            }
+            if (isTablet) {
+                initX = Math.max(dp(12), screenW - initW - dp(16));
+                initY = Math.max(minTopY, screenH - initH - dp(48));
+            } else if (isLandscape) {
+                initX = Math.max(dp(8), screenW - initW - dp(8));
+                initY = Math.max(minTopY, (screenH - initH) / 2);
+            } else {
                 initX = Math.max(dp(6), (screenW - initW) / 2);
-                initY = Math.max(dp(40), screenH - initH - dp(56));
+                initY = Math.max(minTopY, screenH - initH - dp(56));
             }
         } else if (slot == 1) {
             initW = Math.min(Math.round(screenW * (isTablet ? 0.44f : 0.64f)), dp(isTablet ? 400 : 320));
             initH = Math.min(Math.round(screenH * (isLandscape && !isTablet ? 0.72f : 0.36f)), dp(310));
             initX = dp(10);
-            initY = dp(48);
+            initY = Math.max(minTopY, dp(48));
         } else if (slot == 2) {
             initW = Math.min(Math.round(screenW * (isTablet ? 0.42f : 0.60f)), dp(360));
             initH = Math.min(Math.round(screenH * 0.36f), dp(310));
             initX = dp(10);
-            initY = Math.max(dp(48), screenH - initH - dp(48));
+            initY = Math.max(minTopY, screenH - initH - dp(48));
         } else {
             initW = Math.min(Math.round(screenW * 0.66f), dp(340));
             initH = Math.min(Math.round(screenH * 0.34f), dp(280));
             initX = Math.max(dp(8), (screenW - initW) / 2);
-            initY = Math.round(screenH * 0.25f);
+            initY = Math.max(minTopY, Math.round(screenH * 0.25f));
         }
 
         win.hudParams = new WindowManager.LayoutParams(
@@ -566,12 +737,13 @@ public class OverlayService extends Service {
         win.hudParams.y = initY;
         win.hudParams.alpha = win.alpha;
 
-        topBar.setOnTouchListener(new View.OnTouchListener() {
+        View.OnTouchListener hudDragListener = new View.OnTouchListener() {
             private float downX, downY;
             private int startX, startY;
 
             @Override
             public boolean onTouch(View v, MotionEvent e) {
+                if (e.getPointerCount() >= 2) return false;
                 switch (e.getActionMasked()) {
                     case MotionEvent.ACTION_DOWN:
                         downX = e.getRawX();
@@ -580,39 +752,21 @@ public class OverlayService extends Service {
                         startY = win.hudParams.y;
                         return true;
                     case MotionEvent.ACTION_MOVE:
+                        int topSafe = safeTopY();
                         win.hudParams.x = Math.max(-win.hudParams.width / 3, Math.min(screenW - dp(60), Math.round(startX + e.getRawX() - downX)));
-                        win.hudParams.y = Math.max(dp(18), Math.min(screenH - dp(60), Math.round(startY + e.getRawY() - downY)));
+                        win.hudParams.y = Math.max(topSafe, Math.min(screenH - dp(72), Math.round(startY + e.getRawY() - downY)));
                         safeUpdate(win.hudRoot, win.hudParams);
+                        return true;
+                    case MotionEvent.ACTION_UP:
+                    case MotionEvent.ACTION_CANCEL:
+                        dodgeAimBox(win.hudRoot, win.hudParams);
                         return true;
                 }
                 return false;
             }
-        });
-
-        resizeHandle.setOnTouchListener(new View.OnTouchListener() {
-            private float downX, downY;
-            private int startW, startH;
-
-            @Override
-            public boolean onTouch(View v, MotionEvent e) {
-                switch (e.getActionMasked()) {
-                    case MotionEvent.ACTION_DOWN:
-                        downX = e.getRawX();
-                        downY = e.getRawY();
-                        startW = win.hudParams.width;
-                        startH = win.hudParams.height;
-                        return true;
-                    case MotionEvent.ACTION_MOVE:
-                        int nw = Math.max(dp(210), Math.min(Math.round(screenW * 0.98f), Math.round(startW + e.getRawX() - downX)));
-                        int nh = Math.max(dp(150), Math.min(Math.round(screenH * 0.86f), Math.round(startH + e.getRawY() - downY)));
-                        win.hudParams.width = nw;
-                        win.hudParams.height = nh;
-                        safeUpdate(win.hudRoot, win.hudParams);
-                        return true;
-                }
-                return false;
-            }
-        });
+        };
+        topBar.setOnTouchListener(hudDragListener);
+        bottomBar.setOnTouchListener(hudDragListener);
 
         wm.addView(win.hudRoot, win.hudParams);
         wm.addView(win.bubbleRoot, win.bubbleParams);
@@ -666,6 +820,15 @@ public class OverlayService extends Service {
         if (w.hudRoot != null) w.hudRoot.setVisibility(exp ? View.VISIBLE : View.GONE);
         if (w.bubbleRoot != null) w.bubbleRoot.setVisibility(exp ? View.GONE : View.VISIBLE);
         if (!exp && w.ghostMode) setWindowGhost(w, false);
+        // opening or closing a window can put it on the Aim Box: slide it off once it has its size
+        mainHandler.postDelayed(() -> {
+            if (w.expanded) dodgeAimBox(w.hudRoot, w.hudParams);
+            else dodgeAimBox(w.bubbleRoot, w.bubbleParams);
+        }, 160);
+        if (w.webView != null) {
+            final String js = "window.__kgOverlayVisibility && window.__kgOverlayVisibility(" + (exp ? "true" : "false") + ");";
+            try { w.webView.evaluateJavascript(js, null); } catch (Exception ignored) {}
+        }
     }
 
     private void setWindowGhost(OverlayWindow w, boolean on) {
@@ -733,6 +896,65 @@ public class OverlayService extends Service {
         });
     }
 
+    // ── The "no-cover zone": KGuitar's windows never sit on the locked Aim Box (the tab under a window can't be seen:
+    // Android's screen capture records the window, not what's behind it). A window dropped on it slides just above or
+    // below it, whichever is nearer and has room.
+
+    private Rect aimScreenRect() {
+        if (!hasAimBox) return null;
+        return new Rect(Math.round(aimRx * screenW), Math.round(aimRy * screenH),
+            Math.round((aimRx + aimRw) * screenW), Math.round((aimRy + aimRh) * screenH));
+    }
+
+    private void dodgeAllWindows() {
+        for (OverlayWindow w : new ArrayList<>(windows)) {
+            if (w.expanded) dodgeAimBox(w.hudRoot, w.hudParams);
+            else dodgeAimBox(w.bubbleRoot, w.bubbleParams);
+        }
+    }
+
+    private void dodgeAimBox(View root, WindowManager.LayoutParams lp) {
+        Rect a = aimScreenRect();
+        if (a == null || root == null || lp == null || !root.isAttachedToWindow()) return;
+        int w = root.getWidth() > 0 ? root.getWidth() : Math.max(0, lp.width);
+        int h = root.getHeight() > 0 ? root.getHeight() : Math.max(0, lp.height);
+        if (w <= 0 || h <= 0) return;
+        int[] loc = new int[2];
+        root.getLocationOnScreen(loc);
+        int left = loc[0], top = loc[1];
+        if (left + w <= a.left || left >= a.right || top + h <= a.top || top >= a.bottom) return;
+        int margin = dp(6);
+        int topSafe = safeTopY();
+        // lp.y and the screen position differ by a fixed amount (status bar etc.): move by the difference
+        int aboveTop = a.top - h - margin;
+        int belowTop = a.bottom + margin;
+        boolean aboveFits = aboveTop >= topSafe;
+        boolean belowFits = belowTop + h <= screenH - dp(8);
+        int targetTop;
+        if (aboveFits && belowFits) targetTop = Math.abs(top - aboveTop) <= Math.abs(top - belowTop) ? aboveTop : belowTop;
+        else if (belowFits) targetTop = belowTop;
+        else if (aboveFits) targetTop = aboveTop;
+        else {
+            // no room above or below for a window this tall: notifyCovered lets the app say so
+            notifyAimCovered(true);
+            return;
+        }
+        final int fromY = lp.y;
+        final int toY = lp.y + (targetTop - top);
+        android.animation.ValueAnimator anim = android.animation.ValueAnimator.ofInt(fromY, toY);
+        anim.setDuration(180);
+        anim.addUpdateListener(va -> {
+            lp.y = (int) va.getAnimatedValue();
+            safeUpdate(root, lp);
+        });
+        anim.start();
+        notifyAimCovered(false);
+    }
+
+    private void notifyAimCovered(boolean covered) {
+        postToWebViews("window.__kgAimCovered&&window.__kgAimCovered(" + (covered ? "true" : "false") + ")");
+    }
+
     private void safeUpdate(View v, WindowManager.LayoutParams lp) {
         if (wm != null && v != null && v.isAttachedToWindow()) {
             try { wm.updateViewLayout(v, lp); } catch (Exception ignored) {}
@@ -769,17 +991,18 @@ public class OverlayService extends Service {
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         refreshScreenBounds();
+        final int topSafe = safeTopY();
         for (OverlayWindow w : windows) {
             if (w.hudParams != null && w.hudRoot != null) {
                 w.hudParams.width = Math.max(dp(210), Math.min(w.hudParams.width, Math.round(screenW * 0.95f)));
                 w.hudParams.height = Math.max(dp(150), Math.min(w.hudParams.height, Math.round(screenH * 0.86f)));
                 w.hudParams.x = Math.max(0, Math.min(Math.max(0, screenW - w.hudParams.width), w.hudParams.x));
-                w.hudParams.y = Math.max(dp(16), Math.min(Math.max(dp(16), screenH - w.hudParams.height - dp(12)), w.hudParams.y));
+                w.hudParams.y = Math.max(topSafe, Math.min(Math.max(topSafe, screenH - w.hudParams.height - dp(12)), w.hudParams.y));
                 safeUpdate(w.hudRoot, w.hudParams);
             }
             if (w.bubbleParams != null && w.bubbleRoot != null) {
                 w.bubbleParams.x = Math.max(dp(6), Math.min(screenW - dp(64), w.bubbleParams.x));
-                w.bubbleParams.y = Math.max(dp(24), Math.min(screenH - dp(72), w.bubbleParams.y));
+                w.bubbleParams.y = Math.max(topSafe, Math.min(screenH - dp(72), w.bubbleParams.y));
                 safeUpdate(w.bubbleRoot, w.bubbleParams);
             }
         }
@@ -787,13 +1010,13 @@ public class OverlayService extends Service {
             aimBoxParams.width = Math.max(dp(120), Math.min(aimBoxParams.width, Math.round(screenW * 0.96f)));
             aimBoxParams.height = Math.max(dp(64), Math.min(aimBoxParams.height, Math.round(screenH * 0.72f)));
             aimBoxParams.x = Math.max(0, Math.min(Math.max(0, screenW - aimBoxParams.width), aimBoxParams.x));
-            aimBoxParams.y = Math.max(dp(18), Math.min(Math.max(dp(18), screenH - aimBoxParams.height), aimBoxParams.y));
+            aimBoxParams.y = Math.max(topSafe, Math.min(Math.max(topSafe, screenH - aimBoxParams.height), aimBoxParams.y));
             safeUpdate(aimBoxRoot, aimBoxParams);
         }
         // Keep Tab Eye VirtualDisplay matched to new landscape/portrait orientation so YouTube tabs stay sharp!
         if (visionRunning && visionDisplay != null && visionHandler != null) {
             final int dpi = getResources().getDisplayMetrics().densityDpi;
-            final float k = Math.min(1f, 1080f / Math.max(screenW, screenH));
+            final float k = Math.min(1f, 1920f / Math.max(screenW, screenH));
             final int nw = Math.max(320, Math.round(screenW * k) & ~1);
             final int nh = Math.max(320, Math.round(screenH * k) & ~1);
             if (nw != visionW || nh != visionH) {
@@ -1012,8 +1235,8 @@ public class OverlayService extends Service {
             }
             screenW = Math.max(320, physW);
             screenH = Math.max(320, physH);
-            // Keep sharp resolution up to 1080px longest side so YouTube tab digits stay super crisp
-            float k = Math.min(1f, 1080f / Math.max(screenW, screenH));
+            // Keep native/high resolution up to 1920px longest side BEFORE cropping Aim Box so tiny YouTube digits stay crisp!
+            float k = Math.min(1f, 1920f / Math.max(screenW, screenH));
             visionW = Math.max(320, Math.round(screenW * k) & ~1);
             visionH = Math.max(320, Math.round(screenH * k) & ~1);
 
@@ -1032,6 +1255,7 @@ public class OverlayService extends Service {
                 visionHandler
             );
             visionRunning = true;
+            awaitingAck = false;
             notifyTabVisionState(true, "");
             visionHandler.postDelayed(visionTick, 350);
         } catch (Exception e) {
@@ -1042,20 +1266,71 @@ public class OverlayService extends Service {
 
     private long lastVisionHash = 0L;
 
-    private static long fastBitmapHash(Bitmap bmp) {
-        int w = bmp.getWidth(), h = bmp.getHeight();
-        long hash = 1125899906842597L;
-        // 16 columns x 6 rows catches thin 2px YouTube/Songsterr playhead cursors sliding left-to-right!
-        for (int gy = 1; gy <= 6; gy++) {
-            int y = Math.min(h - 1, (gy * h) / 7);
-            for (int gx = 1; gx <= 16; gx++) {
-                int x = Math.min(w - 1, (gx * w) / 17);
-                // Quantize slightly to ignore 1-LSB video compression flicker
-                int px = bmp.getPixel(x, y) & 0x00F0F0F0;
-                hash = hash * 31L + px;
+    // ── Tab Eye snapshots ──
+    // Every snapshot goes to the app right away (it measures scrolling and where "now" is from it). Google's reader
+    // (ML Kit) works on the side, on its own thread: when it's free it takes the snapshot just sent and returns its
+    // digits for that snapshot later (__kgScreenTabDigits), so snapshots never wait for it.
+    private final ExecutorService mlExec = Executors.newSingleThreadExecutor();
+    private final AtomicBoolean mlBusy = new AtomicBoolean(false);
+    private TabCrnnNative tabCrnn;
+    /** flow control: the app says when it has finished a snapshot (frameDone), so snapshots never pile up */
+    private volatile boolean awaitingAck = false;
+    private volatile long sentAt = 0L;
+    /** Google's reader (ML Kit): switched off by the app while the trained reader is doing the reading */
+    private volatile boolean mlKitOn = true;
+    private long visionSeq = 0;
+    /** KGuitar's own windows on the real screen (refreshed on the UI thread each snapshot). */
+    private volatile List<Rect> ownRects = new ArrayList<>();
+
+    private void refreshOwnRects() {
+        mainHandler.post(() -> {
+            List<Rect> out = new ArrayList<>();
+            int[] loc = new int[2];
+            for (OverlayWindow w : new ArrayList<>(windows)) {
+                View v = w.expanded ? w.hudRoot : w.bubbleRoot;
+                if (v == null || !v.isAttachedToWindow() || v.getWidth() <= 0) continue;
+                v.getLocationOnScreen(loc);
+                out.add(new Rect(loc[0] - 4, loc[1] - 4, loc[0] + v.getWidth() + 4, loc[1] + v.getHeight() + 4));
             }
+            ownRects = out;
+        });
+    }
+
+    /** The middle brightness colour of a picture (its background, for a tab): used to paint KGuitar's windows out. */
+    private static int backgroundColor(Bitmap bmp) {
+        int w = bmp.getWidth(), h = bmp.getHeight();
+        int[] px = new int[81];
+        int n = 0;
+        for (int gy = 1; gy <= 9; gy++) for (int gx = 1; gx <= 9; gx++) {
+            px[n++] = bmp.getPixel(Math.min(w - 1, gx * w / 10), Math.min(h - 1, gy * h / 10));
+        }
+        Integer[] idx = new Integer[n];
+        for (int i = 0; i < n; i++) idx[i] = px[i];
+        java.util.Arrays.sort(idx, (p1, p2) -> Integer.compare(
+            (Color.red(p1) * 299 + Color.green(p1) * 587 + Color.blue(p1) * 114),
+            (Color.red(p2) * 299 + Color.green(p2) * 587 + Color.blue(p2) * 114)));
+        return idx[n / 2];
+    }
+
+    /** Every pixel counts (a thin cursor line moving a few pixels is a change; a paused video is exactly the same). */
+    private static long pixelHash(Bitmap bmp) {
+        int w = bmp.getWidth(), h = bmp.getHeight();
+        int step = w * h > 600000 ? 2 : 1;
+        int[] row = new int[w];
+        long hash = 1125899906842597L;
+        for (int y = 0; y < h; y += step) {
+            bmp.getPixels(row, 0, w, 0, y, w, 1);
+            for (int x = 0; x < w; x += step) hash = hash * 31L + (row[x] & 0x00F0F0F0);
         }
         return hash;
+    }
+
+    private void postToWebViews(String js) {
+        mainHandler.post(() -> {
+            for (OverlayWindow w : windows) {
+                if (w.webView != null) w.webView.evaluateJavascript(js, null);
+            }
+        });
     }
 
     private final Runnable visionTick = new Runnable() {
@@ -1067,11 +1342,18 @@ public class OverlayService extends Service {
                 if (visionRunning && visionHandler != null) visionHandler.postDelayed(this, 350);
                 return;
             }
+            // the app is still busy with the last snapshot: wait (never more than 1.2 s, in case an answer got lost)
+            if (awaitingAck && System.currentTimeMillis() - sentAt < 1200) {
+                if (visionRunning && visionHandler != null) visionHandler.postDelayed(this, 30);
+                return;
+            }
+            refreshOwnRects();
             Image img = null;
-            int nextDelayMs = 280;
+            int nextDelayMs = 110;
             try {
                 img = visionReader.acquireLatestImage();
                 if (img != null) {
+                    final long capMs = System.currentTimeMillis();
                     Image.Plane p = img.getPlanes()[0];
                     ByteBuffer buf = p.getBuffer();
                     int pixelStride = p.getPixelStride();
@@ -1082,74 +1364,105 @@ public class OverlayService extends Service {
 
                     Bitmap outBmp;
                     final boolean usedAim = hasAimBox;
+                    int cx = 0, cy = 0;
                     if (usedAim) {
-                        int cx = Math.max(0, Math.min(visionW - 16, Math.round(aimRx * visionW)));
-                        int cy = Math.max(0, Math.min(visionH - 16, Math.round(aimRy * visionH)));
+                        cx = Math.max(0, Math.min(visionW - 16, Math.round(aimRx * visionW)));
+                        cy = Math.max(0, Math.min(visionH - 16, Math.round(aimRy * visionH)));
                         int cw = Math.max(16, Math.min(visionW - cx, Math.round(aimRw * visionW)));
                         int ch = Math.max(16, Math.min(visionH - cy, Math.round(aimRh * visionH)));
                         outBmp = Bitmap.createBitmap(full, cx, cy, cw, ch);
                     } else {
                         outBmp = Bitmap.createBitmap(full, 0, 0, Math.min(visionW, padded), visionH);
-                        // Mask out KGuitar's own expanded overlay window(s) using exact physical screen coordinates!
-                        Canvas canvas = new Canvas(outBmp);
-                        Paint maskPaint = new Paint();
-                        maskPaint.setColor(Color.rgb(24, 24, 28));
-                        float sx = (float) outBmp.getWidth() / Math.max(1, screenW);
-                        float sy = (float) outBmp.getHeight() / Math.max(1, screenH);
-                        int[] loc = new int[2];
-                        for (OverlayWindow w : new ArrayList<>(windows)) {
-                            if (w.expanded && w.hudRoot != null && w.hudRoot.getWidth() > 0) {
-                                w.hudRoot.getLocationOnScreen(loc);
-                                float l = Math.max(0f, (loc[0] - 4) * sx);
-                                float t = Math.max(0f, (loc[1] - 4) * sy);
-                                float r = Math.min(outBmp.getWidth(), (loc[0] + w.hudRoot.getWidth() + 4) * sx);
-                                float b = Math.min(outBmp.getHeight(), (loc[1] + w.hudRoot.getHeight() + 4) * sy);
-                                canvas.drawRect(l, t, r, b, maskPaint);
-                            } else if (w.expanded && w.hudParams != null) {
-                                float l = w.hudParams.x * sx;
-                                float t = w.hudParams.y * sy;
-                                float r = (w.hudParams.x + w.hudParams.width) * sx;
-                                float b = (w.hudParams.y + w.hudParams.height) * sy;
-                                canvas.drawRect(l, t, r, b, maskPaint);
-                            }
-                        }
                     }
                     full.recycle();
-
-                    // Downscale cleanly if wider than 960px for fast JS decoding
-                    Bitmap sendBmp = outBmp;
-                    if (outBmp.getWidth() > 960) {
-                        int nw = 960;
-                        int nh = Math.max(16, Math.round(outBmp.getHeight() * (960f / outBmp.getWidth())));
-                        sendBmp = Bitmap.createScaledBitmap(outBmp, nw, nh, true);
+                    if (!outBmp.isMutable()) {
+                        Bitmap m = outBmp.copy(Bitmap.Config.ARGB_8888, true);
                         outBmp.recycle();
+                        outBmp = m;
                     }
 
-                    // Battery-smart pause detection: if screen hasn't changed, skip JPEG encode & back off to 800ms!
-                    long hNow = fastBitmapHash(sendBmp);
+                    // Paint KGuitar's own windows out of the picture (Aim Box too!) with the tab's own background colour,
+                    // BEFORE anything reads it: KGuitar never reads its own fretboard or numbers as the tab.
+                    float kx = (float) visionW / Math.max(1, screenW);
+                    float ky = (float) visionH / Math.max(1, screenH);
+                    List<int[]> masks = new ArrayList<>();
+                    List<Rect> own = ownRects;
+                    if (!own.isEmpty()) {
+                        Canvas canvas = new Canvas(outBmp);
+                        Paint maskPaint = new Paint();
+                        maskPaint.setColor(backgroundColor(outBmp));
+                        for (Rect r : own) {
+                            int l = Math.max(0, Math.round(r.left * kx) - cx);
+                            int t = Math.max(0, Math.round(r.top * ky) - cy);
+                            int rr = Math.min(outBmp.getWidth(), Math.round(r.right * kx) - cx);
+                            int bb = Math.min(outBmp.getHeight(), Math.round(r.bottom * ky) - cy);
+                            if (rr <= l || bb <= t) continue;
+                            canvas.drawRect(l, t, rr, bb, maskPaint);
+                            masks.add(new int[] { l, t, rr, bb });
+                        }
+                    }
+
+                    // Keep Aim Box crops extra sharp (up to 1200px wide); full-screen capped at 1080px
+                    int maxSendW = usedAim ? 1200 : 1080;
+                    Bitmap sendBmp = outBmp;
+                    float sendK = 1f;
+                    if (outBmp.getWidth() > maxSendW) {
+                        sendK = (float) maxSendW / outBmp.getWidth();
+                        int nh = Math.max(16, Math.round(outBmp.getHeight() * sendK));
+                        sendBmp = Bitmap.createScaledBitmap(outBmp, maxSendW, nh, true);
+                        outBmp.recycle();
+                    }
+                    StringBuilder mj = new StringBuilder("[");
+                    for (int i = 0; i < masks.size(); i++) {
+                        int[] m = masks.get(i);
+                        if (i > 0) mj.append(',');
+                        mj.append('[').append(Math.round(m[0] * sendK)).append(',').append(Math.round(m[1] * sendK)).append(',')
+                          .append(Math.round(m[2] * sendK)).append(',').append(Math.round(m[3] * sendK)).append(']');
+                    }
+                    mj.append(']');
+                    final String masksJson = mj.toString();
+
+                    long hNow = pixelHash(sendBmp);
                     if (hNow == lastVisionHash) {
+                        // exactly the same picture: tell the app (a moving tab that stops moving = paused video)
                         sendBmp.recycle();
-                        nextDelayMs = 800;
+                        nextDelayMs = 200;
+                        postToWebViews("window.__kgScreenTabSame&&window.__kgScreenTabSame(" + capMs + ")");
                     } else {
                         lastVisionHash = hNow;
                         final int sw = sendBmp.getWidth();
                         final int sh = sendBmp.getHeight();
-                        final String mlDigitsJson = extractTabDigitsJson(sendBmp);
+                        final long seq = ++visionSeq;
+                        final boolean runMl = mlKitOn && mlBusy.compareAndSet(false, true);
+                        final Bitmap mlCopy = runMl ? sendBmp.copy(Bitmap.Config.ARGB_8888, false) : null;
                         ByteArrayOutputStream baos = new ByteArrayOutputStream();
-                        sendBmp.compress(Bitmap.CompressFormat.JPEG, 78, baos);
+                        // Aim Box crops use lossless PNG so 1px grey tab lines & tiny digits never suffer JPEG DCT ringing!
+                        if (usedAim && sw * sh <= 550000) {
+                            sendBmp.compress(Bitmap.CompressFormat.PNG, 100, baos);
+                        } else {
+                            sendBmp.compress(Bitmap.CompressFormat.JPEG, 90, baos);
+                        }
                         sendBmp.recycle();
                         final String b64 = Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP);
-
-                        mainHandler.post(() -> {
-                            for (OverlayWindow w : windows) {
-                                if (w.webView != null) {
-                                    w.webView.evaluateJavascript(
-                                        "window.__kgScreenTabFrame&&window.__kgScreenTabFrame('" + b64 + "'," + sw + "," + sh + "," + (usedAim ? "true" : "false") + ",'" + mlDigitsJson + "')",
-                                        null
-                                    );
+                        awaitingAck = true;
+                        sentAt = System.currentTimeMillis();
+                        postToWebViews("window.__kgScreenTabFrame&&window.__kgScreenTabFrame('" + b64 + "'," + sw + "," + sh + ","
+                            + (usedAim ? "true" : "false") + ",'[]','" + masksJson + "'," + capMs + "," + seq + "," + (runMl ? "true" : "false") + ")");
+                        if (runMl && mlCopy != null) {
+                            mlExec.execute(() -> {
+                                String digits = "[]";
+                                try {
+                                    digits = extractTabDigitsJson(mlCopy, usedAim);
+                                } catch (Exception ignored) {
+                                } finally {
+                                    mlCopy.recycle();
+                                    mlBusy.set(false);
                                 }
-                            }
-                        });
+                                postToWebViews("window.__kgScreenTabDigits&&window.__kgScreenTabDigits(" + seq + ",'" + digits + "')");
+                            });
+                        } else if (runMl) {
+                            mlBusy.set(false);
+                        }
                     }
                 }
             } catch (Exception ignored) {
@@ -1167,17 +1480,149 @@ public class OverlayService extends Service {
     private TextRecognizer mlRecognizer;
 
     /**
-     * 100% Offline on-device Google ML Kit neural OCR for guitar tab fret digits (0..24).
-     * Walks symbol-level bounding boxes so even packed YouTube strings like "5h7-8" or "0-2-2-1"
-     * yield exact (cx, cy, fret) coordinates cleanly in ~25ms!
+     * Prepare a crisp black-text-on-white-paper copy of a tab strip for ML Kit:
+     *   1. Normalizes dark-mode tabs (white/yellow/green digits on black) to black-on-white.
+     *   2. Darkens high-saturation glowing/colored active frets on light paper so ML Kit doesn't drop them.
+     *   3. Gently attenuates thin continuous horizontal staff lines EXCEPT where vertical digit strokes cross,
+     *      turning "---0---2---3---" into crisp "   0   2   3   " so ML Kit stops confusing 0/8/O!
      */
-    private String extractTabDigitsJson(Bitmap bmp) {
+    private static Bitmap preprocessForTabOcr(Bitmap src, int lineSpan) {
+        int w = src.getWidth(), h = src.getHeight();
+        int[] px = new int[w * h];
+        src.getPixels(px, 0, w, 0, 0, w, h);
+
+        // Estimate background luminance & saturation median
+        int[] lumaHist = new int[64];
+        int total = 0;
+        for (int i = 0; i < px.length; i += 7) {
+            int c = px[i];
+            int lum = (77 * ((c >> 16) & 0xFF) + 150 * ((c >> 8) & 0xFF) + 29 * (c & 0xFF)) >> 8;
+            lumaHist[lum >> 2]++;
+            total++;
+        }
+        int bgBin = 60, acc = 0;
+        for (int b = 0; b < 64; b++) {
+            acc += lumaHist[b];
+            if (acc >= total / 2) { bgBin = b; break; }
+        }
+        boolean isDarkBg = (bgBin << 2) < 118;
+
+        int[] gray = new int[w * h];
+        for (int i = 0; i < px.length; i++) {
+            int c = px[i];
+            int r = (c >> 16) & 0xFF;
+            int g = (c >> 8) & 0xFF;
+            int b = c & 0xFF;
+            int lum = (77 * r + 150 * g + 29 * b) >> 8;
+            int mx = Math.max(r, Math.max(g, b));
+            int mn = Math.min(r, Math.min(g, b));
+            int sat = mx >= 60 ? (mx - mn) : 0;
+            int v = isDarkBg ? (255 - lum) : lum;
+            // Vivid colored active frets (yellow/orange/cyan/green) pop as dark ink on white!
+            if (sat >= 85) {
+                v = Math.min(v, Math.max(20, 210 - sat));
+            }
+            gray[i] = v;
+        }
+
+        // Lighten pure horizontal staff-line pixels that have white paper above & below (preserve crossing digit strokes!)
+        int span = Math.max(2, Math.min(5, lineSpan));
+        boolean[] isLineRow = new boolean[h];
+        for (int y = span; y < h - span; y++) {
+            int rowOff = y * w;
+            int ridgeCount = 0;
+            for (int x = 0; x < w; x += 2) {
+                int v = gray[rowOff + x];
+                int up = gray[(y - span) * w + x];
+                int dn = gray[(y + span) * w + x];
+                if (Math.min(up, dn) - v >= 12) ridgeCount++;
+            }
+            if (ridgeCount * 2 > w * 0.32f) {
+                isLineRow[y] = true;
+            }
+        }
+        for (int y = span; y < h - span; y++) {
+            if (!isLineRow[y]) continue;
+            int rowOff = y * w;
+            for (int x = 0; x < w; x++) {
+                int up = gray[(y - span) * w + x];
+                int dn = gray[(y + span) * w + x];
+                // If paper-bright both just above and just below the line band, this pixel is bare staff line
+                if (up > 195 && dn > 195) {
+                    gray[rowOff + x] = 248;
+                }
+            }
+        }
+
+        // Mild contrast stretch so anti-aliased video fonts look sharp & crisp to ML Kit
+        int[] outPx = new int[w * h];
+        for (int i = 0; i < gray.length; i++) {
+            int v = gray[i];
+            v = Math.max(0, Math.min(255, Math.round((v - 32) * 1.24f)));
+            outPx[i] = 0xFF000000 | (v << 16) | (v << 8) | v;
+        }
+        Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        out.setPixels(outPx, 0, w, 0, 0, w, h);
+        return out;
+    }
+
+    /** Map unambiguous single-symbol tab OCR confusions (only outside alphabetic words; never map '|' barlines!). */
+    private static int parseTabDigitChar(char ch, boolean allowSubst) {
+        if (ch >= '0' && ch <= '9') return ch - '0';
+        if (!allowSubst) return -1;
+        if (ch == 'O' || ch == 'o') return 0;
+        if (ch == 'I' || ch == 'l') return 1;
+        if (ch == 'Z' || ch == 'z') return 2;
+        if (ch == 'S' || ch == 's') return 5;
+        return -1;
+    }
+
+    /** True when an ML Kit token is clearly a word/chord label ("TAB", "Intro", "Verse", "Am7") rather than tab frets. */
+    private static boolean isAlphabeticWord(String txt) {
+        if (txt == null || txt.isEmpty()) return false;
+        int letters = 0, digits = 0;
+        for (int i = 0; i < txt.length(); i++) {
+            char c = txt.charAt(i);
+            if (Character.isDigit(c)) digits++;
+            else if (Character.isLetter(c)) letters++;
+        }
+        if (letters >= 3 && digits == 0) return true;
+        // Skip "TAB", "CAPO", chord names like "Am", "Em", "Cmaj7" (starts with A-G followed by m/maj/dim/aug/# /b)
+        if (txt.length() >= 2 && "ABCDEFG".indexOf(txt.charAt(0)) >= 0) {
+            char c1 = txt.charAt(1);
+            if (c1 == 'm' || c1 == '#' || c1 == 'b' || c1 == 'M') return true;
+        }
+        return false;
+    }
+
+    /**
+     * 100% Offline on-device Google ML Kit neural OCR for guitar tab fret digits (0..24).
+     * Upscales small tab crops 2x–3x, normalizes dark/colored tabs to crisp black-on-white,
+     * suppresses bare horizontal staff lines, and emits `[cx,cy,fret,bw,bh]` in `bmp` coordinates!
+     */
+    private String extractTabDigitsJson(Bitmap bmp, boolean isAimCrop) {
+        Bitmap scaled = null;
+        Bitmap proc = null;
         try {
             if (mlRecognizer == null) {
                 mlRecognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
             }
-            InputImage input = InputImage.fromBitmap(bmp, 0);
-            Text result = Tasks.await(mlRecognizer.process(input), 380, TimeUnit.MILLISECONDS);
+            float mlScale = 1f;
+            if (isAimCrop || bmp.getHeight() < 340) {
+                float targetScale = Math.max(1f, Math.min(3f, 360f / Math.max(40, bmp.getHeight())));
+                float maxScaleW = 1800f / Math.max(1, bmp.getWidth());
+                mlScale = Math.max(1f, Math.min(targetScale, maxScaleW));
+            }
+            Bitmap work = bmp;
+            if (mlScale > 1.15f) {
+                int mw = Math.max(16, Math.round(bmp.getWidth() * mlScale));
+                int mh = Math.max(16, Math.round(bmp.getHeight() * mlScale));
+                scaled = Bitmap.createScaledBitmap(bmp, mw, mh, true);
+                work = scaled;
+            }
+            proc = preprocessForTabOcr(work, Math.max(2, Math.round(mlScale * 1.4f)));
+            InputImage input = InputImage.fromBitmap(proc, 0);
+            Text result = Tasks.await(mlRecognizer.process(input), 420, TimeUnit.MILLISECONDS);
             if (result == null) return "[]";
 
             StringBuilder sb = new StringBuilder("[");
@@ -1185,6 +1630,9 @@ public class OverlayService extends Service {
             for (Text.TextBlock block : result.getTextBlocks()) {
                 for (Text.Line line : block.getLines()) {
                     for (Text.Element el : line.getElements()) {
+                        String elTxt = el.getText();
+                        if (isAlphabeticWord(elTxt)) continue;
+                        boolean allowSubst = elTxt != null && (elTxt.length() <= 2 || elTxt.matches(".*[0-9\\-/hpb~\\\\].*"));
                         List<Text.Symbol> syms = el.getSymbols();
                         if (syms != null && !syms.isEmpty()) {
                             int i = 0;
@@ -1192,17 +1640,21 @@ public class OverlayService extends Service {
                                 Text.Symbol s1 = syms.get(i);
                                 String t1 = s1.getText();
                                 Rect r1 = s1.getBoundingBox();
-                                if (t1 != null && t1.length() == 1 && Character.isDigit(t1.charAt(0)) && r1 != null) {
-                                    int fret = t1.charAt(0) - '0';
+                                int d1 = (t1 != null && t1.length() == 1) ? parseTabDigitChar(t1.charAt(0), allowSubst) : -1;
+                                if (d1 >= 0 && r1 != null) {
+                                    int fret = d1;
                                     int cx = r1.centerX();
                                     int cy = r1.centerY();
+                                    int bw = r1.width();
+                                    int bh = r1.height();
                                     // Check if next symbol is a tightly adjacent second digit (e.g. 10..24)
                                     if (i + 1 < syms.size() && (fret == 1 || fret == 2)) {
                                         Text.Symbol s2 = syms.get(i + 1);
                                         String t2 = s2.getText();
                                         Rect r2 = s2.getBoundingBox();
-                                        if (t2 != null && t2.length() == 1 && Character.isDigit(t2.charAt(0)) && r2 != null) {
-                                            int two = fret * 10 + (t2.charAt(0) - '0');
+                                        int d2 = (t2 != null && t2.length() == 1) ? parseTabDigitChar(t2.charAt(0), allowSubst) : -1;
+                                        if (d2 >= 0 && r2 != null) {
+                                            int two = fret * 10 + d2;
                                             int gap = r2.left - r1.right;
                                             int maxGap = Math.max(4, Math.round(Math.max(r1.width(), r2.width()) * 0.85f));
                                             int yDiff = Math.abs(r2.centerY() - r1.centerY());
@@ -1210,28 +1662,44 @@ public class OverlayService extends Service {
                                                 fret = two;
                                                 cx = (r1.left + r2.right) / 2;
                                                 cy = (r1.centerY() + r2.centerY()) / 2;
+                                                bw = Math.max(1, r2.right - r1.left);
+                                                bh = Math.max(r1.height(), r2.height());
                                                 i++;
                                             }
                                         }
                                     }
                                     if (!first) sb.append(',');
-                                    sb.append('[').append(cx).append(',').append(cy).append(',').append(fret).append(']');
+                                    sb.append('[')
+                                      .append(Math.round(cx / mlScale)).append(',')
+                                      .append(Math.round(cy / mlScale)).append(',')
+                                      .append(fret).append(',')
+                                      .append(Math.max(1, Math.round(bw / mlScale))).append(',')
+                                      .append(Math.max(1, Math.round(bh / mlScale)))
+                                      .append(']');
                                     first = false;
                                 }
                                 i++;
                             }
-                        } else {
-                            String txt = el.getText();
+                        } else if (elTxt != null) {
                             Rect box = el.getBoundingBox();
-                            if (txt != null && box != null) {
-                                String clean = txt.trim();
+                            if (box != null) {
+                                String clean = elTxt.trim();
+                                int fret = -1;
                                 if (clean.matches("\\d{1,2}")) {
-                                    int fret = Integer.parseInt(clean);
-                                    if (fret >= 0 && fret <= 24) {
-                                        if (!first) sb.append(',');
-                                        sb.append('[').append(box.centerX()).append(',').append(box.centerY()).append(',').append(fret).append(']');
-                                        first = false;
-                                    }
+                                    fret = Integer.parseInt(clean);
+                                } else if (clean.length() == 1) {
+                                    fret = parseTabDigitChar(clean.charAt(0), true);
+                                }
+                                if (fret >= 0 && fret <= 24) {
+                                    if (!first) sb.append(',');
+                                    sb.append('[')
+                                      .append(Math.round(box.centerX() / mlScale)).append(',')
+                                      .append(Math.round(box.centerY() / mlScale)).append(',')
+                                      .append(fret).append(',')
+                                      .append(Math.max(1, Math.round(box.width() / mlScale))).append(',')
+                                      .append(Math.max(1, Math.round(box.height() / mlScale)))
+                                      .append(']');
+                                    first = false;
                                 }
                             }
                         }
@@ -1242,6 +1710,9 @@ public class OverlayService extends Service {
             return sb.toString();
         } catch (Exception ignored) {
             return "[]";
+        } finally {
+            if (proc != null) proc.recycle();
+            if (scaled != null) scaled.recycle();
         }
     }
 
@@ -1384,6 +1855,7 @@ public class OverlayService extends Service {
             }
             closeAimBoxView();
             notifyAimBoxState(true, "Aim Box locked");
+            mainHandler.postDelayed(this::dodgeAllWindows, 120);
             if (!visionRunning) requestTabVision();
         });
         bar.addView(lockBtn);
@@ -1415,10 +1887,12 @@ public class OverlayService extends Service {
         float initRy = (!hasAimBox && screenW > screenH) ? 0.16f : aimRy;
         float initRw = (!hasAimBox && screenW > screenH) ? 0.44f : aimRw;
         float initRh = (!hasAimBox && screenW > screenH) ? 0.24f : aimRh;
+        int barEstH = hasAimBox ? dp(30) : 0;
+        int topSafe = safeTopY();
         int w = Math.max(dp(180), Math.round(initRw * screenW));
-        int h = Math.max(dp(86), Math.round(initRh * screenH));
+        int h = Math.max(dp(86), Math.round(initRh * screenH) + barEstH);
         int x = Math.max(0, Math.min(screenW - w, Math.round(initRx * screenW)));
-        int y = Math.max(dp(24), Math.min(screenH - h, Math.round(initRy * screenH)));
+        int y = Math.max(topSafe, Math.min(Math.max(topSafe, screenH - h), Math.round(initRy * screenH) - barEstH));
 
         aimBoxParams = new WindowManager.LayoutParams(
             w,
@@ -1443,8 +1917,9 @@ public class OverlayService extends Service {
                         sx = aimBoxParams.x; sy = aimBoxParams.y;
                         return true;
                     case MotionEvent.ACTION_MOVE:
+                        int ts = safeTopY();
                         aimBoxParams.x = Math.max(0, Math.min(screenW - aimBoxParams.width, Math.round(sx + e.getRawX() - dx0)));
-                        aimBoxParams.y = Math.max(dp(18), Math.min(screenH - aimBoxParams.height, Math.round(sy + e.getRawY() - dy0)));
+                        aimBoxParams.y = Math.max(ts, Math.min(Math.max(ts, screenH - aimBoxParams.height), Math.round(sy + e.getRawY() - dy0)));
                         safeUpdate(aimBoxRoot, aimBoxParams);
                         return true;
                 }
@@ -1504,6 +1979,8 @@ public class OverlayService extends Service {
     public void onDestroy() {
         closeAimBoxView();
         stopAllProjection();
+        try { mlExec.shutdownNow(); } catch (Exception ignored) {}
+        try { if (tabCrnn != null) tabCrnn.close(); } catch (Exception ignored) {}
         instance = null;
         for (OverlayWindow w : new ArrayList<>(windows)) {
             if (w.webView != null) {
@@ -1537,6 +2014,18 @@ public class OverlayService extends Service {
             this.win = win;
         }
 
+        @JavascriptInterface public boolean hasTabCrnn() { return true; }
+        /** the app has finished the last snapshot: the next one may come */
+        @JavascriptInterface public void frameDone() { awaitingAck = false; }
+        /** switch Google's reader (ML Kit) on or off */
+        @JavascriptInterface public void setMlKit(boolean on) { mlKitOn = on; }
+        /** the trained tab reader on the phone's own cores; the answer comes back as __kgCrnnResult(id, json) */
+        @JavascriptInterface public void runTabCrnn(int id, String stripB64, int width) {
+            if (tabCrnn == null) tabCrnn = new TabCrnnNative(OverlayService.this);
+            tabCrnn.run(stripB64, width, json -> mainHandler.post(() -> {
+                if (win.webView != null) win.webView.evaluateJavascript("window.__kgCrnnResult&&window.__kgCrnnResult(" + id + "," + json + ")", null);
+            }));
+        }
         @JavascriptInterface public void collapse() { mainHandler.post(() -> setWindowExpanded(win, false)); }
         @JavascriptInterface public void expand() { mainHandler.post(() -> setWindowExpanded(win, true)); }
         @JavascriptInterface public void close() { mainHandler.post(() -> removeWindow(win)); }
@@ -1556,6 +2045,61 @@ public class OverlayService extends Service {
         @JavascriptInterface public void openAimBox() { mainHandler.post(() -> OverlayService.this.openAimBox()); }
         @JavascriptInterface public void clearAimBox() { mainHandler.post(() -> OverlayService.this.clearAimBox()); }
         @JavascriptInterface public void toggleMediaPlayPause() { mainHandler.post(() -> OverlayService.this.toggleMediaPlayPause()); }
+        @JavascriptInterface public void fetchSongsterr(final int reqId, final String rawUrl) {
+            new Thread(() -> {
+                boolean ok = false;
+                String payload;
+                HttpURLConnection conn = null;
+                try {
+                    Uri parsed = Uri.parse(rawUrl != null ? rawUrl : "");
+                    String scheme = parsed.getScheme() != null ? parsed.getScheme().toLowerCase(Locale.ROOT) : "";
+                    String host = parsed.getHost() != null ? parsed.getHost().toLowerCase(Locale.ROOT) : "";
+                    boolean allowed = "https".equals(scheme) && (
+                        "songsterr.com".equals(host) ||
+                        host.endsWith(".songsterr.com") ||
+                        "dqsljvtekg760.cloudfront.net".equals(host)
+                    );
+                    if (!allowed) {
+                        payload = "Blocked host";
+                    } else {
+                        conn = (HttpURLConnection) new URL(rawUrl).openConnection();
+                        conn.setRequestMethod("GET");
+                        conn.setConnectTimeout(10000);
+                        conn.setReadTimeout(10000);
+                        conn.setRequestProperty("Accept", "application/json");
+                        int code = conn.getResponseCode();
+                        if (code >= 200 && code < 300) {
+                            InputStream is = conn.getInputStream();
+                            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                            byte[] buf = new byte[8192];
+                            int total = 0;
+                            int n;
+                            while ((n = is.read(buf)) > 0 && total < 4 * 1024 * 1024) {
+                                baos.write(buf, 0, n);
+                                total += n;
+                            }
+                            is.close();
+                            payload = new String(baos.toByteArray(), StandardCharsets.UTF_8);
+                            ok = true;
+                        } else {
+                            payload = "HTTP " + code;
+                        }
+                    }
+                } catch (Exception e) {
+                    payload = e.getMessage() != null ? e.getMessage() : "Network error";
+                } finally {
+                    if (conn != null) conn.disconnect();
+                }
+                final boolean finalOk = ok;
+                final String js = "window.__kgSongsterrFetchResult && window.__kgSongsterrFetchResult("
+                    + reqId + "," + (finalOk ? "true" : "false") + "," + JSONObject.quote(payload) + ");";
+                mainHandler.post(() -> {
+                    if (win.webView != null) {
+                        try { win.webView.evaluateJavascript(js, null); } catch (Exception ignored) {}
+                    }
+                });
+            }, "kguitar-songsterr").start();
+        }
     }
 
     /** Serves Capacitor's bundled web app (`assets/public/...`) directly on https://localhost/. */

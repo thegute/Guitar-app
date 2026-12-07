@@ -63,17 +63,47 @@ import {
   getOverlayTuning,
   guitarMatchesTabStep,
   matchAudioToTabStep,
-  readOverlayTabFrameWithMl,
-  trackStepsInLockedStaff,
-  didTabPageFlip,
   parseMlDigitsJson,
   stepsToOverlayLiveHand,
   type OverlayHandSize,
   type OverlayTabStep,
-  type StaffBounds,
   type OverlayThemeId,
 } from './tabVision'
 import { TabEyeDeck } from './TabEyeDeck'
+import { TabEyeTracker, type MaskRect, type TrackerStatus } from './tabTracker'
+import { readWithTrained } from './trainedReader'
+import { trainedRun } from './trainedModel'
+
+/** `[[x0,y0,x1,y1],…]` from the native side: where KGuitar's own windows were painted out of the snapshot. */
+function parseMasksJson(raw?: string): MaskRect[] {
+  if (!raw || raw.length < 4) return []
+  try {
+    const arr = JSON.parse(raw) as unknown
+    if (!Array.isArray(arr)) return []
+    return arr
+      .filter((r): r is number[] => Array.isArray(r) && r.length >= 4 && r.every(v => Number.isFinite(Number(v))))
+      .map(r => ({ x0: Number(r[0]), y0: Number(r[1]), x1: Number(r[2]), y1: Number(r[3]) }))
+  } catch {
+    return []
+  }
+}
+
+/** Tab Eye's status in plain words */
+function describeEye(st: TrackerStatus, hasAim: boolean): string {
+  const aim = hasAim ? 'Aim Box · ' : ''
+  if (st.covered) return 'A KGuitar window is over the tab: drag it off the Aim Box'
+  switch (st.mode) {
+    case 'paused': return 'Video paused: the hand holds still'
+    case 'line': return `${aim}Locked · ${st.notes} notes · moving line`
+    case 'scroll-line': return `${aim}Locked · ${st.notes} notes · scrolling tab`
+    case 'glow': return `${aim}Locked · ${st.notes} notes · glowing note`
+    case 'bar': return `${aim}Locked · ${st.notes} notes · yellow bar`
+    case 'still': return `${aim}Tab read (${st.notes} notes): waiting for it to move`
+    default:
+      if (st.lines.length >= 4) return `${aim}Found the tab lines, reading the numbers…`
+      return hasAim ? 'Looking for the 6 tab lines in the Aim Box…' : 'Looking for 6-line tab on screen… (tip: try the Aim Box)'
+  }
+}
 
 type HudTab = 'neck' | 'hand' | 'circle' | 'licks' | 'tools'
 const VALID_TABS: HudTab[] = ['neck', 'hand', 'circle', 'licks', 'tools']
@@ -166,8 +196,14 @@ export function OverlayHud() {
   const keySamplesRef = useRef(0)
   const startTimeRef = useRef(0)
   const pcmRingRef = useRef<RollingPcmRing>(new RollingPcmRing(25, 16000))
-  const prevGrayRef = useRef<Gray | null>(null)
-  const lockedStaffRef = useRef<{ w: number; h: number; steps: OverlayTabStep[]; bounds: StaffBounds; ticks: number; lastShadedX0: number | null } | null>(null)
+  // Tab Eye (from Fretly): the tab memory + clock, the newest snapshot for the trained reader, and a readout
+  const eyeRef = useRef<TabEyeTracker>(new TabEyeTracker({ strings: 6 }))
+  const eyeFedRef = useRef(false)
+  const latestFrameRef = useRef<{ gray: Gray; t: number; masks: MaskRect[]; used: boolean } | null>(null)
+  const trainedOffRef = useRef(false)
+  const eyeStatsRef = useRef({ frames: 0, reads: 0, readOk: 0, readEmpty: 0, readMs: 0, reader: '', lastOk: 0, lastFrameAt: 0 })
+  const resetEyeRef = useRef<() => void>(() => {})
+  const [eyeStats, setEyeStats] = useState('')
   const decodeCanvasRef = useRef<HTMLCanvasElement | null>(null)
   const decodeBusyRef = useRef(false)
   const lastHadPlayheadRef = useRef(false)
@@ -392,86 +428,121 @@ export function OverlayHud() {
     }
     window.__kgTabVisionState = (active: boolean, msg: string) => {
       setTabVisionOn(active)
+      if (!active) resetEyeRef.current()
       if (msg) setVisionStatus(msg)
       else if (active) setVisionStatus('Watching screen for 6-line guitar tab…')
     }
     window.__kgAimBoxState = (active: boolean, label: string) => {
       setAimBoxLocked(active)
       if (label) setVisionStatus(label)
-      prevGrayRef.current = null
+      resetEyeRef.current()
     }
-    window.__kgScreenTabFrame = (b64Jpeg: string, w: number, h: number, hasAim: boolean, mlDigitsJson?: string) => {
-      if (tabFrozenRef.current || decodeBusyRef.current) return
+    // Fretly's Tab Eye (owner 2026-12-06 "the best of both apps"): every snapshot is used for MOTION at once (scroll,
+    // where "now" is); Android's own text reader sends its digits a moment later (__kgScreenTabDigits) and those
+    // snapshots are READ into the tab memory (src/overlay/tabTracker.ts). The trained reader and the "now" ticker
+    // are the effects below.
+    type Pending = { b64: string; w: number; h: number; hasAim: boolean; masksJson?: string; capMs?: number; seq?: number; digitsPending?: boolean; mlDigitsJson?: string }
+    let pending: Pending | null = null
+    const waitingRead = new Map<number, { gray: Gray; t: number; hasAim: boolean; masks: MaskRect[] }>()
+    const earlyDigits = new Map<number, string>()
+    const afterUpdate = (hasAim: boolean) => {
+      const st = eyeRef.current.getStatus()
+      setVisionStatus(describeEye(st, hasAim))
+    }
+    const doRead = (seq: number, digitsJson: string) => {
+      const c = waitingRead.get(seq)
+      if (!c) return
+      waitingRead.delete(seq)
+      // the trained reader decides the notes: a fast read is only needed to find the staff the first time
+      if (eyeRef.current.trainedRules && eyeRef.current.locked) return
+      try {
+        eyeRef.current.read(c.gray, parseMlDigitsJson(digitsJson), c.t, c.hasAim, c.masks)
+        eyeFedRef.current = true
+        afterUpdate(c.hasAim)
+      } catch { /* a bad read is just skipped */ }
+    }
+    const processFrame = (f: Pending) => {
       decodeBusyRef.current = true
-      // Fretly's Tab Eye (owner 2026-12-06 "the best of both apps"): Android's own text reader is a second pair of eyes
-      // on the numbers, a paused video's fade holds the hand still, and once a staff is locked only the playhead / yellow
-      // bar / glowing note is tracked for a few frames before the numbers are read again (page turns are spotted)
-      const mlDigits = parseMlDigitsJson(mlDigitsJson)
+      const finish = () => {
+        decodeBusyRef.current = false
+        eyeStatsRef.current.frames++
+        // tell the phone this snapshot is done: it sends the next one only now (no pile-up)
+        try { window.KGOverlayBridge?.frameDone?.() } catch { /* older native side */ }
+        const next = pending
+        if (next) { pending = null; processFrame(next) }
+      }
       const img = new Image()
+      img.onerror = finish
       img.onload = () => {
         try {
           let cv = decodeCanvasRef.current
-          if (!cv) {
-            cv = document.createElement('canvas')
-            decodeCanvasRef.current = cv
-          }
-          const cw = Math.max(16, Math.min(960, w || img.naturalWidth))
-          const ch = Math.max(16, Math.min(960, h || img.naturalHeight))
+          if (!cv) { cv = document.createElement('canvas'); decodeCanvasRef.current = cv }
+          const cw = img.naturalWidth || f.w
+          const ch = img.naturalHeight || f.h
           if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch }
           const c2d = cv.getContext('2d', { willReadFrequently: true })
-          if (c2d) {
-            c2d.drawImage(img, 0, 0, cw, ch)
-            const id = c2d.getImageData(0, 0, cw, ch)
-            const gray = toGray(id.data, cw, ch)
-            const prev = prevGrayRef.current && prevGrayRef.current.w === cw && prevGrayRef.current.h === ch
-              ? prevGrayRef.current
-              : undefined
-            prevGrayRef.current = gray
-            const lock = lockedStaffRef.current
-            const aimTag = hasAim ? 'Aim Box · ' : ''
-            if (lock && lock.w === cw && lock.h === ch && lock.ticks < 3) {
-              const fast = trackStepsInLockedStaff(gray, prev, lock.steps, lock.bounds)
-              if (fast.pausedFade) { setVisionStatus('Video paused: holding the hand steady'); decodeBusyRef.current = false; return }
-              if (fast.trackKind !== 'scroll') {
-                lock.ticks++
-                if (fast.playheadX !== null) {
-                  if (fast.trackKind === 'shaded' && fast.shadedRange) {
-                    // the yellow bar only moves the hand when it reaches a new bar, so the notes inside a bar step cleanly
-                    if (lock.lastShadedX0 === null || Math.abs(fast.shadedRange.x0 - lock.lastShadedX0) > 20) { lock.lastShadedX0 = fast.shadedRange.x0; setTabStepIdx(fast.activeIdx) }
-                  } else setTabStepIdx(fast.activeIdx)
-                  lastHadPlayheadRef.current = true
-                  setVisionStatus(`${aimTag}Locked · ${lock.steps.length} notes · ${fast.trackKind === 'shaded' ? 'yellow bar' : fast.trackKind === 'highlight' ? 'glowing note' : 'playhead'}`)
-                }
-                decodeBusyRef.current = false
-                return
-              }
+          if (!c2d) return
+          c2d.drawImage(img, 0, 0, cw, ch)
+          const gray = toGray(c2d.getImageData(0, 0, cw, ch).data, cw, ch)
+          const masks = parseMasksJson(f.masksJson)
+          const t = f.capMs && f.capMs > 0 ? f.capMs : Date.now()
+          const eye = eyeRef.current
+          latestFrameRef.current = { gray, t, masks, used: false }
+          eyeStatsRef.current.lastFrameAt = Date.now()
+          if (f.seq === undefined) {
+            // older native side: one snapshot with its digits, read and used for motion at once
+            eye.frame(gray, parseMlDigitsJson(f.mlDigitsJson), t, f.hasAim, masks)
+            eyeFedRef.current = true
+          } else {
+            eye.see(gray, t, masks)
+            if (f.digitsPending) {
+              waitingRead.set(f.seq, { gray, t, hasAim: f.hasAim, masks })
+              while (waitingRead.size > 6) waitingRead.delete(waitingRead.keys().next().value as number)
+              const early = earlyDigits.get(f.seq)
+              if (early !== undefined) { earlyDigits.delete(f.seq); doRead(f.seq, early) }
             }
-            const res = readOverlayTabFrameWithMl(gray, mlDigits, prev, tuningMidisRef.current.length || 6, hasAim)
-            if (res.pausedFade) { setVisionStatus('Video paused: holding the hand steady'); decodeBusyRef.current = false; return }
-            if (res.found && res.steps.length && res.staffBounds) {
-              const flipped = didTabPageFlip(tabStepsRef.current, res.steps)
-              const keep = !flipped && res.trackKind !== 'scroll' && lock && lock.w === cw && lock.steps.length > res.steps.length + 1
-              const steps = keep && lock ? lock.steps : res.steps
-              lockedStaffRef.current = { w: cw, h: ch, steps, bounds: res.staffBounds, ticks: 0, lastShadedX0: res.shadedRange ? res.shadedRange.x0 : lock?.lastShadedX0 ?? null }
-              setTabSteps(steps)
-              lastHadPlayheadRef.current = res.playheadX !== null
-              const ml = res.usedMl ? ' · 2 eyes' : ''
-              if (res.playheadX !== null) {
-                setTabStepIdx(Math.min(res.activeIdx, steps.length - 1))
-                setVisionStatus(`${aimTag}Tracking ${res.trackKind === 'shaded' ? 'yellow bar' : res.trackKind === 'highlight' ? 'glowing note' : 'playhead'} (${res.noteCount} notes${ml})`)
-              } else {
-                setVisionStatus(`${aimTag}Tab locked (${steps.length} steps · audio-sync${ml})`)
-              }
-            } else {
-              lockedStaffRef.current = null
-              setVisionStatus(hasAim ? 'No 6-line tab inside Aim Box — adjust Aim Box over tab lines.' : 'Looking for 6-line tab on screen… (tip: try 🎯 Aim Box)')
-            }
+            if (eye.locked) eyeFedRef.current = true
           }
-        } catch { /* ignore bad frame */ }
-        decodeBusyRef.current = false
+          afterUpdate(f.hasAim)
+        } catch {
+          // ignore a bad snapshot
+        } finally {
+          finish()
+        }
       }
-      img.onerror = () => { decodeBusyRef.current = false }
-      img.src = `data:image/jpeg;base64,${b64Jpeg}`
+      img.src = `data:${f.b64.startsWith('iVBOR') ? 'image/png' : 'image/jpeg'};base64,${f.b64}`
+    }
+    window.__kgScreenTabFrame = (b64Img, w, h, hasAim, mlDigitsJson, masksJson, capMs, seq, digitsPending) => {
+      if (tabFrozenRef.current) { try { window.KGOverlayBridge?.frameDone?.() } catch { /* older native side */ } return }
+      const f: Pending = { b64: b64Img, w, h, hasAim, mlDigitsJson, masksJson, capMs, seq, digitsPending }
+      if (decodeBusyRef.current) {
+        // still busy with the last one: keep only the newest, but never drop one whose digits are on the way
+        if (!pending || !pending.digitsPending || f.digitsPending) pending = f
+        return
+      }
+      processFrame(f)
+    }
+    window.__kgScreenTabDigits = (seq, digitsJson) => {
+      if (waitingRead.has(seq)) doRead(seq, digitsJson)
+      else {
+        earlyDigits.set(seq, digitsJson)
+        while (earlyDigits.size > 6) earlyDigits.delete(earlyDigits.keys().next().value as number)
+      }
+    }
+    window.__kgScreenTabSame = capMs => {
+      eyeRef.current.unchanged(capMs)
+      if (eyeRef.current.getStatus().mode === 'paused') setVisionStatus('Video paused: the hand holds still')
+    }
+    window.__kgAimCovered = covered => {
+      if (covered) setVisionStatus('A KGuitar window is over the tab: drag it off the Aim Box')
+    }
+    resetEyeRef.current = () => {
+      pending = null
+      waitingRead.clear()
+      earlyDigits.clear()
+      eyeRef.current.reset()
+      eyeFedRef.current = false
+      latestFrameRef.current = null
     }
     return () => {
       delete window.__kgInternalAudioPcm
@@ -480,9 +551,119 @@ export function OverlayHud() {
       delete window.__kgTabVisionState
       delete window.__kgAimBoxState
       delete window.__kgScreenTabFrame
+      delete window.__kgScreenTabDigits
+      delete window.__kgScreenTabSame
+      delete window.__kgAimCovered
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // a new string count = a new tab memory
+  const eyeStrings = activeTuningMidis.length || 6
+  useEffect(() => {
+    eyeRef.current = new TabEyeTracker({ strings: eyeStrings, trainedRules: eyeRef.current.trainedRules && !trainedOffRef.current })
+    eyeFedRef.current = false
+  }, [eyeStrings])
+
+  // The trained reader (tab_crnn, on the phone's own cores when it can): slow but very sure. Whenever it's free it reads
+  // the newest snapshot, and its votes count three times in the tab memory, so the odd misread by the fast readers is outvoted.
+  useEffect(() => {
+    if (!tabVisionOn || !supportsTabVision) return
+    let alive = true
+    let busy = false
+    const timer = window.setInterval(() => {
+      if (busy || !alive || trainedOffRef.current || tabFrozenRef.current) return
+      const f = latestFrameRef.current
+      if (!f || f.used || !eyeRef.current.locked) return
+      f.used = true
+      busy = true
+      void (async () => {
+        try {
+          const run = await trainedRun()
+          const band = eyeRef.current.getStatus().bounds
+          const t0 = performance.now()
+          const r = await Promise.race([
+            readWithTrained(f.gray, run, eyeStrings, band, eyeRef.current.needsRead()),
+            new Promise<null>((_, no) => window.setTimeout(() => no(new Error('trained reader too slow')), 8000)),
+          ])
+          const st = eyeStatsRef.current
+          st.reads++
+          st.readMs = st.readMs ? st.readMs * 0.7 + (performance.now() - t0) * 0.3 : performance.now() - t0
+          st.reader = (run as { native?: boolean }).native ? 'phone' : 'web'
+          if (alive && r) {
+            st.readOk++
+            st.lastOk = Date.now()
+            eyeRef.current.readSteps(r.steps, r.bounds, r.lines, f.t, f.masks, 3)
+            if (!eyeRef.current.trainedRules) {
+              // the trained reader is delivering: only notes it has confirmed reach the hand, Google's reader can rest
+              eyeRef.current.trainedRules = true
+              try { window.KGOverlayBridge?.setMlKit?.(false) } catch { /* older native side */ }
+            }
+          } else st.readEmpty++
+        } catch {
+          // the model couldn't load or run on this phone: the fast readers carry on alone
+          trainedOffRef.current = true
+          eyeRef.current.trainedRules = false
+          eyeStatsRef.current.reader = 'off'
+          try { window.KGOverlayBridge?.setMlKit?.(true) } catch { /* older native side */ }
+        } finally {
+          busy = false
+        }
+      })()
+    }, 200)
+    return () => {
+      alive = false
+      clearInterval(timer)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tabVisionOn, eyeStrings])
+
+  // The readout: snapshots a second, which reader, how long a read takes (so a screenshot says what's wrong)
+  useEffect(() => {
+    if (!tabVisionOn || !supportsTabVision) { setEyeStats(''); return }
+    let lastFrames = eyeStatsRef.current.frames, lastT = performance.now()
+    const timer = window.setInterval(() => {
+      const st = eyeStatsRef.current
+      const now = performance.now()
+      const fps = ((st.frames - lastFrames) * 1000) / Math.max(1, now - lastT)
+      lastFrames = st.frames
+      lastT = now
+      const eye = eyeRef.current
+      const who = eye.trainedRules ? 'trained reader' : trainedOffRef.current ? 'fast reader (trained off)' : st.reads ? 'fast reader (trained catching up)' : 'fast reader'
+      const tr = st.reads ? ` · trained ${st.reader} ${Math.round(st.readMs)} ms (${st.readOk} ok, ${st.readEmpty} empty)` : ''
+      setEyeStats(`${fps.toFixed(1)} pictures/s · notes ${eye.getStatus().notes} · ${who}${tr}`)
+    }, 1000)
+    return () => clearInterval(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tabVisionOn])
+
+  // The "now" ticker: which note is sounding right now (predicted between snapshots), 25 times a second
+  useEffect(() => {
+    if (!tabVisionOn || !supportsTabVision || tabFrozen || waitForMe) return
+    let lastVer = -1
+    const timer = window.setInterval(() => {
+      if (!eyeFedRef.current) return
+      const eye = eyeRef.current
+      if (eye.version !== lastVer) {
+        lastVer = eye.version
+        const list = eye.steps()
+        if (list.length) setTabSteps(list)
+      }
+      // never a frozen hand: if the trained reader hasn't delivered for 3.5 s of new snapshots, the fast readers take over
+      const stt = eyeStatsRef.current
+      if (eye.trainedRules && eye.locked && stt.lastOk > 0 && stt.lastFrameAt - stt.lastOk > 3500) {
+        eye.trainedRules = false
+        try { window.KGOverlayBridge?.setMlKit?.(true) } catch { /* older native side */ }
+      }
+      const now = eye.now(Date.now())
+      // the picture is driving the hand: the older sound-matching mustn't pull it elsewhere
+      lastHadPlayheadRef.current = eye.getStatus().sure > 0.3
+      if (!now) return
+      if (now.index !== tabStepIdxRef.current) setTabStepIdx(now.index)
+    }, 40)
+    return () => clearInterval(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tabVisionOn, tabFrozen, waitForMe])
 
   const stopAllListen = () => {
     if (rafRef.current) cancelAnimationFrame(rafRef.current)
@@ -520,7 +701,7 @@ export function OverlayHud() {
         setVisionStatus('')
       } else {
         setTabFrozen(false)
-        prevGrayRef.current = null
+        resetEyeRef.current()
         bridge?.startTabVision?.()
       }
     } else {
@@ -1167,6 +1348,7 @@ export function OverlayHud() {
                     tabVisionOn={tabVisionOn}
                     aimBoxLocked={aimBoxLocked}
                     visionStatus={visionStatus}
+                    eyeStats={eyeStats}
                     steps={tabSteps}
                     stepIdx={tabStepIdx}
                     onStepIdx={setTabStepIdx}

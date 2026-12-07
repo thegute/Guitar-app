@@ -191,7 +191,7 @@ export async function readTabPicturesBest(pics: Gray[], tuning: number[], title:
   const { readTabCrnn } = await import('./crnnRead')
   const strings = tuning.length
   const hearFor: Awaited<ReturnType<typeof soundFor>> = o.hear ? await soundFor(o.hear, tuning) : () => ({})
-  pics = pics.map(inkDark)
+  pics = pics.map(g => inkDark(g))
   let readings: TabReading[] = []
   for (const [i, g] of pics.entries()) readings.push(await readTabCrnn(g, run, { strings, ...hearFor(i) }))
   const votes = new Map<number, number>()

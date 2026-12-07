@@ -96,9 +96,11 @@ export function findStrips(g: Gray, strings = [6, 4]): Strip[] {
 
 /** The picture with its tab as dark ink on a light ground: turned round only when the tab itself is light on dark
  *  (a dark-mode screenshot), not when a dark video frame has a white tab strip in it. */
-export function inkDark(g: Gray): Gray {
-  if (stripsOf(g, [6, 4], false).length) return g
-  if (stripsOf(g, [6, 4], true).length || isDark(g)) return { w: g.w, h: g.h, px: g.px.map(v => 1 - v), chroma: g.chroma }
+export function inkDark(g: Gray, strings = [6, 4]): Gray {
+  if (stripsOf(g, strings, false).length) return g
+  if (stripsOf(g, strings, true).length || isDark(g)) {
+    return { w: g.w, h: g.h, px: g.px.map(v => 1 - v), chroma: g.chroma, sat: g.sat }
+  }
   return g
 }
 
@@ -107,38 +109,54 @@ function stripsOf(g: Gray, strings: number[], dark: boolean): Strip[] {
   // a pixel is "line" when it is darker (or lighter, on a dark picture) than 1–4 px above and below
   const lineRow = new Float32Array(h)
   const spanL = new Int32Array(h), spanR = new Int32Array(h)
-  // (a thin line in a small video needs d=1..2; a thick line blown up from a small video needs d=3..4)
+  // Lower contrast floor (0.045 ≈ 11 gray levels) catches faint H.264/JPEG-compressed grey lines on white paper
   const lineAt = (x: number, y: number) => {
     const v = px[y * w + x]
     for (const d of [1, 2, 3, 4]) {
       if (y - d < 0 || y + d >= h) continue
       const a = px[(y - d) * w + x], b = px[(y + d) * w + x]
-      if (dark ? v - Math.max(a, b) > 0.08 : Math.min(a, b) - v > 0.08) return true
+      if (dark ? v - Math.max(a, b) > 0.045 : Math.min(a, b) - v > 0.045) return true
     }
     return false
   }
+  const bridgeMax = Math.max(6, Math.round(w * 0.045))
+  const minSeg = Math.max(6, Math.round(w * 0.015))
   for (let y = 2; y < h - 2; y++) {
-    let run = 0, best = 0, bestEnd = 0, count = 0
+    let run = 0, runStart = -1, best = 0, bestEnd = 0, count = 0
+    let firstX = -1, lastX = -1
     for (let x = 0; x < w; x++) {
       const on = lineAt(x, y)
-      if (on) { run++; count++; if (run > best) { best = run; bestEnd = x } } else if (run > 0 && x + 1 < w) {
-        // a digit sitting on the line breaks it for a few pixels: bridge small gaps
-        const look = Math.min(w - 1, x + Math.max(4, Math.round(w * 0.03)))
+      if (on) {
+        if (run === 0) runStart = x
+        run++
+        count++
+        if (run > best) { best = run; bestEnd = x }
+        if (run >= minSeg) {
+          if (firstX < 0) firstX = runStart
+          lastX = x
+        }
+      } else if (run > 0 && x + 1 < w) {
+        // a digit (with optional white knockout box) breaks the line: bridge gaps up to ~4.5% of width
+        const look = Math.min(w - 1, x + bridgeMax)
         let gap = true
         for (let k = x + 1; k <= look; k++) if (lineAt(k, y)) { gap = false; break }
-        if (gap) run = 0
+        if (gap) { run = 0; runStart = -1 }
       }
     }
-    // a top line crowded with two-digit numbers ("—11—12—14—12—") breaks into short runs: the row's total line pixels
-    // count too (a little less than one unbroken run)
-    lineRow[y] = Math.max(best, count * 0.85) / w
-    spanL[y] = bestEnd - best + 1
-    spanR[y] = bestEnd
+    // a top line crowded with two-digit numbers ("—11—12—14—12—") breaks into short runs: total line pixels count too
+    lineRow[y] = Math.max(best, count * 0.88) / w
+    if (firstX >= 0 && lastX > firstX) {
+      spanL[y] = firstX
+      spanR[y] = lastX
+    } else {
+      spanL[y] = Math.max(0, bestEnd - best + 1)
+      spanR[y] = bestEnd
+    }
   }
   // candidate line rows: long runs, keep the strongest row of each thick line
   const cand: number[] = []
   for (let y = 2; y < h - 2; y++) {
-    if (lineRow[y] < 0.35) continue
+    if (lineRow[y] < 0.24) continue
     if (cand.length && y - cand[cand.length - 1] <= 4) { if (lineRow[y] > lineRow[cand[cand.length - 1]]) cand[cand.length - 1] = y; continue }
     cand.push(y)
   }
@@ -153,20 +171,30 @@ function stripsOf(g: Gray, strings: number[], dark: boolean): Strip[] {
       const gaps = ys.slice(1).map((y, k) => y - ys[k])
       const mean = gaps.reduce((a, b) => a + b, 0) / gaps.length
       if (mean < 3 || gaps.some(d => Math.abs(d - mean) > Math.max(1.5, mean * 0.18))) continue
-      // the next line (if any) isn't part of this staff
-      const left = Math.min(...ys.map(y => spanL[y])), right = Math.max(...ys.map(y => spanR[y]))
-      out.push({ top: Math.max(0, Math.round(ys[0] - mean * 2.6)), bottom: Math.min(h - 1, Math.round(ys[n - 1] + mean * 1.8)), left: Math.max(0, left - Math.round(mean * 2)), right: Math.min(w - 1, right + Math.round(mean)), lines: ys })
+      // Verify midpoints between strings are clearly cleaner than the string lines (rules out solid UI blocks)
+      const onMean = ys.reduce((a, y) => a + lineRow[y], 0) / n
+      let offSum = 0
+      for (let s = 0; s < n - 1; s++) offSum += lineRow[Math.round((ys[s] + ys[s + 1]) / 2)]
+      const offMean = offSum / (n - 1)
+      if (onMean - offMean < 0.12) continue
+      // Use robust median/outer horizontal bounds so one stray noise pixel can't stretch or shrink the staff
+      const ls = ys.map(y => spanL[y]).sort((a, b) => a - b)
+      const rs = ys.map(y => spanR[y]).sort((a, b) => a - b)
+      const left = ls[Math.min(1, ls.length - 1)]
+      const right = rs[Math.max(0, rs.length - 2)]
+      if (right - left < Math.max(24, w * 0.18)) continue
+      out.push({ top: Math.max(0, Math.round(ys[0] - mean * 2.6)), bottom: Math.min(h - 1, Math.round(ys[n - 1] + mean * 1.8)), left: Math.max(0, left - Math.round(mean * 1.2)), right: Math.min(w - 1, right + Math.round(mean)), lines: ys })
       for (let k = i; k < i + n; k++) used.add(k)
       break
     }
   }
   if (out.length) return out
 
-  // Comb-filter recovery for compressed video frames where 1–2 interior string lines faded below 0.35 (e.g. H.264 wash-out
+  // Comb-filter recovery for compressed video frames where 1–2 interior string lines faded below 0.24 (e.g. H.264 wash-out
   // on B/D strings in a Short or translucent tab overlay), while 4–5 lines sit on a strict even grid:
   const softCand: number[] = []
   for (let y = 2; y < h - 2; y++) {
-    if (lineRow[y] < 0.16) continue
+    if (lineRow[y] < 0.12) continue
     if (softCand.length && y - softCand[softCand.length - 1] <= 2) {
       if (lineRow[y] > lineRow[softCand[softCand.length - 1]]) softCand[softCand.length - 1] = y
       continue
@@ -200,8 +228,8 @@ function stripsOf(g: Gray, strings: number[], dark: boolean): Strip[] {
               }
               ys.push(by)
               onSum += bv
-              if (bv >= 0.28) strong++
-              if (bv >= 0.09) faint++
+              if (bv >= 0.22) strong++
+              if (bv >= 0.07) faint++
             }
             if (strong < Math.max(4, n - 2) || faint < n - 1) continue
             const gaps = ys.slice(1).map((y, k) => y - ys[k])
@@ -214,7 +242,7 @@ function stripsOf(g: Gray, strings: number[], dark: boolean): Strip[] {
               offSum += lineRow[my]
             }
             const onMean = onSum / n, offMean = offSum / (n - 1)
-            if (onMean < 0.28 || onMean - offMean < (mean < 4 ? 0.22 : 0.17)) continue
+            if (onMean < 0.22 || onMean - offMean < (mean < 4 ? 0.18 : 0.14)) continue
             // Don't match a 4-string subset inside a 6-string staff
             const yAbove = Math.round(ys[0] - mean), yBelow = Math.round(ys[n - 1] + mean)
             if ((yAbove >= 2 && lineRow[yAbove] > onMean * 0.75) || (yBelow < h - 2 && lineRow[yBelow] > onMean * 0.75)) continue
@@ -226,13 +254,15 @@ function stripsOf(g: Gray, strings: number[], dark: boolean): Strip[] {
     }
     if (bestComb) {
       const { ys, mean } = bestComb
-      const strongYs = ys.filter(y => lineRow[y] >= 0.25)
-      const left = Math.min(...(strongYs.length ? strongYs : ys).map(y => spanL[y]))
-      const right = Math.max(...(strongYs.length ? strongYs : ys).map(y => spanR[y]))
+      const strongYs = ys.filter(y => lineRow[y] >= 0.18)
+      const ls = (strongYs.length ? strongYs : ys).map(y => spanL[y]).sort((a, b) => a - b)
+      const rs = (strongYs.length ? strongYs : ys).map(y => spanR[y]).sort((a, b) => a - b)
+      const left = ls[Math.min(1, ls.length - 1)]
+      const right = rs[Math.max(0, rs.length - 2)]
       out.push({
         top: Math.max(0, Math.round(ys[0] - mean * 2.6)),
         bottom: Math.min(h - 1, Math.round(ys[n - 1] + mean * 1.8)),
-        left: Math.max(0, left - Math.round(mean * 2)),
+        left: Math.max(0, left - Math.round(mean * 1.2)),
         right: Math.min(w - 1, right + Math.round(mean)),
         lines: ys,
       })
@@ -240,6 +270,111 @@ function stripsOf(g: Gray, strings: number[], dark: boolean): Strip[] {
     }
   }
   return out
+}
+
+/**
+ * Row-averaged horizontal ridge comb detector for tightly framed Aim Box crops where H.264/JPEG washed out
+ * thin grey staff lines below per-pixel thresholds. Averaging across the horizontal strip boosts SNR ~20x,
+ * pinpointing exact 6-string Y coordinates even at 3–4% line contrast!
+ */
+export function findAimBoxStaffLines(
+  g: Gray,
+  nStr = 6,
+): { lines: number[]; left: number; right: number; dark: boolean } | null {
+  const { w, h, px } = g
+  if (w < 32 || h < nStr * 4) return null
+  const x0 = Math.floor(w * 0.04)
+  const x1 = Math.ceil(w * 0.96)
+  const span = Math.max(1, x1 - x0)
+
+  const ridgeDark = new Float32Array(h)
+  const ridgeLight = new Float32Array(h)
+  for (let y = 3; y < h - 3; y++) {
+    let bestD = 0
+    let bestL = 0
+    for (const d of [1, 2, 3]) {
+      let sd = 0
+      let sl = 0
+      for (let x = x0; x < x1; x++) {
+        const v = px[y * w + x]
+        const a = px[(y - d) * w + x]
+        const b = px[(y + d) * w + x]
+        const dd = Math.min(a, b) - v
+        if (dd > 0.012) sd += dd
+        const dl = v - Math.max(a, b)
+        if (dl > 0.012) sl += dl
+      }
+      if (sd / span > bestD) bestD = sd / span
+      if (sl / span > bestL) bestL = sl / span
+    }
+    ridgeDark[y] = bestD
+    ridgeLight[y] = bestL
+  }
+
+  let best: { score: number; lines: number[]; dark: boolean } | null = null
+  const minGap = Math.max(4, h / (nStr * 2.5))
+  const maxGap = (h - 6) / Math.max(1, nStr - 1)
+
+  for (const [ridge, dark] of [[ridgeDark, false], [ridgeLight, true]] as const) {
+    for (let gap = minGap; gap <= maxGap; gap += 0.5) {
+      const totalH = (nStr - 1) * gap
+      const maxTop = h - 3 - totalH
+      for (let yTop = 3; yTop <= maxTop; yTop += 1) {
+        const ys: number[] = []
+        let onSum = 0
+        let hits = 0
+        for (let s = 0; s < nStr; s++) {
+          const est = Math.round(yTop + s * gap)
+          let by = est
+          let bv = ridge[est]
+          const tol = gap >= 12 ? 2 : 1
+          for (let dy = -tol; dy <= tol; dy++) {
+            const yy = est + dy
+            if (yy >= 2 && yy < h - 2 && ridge[yy] > bv) { bv = ridge[yy]; by = yy }
+          }
+          ys.push(by)
+          onSum += bv
+          if (bv >= 0.014) hits++
+        }
+        if (hits < nStr - 1) continue
+        let offSum = 0
+        for (let s = 0; s < nStr - 1; s++) {
+          const my = Math.round((ys[s] + ys[s + 1]) / 2)
+          offSum += ridge[my]
+        }
+        const onMean = onSum / nStr
+        const offMean = offSum / Math.max(1, nStr - 1)
+        if (onMean < 0.016 || onMean < offMean * 1.75) continue
+        const score = onMean - offMean * 1.25
+        if (!best || score > best.score) best = { score, lines: ys, dark }
+      }
+    }
+  }
+  if (!best) return null
+
+  // Determine left..right horizontal extent where those lines actually carry energy
+  let left = w - 1
+  let right = 0
+  for (let x = 0; x < w; x++) {
+    let colHits = 0
+    for (const y of best.lines) {
+      if (y < 2 || y >= h - 2) continue
+      const v = px[y * w + x]
+      const a = px[(y - 2) * w + x]
+      const b = px[(y + 2) * w + x]
+      const diff = best.dark ? v - Math.max(a, b) : Math.min(a, b) - v
+      if (diff > 0.025) colHits++
+    }
+    if (colHits >= Math.max(3, nStr - 2)) {
+      if (x < left) left = x
+      if (x > right) right = x
+    }
+  }
+  if (right - left < w * 0.25) {
+    left = 0
+    right = w - 1
+  }
+  return { lines: best.lines, left: Math.max(0, left - 6), right: Math.min(w - 1, right + 6), dark: best.dark }
 }
 
 /** Stretch the grey levels so the 2nd percentile is black and the 98th white (dark pictures are flipped to black on white). */
@@ -257,7 +392,7 @@ export function stretchContrast(g: Gray, light?: boolean): Gray {
   const flip = light ?? isDark(g)
   const px = new Float32Array(n)
   for (let i = 0; i < n; i++) { const v = Math.max(0, Math.min(1, (g.px[i] - base) / span)); px[i] = flip ? 1 - v : v }
-  return { w: g.w, h: g.h, px, chroma: g.chroma }
+  return { w: g.w, h: g.h, px, chroma: g.chroma, sat: g.sat }
 }
 
 /** Unsharp mask with a 3×3 kernel: crisp edges on the digits against the string lines. */
@@ -270,7 +405,7 @@ export function sharpen(g: Gray, amount = 1): Gray {
     const blur = (g.px[i - w - 1] + 2 * g.px[i - w] + g.px[i - w + 1] + 2 * g.px[i - 1] + 4 * g.px[i] + 2 * g.px[i + 1] + g.px[i + w - 1] + 2 * g.px[i + w] + g.px[i + w + 1]) / 16
     px[i] = Math.max(0, Math.min(1, g.px[i] + amount * (g.px[i] - blur)))
   }
-  return { w, h, px, chroma: g.chroma }
+  return { w, h, px, chroma: g.chroma, sat: g.sat }
 }
 
 /** Darkness per column (what scrolls sideways in a scrolling tab). */
@@ -317,14 +452,25 @@ export function shiftBetween(a: Float32Array, b: Float32Array, maxShift = Math.r
  */
 export function playheadX(g: Gray, prev?: Gray): number | null {
   const maxW = Math.max(10, g.w * 0.012)
-  // 1. Classic full-height dark line (checked first for exact compatibility)
+  // Sample background polarity once so dark-mode tabs can detect bright white vertical playheads on a single frame too
+  let bgSum = 0, bgCnt = 0
+  for (let i = 0; i < g.px.length; i += 19) { bgSum += g.px[i]; bgCnt++ }
+  const isDarkBg = bgCnt > 0 && bgSum / bgCnt < 0.45
+
+  // 1. Classic full-height vertical line (dark line on light tab, OR bright line on dark tab)
   const runs: [number, number][] = []
   let start = -1
   for (let x = 0; x <= g.w; x++) {
-    let dark = 0
-    if (x < g.w) for (let y = 0; y < g.h; y++) if (g.px[y * g.w + x] < 0.5) dark++
+    let hit = 0
+    if (x < g.w) {
+      if (isDarkBg) {
+        for (let y = 0; y < g.h; y++) if (g.px[y * g.w + x] > 0.72) hit++
+      } else {
+        for (let y = 0; y < g.h; y++) if (g.px[y * g.w + x] < 0.5) hit++
+      }
+    }
     // (taller than the staff with its stems: a bar line covers ~half the box, a playhead nearly all of it)
-    const on = x < g.w && dark > g.h * 0.8
+    const on = x < g.w && hit > g.h * 0.8
     if (on && start >= 0) { /* keep going */ }
     else if (on && start < 0) start = x
     else if (!on && start >= 0) { runs.push([start, x - 1]); start = -1 }
@@ -362,9 +508,7 @@ export function playheadX(g: Gray, prev?: Gray): number | null {
   if (prev && prev.w === g.w && prev.h === g.h && !isUniformBrightnessFade(prev, g)) {
     const y0 = Math.floor(g.h * 0.08), y1 = Math.ceil(g.h * 0.92), bh = Math.max(1, y1 - y0)
     // Sample brightness polarity so dark-mode tabs look for newly brightened pixels & light-mode look for newly darkened pixels
-    let sumBg = 0, cntBg = 0
-    for (let i = 0; i < g.px.length; i += 17) { sumBg += g.px[i]; cntBg++ }
-    const darkBg = (sumBg / Math.max(1, cntBg)) < 0.5
+    const darkBg = isDarkBg
     const dRuns: [number, number, number][] = []
     let ds = -1, dPeak = 0
     for (let x = 0; x <= g.w; x++) {
@@ -466,43 +610,85 @@ export function cropGrayBox(g: Gray, x0: number, y0: number, x1: number, y1: num
 }
 
 /**
- * Detect a soft pastel tinted active measure / beat box inside a strictly cropped 6-line tab staff
- * (e.g. Easy Guitar Tabs Tutorial's pale yellow active measure wash, or Songsterr's soft blue/green beat shade!).
+ * Detect a soft pastel tinted OR neutral grey/luminance-shaded active measure / beat box inside a cropped tab staff
+ * (e.g. Easy Guitar Tabs Tutorial's pale yellow wash, Songsterr's blue/grey beat shade, or dark-mode lifted bar!).
  */
 export function shadedBarRange(g: Gray): { x0: number; x1: number; cx: number } | null {
-  if (!g.sat || g.w < 40 || g.h < 10) return null
-  // Per-column average saturation (0..255) across the staff height
-  const colSat = new Float32Array(g.w)
-  for (let x = 0; x < g.w; x++) {
-    let sum = 0
-    for (let y = 0; y < g.h; y++) sum += g.sat[y * g.w + x]
-    colSat[x] = sum / g.h
-  }
-  const sorted = Float32Array.from(colSat).sort()
-  const med = sorted[g.w >> 1] ?? 0
-  // Soft pastel yellow/blue/green paper tint sits ~18+ saturation units above neutral white/dark paper!
-  const thr = Math.max(20, med + 16)
-  const runs: { x0: number; x1: number; strength: number }[] = []
-  let s = -1, sumS = 0
-  for (let x = 0; x <= g.w; x++) {
-    const on = x < g.w && colSat[x] >= thr
-    if (on) {
-      if (s < 0) { s = x; sumS = colSat[x] } else sumS += colSat[x]
-    } else if (s >= 0) {
-      const len = x - s
-      runs.push({ x0: s, x1: x - 1, strength: sumS / len })
-      s = -1; sumS = 0
+  if (g.w < 40 || g.h < 10) return null
+  const minW = Math.max(14, g.w * 0.03)
+  // a bar can be most of the box (a last line with only 2 bars, or a zoomed-in video)
+  const maxW = g.w * 0.8
+
+  // Pass 1: Colored / pastel saturation tint (pale yellow, blue, green, amber wash)
+  if (g.sat) {
+    const colSat = new Float32Array(g.w)
+    for (let x = 0; x < g.w; x++) {
+      let sum = 0
+      for (let y = 0; y < g.h; y++) sum += g.sat[y * g.w + x]
+      colSat[x] = sum / g.h
+    }
+    // the page's own colour from its plainest fifth of columns (the median is the bar itself when the bar is wide)
+    const sorted = Float32Array.from(colSat).sort()
+    const med = sorted[Math.floor(g.w * 0.2)] ?? 0
+    const thr = Math.max(18, med + 15)
+    const runs: { x0: number; x1: number; strength: number }[] = []
+    let s = -1, sumS = 0
+    for (let x = 0; x <= g.w; x++) {
+      const on = x < g.w && colSat[x] >= thr
+      if (on) {
+        if (s < 0) { s = x; sumS = colSat[x] } else sumS += colSat[x]
+      } else if (s >= 0) {
+        const len = x - s
+        runs.push({ x0: s, x1: x - 1, strength: sumS / len })
+        s = -1; sumS = 0
+      }
+    }
+    const valid = runs.filter(r => {
+      const w = r.x1 - r.x0 + 1
+      return w >= minW && w <= maxW
+    })
+    if (valid.length) {
+      valid.sort((a, b) => b.strength * (b.x1 - b.x0 + 1) - a.strength * (a.x1 - a.x0 + 1))
+      const top = valid[0]
+      return { x0: top.x0, x1: top.x1, cx: (top.x0 + top.x1) / 2 }
     }
   }
-  // A highlighted measure/beat is at least 14px wide and covers at most 46% of the visible staff
-  const valid = runs.filter(r => {
+
+  // Pass 2: Neutral grey / brightness-shaded active measure box (uses per-column paper median so digits/lines don't skew it!)
+  const colMed = new Float32Array(g.w)
+  const rowStep = Math.max(1, Math.floor(g.h / 18))
+  const sampleBuf: number[] = []
+  for (let x = 0; x < g.w; x++) {
+    sampleBuf.length = 0
+    for (let y = 0; y < g.h; y += rowStep) sampleBuf.push(g.px[y * g.w + x])
+    sampleBuf.sort((a, b) => a - b)
+    colMed[x] = sampleBuf[sampleBuf.length >> 1] ?? 0.5
+  }
+  // the page's brightness from the columns most like it (a wide shaded bar must not become "the page")
+  const allMed = Float32Array.from(colMed).sort()
+  const bgMed = isDark(g) ? (allMed[Math.floor(g.w * 0.2)] ?? 0.5) : (allMed[Math.floor(g.w * 0.8)] ?? 0.5)
+  const lumRuns: { x0: number; x1: number; strength: number }[] = []
+  let ls = -1, sumD = 0
+  for (let x = 0; x <= g.w; x++) {
+    const dev = x < g.w ? Math.abs(colMed[x] - bgMed) : 0
+    const on = x < g.w && dev >= 0.048
+    if (on) {
+      if (ls < 0) { ls = x; sumD = dev } else sumD += dev
+    } else if (ls >= 0) {
+      const len = x - ls
+      lumRuns.push({ x0: ls, x1: x - 1, strength: sumD / len })
+      ls = -1; sumD = 0
+    }
+  }
+  const validL = lumRuns.filter(r => {
     const w = r.x1 - r.x0 + 1
-    return w >= Math.max(14, g.w * 0.03) && w <= g.w * 0.46
+    return w >= minW && w <= maxW
   })
-  if (!valid.length) return null
-  valid.sort((a, b) => b.strength * (b.x1 - b.x0 + 1) - a.strength * (a.x1 - a.x0 + 1))
-  const top = valid[0]
-  return { x0: top.x0, x1: top.x1, cx: (top.x0 + top.x1) / 2 }
+  if (validL.length === 1) {
+    const top = validL[0]
+    return { x0: top.x0, x1: top.x1, cx: (top.x0 + top.x1) / 2 }
+  }
+  return null
 }
 
 /**

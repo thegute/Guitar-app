@@ -6,9 +6,13 @@
 //   3. Step-by-Step Hand Planner with Next-Note Ghost Preview, Hold Anchors & p-i-m-a cues
 //   4. Rolling 25-second PCM Ring Buffer for instant Grab & Loop over YouTube
 //   5. Self-contained Saved Riff Pocket + Quick Tuning Presets
+import { planFingers, type HandPlan } from '../hand/engine'
+import { scaleFor } from '../hand/neck'
 import {
   coloredNoteX,
   cropGrayBox,
+  deskew,
+  findAimBoxStaffLines,
   findStrips,
   inkDark,
   isUniformBrightnessFade,
@@ -18,12 +22,11 @@ import {
   shiftBetween,
   stretchContrast,
   type Gray,
+  type Strip,
 } from '../scan/image'
-import { readTab, stemOnPage } from '../scan/tabRead'
+import { readTab, stemOnPage, type ReadSystem } from '../scan/videoTabRead'
 import { singleStepToLiveHand, type LiveHandData } from '../hand/voicingHand'
 import { recognizeChordSymbol } from '../hand/liveAudioHand'
-import { planFingers, type HandPlan } from '../hand/engine'
-import { scaleFor } from '../hand/neck'
 import { midiName } from '../theory/notes'
 
 export type OverlayHandSize = 'small' | 'med' | 'large'
@@ -53,6 +56,12 @@ export interface OverlayTabNote {
   string: number
   /** Fret number RELATIVE to the capo (0 = open at capo) */
   fret: number
+  /** Optional OCR confidence margin (used during Two-Eyes fusion) */
+  sure?: number
+  /** Optional playing technique: h, p, /, \, b, ~, x, PM */
+  tech?: string
+  /** Muted / dead note (X) */
+  dead?: boolean
 }
 
 export interface OverlayTabStep {
@@ -60,12 +69,16 @@ export interface OverlayTabStep {
   notes: OverlayTabNote[]
   dur: number
   barIdx: number
+  /** Optional chord symbol printed above this beat (from GP / PDF / ASCII tab) */
+  chord?: string
 }
 
 export interface MlDigitBox {
   x: number
   y: number
   fret: number
+  w?: number
+  h?: number
 }
 
 export interface StaffBounds {
@@ -121,7 +134,7 @@ export function pimaForString(stringIdx: number, nStr = 6): 'p' | 'i' | 'm' | 'a
   return 'a'
 }
 
-/** Parse compact `[[x,y,fret],...]` JSON emitted by offline Android ML Kit Text Recognition. */
+/** Parse compact `[[x,y,fret],...]` or `[[x,y,fret,w,h],...]` JSON emitted by offline Android ML Kit OCR. */
 export function parseMlDigitsJson(raw?: string): MlDigitBox[] {
   if (!raw || raw.length < 4) return []
   try {
@@ -133,8 +146,16 @@ export function parseMlDigitsJson(raw?: string): MlDigitBox[] {
         const x = Number(row[0])
         const y = Number(row[1])
         const fret = Math.round(Number(row[2]))
+        const w = row.length >= 4 ? Number(row[3]) : undefined
+        const h = row.length >= 5 ? Number(row[4]) : undefined
         if (Number.isFinite(x) && Number.isFinite(y) && fret >= 0 && fret <= 24) {
-          out.push({ x, y, fret })
+          out.push({
+            x,
+            y,
+            fret,
+            ...(w !== undefined && Number.isFinite(w) && w > 0 ? { w } : {}),
+            ...(h !== undefined && Number.isFinite(h) && h > 0 ? { h } : {}),
+          })
         }
       }
     }
@@ -192,12 +213,12 @@ export function sanitizeTabSteps(steps: OverlayTabStep[]): OverlayTabStep[] {
 }
 
 /**
- * Strictly fenced 4-style cursor tracker inside `[staffBounds.left..right, staffBounds.top..bottom]`:
+ * Strictly fenced multi-style cursor tracker inside `[staffBounds.left..right, staffBounds.top..bottom]`:
  *   1. Pause-proof uniform fade rejection (YouTube pause overlay fading in/out -> freeze!).
- *   2. Soft pastel shaded active measure/beat (pale yellow / blue / green bar wash).
+ *   2. Horizontally scrolling tab detection (digits sliding left past a stationary or default playhead).
  *   3. Moving vertical playhead bar (dark/light/colored).
- *   4. Glowing/colored single active fret note.
- *   5. Horizontally scrolling tab (digits moving left past stationary playhead).
+ *   4. Soft pastel tinted OR neutral luminance-shaded active measure/beat wash.
+ *   5. Glowing/colored single active fret note.
  */
 export function trackStepsInLockedStaff(
   g: Gray,
@@ -210,6 +231,8 @@ export function trackStepsInLockedStaff(
   trackKind: TabVisionResult['trackKind']
   activeIdx: number
   pausedFade: boolean
+  /** Correlation at dx=0 between prev and current staff profile (drops sharply on page turns!) */
+  pageMatch?: number
 } {
   if (!steps.length) {
     return { playheadX: null, shadedRange: null, trackKind: 'static', activeIdx: 0, pausedFade: false }
@@ -228,20 +251,40 @@ export function trackStepsInLockedStaff(
   let ph: number | null = null
   let shadedRange: { x0: number; x1: number } | null = null
   let trackKind: TabVisionResult['trackKind'] = 'static'
+  let pageMatch: number | undefined
 
-  // Style 1: Narrow vertical moving / colored playhead bar strictly inside the 6 tab lines
+  // Compute raw single-frame / diff playhead first (also used as stationary playhead anchor if tab is scrolling!)
   const rawPh = playheadX(staffCrop, prevCrop)
-  if (rawPh !== null) {
+
+  // Check horizontal scrolling BEFORE locking onto static playhead so scrolling tabs with a stationary playhead line
+  // are classified as 'scroll' (forcing fresh OCR every frame instead of stale caching)!
+  if (prevCrop) {
+    const pA = profile(prevCrop)
+    const pB = profile(staffCrop)
+    const sh = shiftBetween(pA, pB, Math.round(staffCrop.w * 0.38))
+    if (sh) {
+      if (sh.dx >= 2 && sh.match >= 0.68) {
+        ph = rawPh !== null ? ox + rawPh : bounds.left + (bounds.right - bounds.left) * 0.18
+        trackKind = 'scroll'
+      } else if (sh.dx === 0) {
+        pageMatch = sh.match
+      }
+    } else {
+      pageMatch = 0
+    }
+  }
+
+  // Style 1: Narrow vertical moving / colored / bright playhead bar strictly inside the 6 tab lines
+  if (ph === null && rawPh !== null) {
     ph = ox + rawPh
     trackKind = 'playhead'
   }
 
-  // Style 2: Soft pastel tinted active measure / beat wash (e.g. Easy Guitar Tabs yellow bar or Songsterr blue beat!)
+  // Style 2: Soft pastel tinted or neutral-grey shaded active measure / beat wash
   if (ph === null) {
     const shaded = shadedBarRange(staffCrop)
     if (shaded) {
       shadedRange = { x0: ox + shaded.x0, x1: ox + shaded.x1 }
-      // Pick the first note inside the shaded bar (if multiple, Deck steps across them smoothly!)
       const inBar = steps.filter(st => st.x >= shadedRange!.x0 - 8 && st.x <= shadedRange!.x1 + 8)
       ph = inBar.length ? inBar[0].x : ox + shaded.cx
       trackKind = 'shaded'
@@ -257,15 +300,6 @@ export function trackStepsInLockedStaff(
     }
   }
 
-  // Style 4: Scrolling YouTube/Songsterr tab (digits slide left past stationary playhead!)
-  if (ph === null && prevCrop) {
-    const sh = shiftBetween(profile(prevCrop), profile(staffCrop), Math.round(staffCrop.w * 0.35))
-    if (sh && sh.dx >= 3 && sh.match >= 0.72) {
-      ph = bounds.left + (bounds.right - bounds.left) * 0.18
-      trackKind = 'scroll'
-    }
-  }
-
   let activeIdx = 0
   if (ph !== null) {
     let bestDist = Infinity
@@ -276,26 +310,73 @@ export function trackStepsInLockedStaff(
     }
   }
 
-  return { playheadX: ph, shadedRange, trackKind, activeIdx, pausedFade: false }
+  return { playheadX: ph, shadedRange, trackKind, activeIdx, pausedFade: false, pageMatch }
+}
+
+/** Convert one ReadSystem into clean sorted OverlayTabStep[] preserving per-note confidence. */
+function systemToOverlaySteps(sys: ReadSystem, nStr: number, barOffset = 0): OverlayTabStep[] {
+  const rawSteps: OverlayTabStep[] = []
+  sys.bars.forEach((bar, bi) => {
+    for (const st of bar.steps) {
+      const clean = st.notes
+        .filter(n => !n.dead && Number.isFinite(n.fret) && n.fret >= 0 && n.fret <= 24 && n.string >= 0 && n.string < nStr)
+        .map(n => ({ string: n.string, fret: Math.round(n.fret), sure: n.sure }))
+      if (!clean.length) continue
+      const byStr = new Map<number, OverlayTabNote>()
+      for (const n of clean) {
+        const prev = byStr.get(n.string)
+        if (!prev || (n.sure ?? 0) > (prev.sure ?? 0)) byStr.set(n.string, n)
+      }
+      rawSteps.push({
+        x: st.x,
+        notes: [...byStr.values()].sort((a, b) => a.string - b.string),
+        dur: Math.max(0.25, Math.min(4, st.dur || 0.5)),
+        barIdx: barOffset + bi,
+      })
+    }
+  })
+  return rawSteps.sort((a, b) => a.x - b.x)
 }
 
 /**
  * Read a single captured screen frame (YouTube / Songsterr / UG tab) into structured steps
  * and locate the active note strictly fenced inside the 6 detected horizontal tab lines.
  */
-export function readOverlayTabFrame(g: Gray, prev?: Gray, nStr = 6): TabVisionResult {
-  const darkG = inkDark(g)
-  let reading = readTab(darkG, { strings: nStr })
+export function readOverlayTabFrame(g: Gray, prev?: Gray, nStr = 6, hasAim = false): TabVisionResult {
+  const readOpts = { strings: nStr, ...(hasAim ? { clef: false } : {}) }
+  const darkG = inkDark(g, [nStr])
+  let reading = readTab(darkG, readOpts)
   if (!reading.systems.length || reading.notes < 2) {
     const stretched = stretchContrast(darkG)
-    const alt = readTab(stretched, { strings: nStr })
+    const alt = readTab(stretched, readOpts)
     if (alt.notes > reading.notes) reading = alt
   }
   // Explicitly try inverted grayscale too (handles white-on-black YouTube tabs framed inside a bright video!)
   if (!reading.systems.length || reading.notes < 2) {
     const inv: Gray = { w: g.w, h: g.h, px: g.px.map(v => 1 - v), chroma: g.chroma, sat: g.sat }
-    const altInv = readTab(stretchContrast(inv), { strings: nStr })
+    const altInv = readTab(stretchContrast(inv, false), readOpts)
     if (altInv.notes > reading.notes) reading = altInv
+  }
+  // Faint compressed lines inside a tightly framed Aim Box: use row-averaged horizontal ridge comb detector!
+  if ((!reading.systems.length || reading.notes < 2) && hasAim) {
+    const aim = findAimBoxStaffLines(g, nStr)
+    if (aim && aim.lines.length === nStr) {
+      const gap = Math.max(4, (aim.lines[nStr - 1] - aim.lines[0]) / Math.max(1, nStr - 1))
+      const preset: Strip[] = [{
+        top: Math.max(0, Math.round(aim.lines[0] - gap * 2)),
+        bottom: Math.min(g.h - 1, Math.round(aim.lines[nStr - 1] + gap * 1.6)),
+        left: aim.left,
+        right: aim.right,
+        lines: aim.lines,
+      }]
+      const srcG: Gray = aim.dark
+        ? { w: g.w, h: g.h, px: g.px.map(v => 1 - v), chroma: g.chroma, sat: g.sat }
+        : g
+      const altAim = readTab(stretchContrast(srcG, false), { ...readOpts, presetStrips: preset })
+      if (altAim.notes > reading.notes || (!reading.systems.length && altAim.systems.length)) {
+        reading = altAim
+      }
+    }
   }
 
   if (!reading.systems.length) {
@@ -322,25 +403,8 @@ export function readOverlayTabFrame(g: Gray, prev?: Gray, nStr = 6): TabVisionRe
     right: Math.min(g.w - 1, Math.round(bestSys.right)),
   }
 
-  const rawSteps: OverlayTabStep[] = []
-  bestSys.bars.forEach((bar, barIdx) => {
-    for (const st of bar.steps) {
-      const clean = st.notes
-        .filter(n => !n.dead && Number.isFinite(n.fret) && n.fret >= 0 && n.fret <= 24 && n.string >= 0 && n.string < nStr)
-        .map(n => ({ string: n.string, fret: Math.round(n.fret) }))
-      if (!clean.length) continue
-      const byStr = new Map<number, OverlayTabNote>()
-      for (const n of clean) byStr.set(n.string, n)
-      rawSteps.push({
-        x: st.x,
-        notes: [...byStr.values()].sort((a, b) => a.string - b.string),
-        dur: Math.max(0.25, Math.min(4, st.dur || 0.5)),
-        barIdx,
-      })
-    }
-  })
-
-  const steps = sanitizeTabSteps(rawSteps.sort((a, b) => a.x - b.x))
+  const rawSteps = systemToOverlaySteps(bestSys, nStr, 0)
+  const steps = sanitizeTabSteps(rawSteps)
   if (!steps.length) {
     return {
       found: false,
@@ -370,13 +434,64 @@ export function readOverlayTabFrame(g: Gray, prev?: Gray, nStr = 6): TabVisionRe
   }
 }
 
+/** Fit an even nStr-line Y grid from ML digits when an Aim Box crop has invisible/washed-out staff lines. */
+function fitAimLinesFromDigits(mlDigits: MlDigitBox[], h: number, nStr: number): number[] {
+  const defaultTop = h * 0.14
+  const defaultBot = h * 0.86
+  const defaultStep = (defaultBot - defaultTop) / Math.max(1, nStr - 1)
+  const fallback = Array.from({ length: nStr }, (_, i) => Math.round(defaultTop + i * defaultStep))
+  if (mlDigits.length < 4) return fallback
+
+  // Check if digits populate >= 4 distinct Y rows spanning >= 45% of crop height
+  const ys = mlDigits.map(d => d.y).sort((a, b) => a - b)
+  const span = ys[ys.length - 1] - ys[0]
+  if (span < h * 0.45) return fallback
+
+  const minGap = Math.max(6, (h * 0.35) / Math.max(1, nStr - 1))
+  const maxGap = (h * 0.88) / Math.max(1, nStr - 1)
+  let bestScore = -1
+  let bestLines = fallback
+
+  for (let gap = minGap; gap <= maxGap; gap += 1) {
+    const tot = gap * (nStr - 1)
+    const maxTop = h - 4 - tot
+    for (let yTop = 4; yTop <= maxTop; yTop += 2) {
+      let hits = 0
+      let errSum = 0
+      const rowsUsed = new Set<number>()
+      const tol = gap * 0.3
+      for (const d of mlDigits) {
+        const idx = Math.round((d.y - yTop) / gap)
+        if (idx >= 0 && idx < nStr) {
+          const err = Math.abs(d.y - (yTop + idx * gap))
+          if (err <= tol) {
+            hits++
+            errSum += err / gap
+            rowsUsed.add(idx)
+          }
+        }
+      }
+      if (rowsUsed.size < 4) continue
+      const centerBias = 1 - Math.abs(yTop + tot / 2 - h / 2) / h * 0.15
+      const score = hits * centerBias - errSum * 0.4
+      if (score > bestScore) {
+        bestScore = score
+        bestLines = Array.from({ length: nStr }, (_, i) => Math.round(yTop + i * gap))
+      }
+    }
+  }
+  return bestLines
+}
+
 /**
- * "Two Eyes Agree" Fusion Reader (Built-in readTab + Offline Android ML Kit Neural OCR):
- *   1. STRICT FENCE: Never accepts ML Kit digits outside `[staffBounds.left..right]` or off the real 6 lines!
- *   2. When built-in `readTab` already read >= 3 clean notes on a real 6-line staff, keeps `readTab` as truth
- *      and lets ML Kit ONLY fill in any missing edge notes that sit dead-on one of the 6 lines!
- *   3. When `readTab` struggled (< 3 notes, e.g. stylized/glowing YouTube fonts), uses ML Kit digits snapped
- *      strictly onto the 6 detected lines (or tightly framed Aim Box when H.264 blurred the grey lines).
+ * TRUE "Two Eyes Agree" Per-(String, Column) Fusion Reader (Offline Android ML Kit Neural OCR + Built-in readTab):
+ *   1. Resolves exact string Y-lines via readTab → findStrips → row-averaged Aim Box ridge comb → digit-grid fit.
+ *   2. Rejects oversized/undersized ML boxes (titles, chord diagrams, timestamps) and off-line marks.
+ *   3. Fuses ML Kit & classic readTab PER (STRING, COLUMN):
+ *      - Both agree on (string, x, fret) → highest confidence!
+ *      - Disagree on the same string → ML Kit neural OCR wins on video fonts unless classic has rock-solid margin.
+ *      - ML-only notes (including extra notes in a multi-string chord or glowing active digits) → KEPT!
+ *      - Classic-only notes (e.g. solitary '0' that ML Kit's line detector skipped) → KEPT when confident!
  */
 export function readOverlayTabFrameWithMl(
   g: Gray,
@@ -385,10 +500,10 @@ export function readOverlayTabFrameWithMl(
   nStr = 6,
   hasAim = false,
 ): TabVisionResult {
-  const classic = readOverlayTabFrame(g, prev, nStr)
+  const classic = readOverlayTabFrame(g, prev, nStr, hasAim)
   if (!mlDigits.length) return classic
 
-  // 1. Resolve exact 6 string Y-coordinates (top -> bottom)
+  // 1. Resolve exact nStr string Y-coordinates (sorted top -> bottom: High e -> Low E)
   let lines: number[] = []
   let left = 0
   let right = g.w - 1
@@ -398,7 +513,7 @@ export function readOverlayTabFrameWithMl(
     left = classic.staffBounds.left
     right = classic.staffBounds.right
   } else {
-    const darkG = inkDark(g)
+    const darkG = inkDark(g, [nStr])
     const strips = findStrips(darkG, [nStr])
     const invStrips = strips.length ? strips : findStrips({ w: g.w, h: g.h, px: g.px.map(v => 1 - v), chroma: g.chroma, sat: g.sat }, [nStr])
     if (invStrips.length) {
@@ -414,26 +529,32 @@ export function readOverlayTabFrameWithMl(
       lines = [...bestS.lines].sort((a, b) => a - b)
       left = Math.max(0, Math.round(bestS.left))
       right = Math.min(g.w - 1, Math.round(bestS.right))
-    } else if (hasAim && mlDigits.length >= 2) {
-      // Only use Aim-Box 6-string grid when user explicitly locked an Aim Box AND H.264 hid the thin grey lines
-      const yTop = g.h * 0.14
-      const yBot = g.h * 0.86
-      const step = (yBot - yTop) / Math.max(1, nStr - 1)
-      lines = Array.from({ length: nStr }, (_, i) => Math.round(yTop + i * step))
+    } else if (hasAim) {
+      const aim = findAimBoxStaffLines(g, nStr)
+      if (aim && aim.lines.length === nStr) {
+        lines = [...aim.lines].sort((a, b) => a - b)
+        left = aim.left
+        right = aim.right
+      } else if (mlDigits.length >= 2) {
+        lines = fitAimLinesFromDigits(mlDigits, g.h, nStr)
+      }
     }
   }
 
   if (lines.length !== nStr) return classic
 
   const gap = Math.max(4, (lines[nStr - 1] - lines[0]) / Math.max(1, nStr - 1))
-  // Strict vertical tolerance so digits sitting ABOVE/BELOW the staff (chord diagrams, bar numbers, timestamps) are REJECTED!
-  const maxYErr = Math.max(5, gap * 0.46)
+  const maxYErr = Math.max(5, gap * 0.45)
+  const xPad = Math.max(6, Math.round(gap * 0.6))
 
-  const snapped: { x: number; string: number; fret: number }[] = []
-  // ML Kit reads a rhythm stem crossing an empty string as "1" too: the same stem test as the built-in reader
+  // 2. Snap & size-filter ML Kit boxes strictly onto the nStr lines inside [left..right]
+  const mlSnapped: { x: number; string: number; fret: number; conf: number }[] = []
+  // Google's reader reads a rhythm stem crossing an empty string as "1" too: the same stem test as the built-in reader
   const inked = inkDark(g)
   for (const d of mlDigits) {
-    if (d.x < left || d.x > right) continue
+    if (d.x < left - xPad || d.x > right + xPad) continue
+    if (d.h !== undefined && (d.h > gap * 2.15 || d.h < Math.max(3, gap * 0.25))) continue
+    if (d.w !== undefined && d.w > gap * 2.8) continue
     let bestIdx = -1
     let bestDist = Infinity
     for (let li = 0; li < nStr; li++) {
@@ -442,60 +563,89 @@ export function readOverlayTabFrameWithMl(
     }
     if (bestIdx >= 0 && bestDist <= maxYErr) {
       if ((d.fret === 1 || d.fret === 7 || d.fret === 11 || d.fret === 17) && stemOnPage(inked, Math.round(d.x), lines[bestIdx], gap, 0.5)) continue
-      snapped.push({ x: d.x, string: nStr - 1 - bestIdx, fret: d.fret })
+      const yBonus = 1 - bestDist / Math.max(1, maxYErr) * 0.15
+      mlSnapped.push({ x: d.x, string: nStr - 1 - bestIdx, fret: d.fret, conf: 0.85 * yBonus })
     }
   }
 
-  // Case A: Classic readTab already locked onto >= 3 clean notes! Keep classic as primary and let ML fill edge gaps only.
-  if (classic.found && classic.noteCount >= 3 && classic.staffBounds) {
-    const merged = classic.steps.map(st => ({ ...st, notes: [...st.notes] }))
-    let added = 0
-    for (const item of snapped) {
-      const near = merged.some(st => Math.abs(st.x - item.x) <= Math.max(10, gap * 0.75))
-      if (!near) {
-        merged.push({ x: item.x, notes: [{ string: item.string, fret: item.fret }], dur: 0.5, barIdx: 0 })
-        added++
+  if (!mlSnapped.length) return classic
+
+  // 3. Flatten classic readTab notes so we can fuse PER (STRING, COLUMN)
+  const classicFlat: { x: number; string: number; fret: number; sure: number; used: boolean }[] = []
+  for (const st of classic.steps) {
+    for (const n of st.notes) {
+      classicFlat.push({ x: st.x, string: n.string, fret: n.fret, sure: n.sure ?? 0.08, used: false })
+    }
+  }
+
+  const pairTol = Math.max(10, gap * 0.72)
+  const fused: { x: number; string: number; fret: number; conf: number }[] = []
+
+  for (const m of mlSnapped) {
+    // Find closest classic read on the EXACT SAME STRING
+    let bestC: typeof classicFlat[number] | null = null
+    let bestDx = Infinity
+    for (const c of classicFlat) {
+      if (c.used || c.string !== m.string) continue
+      const dx = Math.abs(c.x - m.x)
+      if (dx <= pairTol && dx < bestDx) { bestDx = dx; bestC = c }
+    }
+    if (bestC) {
+      bestC.used = true
+      if (bestC.fret === m.fret) {
+        // Two eyes agree!
+        fused.push({ x: (m.x + bestC.x) / 2, string: m.string, fret: m.fret, conf: 0.99 })
+      } else if (bestC.sure >= 0.18) {
+        // Classic printed-book template match was rock-solid
+        fused.push({ x: bestC.x, string: m.string, fret: bestC.fret, conf: 0.9 })
+      } else {
+        // Neural ML Kit wins on anti-aliased video/YouTube/Songsterr fonts!
+        fused.push({ x: m.x, string: m.string, fret: m.fret, conf: m.conf })
       }
-    }
-    if (!added) return classic
-    const finalSteps = sanitizeTabSteps(merged.sort((a, b) => a.x - b.x))
-    const tracked = trackStepsInLockedStaff(g, prev, finalSteps, classic.staffBounds)
-    return {
-      found: true,
-      steps: finalSteps,
-      playheadX: tracked.playheadX,
-      shadedRange: tracked.shadedRange,
-      trackKind: tracked.trackKind,
-      activeIdx: tracked.activeIdx,
-      staffBounds: classic.staffBounds,
-      staffLines: lines,
-      noteCount: finalSteps.reduce((a, s) => a + s.notes.length, 0),
-      usedMl: true,
-      pausedFade: tracked.pausedFade,
+    } else {
+      fused.push({ x: m.x, string: m.string, fret: m.fret, conf: m.conf })
     }
   }
 
-  // Case B: Classic readTab struggled (< 3 notes) -> use strictly fenced ML Kit digits!
-  if (snapped.length < 2) return classic
+  // Keep confident classic-only notes (fills in solitary '0' or '2' that ML Kit's line detector skipped!)
+  for (const c of classicFlat) {
+    if (c.used) continue
+    if (c.sure >= 0.045) {
+      fused.push({ x: c.x, string: c.string, fret: c.fret, conf: 0.65 + Math.min(0.25, c.sure) })
+    }
+  }
 
-  snapped.sort((a, b) => a.x - b.x)
-  const colTol = Math.max(12, gap * 0.9)
+  if (fused.length < 2 && !classic.found) return classic
+
+  // 4. Group fused notes into simultaneous chord columns (preserving ALL strings of every chord!)
+  fused.sort((a, b) => a.x - b.x)
+  const colTol = Math.max(10, gap * 0.68)
   const rawSteps: OverlayTabStep[] = []
-  for (const item of snapped) {
+  for (const item of fused) {
     const prevStep = rawSteps[rawSteps.length - 1]
-    if (prevStep && Math.abs(item.x - prevStep.x) <= colTol && !prevStep.notes.some(n => n.string === item.string)) {
-      prevStep.notes.push({ string: item.string, fret: item.fret })
-      prevStep.notes.sort((a, b) => a.string - b.string)
-      prevStep.x = Math.round((prevStep.x + item.x) / 2)
+    if (prevStep && Math.abs(item.x - prevStep.x) <= colTol) {
+      const existingIdx = prevStep.notes.findIndex(n => n.string === item.string)
+      if (existingIdx < 0) {
+        prevStep.notes.push({ string: item.string, fret: item.fret, sure: item.conf })
+        prevStep.notes.sort((a, b) => a.string - b.string)
+        prevStep.x = Math.round((prevStep.x * (prevStep.notes.length - 1) + item.x) / prevStep.notes.length)
+      } else if ((prevStep.notes[existingIdx].sure ?? 0) < item.conf) {
+        prevStep.notes[existingIdx] = { string: item.string, fret: item.fret, sure: item.conf }
+      }
     } else {
-      rawSteps.push({ x: item.x, notes: [{ string: item.string, fret: item.fret }], dur: 0.5, barIdx: 0 })
+      rawSteps.push({
+        x: Math.round(item.x),
+        notes: [{ string: item.string, fret: item.fret, sure: item.conf }],
+        dur: 0.5,
+        barIdx: 0,
+      })
     }
   }
 
   const steps = sanitizeTabSteps(rawSteps)
   if (!steps.length) return classic
 
-  const staffBounds: StaffBounds = {
+  const staffBounds: StaffBounds = classic.staffBounds ?? {
     top: Math.max(0, Math.round(lines[0] - gap * 1.15)),
     bottom: Math.min(g.h - 1, Math.round(lines[nStr - 1] + gap * 1.15)),
     left,
@@ -515,6 +665,149 @@ export function readOverlayTabFrameWithMl(
     noteCount: steps.reduce((a, s) => a + s.notes.length, 0),
     usedMl: true,
     pausedFade: tracked.pausedFade,
+  }
+}
+
+/**
+ * Multi-Frame Temporal Consensus Stabilizer for static tab pages:
+ * Votes on each `(string, x-cluster)` across the last 4 frames so a playhead sweeping over a digit
+ * never erases or corrupts that fret! Automatically resets when the page flips or scrolls.
+ */
+export class TabFrameConsensus {
+  private history: OverlayTabStep[][] = []
+  private readonly maxFrames: number
+
+  constructor(maxFrames = 4) {
+    this.maxFrames = Math.max(2, maxFrames)
+  }
+
+  reset() {
+    this.history = []
+  }
+
+  push(steps: OverlayTabStep[], xTol = 12): OverlayTabStep[] {
+    if (!steps.length) return []
+    const last = this.history[this.history.length - 1]
+    if (last && didTabPageFlip(last, steps)) {
+      this.history = [steps]
+      return steps
+    }
+    this.history.push(steps)
+    if (this.history.length > this.maxFrames) this.history.shift()
+    if (this.history.length === 1) return steps
+
+    // Cluster all seen notes by (string, x) across the sliding window
+    type Bucket = { string: number; xs: number[]; votes: Map<number, number>; frames: number }
+    const buckets: Bucket[] = []
+    for (const frame of this.history) {
+      const seenInFrame = new Set<Bucket>()
+      for (const st of frame) {
+        for (const n of st.notes) {
+          let b = buckets.find(q => q.string === n.string && Math.abs(q.xs[0] - st.x) <= xTol)
+          if (!b) {
+            b = { string: n.string, xs: [st.x], votes: new Map(), frames: 0 }
+            buckets.push(b)
+          } else {
+            b.xs.push(st.x)
+          }
+          if (!seenInFrame.has(b)) {
+            b.frames += 1
+            seenInFrame.add(b)
+          }
+          b.votes.set(n.fret, (b.votes.get(n.fret) ?? 0) + 1)
+        }
+      }
+    }
+
+    // Keep notes confirmed across >= 2 frames once we have >= 3 frames (drops 1-frame phantom playhead ghosts!)
+    const minFrames = this.history.length >= 3 ? 2 : 1
+    const votedNotes: { x: number; string: number; fret: number; votes: number }[] = []
+    for (const b of buckets) {
+      if (b.frames < minFrames) continue
+      let bestFret = 0
+      let bestVotes = -1
+      for (const [fret, v] of b.votes) {
+        if (v > bestVotes) { bestVotes = v; bestFret = fret }
+      }
+      const avgX = Math.round(b.xs.reduce((a, x) => a + x, 0) / b.xs.length)
+      votedNotes.push({ x: avgX, string: b.string, fret: bestFret, votes: bestVotes })
+    }
+
+    if (!votedNotes.length) return steps
+    votedNotes.sort((a, b) => a.x - b.x)
+    const out: OverlayTabStep[] = []
+    for (const n of votedNotes) {
+      const prev = out[out.length - 1]
+      if (prev && Math.abs(n.x - prev.x) <= xTol && !prev.notes.some(m => m.string === n.string)) {
+        prev.notes.push({ string: n.string, fret: n.fret })
+        prev.notes.sort((a, b) => a.string - b.string)
+      } else {
+        out.push({ x: n.x, notes: [{ string: n.string, fret: n.fret }], dur: 0.5, barIdx: 0 })
+      }
+    }
+    return sanitizeTabSteps(out)
+  }
+}
+
+/**
+ * Full-page Snap Tab reader for uploaded screenshots & phone photos (Riff Pocket):
+ *   1. Automatically deskews slightly tilted phone photos (±4°).
+ *   2. Reads ALL detected tab systems top-to-bottom (not just one row!) into one continuous riff.
+ *   3. Returns per-system staff lines & bounds so the UI can draw visual confirmation right on the snapped photo.
+ */
+export function readAllTabSystems(
+  g: Gray,
+  nStr = 6,
+): {
+  found: boolean
+  steps: OverlayTabStep[]
+  systemsCount: number
+  noteCount: number
+  systemLines: { lines: number[]; left: number; right: number }[]
+  deskewSlope: number
+} {
+  const { g: straight, slope } = deskew(g)
+  const darkG = inkDark(straight, [nStr])
+  let reading = readTab(darkG, { strings: nStr })
+  if (!reading.systems.length || reading.notes < 2) {
+    const alt = readTab(stretchContrast(darkG), { strings: nStr })
+    if (alt.notes > reading.notes) reading = alt
+  }
+  if (!reading.systems.length || reading.notes < 2) {
+    const inv: Gray = { w: straight.w, h: straight.h, px: straight.px.map(v => 1 - v), chroma: straight.chroma, sat: straight.sat }
+    const altInv = readTab(stretchContrast(inv, false), { strings: nStr })
+    if (altInv.notes > reading.notes) reading = altInv
+  }
+
+  if (!reading.systems.length) {
+    return { found: false, steps: [], systemsCount: 0, noteCount: 0, systemLines: [], deskewSlope: slope }
+  }
+
+  // Sort systems top-to-bottom by their top string line
+  const ordered = [...reading.systems].sort((a, b) => Math.min(...a.lines) - Math.min(...b.lines))
+  const allSteps: OverlayTabStep[] = []
+  const systemLines: { lines: number[]; left: number; right: number }[] = []
+  let barCursor = 0
+
+  for (const sys of ordered) {
+    const sysSteps = sanitizeTabSteps(systemToOverlaySteps(sys, nStr, barCursor))
+    if (!sysSteps.length) continue
+    allSteps.push(...sysSteps)
+    barCursor += Math.max(1, sys.bars.length)
+    systemLines.push({
+      lines: [...sys.lines].sort((a, b) => a - b),
+      left: sys.left,
+      right: sys.right,
+    })
+  }
+
+  return {
+    found: allSteps.length > 0,
+    steps: allSteps,
+    systemsCount: systemLines.length,
+    noteCount: allSteps.reduce((a, s) => a + s.notes.length, 0),
+    systemLines,
+    deskewSlope: slope,
   }
 }
 
@@ -797,7 +1090,7 @@ function planFor(steps: OverlayTabStep[], nStr: number, size?: OverlayHandSize):
   if (hit && hit.key === key) return hit.plan
   let plan: HandPlan
   try {
-    plan = planFingers(steps.map(st => ({ notes: st.notes.map(n => ({ string: n.string, fret: n.fret })), dur: 0.5 })), { scale: scaleFor(nStr), size: size === 'small' ? 'small' : size === 'large' ? 'large' : 'medium' })
+    plan = planFingers(steps.map(st => ({ notes: st.notes.map(n => ({ string: n.string, fret: n.fret, ...(n.dead ? { tech: 'x' } : n.tech ? { tech: n.tech } : {}) })), dur: 0.5 })), { scale: scaleFor(nStr), size: size === 'small' ? 'small' : size === 'large' ? 'large' : 'medium' })
   } catch { plan = { steps: [], cost: 0 } }
   planCache.set(steps, { key, plan })
   return plan
@@ -815,39 +1108,65 @@ export function stepsToOverlayLiveHand(
   const cur = steps[idx]
   const nextStep = steps.length > 1 ? steps[(idx + 1) % steps.length] : null
 
+  // Tapped notes ("T" in the tab) are played by the PICKING hand: the fretting hand stays where it is for them
+  const isTap = (n: OverlayTabNote) => n.tech === 'T'
+  const taps = cur.notes.filter(isTap)
+
   // Gather a local window so the hand box stays steady instead of jittering every note!
   const winStart = Math.max(0, idx - 2)
   const winEnd = Math.min(steps.length, idx + 4)
-  const boxNotes: { string: number; fret: number; finger?: number }[] = []
-  for (let i = winStart; i < winEnd; i++) {
-    for (const n of steps[i].notes) boxNotes.push({ string: n.string, fret: n.fret })
-  }
-
   // KGuitar's hand brain plans the whole visible staff at once (positions, real stretches for your hand size, barres,
-  // fewer jumps), so each finger is the one a guitarist would use, not just "fret minus the lowest fret"
+  // fewer jumps, hammer-ons and slides on one string), so each finger is the one a guitarist would use
   const plan = planFor(steps, tuning.length, opts.handSize)
   const fingerOf = (si: number, ni: number): number | undefined => { const f = plan.steps[si]?.fingers[ni]; return f !== undefined && f > 0 ? f : undefined }
-  const withFinger = (si: number) => (n: OverlayTabNote, ni: number) => ({ string: n.string, fret: n.fret, finger: fingerOf(si, ni) })
-  for (let k = 0, i = winStart; i < winEnd; i++) steps[i].notes.forEach((n, ni) => { boxNotes[k++].finger = fingerOf(i, ni) })
-  const active = cur.notes.map(withFinger(idx))
+  const boxNotes: { string: number; fret: number; finger?: number }[] = []
+  for (let i = winStart; i < winEnd; i++) {
+    steps[i].notes.forEach((n, ni) => { if (!isTap(n)) boxNotes.push({ string: n.string, fret: n.fret, finger: fingerOf(i, ni) }) })
+  }
+  // a run of taps over open strings: keep the hand where it last fretted something
+  if (!boxNotes.some(n => n.fret > 0)) {
+    for (let i = winStart - 1; i >= Math.max(0, idx - 24); i--) {
+      const fr = steps[i].notes.filter(n => !isTap(n) && n.fret > 0)
+      if (fr.length) { for (const n of fr) boxNotes.push({ string: n.string, fret: n.fret }); break }
+    }
+  }
+
   const nextIdx = (idx + 1) % steps.length
-  const next = (nextStep?.notes ?? []).map(withFinger(nextIdx))
+  const active = cur.notes.map((n, ni) => ({ n, ni })).filter(o => !isTap(o.n)).map(({ n, ni }) => ({ string: n.string, fret: n.fret, finger: fingerOf(idx, ni) }))
+  const next = (nextStep?.notes ?? []).map((n, ni) => ({ n, ni })).filter(o => !isTap(o.n)).map(({ n, ni }) => ({ string: n.string, fret: n.fret, finger: fingerOf(nextIdx, ni) }))
 
   // Anchor notes: fretted notes that stay on the exact same string & fret in the next step!
   const hold = active.filter(a => a.fret > 0 && next.some(nx => nx.string === a.string && nx.fret === a.fret))
 
-  const soundingNotes = cur.notes.map(n => (tuning[n.string] ?? 40) + n.fret + capo)
+  const soundingNotes = cur.notes.filter(n => !n.dead).map(n => (tuning[n.string] ?? 40) + n.fret + capo)
   const noteNames = soundingNotes.map(m => midiName(m, !!opts.flats).replace(/\d+$/, ''))
   const pimaList = cur.notes.map(n => pimaForString(n.string, tuning.length))
   const pimaCue = pimaList.join('+')
 
-  const fretDesc = cur.notes.map(n => `S${tuning.length - n.string}:${n.fret}`).join(' ')
+  const fretDesc = cur.notes.map(n => `S${tuning.length - n.string}:${n.dead ? 'x' : n.fret}${n.tech && n.tech !== 'x' ? n.tech : ''}`).join(' ')
   const capoTag = capo > 0 ? `Capo ${capo} · ` : ''
-  const label = `${capoTag}${noteNames.join('+')} (${fretDesc})`
+  const chordTag = cur.chord ? `${cur.chord} · ` : ''
+  const label = cur.notes.length
+    ? `${capoTag}${chordTag}${noteNames.length ? noteNames.join('+') : 'Muted'} (${fretDesc})`
+    : `${capoTag}${chordTag}Rest`
+  const techLabels: Record<string, string> = {
+    h: 'Hammer-on',
+    p: 'Pull-off',
+    '/': 'Slide up',
+    '\\': 'Slide down',
+    b: 'Bend',
+    '~': 'Vibrato',
+    PM: 'Palm mute',
+    x: 'Muted',
+    T: 'Tap',
+  }
+  const techCues = Array.from(new Set(cur.notes.map(n => (n.tech ? techLabels[n.tech] : null)).filter(Boolean)))
   const sizeHint = opts.handSize === 'small' ? 'Compact hand span' : opts.handSize === 'large' ? 'Wide hand span' : null
   const cue = [
+    taps.length ? `Tap fret ${taps.map(t => t.fret).join(' + ')} with your picking hand` : null,
     hold.length ? `Keep fret ${hold[0].fret} anchored` : null,
-    opts.showPima !== false ? `Right hand: ${pimaCue}` : null,
+    techCues.length ? techCues.join(', ') : null,
+    cur.notes.length > 0 && opts.showPima !== false ? `Right hand: ${pimaCue}` : null,
     sizeHint,
     capo > 0 ? `Frets relative to Capo ${capo}` : null,
   ].filter(Boolean).join(' · ')
@@ -862,6 +1181,11 @@ export function stepsToOverlayLiveHand(
     nStr: tuning.length,
     cue,
   })
+  if (taps.length) {
+    liveHand.tapNotes = taps.map(t => ({ string: t.string, fret: t.fret, finger: 5 }))
+    // a tapped string rings: don't grey it out as muted
+    if (liveHand.mutedStrings) liveHand.mutedStrings = liveHand.mutedStrings.filter(s => !taps.some(t => t.string === s))
+  }
 
   // Apply Hand Size comfort clamping & optional Alt-Fingering cycle cleanly on fretted notes
   const altShift = (opts.altIndex ?? 0) % 3
@@ -882,6 +1206,14 @@ export function stepsToOverlayLiveHand(
   }
 
   return { liveHand, label, pimaCue, soundingNotes }
+}
+
+/** Musical duration in milliseconds for a single tab step given BPM, step.dur (in quarter-note beats), and speed%. */
+export function stepDurationMs(step: OverlayTabStep | undefined, bpm = 92, speedPct = 100): number {
+  const safeBpm = Math.max(30, Math.min(260, Number.isFinite(bpm) && bpm > 0 ? bpm : 92))
+  const safeSpeed = Math.max(10, Math.min(200, Number.isFinite(speedPct) && speedPct > 0 ? speedPct : 100))
+  const dur = Math.max(0.0625, Math.min(8, Number.isFinite(step?.dur) && (step?.dur ?? 0) > 0 ? step!.dur : 0.5))
+  return Math.max(55, Math.round((60000 / safeBpm) * dur * (100 / safeSpeed)))
 }
 
 /** Rolling PCM Ring Buffer (stores last N seconds of 16 kHz YouTube internal audio for Grab & Loop!). */
@@ -928,13 +1260,32 @@ export class RollingPcmRing {
 
 // ───────────── Standalone Saved Riff Pocket (100% self-contained in overlay) ─────────────
 
+export interface SavedOverlayRiffTrack {
+  name: string
+  tuningMidis: number[]
+  capo: number
+  steps: OverlayTabStep[]
+}
+
 export interface SavedOverlayRiff {
   id: string
   name: string
+  artist?: string
   capo: number
   tuningId: string
+  /** Exact open-string MIDI pitches (low-to-high), preserving custom Guitar Pro / PDF tunings */
+  tuningMidis?: number[]
   bpm: number
   steps: OverlayTabStep[]
+  /** Origin of this saved tab */
+  source?: 'gp' | 'pdf' | 'songsterr' | 'text' | 'snap' | 'eye'
+  sourceDetail?: string
+  /** Optional multi-track Guitar Pro tracks */
+  tracks?: SavedOverlayRiffTrack[]
+  trackIdx?: number
+  /** Optional Songsterr songId & track list so tracks can be switched on demand */
+  songsterrId?: number
+  songsterrTracks?: { index: number; name: string; instrument: string; isPercussion?: boolean }[]
   savedAt: number
 }
 
@@ -950,21 +1301,40 @@ export function loadOverlayRiffs(): SavedOverlayRiff[] {
   }
 }
 
+function persistOverlayRiffs(list: SavedOverlayRiff[]): SavedOverlayRiff[] {
+  let next = list.slice(0, 30)
+  for (let attempt = 0; attempt < 10; attempt++) {
+    try {
+      localStorage.setItem(POCKET_KEY, JSON.stringify(next))
+      return next
+    } catch {
+      if (next.length > 1) {
+        // Evict oldest riff to make room for large Guitar Pro songs
+        next = next.slice(0, next.length - 1)
+      } else if (next.length === 1 && next[0].tracks && next[0].tracks.length > 1) {
+        // Last resort: keep only the active track for a massive orchestral GP file
+        const { tracks: _drop, ...slim } = next[0]
+        next = [slim]
+      } else {
+        break
+      }
+    }
+  }
+  return next
+}
+
 export function saveOverlayRiff(riff: Omit<SavedOverlayRiff, 'id' | 'savedAt'>): SavedOverlayRiff[] {
   const item: SavedOverlayRiff = {
     ...riff,
     id: `ov-riff-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     savedAt: Date.now(),
   }
-  const next = [item, ...loadOverlayRiffs()].slice(0, 30)
-  try { localStorage.setItem(POCKET_KEY, JSON.stringify(next)) } catch { /* full */ }
-  return next
+  return persistOverlayRiffs([item, ...loadOverlayRiffs()])
 }
 
 export function deleteOverlayRiff(id: string): SavedOverlayRiff[] {
   const next = loadOverlayRiffs().filter(r => r.id !== id)
-  try { localStorage.setItem(POCKET_KEY, JSON.stringify(next)) } catch { /* full */ }
-  return next
+  return persistOverlayRiffs(next)
 }
 
 /** Realistic Capo-4 Travis/Fingerstyle demo tab for testing Tab Eye + Grab & Loop without a live screen capture. */

@@ -26,6 +26,8 @@ export interface LiveHandData {
   holdNotes?: LiveHandNote[]
   nextNotes?: LiveHandNote[]
   mutedStrings?: number[]
+  /** notes TAPPED with the picking hand (a "T" in the tab): shown as their own dot, the fretting hand ignores them */
+  tapNotes?: LiveHandNote[]
   cue?: string
   nStr?: number
   stepControls?: HandStepControls

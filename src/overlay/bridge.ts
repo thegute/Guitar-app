@@ -17,6 +17,13 @@ export interface KGOverlayPlugin {
 const KGOverlay = registerPlugin<KGOverlayPlugin>('KGOverlay')
 
 export interface NativeOverlayJsBridge {
+  /** the trained tab reader on the phone's own cores */
+  hasTabCrnn?(): boolean
+  runTabCrnn?(id: number, stripB64: string, width: number): void
+  /** flow control: this snapshot is done, send the next */
+  frameDone?(): void
+  /** Google's reader on/off */
+  setMlKit?(on: boolean): void
   collapse(): void
   expand(): void
   close(): void
@@ -44,7 +51,28 @@ declare global {
     __kgInternalAudioPcm?: (b64: string, sampleRate: number) => void
     __kgInternalAudioState?: (active: boolean, msg: string) => void
     __kgInternalAudioSilent?: () => void
-    __kgScreenTabFrame?: (b64Jpeg: string, w: number, h: number, hasAimBox: boolean, mlDigitsJson?: string) => void
+    __kgScreenTabFrame?: (
+      b64Jpeg: string,
+      w: number,
+      h: number,
+      hasAimBox: boolean,
+      mlDigitsJson?: string,
+      /** `[[x0,y0,x1,y1],…]`: KGuitar's own windows, painted out of this snapshot */
+      masksJson?: string,
+      /** when the snapshot was taken (ms, Date.now() clock) */
+      captureMs?: number,
+      /** snapshot number (Google's reader's digits for it come later with the same number) */
+      seq?: number,
+      /** Google's reader is working on this snapshot: its digits will follow via __kgScreenTabDigits */
+      digitsPending?: boolean,
+    ) => void
+    __kgScreenTabDigits?: (seq: number, mlDigitsJson: string) => void
+    /** the screen is exactly the same as the last snapshot (ms when checked) */
+    __kgScreenTabSame?: (captureMs: number) => void
+    /** a KGuitar window couldn't be moved off the locked Aim Box (no room) */
+    __kgAimCovered?: (covered: boolean) => void
+    /** the native trained reader's answer for request `id` */
+    __kgCrnnResult?: (id: number, res: { ok: boolean; error?: string; ms?: number; T?: number } & Record<string, unknown>) => void
     __kgTabVisionState?: (active: boolean, msg: string) => void
     __kgAimBoxState?: (active: boolean, rectLabel: string) => void
   }

@@ -29,6 +29,8 @@ interface Props {
   tabVisionOn: boolean
   aimBoxLocked: boolean
   visionStatus: string
+  /** Tab Eye readout: pictures a second, which reader */
+  eyeStats?: string
   steps: OverlayTabStep[]
   stepIdx: number
   onStepIdx: (idx: number) => void
@@ -81,6 +83,7 @@ export function TabEyeDeck({
   tabVisionOn,
   aimBoxLocked,
   visionStatus,
+  eyeStats,
   steps,
   stepIdx,
   onStepIdx,
@@ -521,6 +524,7 @@ export function TabEyeDeck({
             2. Use <b>🎯 Aim Box</b> to frame the tab strip, or tap <b>🔁 Grab &amp; Loop</b> to drill it slowly!
           </div>
           {visionStatus && <div style={{ color: '#7ceeff', fontSize: 10.5 }}>{visionStatus}</div>}
+          {eyeStats && <div style={{ color: '#9aa7b8', fontSize: 9.5 }}>{eyeStats}</div>}
           <div className="row" style={{ gap: 5 }}>
             <button
               className="ov-chip now"
