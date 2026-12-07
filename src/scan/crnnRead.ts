@@ -201,14 +201,45 @@ export function decode(o: CrnnOut, nStr: number, thresh = 0.45): CrnnCol[] {
   return cols.filter((c, i) => !(c.kind === 'rest' && cols.some((d, j) => j !== i && d.kind === 'note' && Math.abs(d.u - c.u) < STEP * 1.5 && d.p >= c.p)))
 }
 
+const STEM_LIKE = new Set([1, 7, 11, 17])
+/** Is the thin upright mark on the string line at (u, y0) of the straightened strip a rhythm stem rather than a printed
+ *  number? A number: the line is cut on both sides of it (paper next to it, line further out). A stem: no cut, and the ink
+ *  runs on up or down for well over a string gap. */
+export function isStemAt(at: (x: number, y: number) => number, u: number, y0: number): boolean {
+  // the darkest upright stroke near the reading
+  let x0 = u, bv = Infinity
+  for (let x = u - 4; x <= u + 4; x++) { const v = at(x, y0 - 4) + at(x, y0 + 4); if (v < bv) { bv = v; x0 = x } }
+  const ink = (y: number) => Math.min(at(x0 - 1, y), at(x0, y), at(x0 + 1, y)) < 0.55
+  // how far the stroke runs up and down from the line (breaks of up to 3 pixels in a blurred video are bridged)
+  const reach = (dir: number) => { let n = 0, miss = 0; for (let y = y0 + dir; y >= 0 && y < FRAME_H; y += dir) { if (ink(y)) { n += miss + 1; miss = 0 } else if (++miss > 3) break } return n }
+  if (!ink(y0) && !ink(y0 - 1) && !ink(y0 + 1)) return false
+  const run = reach(-1) + reach(1) + 1
+  if (run < FRAME_GAP * 1.6) return false
+  // a cut in the line beside the mark: paper close by, and the line itself further out
+  const cut = (side: number) => {
+    let near = 0, far = 1
+    for (let d = 3; d <= 5; d++) near = Math.max(near, at(x0 + side * d, y0))
+    for (let d = 8; d <= 12; d++) far = Math.min(far, at(x0 + side * d, y0), at(x0 + side * d, y0 - 1), at(x0 + side * d, y0 + 1))
+    return near > 0.7 && far < 0.62
+  }
+  return !(cut(-1) || cut(1))
+}
+
 /** Filter out playhead/cursor-bar phantom chords and tie-curve phantom notes, and recover slide / hammer-on / pull-off
  *  techniques (`h`, `p`, `/`, `\`) between consecutive notes on the same string from the straightened 160px strip. */
 export function detectStripTechAndClean(cols: CrnnCol[], sv: { px: Float32Array; W: number }, nStr: number): CrnnCol[] {
   const { px, W } = sv
   const at = (x: number, y: number) => (x >= 0 && x < W && y >= 0 && y < FRAME_H ? px[y * W + x] : 1)
   const cleaned: CrnnCol[] = []
-  for (const c of cols) {
-    if (c.kind !== 'note') { cleaned.push(c); continue }
+  for (const c0 of cols) {
+    if (c0.kind !== 'note') { cleaned.push(c0); continue }
+    // 0. Rhythm stems: the thin line hanging from a chord down to its beam crosses the strings below the chord, and a thin
+    //    upright stroke on a string reads as a "1" (owner 2026-12-06: a 1 on the A and low E under every chord). A printed
+    //    number has the string line cut away beside it (a white box behind the digit); a stem crosses the line without a cut
+    //    and keeps going for well over a string gap. Only thin readings (1, 7, 11, 17) can be a stem.
+    const stemFree = c0.frets.filter(f => !(STEM_LIKE.has(f.fret) && !f.dead && isStemAt(at, Math.round(c0.u), FRAME_TOP + f.slot * FRAME_GAP)))
+    if (!stemFree.length) continue
+    const c = stemFree.length === c0.frets.length ? c0 : { ...c0, frets: stemFree }
     const u = Math.round(c.u)
     // 1. Playhead / cursor bar phantom chord: 4+ unsure notes stacked where a thin vertical line crosses inter-string midpoints
     if (c.frets.length >= Math.min(4, nStr - 1) && c.frets.filter(f => !f.sure).length * 2 >= c.frets.length) {

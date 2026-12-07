@@ -273,3 +273,28 @@ console.log('fitRhythm: ok')
   console.log('detectStripTechAndClean (slides, hammer-ons, phantom removal): ok')
 }
 
+// rhythm stems are not fret 1s (owner 2026-12-06): a stem from a chord's lowest note down to its beam crosses the strings
+// below without cutting their lines; a printed 1 has the line cut away beside it. The real 1 stays, the stem 1s go.
+{
+  const W = 200, H = 160
+  const px = new Float32Array(W * H).fill(0.92)
+  const yOf = (s: number) => 42 + 15 * s
+  for (let s = 0; s < 6; s++) for (let x = 0; x < W; x++) px[yOf(s) * W + x] = 0.35
+  const digit = (u: number, s: number, wide: boolean) => {
+    const y0 = yOf(s)
+    for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) px[(y0 + dy) * W + u + dx] = 0.92 // the white box
+    for (let dy = -5; dy <= 5; dy++) for (let dx = wide ? -3 : 0; dx <= (wide ? 3 : 0); dx++) if (!wide || Math.abs(dx) === 3 || Math.abs(dy) === 5) px[(y0 + dy) * W + u + dx] = 0.1
+  }
+  const stem = (u: number, fromS: number) => { for (let y = yOf(fromS) + 7; y <= yOf(5) + 22; y++) px[y * W + u] = 0.1 }
+  // chord at u=40: 2 / 0 / 5 on slots 1-3, stem down from slot 3 through slots 4 and 5
+  digit(40, 1, true); digit(40, 2, true); digit(40, 3, true); stem(40, 3)
+  // chord at u=120: a real 1 on slot 5 (low E) with its stem under it
+  digit(120, 4, true); digit(120, 5, false); stem(120, 5)
+  const sure = (slot: number, fret: number) => ({ slot, fret, dead: false, sure: 1, alts: [{ fret, dead: false, p: 0.95 }] })
+  const col = (u: number, frets: ReturnType<typeof sure>[]): CrnnCol => ({ u, t: u, kind: 'note', p: 0.95, frets, lens: [], printed: 0, grace: false, stroke: 0 })
+  const out = detectStripTechAndClean([col(40, [sure(1, 2), sure(2, 0), sure(3, 5), sure(4, 1), sure(5, 1)]), col(120, [sure(4, 3), sure(5, 1)])], { px, W }, 6)
+  assert.deepEqual(out[0].frets.map(f => `${f.slot}:${f.fret}`), ['1:2', '2:0', '3:5'], 'stem 1s under the chord are dropped')
+  assert.deepEqual(out[1].frets.map(f => `${f.slot}:${f.fret}`), ['4:3', '5:1'], 'a real 1 with its stem is kept')
+  console.log('rhythm stems are not 1s: ok')
+}
+
