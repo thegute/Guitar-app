@@ -3,7 +3,7 @@
 // and the pedal setup keeps its own timing while sharing the USB input's sensitivity.
 import './test-env'
 import { strict as assert } from 'node:assert'
-import { rig, monoOut, monitoring, noteDevices, noteInput, setStereoWithPedal, setMonitor, markPedal, isPedal, switchedAt } from '../src/audio/rig'
+import { rig, monoOut, monitoring, noteDevices, noteInput, setStereoWithPedal, setMonitor, markPedal, isPedal, switchedAt, setMono, ampPlugged, boxName, isAmp } from '../src/audio/rig'
 import { gear, setGear, kindOf, latencyMs, isSetUp, timingChecked } from '../src/audio/gear'
 
 let checks = 0
@@ -43,6 +43,32 @@ ok(rig() === 'pedal', '"Yes, that\'s my pedal" turns the pedal setup on')
 markPedal(GENERIC.label, false)
 noteDevices([MIC])
 ok(rig() === 'stereo', 'forgetting it goes back to stereo')
+
+// a USB amp (Hotone Pulze Mini): stereo by default, Mono when you switch it on (kept), never plays your guitar back
+{
+  const PULZE = { label: 'Hotone Pulze Mini', external: true }
+  noteDevices([MIC, PULZE])
+  ok(ampPlugged() && isAmp(PULZE.label) && boxName() === 'Pulze Mini', 'the Pulze Mini is known by name')
+  ok(rig() === 'stereo' && !monoOut(), 'Pulze Mini: stereo through its speaker / headphones')
+  setMonitor(true); noteInput(PULZE)
+  ok(!monitoring(), 'the amp never plays your guitar back, even with "Hear my guitar" on')
+  setMonitor(false); noteInput(null)
+  setMono(true)
+  ok(rig() === 'pedal' && monoOut() && kindOf(true) === 'pedal', 'Mono with the amp: folded, wireless timing')
+  noteDevices([MIC]); noteDevices([MIC, PULZE])
+  ok(monoOut(), 'Mono is kept after unplugging and plugging back in')
+  // the generic Mono switch also works with nothing plugged in
+  noteDevices([MIC])
+  ok(monoOut() && !monitoring(), 'Mono with the phone alone (one earbud, a mono cable)')
+  setMono(false)
+  ok(rig() === 'stereo' && !monoOut(), 'Mono off: stereo again')
+  // a generic USB name marked as the amp
+  markPedal(GENERIC.label, true, true)
+  noteDevices([MIC, GENERIC])
+  ok(ampPlugged() && rig() === 'stereo', '"Yes, my Pulze Mini" for a generic name: amp, stereo')
+  markPedal(GENERIC.label, false)
+  noteDevices([MIC])
+}
 
 // timing per setup, one sensitivity for the USB input
 setGear('usb', { gate: 1.4, latencyMs: 60, setAt: 1 })

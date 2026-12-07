@@ -7,7 +7,7 @@ import { useBack } from '../back'
 import { Ico } from './Icon'
 import { GearSetup } from './GearSetup'
 import { listInputs, filtersStillOn, type InputDevice } from '../audio/input'
-import { isPedal, markPedal, monitorVol, pedalPlugged, rigLabel, setMonitor, setMonitorVol, setStereoWithPedal, stereoOverride, switchedAt, useRig, onRig } from '../audio/rig'
+import { ampPlugged, boxName, isPedal, knownByName, markPedal, monitorVol, monoChoice, pedalPlugged, rigLabel, setMonitor, setMonitorVol, setMono, setStereoWithPedal, stereoOverride, switchedAt, useRig, onRig } from '../audio/rig'
 import { latencyMs, timingChecked, useGear, type InputKind } from '../audio/gear'
 import { BODY_CAB_IRS, liveBodyIrChoice, setLiveBodyIrChoice, type BodyCabIrId } from '../engine/bodyCabIr'
 
@@ -35,7 +35,8 @@ export function AudioSetup({ compact = false }: { compact?: boolean }) {
   const pedal = pedalPlugged()
   const kind: InputKind = r === 'pedal' ? 'pedal' : 'usb'
   const unknown = devs.filter(d => d.external && !isPedal(d.label))
-  const marked = devs.filter(d => d.external && isPedal(d.label) && !/pocket ?master|sonicake|\bqme\b/i.test(d.label))
+  const marked = devs.filter(d => d.external && isPedal(d.label) && !knownByName(d.label))
+  const amp = ampPlugged()
   const filters = filtersStillOn()
 
   return (
@@ -44,7 +45,12 @@ export function AudioSetup({ compact = false }: { compact?: boolean }) {
         <Ico n={r === 'pedal' ? 'guitar' : 'headphones'} />
         <b data-testid="rig-now">{rigLabel(r)}</b>
       </p>
-      {pedal ? (
+      {pedal && amp ? (
+        <p className="small muted" style={{ margin: 0 }}>
+          Your {boxName()} is plugged in. KGuitar never plays your guitar back: the amp already lets you hear it. Stereo through its
+          speaker or headphones; switch Mono on below when you listen through a plug that only hears one side.
+        </p>
+      ) : pedal ? (
         <>
           <p className="small muted" style={{ margin: 0 }}>
             {r === 'pedal'
@@ -56,18 +62,25 @@ export function AudioSetup({ compact = false }: { compact?: boolean }) {
           </button>
         </>
       ) : (
-        <p className="small muted" style={{ margin: 0 }}>Stereo. When your Pocket Master is plugged in, KGuitar switches to mono for your wireless by itself.</p>
+        <p className="small muted" style={{ margin: 0 }}>{r === 'pedal' ? 'Mono: everything KGuitar plays is the same on both sides.' : 'Stereo.'} When a Pocket Master is plugged in, KGuitar switches to mono for its wireless by itself.</p>
+      )}
+      {(!pedal || amp) && (
+        <label className="row small" style={{ gap: 8 }}>
+          <input type="checkbox" checked={monoChoice()} onChange={e => setMono(e.target.checked)} data-testid="rig-mono" />
+          <span><b>Mono</b><span className="muted"> Everything the same on both sides, for a plug that only hears one side: a wireless headset's transmitter in a headphone jack (like the Spark NEO), a mono cable, or one earbud. With a wireless headset, set it to a clean, flat sound so its own amp sound doesn't go on top.</span></span>
+        </label>
       )}
 
       {unknown.map(d => (
         <div key={d.id} className="row small" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-          <span>Is <b>{d.label}</b> your Pocket Master with the wireless?</span>
-          <button className="btn sm" onClick={() => markPedal(d.label, true)} data-testid="rig-mark">Yes, that's my pedal</button>
+          <span>Is <b>{d.label}</b> your Pocket Master or your Pulze Mini?</span>
+          <button className="btn sm" onClick={() => markPedal(d.label, true)} data-testid="rig-mark">Yes, my Pocket Master</button>
+          <button className="btn sm" onClick={() => markPedal(d.label, true, true)} data-testid="rig-mark-amp">Yes, my Pulze Mini</button>
         </div>
       ))}
       {marked.map(d => (
         <div key={d.id} className="row small" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-          <span><b>{d.label}</b> is your pedal.</span>
+          <span><b>{d.label}</b> is {boxName(d.label)}.</span>
           <button className="btn sm ghost" onClick={() => markPedal(d.label, false)}>It isn't</button>
         </div>
       ))}
@@ -80,7 +93,7 @@ export function AudioSetup({ compact = false }: { compact?: boolean }) {
         <p className="small muted" style={{ margin: 0 }}>Put the wireless in and your headphones on, then strum muted on each of the clicks. It takes about 10 seconds and keeps your loops on the beat.</p>
       )}
 
-      {r !== 'pedal' && !compact && (
+      {r !== 'pedal' && !amp && !compact && (
         <label className="row small" style={{ gap: 8 }}>
           <input type="checkbox" checked={monitorOn} onChange={e => setMonitor(e.target.checked)} data-testid="rig-monitor" />
           <span><b>Hear my guitar through KGuitar</b><span className="muted"> Only for a computer audio interface with no headphone mix of its own. It adds a small delay, so leave it off when your pedal or amp lets you hear yourself. Never with the phone mic (it would howl).</span></span>
@@ -137,7 +150,7 @@ export function RigPill() {
   const kind: InputKind = r === 'pedal' ? 'pedal' : hasUsb ? 'usb' : 'mic'
   const ms = latencyMs(kind)
   const checked = timingChecked(kind)
-  const shortLabel = r === 'pedal' ? 'Pocket Master · Mono' : r === 'interface' ? 'Interface' : pedal ? 'Pedal · Stereo' : hasUsb ? 'USB input' : 'Phone mic'
+  const shortLabel = r === 'pedal' ? `${boxName()} · Mono` : r === 'interface' ? 'Interface' : pedal ? `${boxName()} · Stereo` : hasUsb ? 'USB input' : 'Phone mic'
   return (
     <>
       <button
@@ -198,8 +211,17 @@ export function RigNotice() {
   return (
     <div className="rig-notice notice small" role="status" data-testid="rig-notice">
       <Ico n="guitar" />
-      <span><b>Pocket Master plugged in.</b> {r === 'pedal' ? 'Sound is mono for your wireless, and KGuitar won\'t play your guitar back.' : 'Stereo for wired headphones.'}</span>
-      <button className="btn sm" onClick={() => setStereoWithPedal(!stereoOverride())}>{r === 'pedal' ? 'Wired headphones? Stereo' : 'Back to mono'}</button>
+      {ampPlugged() ? (
+        <>
+          <span><b>{boxName()} plugged in.</b> {r === 'pedal' ? 'Mono.' : 'Stereo through its speaker or headphones.'}</span>
+          <button className="btn sm" onClick={() => setMono(!monoChoice())}>{r === 'pedal' ? 'Back to stereo' : 'Wireless headset in its jack? Mono'}</button>
+        </>
+      ) : (
+        <>
+          <span><b>Pocket Master plugged in.</b> {r === 'pedal' ? 'Sound is mono for your wireless, and KGuitar won\'t play your guitar back.' : 'Stereo for wired headphones.'}</span>
+          <button className="btn sm" onClick={() => setStereoWithPedal(!stereoOverride())}>{r === 'pedal' ? 'Wired headphones? Stereo' : 'Back to mono'}</button>
+        </>
+      )}
       <button className="btn sm ghost" onClick={() => setShown(at)} aria-label="Close">✕</button>
     </div>
   )

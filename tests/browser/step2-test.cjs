@@ -503,12 +503,45 @@ E|-3---------|-----------|`
     else {
       await settings.click(); await sub(page, 'Sound')
       await page.waitForTimeout(300)
-      const row = await page.locator('text=Pocket Master + wireless').count()
+      const row = await page.locator('text=Mono setup').count()
       if (!(await page.locator('[data-testid=audio-setup]').count())) bad(`${vp.n}: Settings → Sound has no Audio setup`)
-      if (!row) bad(`${vp.n}: Settings → Sound has no Pocket Master + wireless timing row`)
+      if (!row) bad(`${vp.n}: Settings → Sound has no Mono setup timing row`)
       await page.screenshot({ path: `${DIR}/step2-rig-settings-${vp.n}.png`, fullPage: false })
     }
     if (page.errors.length) bad(`${vp.n} rig errors: ${page.errors.join(' | ')}`)
+    await page.context().close()
+  }
+
+  // the Hotone Pulze Mini: stereo, the generic Mono switch, no "Hear my guitar"
+  if (want('pulze')) for (const vp of [{ width: 412, height: 915, n: 'cover' }, { width: 840, height: 757, n: 'inner' }]) {
+    const page = await newPage(browser, vp)
+    await page.evaluate(() => {
+      const md = navigator.mediaDevices
+      const real = md.enumerateDevices.bind(md)
+      md.enumerateDevices = async () => [...(await real()), { deviceId: 'pz1', kind: 'audioinput', label: 'HOTONE Pulze Mini', groupId: 'g', toJSON() { return this } }]
+      md.dispatchEvent(new Event('devicechange'))
+    })
+    await page.evaluate(async () => { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach(t => t.stop()); navigator.mediaDevices.dispatchEvent(new Event('devicechange')) })
+    await page.waitForSelector('[data-testid=rig-notice]', { timeout: 5000 }).catch(() => bad(`${vp.n}: no "Pulze Mini plugged in" notice`))
+    const note = await page.locator('[data-testid=rig-notice]').innerText().catch(() => '')
+    if (!/Pulze Mini/.test(note) || !/Stereo/i.test(note)) bad(`${vp.n}: notice should name the Pulze Mini, stereo: "${note}"`)
+    await nav(page, 'Jam'); await sub(page, 'Looper')
+    await page.waitForSelector('.input-btn', { timeout: 6000 }).catch(() => {})
+    const btn = page.locator('.input-btn').first()
+    if (await btn.count()) {
+      await btn.click()
+      const now = await page.locator('.sheet [data-testid=rig-now]').innerText().catch(() => '')
+      if (!/Pulze Mini · stereo/.test(now)) bad(`${vp.n}: setup should be the Pulze Mini, stereo: "${now}"`)
+      if (await page.locator('.sheet [data-testid=rig-monitor]').count()) bad(`${vp.n}: "Hear my guitar" shouldn't show with an amp`)
+      await page.locator('.sheet [data-testid=rig-mono]').check()
+      const now2 = await page.locator('.sheet [data-testid=rig-now]').innerText().catch(() => '')
+      if (!/mono/.test(now2)) bad(`${vp.n}: Mono should give mono: "${now2}"`)
+      await page.screenshot({ path: `${DIR}/step2-pulze-sheet-${vp.n}.png` })
+      if (await sideways(page)) bad(`${vp.n}: sideways overflow in the input sheet`)
+      await page.locator('.sheet [data-testid=rig-mono]').uncheck()
+      await page.locator('.sheet button:has-text("Done")').first().click()
+    } else bad(`${vp.n}: no input button on Jam`)
+    if (page.errors.length) bad(`${vp.n} pulze errors: ${page.errors.join(' | ')}`)
     await page.context().close()
   }
 

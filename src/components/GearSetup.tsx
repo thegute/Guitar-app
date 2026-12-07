@@ -214,7 +214,7 @@ export function GearSetup({ onClose }: { onClose: () => void }) {
 
         {step === 'timing' && (
           <div className="stack" style={{ gap: 10 }}>
-            <p className="small" style={{ margin: 0 }}>✓ Heard {heardHigh}. Note detection is tuned for this {kind === 'mic' ? 'mic' : kind === 'pedal' ? 'pedal + wireless' : 'amp'}.</p>
+            <p className="small" style={{ margin: 0 }}>✓ Heard {heardHigh}. Note detection is tuned for this {kind === 'mic' ? 'mic' : kind === 'pedal' ? 'mono setup' : 'pedal or amp'}.</p>
             {kind === 'mic' && (
               <div className="chips" role="group" aria-label="Calibration mode">
                 <button className="chip" aria-pressed={activeMethod === 'loopback'} disabled={running} onClick={() => { setTimingMethod('loopback'); setMsg('') }}>Speaker click check (hands-free)</button>

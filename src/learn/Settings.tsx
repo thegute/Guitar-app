@@ -203,7 +203,7 @@ export function Settings({ inst, onExit, onGo, guideSec }: { inst: Instrument; o
         <ul className="act-list small">
           {(['mic', 'usb', 'pedal'] as const).map(k => (
             <li key={k}>
-              <span>{k === 'mic' ? <><Ico n="mic" /> Phone mic</> : k === 'usb' ? <><Ico n="guitar" /> USB pedal or interface (Pocket Master)</> : <><Ico n="headphones" /> Pocket Master + wireless (mono)</>}</span>
+              <span>{k === 'mic' ? <><Ico n="mic" /> Phone mic</> : k === 'usb' ? <><Ico n="guitar" /> USB pedal, amp or interface</> : <><Ico n="headphones" /> Mono setup (wireless or one-side plug)</>}</span>
               <b>{k === 'pedal' ? `timing ${latencyMs(k)} ms${gear(k).latencyMs >= 0 ? '' : ' (a guess)'}` : isSetUp(k) ? `set up · sensitivity ${gear(k).gate} · timing ${latencyMs(k)} ms` : 'not set up yet'}</b>
             </li>
           ))}
@@ -212,7 +212,7 @@ export function Settings({ inst, onExit, onGo, guideSec }: { inst: Instrument; o
       </Win>
 
       <Win id="packs" title="My sound packs" hint="Real recordings of your own instruments, rendered from your plugins on your Mac. Choose which KGuitar sound each pack replaces; everything that plays that sound (Hear it, Jam, Game, lessons) uses it."><SoundPacks /></Win>
-      <Win id="rig" title="Audio setup" hint="How KGuitar's sound reaches your ears. With the Pocket Master plugged in, everything is mono so your wireless (which only hears the left side) gets all of it, and KGuitar never plays your guitar back (the pedal does that with no delay). Each setup keeps its own timing correction."><AudioSetup /></Win>
+      <Win id="rig" title="Audio setup" hint="How KGuitar's sound reaches your ears. With the Pocket Master plugged in, everything is mono so its wireless (which only hears the left side) gets all of it. With a USB amp like the Pulze Mini it's stereo, and Mono is one tap for a wireless headset in its headphone jack. KGuitar never plays your guitar back through a pedal or amp (they do that with no delay). Each setup keeps its own timing correction."><AudioSetup /></Win>
 
       <Win id="pedals" title="Hands-free (footswitch)"><PedalSettings /></Win>
 

@@ -92,7 +92,7 @@ export function InputPicker({ active, onChanged, needsSetup = false }: { active?
               </p>
             ))}
             <div className="panel small" style={{ display: 'grid', gap: 6 }}>
-              <b>Electric guitar through the Pocket Master or another USB pedal or interface</b>
+              <b>Electric guitar through the Pocket Master, the Pulze Mini or another USB pedal, amp or interface</b>
               <span className="muted">• The app hears the {phone ? "pedal's USB" : "interface's"} signal directly, so no mic or room noise.</span>
               <span className="muted">• Use a clean or lightly driven preset with delay and reverb off while learning a tab. Heavy distortion and echoes make notes harder to tell apart.</span>
               <span className="muted">• {phone ? 'Phone' : 'Computer'} sound (YouTube, "Hear it") usually plays in the pedal's or interface's headphones too. If the app reacts to notes in the video, turn the video down.</span>

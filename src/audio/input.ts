@@ -30,7 +30,7 @@ export interface InputDevice {
 export type InputChoice = 'auto' | 'mic' | string
 
 const KEY = 'kg:inputDevice'
-const EXTERNAL = /usb|amphonix|sonicake|pocket ?master|qme|interface|audio\s*2\.0|line|guitar|irig|focusrite|scarlett|behringer|presonus|steinberg|boss|katana|spark|mustang|tonex|amplug|zoom|line ?6/i
+const EXTERNAL = /usb|amphonix|sonicake|pocket ?master|qme|interface|audio\s*2\.0|line|guitar|irig|focusrite|scarlett|behringer|presonus|steinberg|boss|katana|spark|mustang|tonex|amplug|zoom|line ?6|hotone|pulze/i
 const BUILT_IN = /built.?in|bottom|top|back|front|phone|speakerphone|internal|default|communications|earpiece|headset/i
 
 export function getChoice(): InputChoice {
