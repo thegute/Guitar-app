@@ -295,6 +295,30 @@ function enlarge(g: Gray, k: number): Gray {
   return { w, h, px }
 }
 
+const STEM_LIKE = new Set([1, 7, 11, 17])
+/** Is the thin upright mark on string line y0 at x a rhythm stem (no cut in the line beside it, ink running on for over
+ *  1.6 string gaps) rather than a printed number (the line cut away on both sides)? Same test as crnnRead's isStemAt. */
+export function stemOnPage(g: Gray, x: number, y0: number, gap: number, th: number): boolean {
+  y0 = Math.round(y0)
+  const at = (xx: number, yy: number) => (xx >= 0 && xx < g.w && yy >= 0 && yy < g.h ? g.px[yy * g.w + xx] : 1)
+  const r = Math.max(2, Math.round(gap * 0.28))
+  let x0 = x, bv = Infinity
+  for (let xx = x - r; xx <= x + r; xx++) { const v = at(xx, y0 - r) + at(xx, y0 + r); if (v < bv) { bv = v; x0 = xx } }
+  const ink = (yy: number) => Math.min(at(x0 - 1, yy), at(x0, yy), at(x0 + 1, yy)) < th
+  if (!ink(y0) && !ink(y0 - 1) && !ink(y0 + 1)) return false
+  const bridge = Math.max(1, Math.round(gap * 0.2))
+  const reach = (dir: number) => { let n = 0, miss = 0; for (let yy = y0 + dir; yy >= 0 && yy < g.h; yy += dir) { if (ink(yy)) { n += miss + 1; miss = 0 } else if (++miss > bridge) break } return n }
+  if (reach(-1) + reach(1) + 1 < gap * 1.6) return false
+  const paper = Math.min(1, th + 0.25)
+  const cut = (side: number) => {
+    let near = 0, far = 1
+    for (let d = Math.round(gap * 0.2); d <= Math.round(gap * 0.34); d++) near = Math.max(near, at(x0 + side * d, y0))
+    for (let d = Math.round(gap * 0.55); d <= Math.round(gap * 0.8); d++) far = Math.min(far, at(x0 + side * d, y0), at(x0 + side * d, y0 - 1), at(x0 + side * d, y0 + 1))
+    return near > paper && far < th
+  }
+  return !(cut(-1) || cut(1))
+}
+
 export function readTab(g: Gray, opts: ReadOpts = {}): TabReading {
   const nStr = opts.strings ?? 6
   // small print (string lines under 16 pixels apart, numbers under ~10 pixels tall): read an enlarged copy, then put the positions back to this size
@@ -445,6 +469,13 @@ export function readTab(g: Gray, opts: ReadOpts = {}): TabReading {
     const dead = c.cls!.d === DEAD
     const alts1 = dead ? [] : topAlts(c.cls!.all, c.cls!.d)
     nums.push({ sys: c.sys, string: c.string, x: c.x, fret: dead ? 0 : c.cls!.d, sure: Math.min(c.cls!.sure, c.cls!.score - floor), ...(dead ? { dead } : {}), ...(alts1.length ? { alts: alts1 } : {}) })
+  }
+  // a rhythm stem crossing an empty string reads as a 1 (owner 2026-12-06): a printed number has the line cut beside it,
+  // a stem crosses it without a cut and runs on for well over a string gap
+  for (let k = nums.length - 1; k >= 0; k--) {
+    const n = nums[k], sy = systems[n.sys]
+    if (n.dead || !STEM_LIKE.has(n.fret) || !sy) continue
+    if (stemOnPage(g, Math.round(n.x), sy.lines[n.string], sy.gap, th)) nums.splice(k, 1)
   }
   // rhythm marks under each staff (stems, beams): read them from the picture when they're there
   systems.forEach((s2, i) => { (s2 as ReadSystem & { limit?: number }).limit = systems[i + 1] ? Math.min(...systems[i + 1].lines) : undefined })
