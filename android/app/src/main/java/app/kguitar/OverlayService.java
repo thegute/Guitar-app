@@ -70,6 +70,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
+import com.google.android.gms.tasks.Tasks;
+import com.google.mlkit.vision.common.InputImage;
+import com.google.mlkit.vision.text.Text;
+import com.google.mlkit.vision.text.TextRecognition;
+import com.google.mlkit.vision.text.TextRecognizer;
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
 
 /**
  * Multi-bubble floating KGuitar HUD overlay over ANY Android app (Songsterr, YouTube, Spotify, etc.).
@@ -518,11 +525,13 @@ public class OverlayService extends Service {
                 initX = Math.max(dp(12), screenW - initW - dp(16));
                 initY = Math.max(dp(44), screenH - initH - dp(48));
             } else if (isLandscape) {
+                // Landscape phone (watching YouTube full-screen): dock cleanly on the right side so video stays visible!
                 initW = Math.min(Math.round(screenW * 0.46f), dp(360));
                 initH = Math.min(Math.round(screenH * 0.84f), dp(330));
                 initX = Math.max(dp(8), screenW - initW - dp(8));
                 initY = Math.max(dp(16), (screenH - initH) / 2);
             } else {
+                // Compact & standard portrait phones (320dp–450dp)
                 initW = Math.min(Math.round(screenW * 0.94f), dp(430));
                 initH = Math.min(Math.round(screenH * 0.46f), dp(380));
                 initX = Math.max(dp(6), (screenW - initW) / 2);
@@ -781,6 +790,7 @@ public class OverlayService extends Service {
             aimBoxParams.y = Math.max(dp(18), Math.min(Math.max(dp(18), screenH - aimBoxParams.height), aimBoxParams.y));
             safeUpdate(aimBoxRoot, aimBoxParams);
         }
+        // Keep Tab Eye VirtualDisplay matched to new landscape/portrait orientation so YouTube tabs stay sharp!
         if (visionRunning && visionDisplay != null && visionHandler != null) {
             final int dpi = getResources().getDisplayMetrics().densityDpi;
             final float k = Math.min(1f, 1080f / Math.max(screenW, screenH));
@@ -938,6 +948,8 @@ public class OverlayService extends Service {
 
             internalAudioThread = new Thread(() -> {
                 byte[] chunk = new byte[4096]; // 2048 Int16 samples (~128 ms @ 16 kHz)
+                int silentChunks = 0;
+                boolean alertedSilent = false;
                 while (internalAudioRunning && internalAudio != null) {
                     int n = 0;
                     try {
@@ -946,6 +958,29 @@ public class OverlayService extends Service {
                         break;
                     }
                     if (n >= 2048) {
+                        int maxAbs = 0;
+                        for (int i = 0; i + 1 < n; i += 8) {
+                            int lo = chunk[i] & 0xFF;
+                            int hi = chunk[i + 1];
+                            int sample = (hi << 8) | lo;
+                            int a = sample < 0 ? -sample : sample;
+                            if (a > maxAbs) maxAbs = a;
+                        }
+                        if (maxAbs < 12) {
+                            silentChunks++;
+                            if (silentChunks == 18 && !alertedSilent) {
+                                alertedSilent = true;
+                                mainHandler.post(() -> {
+                                    for (OverlayWindow w : windows) {
+                                        if (w.webView != null) {
+                                            w.webView.evaluateJavascript("window.__kgInternalAudioSilent&&window.__kgInternalAudioSilent()", null);
+                                        }
+                                    }
+                                });
+                            }
+                            continue;
+                        }
+                        silentChunks = 0;
                         final String b64 = Base64.encodeToString(chunk, 0, n, Base64.NO_WRAP);
                         mainHandler.post(() -> {
                             for (OverlayWindow w : windows) {
@@ -1027,6 +1062,11 @@ public class OverlayService extends Service {
         @Override
         public void run() {
             if (!visionRunning || visionReader == null) return;
+            // Don't scan while user is actively positioning the cyan Aim Box (avoids reading the Aim Box itself!)
+            if (aimBoxRoot != null) {
+                if (visionRunning && visionHandler != null) visionHandler.postDelayed(this, 350);
+                return;
+            }
             Image img = null;
             int nextDelayMs = 280;
             try {
@@ -1050,14 +1090,22 @@ public class OverlayService extends Service {
                         outBmp = Bitmap.createBitmap(full, cx, cy, cw, ch);
                     } else {
                         outBmp = Bitmap.createBitmap(full, 0, 0, Math.min(visionW, padded), visionH);
-                        // Mask out KGuitar's own expanded overlay window(s) so Tab Eye never reads KGuitar's own neck!
+                        // Mask out KGuitar's own expanded overlay window(s) using exact physical screen coordinates!
                         Canvas canvas = new Canvas(outBmp);
                         Paint maskPaint = new Paint();
                         maskPaint.setColor(Color.rgb(24, 24, 28));
                         float sx = (float) outBmp.getWidth() / Math.max(1, screenW);
                         float sy = (float) outBmp.getHeight() / Math.max(1, screenH);
+                        int[] loc = new int[2];
                         for (OverlayWindow w : new ArrayList<>(windows)) {
-                            if (w.expanded && w.hudParams != null) {
+                            if (w.expanded && w.hudRoot != null && w.hudRoot.getWidth() > 0) {
+                                w.hudRoot.getLocationOnScreen(loc);
+                                float l = Math.max(0f, (loc[0] - 4) * sx);
+                                float t = Math.max(0f, (loc[1] - 4) * sy);
+                                float r = Math.min(outBmp.getWidth(), (loc[0] + w.hudRoot.getWidth() + 4) * sx);
+                                float b = Math.min(outBmp.getHeight(), (loc[1] + w.hudRoot.getHeight() + 4) * sy);
+                                canvas.drawRect(l, t, r, b, maskPaint);
+                            } else if (w.expanded && w.hudParams != null) {
                                 float l = w.hudParams.x * sx;
                                 float t = w.hudParams.y * sy;
                                 float r = (w.hudParams.x + w.hudParams.width) * sx;
@@ -1086,6 +1134,7 @@ public class OverlayService extends Service {
                         lastVisionHash = hNow;
                         final int sw = sendBmp.getWidth();
                         final int sh = sendBmp.getHeight();
+                        final String mlDigitsJson = extractTabDigitsJson(sendBmp);
                         ByteArrayOutputStream baos = new ByteArrayOutputStream();
                         sendBmp.compress(Bitmap.CompressFormat.JPEG, 78, baos);
                         sendBmp.recycle();
@@ -1095,7 +1144,7 @@ public class OverlayService extends Service {
                             for (OverlayWindow w : windows) {
                                 if (w.webView != null) {
                                     w.webView.evaluateJavascript(
-                                        "window.__kgScreenTabFrame&&window.__kgScreenTabFrame('" + b64 + "'," + sw + "," + sh + "," + (usedAim ? "true" : "false") + ")",
+                                        "window.__kgScreenTabFrame&&window.__kgScreenTabFrame('" + b64 + "'," + sw + "," + sh + "," + (usedAim ? "true" : "false") + ",'" + mlDigitsJson + "')",
                                         null
                                     );
                                 }
@@ -1114,6 +1163,87 @@ public class OverlayService extends Service {
             }
         }
     };
+
+    private TextRecognizer mlRecognizer;
+
+    /**
+     * 100% Offline on-device Google ML Kit neural OCR for guitar tab fret digits (0..24).
+     * Walks symbol-level bounding boxes so even packed YouTube strings like "5h7-8" or "0-2-2-1"
+     * yield exact (cx, cy, fret) coordinates cleanly in ~25ms!
+     */
+    private String extractTabDigitsJson(Bitmap bmp) {
+        try {
+            if (mlRecognizer == null) {
+                mlRecognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
+            }
+            InputImage input = InputImage.fromBitmap(bmp, 0);
+            Text result = Tasks.await(mlRecognizer.process(input), 380, TimeUnit.MILLISECONDS);
+            if (result == null) return "[]";
+
+            StringBuilder sb = new StringBuilder("[");
+            boolean first = true;
+            for (Text.TextBlock block : result.getTextBlocks()) {
+                for (Text.Line line : block.getLines()) {
+                    for (Text.Element el : line.getElements()) {
+                        List<Text.Symbol> syms = el.getSymbols();
+                        if (syms != null && !syms.isEmpty()) {
+                            int i = 0;
+                            while (i < syms.size()) {
+                                Text.Symbol s1 = syms.get(i);
+                                String t1 = s1.getText();
+                                Rect r1 = s1.getBoundingBox();
+                                if (t1 != null && t1.length() == 1 && Character.isDigit(t1.charAt(0)) && r1 != null) {
+                                    int fret = t1.charAt(0) - '0';
+                                    int cx = r1.centerX();
+                                    int cy = r1.centerY();
+                                    // Check if next symbol is a tightly adjacent second digit (e.g. 10..24)
+                                    if (i + 1 < syms.size() && (fret == 1 || fret == 2)) {
+                                        Text.Symbol s2 = syms.get(i + 1);
+                                        String t2 = s2.getText();
+                                        Rect r2 = s2.getBoundingBox();
+                                        if (t2 != null && t2.length() == 1 && Character.isDigit(t2.charAt(0)) && r2 != null) {
+                                            int two = fret * 10 + (t2.charAt(0) - '0');
+                                            int gap = r2.left - r1.right;
+                                            int maxGap = Math.max(4, Math.round(Math.max(r1.width(), r2.width()) * 0.85f));
+                                            int yDiff = Math.abs(r2.centerY() - r1.centerY());
+                                            if (two <= 24 && gap >= -4 && gap <= maxGap && yDiff <= Math.max(6, r1.height() / 2)) {
+                                                fret = two;
+                                                cx = (r1.left + r2.right) / 2;
+                                                cy = (r1.centerY() + r2.centerY()) / 2;
+                                                i++;
+                                            }
+                                        }
+                                    }
+                                    if (!first) sb.append(',');
+                                    sb.append('[').append(cx).append(',').append(cy).append(',').append(fret).append(']');
+                                    first = false;
+                                }
+                                i++;
+                            }
+                        } else {
+                            String txt = el.getText();
+                            Rect box = el.getBoundingBox();
+                            if (txt != null && box != null) {
+                                String clean = txt.trim();
+                                if (clean.matches("\\d{1,2}")) {
+                                    int fret = Integer.parseInt(clean);
+                                    if (fret >= 0 && fret <= 24) {
+                                        if (!first) sb.append(',');
+                                        sb.append('[').append(box.centerX()).append(',').append(box.centerY()).append(',').append(fret).append(']');
+                                        first = false;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            sb.append(']');
+            return sb.toString();
+        } catch (Exception ignored) {
+            return "[]";
+        }
+    }
 
     private void stopInternalAudioOnly() {
         boolean was = internalAudioRunning;
@@ -1138,6 +1268,10 @@ public class OverlayService extends Service {
         if (visionReader != null) {
             try { visionReader.close(); } catch (Exception ignored) {}
             visionReader = null;
+        }
+        if (mlRecognizer != null) {
+            try { mlRecognizer.close(); } catch (Exception ignored) {}
+            mlRecognizer = null;
         }
         if (visionThread != null) {
             try { visionThread.quitSafely(); } catch (Exception ignored) {}
@@ -1232,12 +1366,19 @@ public class OverlayService extends Service {
         TextView lockBtn = makeBarBtn("✓ Lock Tab", "Lock tab crop area");
         lockBtn.setTextColor(Color.parseColor("#4ADE80"));
         lockBtn.setOnClickListener(v -> {
-            if (aimBoxParams != null) {
+            if (aimBoxParams != null && aimBoxRoot != null) {
                 refreshScreenBounds();
-                aimRx = Math.max(0f, Math.min(0.92f, (float) aimBoxParams.x / Math.max(1, screenW)));
-                aimRy = Math.max(0f, Math.min(0.92f, (float) aimBoxParams.y / Math.max(1, screenH)));
-                aimRw = Math.max(0.12f, Math.min(1f - aimRx, (float) aimBoxParams.width / Math.max(1, screenW)));
-                aimRh = Math.max(0.06f, Math.min(1f - aimRy, (float) aimBoxParams.height / Math.max(1, screenH)));
+                int[] loc = new int[2];
+                aimBoxRoot.getLocationOnScreen(loc);
+                int barH = Math.max(0, bar.getHeight());
+                int cropX = Math.max(0, loc[0]);
+                int cropY = Math.max(0, loc[1] + barH);
+                int cropW = Math.max(dp(64), aimBoxRoot.getWidth());
+                int cropH = Math.max(dp(40), aimBoxRoot.getHeight() - barH);
+                aimRx = Math.max(0f, Math.min(0.92f, (float) cropX / Math.max(1, screenW)));
+                aimRy = Math.max(0f, Math.min(0.92f, (float) cropY / Math.max(1, screenH)));
+                aimRw = Math.max(0.12f, Math.min(1f - aimRx, (float) cropW / Math.max(1, screenW)));
+                aimRh = Math.max(0.05f, Math.min(1f - aimRy, (float) cropH / Math.max(1, screenH)));
                 hasAimBox = true;
                 lastVisionHash = 0L;
             }
@@ -1269,10 +1410,15 @@ public class OverlayService extends Service {
         grip.setGravity(Gravity.CENTER);
         aimBoxRoot.addView(grip, new FrameLayout.LayoutParams(dp(36), dp(36), Gravity.BOTTOM | Gravity.END));
 
-        int w = Math.max(dp(200), Math.round(aimRw * screenW));
-        int h = Math.max(dp(90), Math.round(aimRh * screenH));
-        int x = Math.max(0, Math.min(screenW - w, Math.round(aimRx * screenW)));
-        int y = Math.max(dp(24), Math.min(screenH - h, Math.round(aimRy * screenH)));
+        // On wide/foldable/tablet screens, open Aim Box cleanly over the left YouTube video side so it won't collide with KGuitar's HUD!
+        float initRx = (!hasAimBox && screenW > screenH) ? 0.02f : aimRx;
+        float initRy = (!hasAimBox && screenW > screenH) ? 0.16f : aimRy;
+        float initRw = (!hasAimBox && screenW > screenH) ? 0.44f : aimRw;
+        float initRh = (!hasAimBox && screenW > screenH) ? 0.24f : aimRh;
+        int w = Math.max(dp(180), Math.round(initRw * screenW));
+        int h = Math.max(dp(86), Math.round(initRh * screenH));
+        int x = Math.max(0, Math.min(screenW - w, Math.round(initRx * screenW)));
+        int y = Math.max(dp(24), Math.min(screenH - h, Math.round(initRy * screenH)));
 
         aimBoxParams = new WindowManager.LayoutParams(
             w,
@@ -1332,6 +1478,7 @@ public class OverlayService extends Service {
 
     private void clearAimBox() {
         hasAimBox = false;
+        lastVisionHash = 0L;
         closeAimBoxView();
         notifyAimBoxState(false, "Auto full screen");
     }

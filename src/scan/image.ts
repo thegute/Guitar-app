@@ -9,13 +9,16 @@ export interface Gray {
   px: Float32Array /* 0 black … 1 white */
   /** Per-column chromaticity (0..1, fraction of rows with RGB saturation) to catch colored playheads/cursors. */
   chroma?: Float32Array
+  /** Per-pixel RGB chroma/saturation (max-min, 0..255) for staff-local colored playhead & glowing active-fret detection. */
+  sat?: Uint8Array
 }
 
 export interface Strip { top: number; bottom: number; left: number; right: number; lines: number[] }
 
-/** RGBA bytes → grey 0..1 (plus per-column chromaticity for colored playhead detection). */
+/** RGBA bytes → grey 0..1 (plus per-column chromaticity and per-pixel saturation for colored playhead / highlighted note detection). */
 export function toGray(rgba: Uint8ClampedArray | Uint8Array, w: number, h: number): Gray {
   const px = new Float32Array(w * h)
+  const sat = new Uint8Array(w * h)
   const chroma = new Float32Array(w)
   const y0 = Math.floor(h * 0.12), y1 = Math.ceil(h * 0.85), span = Math.max(1, y1 - y0)
   for (let y = 0; y < h; y++) {
@@ -24,14 +27,14 @@ export function toGray(rgba: Uint8ClampedArray | Uint8Array, w: number, h: numbe
       const i = y * w + x, k = i * 4
       const r = rgba[k], g = rgba[k + 1], b = rgba[k + 2]
       px[i] = (0.299 * r + 0.587 * g + 0.114 * b) / 255
-      if (inBand) {
-        const mx = r > g ? (r > b ? r : b) : (g > b ? g : b)
-        const mn = r < g ? (r < b ? r : b) : (g < b ? g : b)
-        if (mx - mn >= 42 && mx >= 60) chroma[x] += 1 / span
-      }
+      const mx = r > g ? (r > b ? r : b) : (g > b ? g : b)
+      const mn = r < g ? (r < b ? r : b) : (g < b ? g : b)
+      const s = mx >= 55 ? mx - mn : 0
+      sat[i] = s
+      if (inBand && s >= 42) chroma[x] += 1 / span
     }
   }
-  return { w, h, px, chroma }
+  return { w, h, px, chroma, sat }
 }
 
 /** A photo taken a little crooked: the angle (as a slope, rise per pixel across) that lines the staff lines up with the
@@ -355,8 +358,10 @@ export function playheadX(g: Gray, prev?: Gray): number | null {
   }
 
   // 3. Polarity-aware frame-difference playhead on static cards (picks where the cursor ARRIVED on both light & dark YouTube tabs!)
-  if (prev && prev.w === g.w && prev.h === g.h) {
+  // Pause-proof: ignore uniform screen-wide dimming/brightening (e.g. YouTube's pause overlay fading in/out)!
+  if (prev && prev.w === g.w && prev.h === g.h && !isUniformBrightnessFade(prev, g)) {
     const y0 = Math.floor(g.h * 0.08), y1 = Math.ceil(g.h * 0.92), bh = Math.max(1, y1 - y0)
+    // Sample brightness polarity so dark-mode tabs look for newly brightened pixels & light-mode look for newly darkened pixels
     let sumBg = 0, cntBg = 0
     for (let i = 0; i < g.px.length; i += 17) { sumBg += g.px[i]; cntBg++ }
     const darkBg = (sumBg / Math.max(1, cntBg)) < 0.5
@@ -389,16 +394,165 @@ export function playheadX(g: Gray, prev?: Gray): number | null {
   return null
 }
 
-/** Vertically crop a Gray image to [y0..y1] so playhead detection focuses strictly on the 6 tab lines. */
+/**
+ * Pause-Proof Guard: returns true when >55% of sampled pixels shifted brightness uniformly in the same direction
+ * (e.g. YouTube's dark pause overlay fading in or out over a paused video!).
+ */
+export function isUniformBrightnessFade(prev: Gray, cur: Gray): boolean {
+  if (prev.w !== cur.w || prev.h !== cur.h || !cur.px.length) return false
+  let up = 0, down = 0, total = 0
+  const step = Math.max(1, Math.floor(cur.px.length / 900))
+  for (let i = 0; i < cur.px.length; i += step) {
+    const d = cur.px[i] - prev.px[i]
+    if (d > 0.04) up++
+    else if (d < -0.04) down++
+    total++
+  }
+  if (!total) return false
+  const dominant = Math.max(up, down) / total
+  const minor = Math.min(up, down) / total
+  return dominant >= 0.55 && minor < 0.12
+}
+
+/** Vertically crop a Gray image to [y0..y1] and recompute staff-local chroma strictly inside the 6 tab lines! */
 export function cropGrayY(g: Gray, y0: number, y1: number): Gray {
-  const top = Math.max(0, Math.min(g.h - 2, Math.floor(y0)))
-  const bot = Math.max(top + 2, Math.min(g.h, Math.ceil(y1)))
+  const lo = Math.min(y0, y1)
+  const hi = Math.max(y0, y1)
+  const top = Math.max(0, Math.min(g.h - 2, Math.floor(lo)))
+  const bot = Math.max(top + 2, Math.min(g.h, Math.ceil(hi)))
   const nh = bot - top
   const px = new Float32Array(g.w * nh)
+  const sat = g.sat ? new Uint8Array(g.w * nh) : undefined
+  const chroma = sat ? new Float32Array(g.w) : g.chroma
   for (let y = 0; y < nh; y++) {
-    px.set(g.px.subarray((top + y) * g.w, (top + y + 1) * g.w), y * g.w)
+    const srcOff = (top + y) * g.w
+    const dstOff = y * g.w
+    px.set(g.px.subarray(srcOff, srcOff + g.w), dstOff)
+    if (sat && g.sat && chroma) {
+      const row = g.sat.subarray(srcOff, srcOff + g.w)
+      sat.set(row, dstOff)
+      for (let x = 0; x < g.w; x++) {
+        if (row[x] >= 42) chroma[x] += 1 / nh
+      }
+    }
   }
-  return { w: g.w, h: nh, px, chroma: g.chroma }
+  return { w: g.w, h: nh, px, chroma, sat }
+}
+
+/** Strictly crop a Gray image to [x0..x1, y0..y1] so playhead/color/scroll checks NEVER see UI outside the 6 tab lines! */
+export function cropGrayBox(g: Gray, x0: number, y0: number, x1: number, y1: number): { crop: Gray; ox: number; oy: number } {
+  const lx = Math.max(0, Math.min(g.w - 4, Math.floor(Math.min(x0, x1))))
+  const rx = Math.max(lx + 4, Math.min(g.w, Math.ceil(Math.max(x0, x1))))
+  const ty = Math.max(0, Math.min(g.h - 2, Math.floor(Math.min(y0, y1))))
+  const by = Math.max(ty + 2, Math.min(g.h, Math.ceil(Math.max(y0, y1))))
+  const nw = rx - lx
+  const nh = by - ty
+  const px = new Float32Array(nw * nh)
+  const sat = g.sat ? new Uint8Array(nw * nh) : undefined
+  const chroma = sat ? new Float32Array(nw) : undefined
+  for (let y = 0; y < nh; y++) {
+    const srcOff = (ty + y) * g.w + lx
+    const dstOff = y * nw
+    px.set(g.px.subarray(srcOff, srcOff + nw), dstOff)
+    if (sat && g.sat && chroma) {
+      const row = g.sat.subarray(srcOff, srcOff + nw)
+      sat.set(row, dstOff)
+      for (let x = 0; x < nw; x++) {
+        if (row[x] >= 42) chroma[x] += 1 / nh
+      }
+    }
+  }
+  return { crop: { w: nw, h: nh, px, chroma, sat }, ox: lx, oy: ty }
+}
+
+/**
+ * Detect a soft pastel tinted active measure / beat box inside a strictly cropped 6-line tab staff
+ * (e.g. Easy Guitar Tabs Tutorial's pale yellow active measure wash, or Songsterr's soft blue/green beat shade!).
+ */
+export function shadedBarRange(g: Gray): { x0: number; x1: number; cx: number } | null {
+  if (!g.sat || g.w < 40 || g.h < 10) return null
+  // Per-column average saturation (0..255) across the staff height
+  const colSat = new Float32Array(g.w)
+  for (let x = 0; x < g.w; x++) {
+    let sum = 0
+    for (let y = 0; y < g.h; y++) sum += g.sat[y * g.w + x]
+    colSat[x] = sum / g.h
+  }
+  const sorted = Float32Array.from(colSat).sort()
+  const med = sorted[g.w >> 1] ?? 0
+  // Soft pastel yellow/blue/green paper tint sits ~18+ saturation units above neutral white/dark paper!
+  const thr = Math.max(20, med + 16)
+  const runs: { x0: number; x1: number; strength: number }[] = []
+  let s = -1, sumS = 0
+  for (let x = 0; x <= g.w; x++) {
+    const on = x < g.w && colSat[x] >= thr
+    if (on) {
+      if (s < 0) { s = x; sumS = colSat[x] } else sumS += colSat[x]
+    } else if (s >= 0) {
+      const len = x - s
+      runs.push({ x0: s, x1: x - 1, strength: sumS / len })
+      s = -1; sumS = 0
+    }
+  }
+  // A highlighted measure/beat is at least 14px wide and covers at most 46% of the visible staff
+  const valid = runs.filter(r => {
+    const w = r.x1 - r.x0 + 1
+    return w >= Math.max(14, g.w * 0.03) && w <= g.w * 0.46
+  })
+  if (!valid.length) return null
+  valid.sort((a, b) => b.strength * (b.x1 - b.x0 + 1) - a.strength * (a.x1 - a.x0 + 1))
+  const top = valid[0]
+  return { x0: top.x0, x1: top.x1, cx: (top.x0 + top.x1) / 2 }
+}
+
+/**
+ * Find a localized colored/glowing active fret highlight inside a cropped tab staff
+ * (catches YouTube tabs where the current fret digit glows yellow/green/red/orange/cyan on just 1–2 strings!).
+ */
+export function coloredNoteX(g: Gray, left = 0, right = g.w - 1): number | null {
+  if (!g.sat || g.w < 16 || g.h < 6) return null
+  const x0 = Math.max(0, Math.floor(left))
+  const x1 = Math.min(g.w - 1, Math.ceil(right))
+  if (x1 - x0 < 12) return null
+
+  const colEnergy = new Float32Array(g.w)
+  let nonZeroCols = 0
+  for (let x = x0; x <= x1; x++) {
+    let sum = 0
+    for (let y = 0; y < g.h; y++) {
+      const s = g.sat[y * g.w + x]
+      if (s >= 65) sum += s
+    }
+    colEnergy[x] = sum / (g.h * 255)
+    if (colEnergy[x] > 0.025) nonZeroCols++
+  }
+
+  // If >35% of the whole staff is colored, it's a colorful background, not a single highlighted note!
+  if (nonZeroCols === 0 || nonZeroCols > (x1 - x0 + 1) * 0.35) return null
+
+  // Smooth over a 9px window (typical fret-number box width) and pick the clearest peak
+  const win = Math.max(3, Math.min(11, Math.round(g.w * 0.014)))
+  let bestX = -1, bestV = 0, secondV = 0
+  const smoothed = new Float32Array(g.w)
+  for (let x = x0; x <= x1; x++) {
+    let acc = 0, cnt = 0
+    for (let dx = -win; dx <= win; dx++) {
+      const xx = x + dx
+      if (xx >= x0 && xx <= x1) { acc += colEnergy[xx]; cnt++ }
+    }
+    const v = cnt ? acc / cnt : 0
+    smoothed[x] = v
+    if (v > bestV) { bestV = v; bestX = x }
+  }
+  if (bestX < 0 || bestV < 0.018) return null
+  // Ensure there isn't an equally strong colored blob far away (which would be ambiguous)
+  for (let x = x0; x <= x1; x++) {
+    if (Math.abs(x - bestX) > Math.max(24, g.w * 0.08) && smoothed[x] > secondV) {
+      secondV = smoothed[x]
+    }
+  }
+  if (secondV > bestV * 0.82) return null
+  return bestX
 }
 
 /** Columns tainted by a playhead line or colored cursor bar in `g` (1 = tainted, 0 = clean); null when none found. */

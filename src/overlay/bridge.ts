@@ -43,7 +43,8 @@ declare global {
     KGOverlayBridge?: NativeOverlayJsBridge
     __kgInternalAudioPcm?: (b64: string, sampleRate: number) => void
     __kgInternalAudioState?: (active: boolean, msg: string) => void
-    __kgScreenTabFrame?: (b64Jpeg: string, w: number, h: number, hasAimBox: boolean) => void
+    __kgInternalAudioSilent?: () => void
+    __kgScreenTabFrame?: (b64Jpeg: string, w: number, h: number, hasAimBox: boolean, mlDigitsJson?: string) => void
     __kgTabVisionState?: (active: boolean, msg: string) => void
     __kgAimBoxState?: (active: boolean, rectLabel: string) => void
   }

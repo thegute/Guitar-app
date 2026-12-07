@@ -63,10 +63,14 @@ import {
   getOverlayTuning,
   guitarMatchesTabStep,
   matchAudioToTabStep,
-  readOverlayTabFrame,
+  readOverlayTabFrameWithMl,
+  trackStepsInLockedStaff,
+  didTabPageFlip,
+  parseMlDigitsJson,
   stepsToOverlayLiveHand,
   type OverlayHandSize,
   type OverlayTabStep,
+  type StaffBounds,
   type OverlayThemeId,
 } from './tabVision'
 import { TabEyeDeck } from './TabEyeDeck'
@@ -163,6 +167,7 @@ export function OverlayHud() {
   const startTimeRef = useRef(0)
   const pcmRingRef = useRef<RollingPcmRing>(new RollingPcmRing(25, 16000))
   const prevGrayRef = useRef<Gray | null>(null)
+  const lockedStaffRef = useRef<{ w: number; h: number; steps: OverlayTabStep[]; bounds: StaffBounds; ticks: number; lastShadedX0: number | null } | null>(null)
   const decodeCanvasRef = useRef<HTMLCanvasElement | null>(null)
   const decodeBusyRef = useRef(false)
   const lastHadPlayheadRef = useRef(false)
@@ -371,6 +376,10 @@ export function OverlayHud() {
         processAudioFrame(slice, dbSpec, sr, sr / fftSize, appDetRef.current)
       } catch { /* ignore malformed chunk */ }
     }
+    // (from Fretly) YouTube sends silence to app-audio capture: switch to the mic so the chords keep coming
+    window.__kgInternalAudioSilent = () => {
+      void toggleListen('mic').then(() => setEarErr('This app blocks its sound from being heard, so the mic is listening instead.'))
+    }
     window.__kgInternalAudioState = (active: boolean, msg: string) => {
       if (active) {
         setListening(true)
@@ -391,9 +400,13 @@ export function OverlayHud() {
       if (label) setVisionStatus(label)
       prevGrayRef.current = null
     }
-    window.__kgScreenTabFrame = (b64Jpeg: string, w: number, h: number, hasAim: boolean) => {
+    window.__kgScreenTabFrame = (b64Jpeg: string, w: number, h: number, hasAim: boolean, mlDigitsJson?: string) => {
       if (tabFrozenRef.current || decodeBusyRef.current) return
       decodeBusyRef.current = true
+      // Fretly's Tab Eye (owner 2026-12-06 "the best of both apps"): Android's own text reader is a second pair of eyes
+      // on the numbers, a paused video's fade holds the hand still, and once a staff is locked only the playhead / yellow
+      // bar / glowing note is tracked for a few frames before the numbers are read again (page turns are spotted)
+      const mlDigits = parseMlDigitsJson(mlDigitsJson)
       const img = new Image()
       img.onload = () => {
         try {
@@ -413,18 +426,44 @@ export function OverlayHud() {
             const prev = prevGrayRef.current && prevGrayRef.current.w === cw && prevGrayRef.current.h === ch
               ? prevGrayRef.current
               : undefined
-            const res = readOverlayTabFrame(gray, prev, tuningMidisRef.current.length || 6)
             prevGrayRef.current = gray
-            if (res.found && res.steps.length) {
-              setTabSteps(res.steps)
+            const lock = lockedStaffRef.current
+            const aimTag = hasAim ? 'Aim Box · ' : ''
+            if (lock && lock.w === cw && lock.h === ch && lock.ticks < 3) {
+              const fast = trackStepsInLockedStaff(gray, prev, lock.steps, lock.bounds)
+              if (fast.pausedFade) { setVisionStatus('Video paused: holding the hand steady'); decodeBusyRef.current = false; return }
+              if (fast.trackKind !== 'scroll') {
+                lock.ticks++
+                if (fast.playheadX !== null) {
+                  if (fast.trackKind === 'shaded' && fast.shadedRange) {
+                    // the yellow bar only moves the hand when it reaches a new bar, so the notes inside a bar step cleanly
+                    if (lock.lastShadedX0 === null || Math.abs(fast.shadedRange.x0 - lock.lastShadedX0) > 20) { lock.lastShadedX0 = fast.shadedRange.x0; setTabStepIdx(fast.activeIdx) }
+                  } else setTabStepIdx(fast.activeIdx)
+                  lastHadPlayheadRef.current = true
+                  setVisionStatus(`${aimTag}Locked · ${lock.steps.length} notes · ${fast.trackKind === 'shaded' ? 'yellow bar' : fast.trackKind === 'highlight' ? 'glowing note' : 'playhead'}`)
+                }
+                decodeBusyRef.current = false
+                return
+              }
+            }
+            const res = readOverlayTabFrameWithMl(gray, mlDigits, prev, tuningMidisRef.current.length || 6, hasAim)
+            if (res.pausedFade) { setVisionStatus('Video paused: holding the hand steady'); decodeBusyRef.current = false; return }
+            if (res.found && res.steps.length && res.staffBounds) {
+              const flipped = didTabPageFlip(tabStepsRef.current, res.steps)
+              const keep = !flipped && res.trackKind !== 'scroll' && lock && lock.w === cw && lock.steps.length > res.steps.length + 1
+              const steps = keep && lock ? lock.steps : res.steps
+              lockedStaffRef.current = { w: cw, h: ch, steps, bounds: res.staffBounds, ticks: 0, lastShadedX0: res.shadedRange ? res.shadedRange.x0 : lock?.lastShadedX0 ?? null }
+              setTabSteps(steps)
               lastHadPlayheadRef.current = res.playheadX !== null
+              const ml = res.usedMl ? ' · 2 eyes' : ''
               if (res.playheadX !== null) {
-                setTabStepIdx(res.activeIdx)
-                setVisionStatus(`${hasAim ? 'Aim Box · ' : ''}Tracking playhead (${res.noteCount} notes)`)
+                setTabStepIdx(Math.min(res.activeIdx, steps.length - 1))
+                setVisionStatus(`${aimTag}Tracking ${res.trackKind === 'shaded' ? 'yellow bar' : res.trackKind === 'highlight' ? 'glowing note' : 'playhead'} (${res.noteCount} notes${ml})`)
               } else {
-                setVisionStatus(`${hasAim ? 'Aim Box · ' : ''}Tab locked (${res.steps.length} steps · audio-sync)`)
+                setVisionStatus(`${aimTag}Tab locked (${steps.length} steps · audio-sync${ml})`)
               }
             } else {
+              lockedStaffRef.current = null
               setVisionStatus(hasAim ? 'No 6-line tab inside Aim Box — adjust Aim Box over tab lines.' : 'Looking for 6-line tab on screen… (tip: try 🎯 Aim Box)')
             }
           }
@@ -437,6 +476,7 @@ export function OverlayHud() {
     return () => {
       delete window.__kgInternalAudioPcm
       delete window.__kgInternalAudioState
+      delete window.__kgInternalAudioSilent
       delete window.__kgTabVisionState
       delete window.__kgAimBoxState
       delete window.__kgScreenTabFrame
